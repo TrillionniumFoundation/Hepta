@@ -42,7 +42,7 @@ class SyntheticSubjects:
             for path in paths:
                 raw = path.read_bytes()
                 basis[path.relative_to(ROOT).as_posix()] = {
-                    "mode": "100755" if path.stat().st_mode & 0o111 else "100644",
+                    "mode": "100755" if path.stat().st_mode & 0o100 else "100644",
                     "size": len(raw), "sha256": sha256(raw).hexdigest(),
                     "git_blob": sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()}
             SyntheticSubjects._source_basis = basis
@@ -262,6 +262,43 @@ class SyntheticSubjects:
 
 
 
+class RetainedSourceSnapshotModeTests(unittest.TestCase):
+    def test_complete_consumer_snapshot_matches_real_git_owner_execute_modes(self):
+        from tools.qualify_hia_macos_arm64_scalar import source_snapshot
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            names = ("hepta/hia_program.py", "hepta/clang_capture.py",
+                     "hepta/hia_program_native.py", "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+                     "tools/run.sh")
+            for name in names:
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(b"source snapshot fixture\n")
+                path.chmod(0o644)
+            manifest = {name: sha256((root / name).read_bytes()).hexdigest() for name in names}
+            script = root / names[-1]
+            def git(*args):
+                return subprocess.run(["git", "-C", str(root), *args], check=True,
+                                      capture_output=True, text=True, timeout=10).stdout
+            git("init", "--quiet")
+            for mode, expected_mode in ((0o644, "100644"), (0o755, "100755"),
+                                        (0o645, "100644"), (0o654, "100644"),
+                                        (0o744, "100755"), (0o400, "100644"),
+                                        (0o500, "100755")):
+                with self.subTest(mode=oct(mode)):
+                    script.chmod(mode)
+                    git("-c", "core.filemode=true", "add", "--all")
+                    tree = git("write-tree").strip()
+                    self.assertEqual(git("ls-tree", tree, "--", names[-1]).split()[0], expected_mode)
+                    result = source_snapshot(root, manifest, expected_tree=tree)
+                    self.assertEqual(result["git_tree"], tree)
+                    self.assertEqual(result["files"], manifest)
+                    self.assertEqual(result["scope"], "complete-tracked-tree")
+            script.chmod(0o400)
+            with self.assertRaisesRegex(ValueError, "actual complete consumer source tree differs"):
+                source_snapshot(root, manifest, expected_tree=tree)
+
+
 class RetainedArm64InstallationIdentityTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -279,7 +316,7 @@ class RetainedArm64InstallationIdentityTests(unittest.TestCase):
                 raise AssertionError("source authority must be an ordinary file")
             raw = path.read_bytes()
             cls.source[name] = {
-                "mode": "100755" if path.stat().st_mode & 0o111 else "100644",
+                "mode": "100755" if path.stat().st_mode & 0o100 else "100644",
                 "size": len(raw), "sha256": sha256(raw).hexdigest(),
                 "git_blob": sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()}
 

@@ -12,8 +12,9 @@ import ast
 from pathlib import Path
 from hepta.hia_agent_assembly import render_assembly
 from tools import generate_hia_elf_linker as legacy
+from tools.hia_selfhost_limits import MODULE_MAX_INSTRUCTIONS
 from tools.generate_hia_selfhost import (
-    MAX_INSTRUCTIONS, compact_authoring_cfg, total_scalar_functions,
+    compact_authoring_cfg, total_scalar_functions,
 )
 
 PROFILE = 'hia.borrowed-u64-linker.v1-linux-x86_64'
@@ -205,7 +206,7 @@ def document():
             or any(len({param['name'] for block in fn['blocks']
                         for param in [*block['params'], *(v for op in block['ops'] for v in op['out'])]})
                    > 2048 for fn in result['functions'])
-            or sum(len(block['ops']) for block in blocks) > MAX_INSTRUCTIONS):
+            or sum(len(block['ops']) for block in blocks) > MODULE_MAX_INSTRUCTIONS):
         raise ValueError('borrowed linker exceeds unchanged HIA compiler capacities')
     return result
 

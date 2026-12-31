@@ -14,6 +14,7 @@ import subprocess
 import tempfile
 import threading
 import time
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 import urllib.error
@@ -170,16 +171,45 @@ class ProofCheckerDownloadTests(unittest.TestCase):
 
     def test_success_observed_after_parent_deadline_is_not_accepted(self):
         actual_communicate = subprocess.Popen.communicate
+        # Real startup/HTTP/exit use the existing fixture's bounded 10-second
+        # synchronization window. Only the installer's parent clock is controlled;
+        # subprocess and the HTTP server retain their real monotonic clocks.
+        synchronization_timeout = installer.DOWNLOAD_WALL_SECONDS
+        logical_now = [0.0]
+        parent_clock = SimpleNamespace(monotonic=lambda: logical_now[0], sleep=time.sleep)
+        children = []
+        completed = []
+
         def delayed_observation(child, *args, **kwargs):
-            result = actual_communicate(child, *args, **kwargs)
-            time.sleep(.5)
-            return result
+            children.append(child)
+            self.assertEqual(args, ())
+            self.assertEqual(kwargs, {"timeout": .4})
+            stdout, stderr = actual_communicate(child, timeout=synchronization_timeout)
+            self.assertEqual(child.returncode, 0)
+            self.assertEqual(json.loads(stdout), {"ok": True})
+            self.assertEqual(stderr, b"")
+            self.assertEqual(len(calls), 1)
+            self.assertEqual(self.source.read_bytes(), b"archive")
+            completed.append((stdout, stderr))
+            # The real child has succeeded. The parent now first observes that
+            # success at .5, beyond its unchanged .4 deadline; no wall sleep races.
+            logical_now[0] = .5
+            return stdout, stderr
+
         with http_server([{}]) as (url, calls), \
                 patch.object(installer, "DOWNLOAD_WALL_SECONDS", .4), \
+                patch.object(installer, "time", parent_clock), \
                 patch.object(subprocess.Popen, "communicate", delayed_observation):
             with self.assertRaisesRegex(TimeoutError, "total download wall"):
                 installer._download_archive(url, self.source)
             self.assertEqual(len(calls), 1)
+            self.assertEqual(len(completed), 1)
+        self.assertEqual(len(children), 1)
+        self.assertEqual(children[0].poll(), 0)
+        self.assertTrue(children[0].stdout.closed)
+        self.assertTrue(children[0].stderr.closed)
+        with self.assertRaises(ChildProcessError):
+            os.waitpid(children[0].pid, os.WNOHANG)
         self.assertFalse(self.source.exists())
 
     def test_only_connection_failures_and_timeouts_are_transient(self):

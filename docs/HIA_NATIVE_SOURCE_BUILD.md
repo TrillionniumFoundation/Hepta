@@ -146,7 +146,7 @@ sourcekit is an optional keyword for existing executable-only test callers.
 ## Optional bootstrap with a standalone HIA compiler
 
 Supply both `--native-compiler /absolute/path/to/compiler` and
-`--native-compiler-sha256 763df38d867534620301c4581108d5c4cda7cda15d07e4475f306c50c6ea8d60`
+`--native-compiler-sha256 98d2fa8da4f9701b1d85fe0a9ef9e5512afe8c66a8b6e8d305ccb55292f8e3c5`
 to `tools/build_hia_source_build.py` alongside the mandatory cold report and
 flat compiler. This selection admits only the reviewed Linux x86-64
 executable compiler. The ordinary cold gate and its eleven checks run

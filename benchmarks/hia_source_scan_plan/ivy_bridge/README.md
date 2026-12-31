@@ -56,25 +56,51 @@ None of the four HIA objects used XMM, YMM or ZMM registers.
 
 ## Repeat and verify
 
-From this directory, use the commands below with the frozen source checkout,
-GNU objdump and the installed compilers. Select an allowed CPU on the host.
+The retained data bind the historical parent `run_plan.py` from commit
+`59f7aaf19325b1abb0c481e0cf22e9cc4bdcc185` (SHA-256
+`5b8522f5ef153fc3bae8c333e9ceb613b939ecce154a806ff989ff2c97eb38bf`).
+Its later current-source command-line extension is not covered by those pins.
+Running the parent audit and this checker beside the newer driver correctly
+refuses with `driver source` and `baseline driver`, respectively.
+
+From this directory, first export the committed study and restore that exact
+driver in an isolated directory. Keep all receipts and audit pins unchanged:
+
+```sh
+set -eu
+repo=$(git rev-parse --show-toplevel)
+audit_dir=$(mktemp -d)
+git -C "$repo" archive HEAD -- benchmarks/hia_source_scan_plan > "$audit_dir/study.tar"
+tar -xf "$audit_dir/study.tar" -C "$audit_dir"
+git -C "$repo" show \
+  59f7aaf19325b1abb0c481e0cf22e9cc4bdcc185:benchmarks/hia_source_scan_plan/run_plan.py \
+  > "$audit_dir/benchmarks/hia_source_scan_plan/run_plan.py"
+plan="$audit_dir/benchmarks/hia_source_scan_plan"
+python3 -IB "$plan/audit.py"
+python3 -IB "$plan/ivy_bridge/check.py"
+```
+
+These commands validate retained historical data without compiling or running
+native binaries. They do not qualify the current source or measure its speed.
+The checker compares recorded commands, source, HIA Core and object hashes,
+register plans, schedules and inputs with the parent run and recomputes median,
+p95 and p99 for the Intel data. `vectors.json` counts static register references
+in the timed libraries; it cannot count dynamically executed vector instructions.
+
+To repeat the historical experiment, keep the isolated `plan` above and use a
+separate frozen input checkout, GNU objdump and the installed compilers. Select
+an allowed CPU on the host:
 
 ```sh
 set -eu
 root=/absolute/path/to/Hepta-at-f94386a
 scratch=$(mktemp -d)
 export TMPDIR="$scratch"
-cp ../choices.py "$scratch/"
-sed 's/clang++-20/clang++-18/g' ../run_plan.py > "$scratch/run_plan.py"
+cp "$plan/choices.py" "$scratch/"
+sed 's/clang++-20/clang++-18/g' "$plan/run_plan.py" > "$scratch/run_plan.py"
 python3 -IB "$scratch/run_plan.py" --source "$root" --cpu 2 --out "$scratch/measured"
-python3 -IB ../vectors.py "$scratch/measured" > "$scratch/vectors.json"
-python3 -IB arm_profiles.py "$root" ../scan128.hepta > "$scratch/arm_profiles.json"
-cmp arm_profiles.json "$scratch/arm_profiles.json"
+python3 -IB "$plan/vectors.py" "$scratch/measured" > "$scratch/vectors.json"
+python3 -IB "$plan/ivy_bridge/arm_profiles.py" "$root" "$plan/scan128.hepta" \
+  > "$scratch/arm_profiles.json"
+cmp "$plan/ivy_bridge/arm_profiles.json" "$scratch/arm_profiles.json"
 ```
-
-Run `python3 -IB ../audit.py` and `python3 -IB check.py` to validate the retained data without running
-native binaries. The checker compares the recorded commands, source, HIA
-Core and object hashes, register plans, schedules and inputs with the
-parent run and recomputes median, p95 and p99 for the Intel data.
-`vectors.json` counts static register references in the timed libraries.
-It cannot measure the number of dynamically executed vector instructions.

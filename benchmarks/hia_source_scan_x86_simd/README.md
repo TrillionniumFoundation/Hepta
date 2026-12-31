@@ -126,17 +126,40 @@ timings cover the final emitter.
 
 ## Reproduction
 
-Run these commands from this directory. Keep the sibling
-`hia_source_scan_plan` study with its `ivy_bridge` replication in place.
-The default audit recomputes sample summaries, command and binary matches,
-CPU selections and schedules. Passing a separate clean input checkout
-also rebuilds the three ELF objects and checks altered-Core refusals
-without executing the objects.
+The retained receipts bind the historical `hia_source_scan_plan/run_plan.py`
+bytes from commit `59f7aaf19325b1abb0c481e0cf22e9cc4bdcc185` (SHA-256
+`5b8522f5ef153fc3bae8c333e9ceb613b939ecce154a806ff989ff2c97eb38bf`).
+The later current-source command-line extension changes that driver, so running
+this audit directly beside the newer driver correctly refuses with
+`producer and controls`. Keep the original receipt and source pins unchanged.
+
+From this directory, export both committed studies into an isolated directory
+and restore only that exact historical driver. The sibling plan study and its
+`ivy_bridge` replication must stay together. These commands recompute the
+retained sample summaries, command and binary matches, CPU selections and
+schedules without compiling or executing native objects:
+
+```sh
+set -eu
+repo=$(git rev-parse --show-toplevel)
+audit_dir=$(mktemp -d)
+git -C "$repo" archive HEAD -- benchmarks/hia_source_scan_plan \
+  benchmarks/hia_source_scan_x86_simd > "$audit_dir/studies.tar"
+tar -xf "$audit_dir/studies.tar" -C "$audit_dir"
+git -C "$repo" show \
+  59f7aaf19325b1abb0c481e0cf22e9cc4bdcc185:benchmarks/hia_source_scan_plan/run_plan.py \
+  > "$audit_dir/benchmarks/hia_source_scan_plan/run_plan.py"
+python3 -IB "$audit_dir/benchmarks/hia_source_scan_x86_simd/audit.py"
+```
+
+This verifies historical observations, not the performance of the current
+checkout. With a separate clean input checkout at the original `f94386a` source,
+the same isolated audit can also rebuild the three ELF objects and check
+altered-Core refusals without executing those objects:
 
 ```sh
 root=/absolute/path/to/Hepta-at-f94386a
-python3 -IB audit.py
-python3 -IB audit.py --source "$root"
+python3 -IB "$audit_dir/benchmarks/hia_source_scan_x86_simd/audit.py" --source "$root"
 ```
 
 For a fresh Linux x86-64 run select an available CPU and compiler. The
@@ -149,5 +172,6 @@ link step. Host scheduling and compiler versions can affect the results.
 set -eu
 work=$(mktemp -d)
 export TMPDIR="$work"
-python3 -IB run.py --source "$root" --cpu 30 --cpp clang++-20 --out "$work/run"
+python3 -IB "$audit_dir/benchmarks/hia_source_scan_x86_simd/run.py" \
+  --source "$root" --cpu 30 --cpp clang++-20 --out "$work/run"
 ```

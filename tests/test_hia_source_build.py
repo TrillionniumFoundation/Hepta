@@ -170,6 +170,28 @@ def vm_packer():
 
 
 class SourceBuilderSourceTests(unittest.TestCase):
+    def test_reviewed_bootstrap_inputs_and_output_pins(self):
+        from tools.build_hia_source_build import SOURCES
+        from tools import hia_source_build_bootstrap as bootstrap
+        fixture = json.loads((ROOT / 'tests/fixtures/hia_source_build_bootstrap_reviewed.json').read_text())
+        self.assertEqual(fixture['schema'], 'hepta.hia.source-build-reviewed-inputs.v1')
+        reviewed = fixture['reviews'][fixture['selected']]
+        self.assertEqual(tuple(reviewed['source_kit_members']), SOURCES)
+        self.assertEqual(reviewed['bootstrap_source'], bootstrap.HELPER)
+        self.assertEqual(set(reviewed['input_files']), {*SOURCES, bootstrap.HELPER})
+        for name, identity in reviewed['input_files'].items():
+            with self.subTest(source=name, reviewed=fixture['selected']):
+                raw = (ROOT / name).read_bytes()
+                self.assertEqual((len(raw), sha256(raw).hexdigest()),
+                                 (identity['bytes'], identity['sha256']),
+                                 'reviewed bootstrap input changed: ' + name)
+        pins = ('NATIVE_COMPILER', 'FRAME', 'PACK', 'BUNDLE', 'BOOTSTRAP', 'BUILDER', 'KIT')
+        self.assertEqual(set(reviewed['output_sha256']), set(pins))
+        for name in pins:
+            with self.subTest(output=name, reviewed=fixture['selected']):
+                self.assertEqual(getattr(bootstrap, name), reviewed['output_sha256'][name],
+                                 'reviewed bootstrap output pin changed: ' + name)
+
     def test_complete_generated_sources_and_disjoint_fixed_layout(self):
         from tools.qualify_hia_selfhost import CAPACITY
         self.assertEqual(POLICY.read_text(), render_assembly(document(policy_source(), 'source_build_policy')))

@@ -23,6 +23,7 @@ from generate_compiler_module_v4 import counts, source_program, document as v4_d
 from hepta.hia_agent_assembly import assemble_program, render_assembly, _render_assembly_document
 from hepta.hia_core_module_graph_native import encode_workspace, WORKSPACE_SCHEMA, MAX_BYTES, RESULT, NONE
 from tools import generate_hia_selfhost as base
+from tools.hia_selfhost_limits import MODULE_MAX_RELOCATIONS
 
 EXPECTED_COUNTS = {'functions': 126, 'blocks': 1515, 'ops': 8141,
                    'max_function_blocks': 64, 'max_block_params': 14, 'max_function_ssa': 894}
@@ -349,7 +350,7 @@ def inventory(source_report_path):
                      'authoring_sha256': digest(authoring.encode()), 'exact_pure_signature_predicates': fragments},
         'existing_limits': LIMITS | {'input_bytes': 1 << 20, 'output_bytes': 1 << 20, 'workspace_bytes': 1 << 20,
                                     'imports': 127, 'exports': 128, 'function_records_include_imports': True,
-                                    'Core_nodes': base.MAX_CORE_NODES, 'relocations': base.MAX_RELOCATIONS,
+                                    'Core_nodes': base.MAX_CORE_NODES, 'relocations': MODULE_MAX_RELOCATIONS,
                                     'native_frontend_JSON_bytes': 8 << 20, 'native_frontend_JSON_nodes': 1 << 20,
                                     'native_frontend_JSON_depth': 128},
         'graph_encoder_limits': {'modules': 1024, 'functions': 1024, 'imports': 4096, 'call_sites': 16384,

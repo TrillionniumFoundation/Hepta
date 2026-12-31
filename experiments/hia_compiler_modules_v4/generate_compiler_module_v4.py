@@ -19,6 +19,7 @@ from tools import generate_hia_selfhost as base
 from tools import generate_hia_scalar_module_object as scalar
 from tools import generate_hia_borrowed_cfg_module_object as prior
 from tools.hia_authoring_cfg import thread_authoring_branches
+from tools.hia_selfhost_limits import MODULE_MAX_INSTRUCTIONS, MODULE_MAX_RELOCATIONS, LEGACY_MODULE_LAYOUT
 
 PROFILE = "hia.compiler-closure-slots.v4-linux-x86_64"
 MAGIC = int.from_bytes(b"HIACMPC4", "little")
@@ -31,6 +32,87 @@ EXPORTS = MBASE + 1280
 NAMESPACE_PREFIX = b".hia_compiler_slots_v4."
 PUBLIC_PREFIX = b".hia_compiler_v4_r6m7_r1_e0e_p"
 SECTION_NAMES = scalar.SECTION_NAMES
+
+
+# These two historical module profiles retain their own exact name helpers.
+# Current compiler optimizations must not silently rewrite their pinned HIA.
+# The fixed helper source is still compiled through the ordinary Builder,
+# Core verifier and assembly renderer; no generated source is copied here.
+LEGACY_NAME_HELPERS = r'''
+def identifier(s:readbuf, w:mutbuf) -> u64:
+    quoted = byte(w, 32)
+    begin = state_get32(w, 24) + quoted
+    size = state_get32(w, 0) - quoted - begin
+    if size == 0 or size > 128:
+        return fail(w, 67)
+    i = 0
+    h = 5381
+    c = 0
+    good = 0
+    while i < size:
+        c = byte(s, begin + i)
+        good = 0
+        if (c >= 65 and c <= 90) or (c >= 97 and c <= 122) or c == 95:
+            good = 1
+        if i != 0 and c >= 48 and c <= 57:
+            good = 1
+        if good == 0:
+            return fail(w, 67)
+        h = ((h * 33) ^ c) & 4294967295
+        i = i + 1
+    if size >= 6:
+        if match(s, begin, 6, 6, 104871984914271, 0, 0, 0) == 1:
+            return fail(w, 67)
+    put(w, 456, begin)
+    put(w, 464, size)
+    put(w, 472, h)
+    return 0
+
+def read_value_name(s:readbuf, w:mutbuf, kind:u64) -> u64:
+    quoted = 0
+    if kind == 260:
+        quoted = 1
+    if byte(w, 32) != quoted:
+        return fail(w, 48)
+    identifier(s, w)
+    if state_get32(w, 40) != 0:
+        return 0
+    slot = ((get(w, 472) * 2654435761) & 4294967295) >> 21
+    probes = 0
+    base = 0
+    index = 0
+    while probes < 2048:
+        base = 955152 + slot * 24
+        if byte(w, base + 8) == 0:
+            index = get(w, 480)
+            if index >= 2048:
+                return fail(w, 37)
+            put(w, base, get(w, 456))
+            put(w, base + 8, byte(w, 464))
+            put(w, base + 16, index)
+            put(w, 480, index + 1)
+            next_token(s, w)
+            return index
+        if same_identifier(s, w, base) == 1:
+            index = get(w, base + 16)
+            next_token(s, w)
+            return index
+        slot = (slot + 1) & 2047
+        probes = probes + 1
+    return fail(w, 37)
+'''
+
+
+def retained_helpers(original, names):
+    definitions = {node.name: ast.get_source_segment(original, node)
+                   for node in ast.parse(original).body}
+    legacy = {node.name: ast.get_source_segment(LEGACY_NAME_HELPERS, node)
+              for node in ast.parse(LEGACY_NAME_HELPERS).body}
+    if set(legacy) != {'identifier', 'read_value_name'} or not set(legacy) <= set(names):
+        raise ValueError('historical module name helper inventory changed')
+    return [(legacy[name] if name in legacy else definitions[name]) + '\n'
+            for name in names]
+
 
 SIGNATURES = r'''
 def borrowed_signature(w:mutbuf, fb:u64, count:u64, result:u64) -> u64:
@@ -387,14 +469,11 @@ def pseudo_source():
 
 
 def source_program():
-    original = base.source_program(byte_word_io=True)
-    original_nodes = ast.parse(original).body
-    definitions = {node.name: node for node in original_nodes}
+    original = base.source_program(byte_word_io=True, module_profile=True)
     retained = prior.REUSED + ('select_scalar',)
     if len(retained) != len(set(retained)):
         raise ValueError('retained helper set is not unique')
-    fragments = [ast.get_source_segment(original, definitions[name]) + '\n'
-                 for name in retained]
+    fragments = retained_helpers(original, retained)
     own = pseudo_source().replace('NAMESPACE_PREFIX_SIZE', str(len(NAMESPACE_PREFIX)))
     own = own.replace('PUBLIC_PREFIX_SIZE', str(len(PUBLIC_PREFIX)))
     own = own.replace('PUBLIC_PREFIX_EMIT', scalar._emissions(PUBLIC_PREFIX))
@@ -405,7 +484,8 @@ def source_program():
     for key in ('FBASE', 'FSTRIDE', 'BBASE', 'BSTRIDE', 'VBASE', 'ARGS', 'FIXBASE',
                 'CBASE', 'CSTATE', 'MAX_INSTRUCTIONS', 'MAX_CORE_NODES',
                 'MAX_RELOCATIONS', 'QBASE', 'RAX_VALUE'):
-        own = own.replace(key, str(getattr(base, key)))
+        value = LEGACY_MODULE_LAYOUT.get(key, getattr(base, key))
+        own = own.replace(key, str(value))
     for key, value in base.W.items():
         own = own.replace('@' + key + '@', str(value))
     text = own + '\n' + '\n'.join(fragments)

@@ -384,6 +384,30 @@ class NativePlatformQualificationControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "ordinary tracked source"):
                 checked_files(root, entry)
 
+    def test_source_modes_match_real_git_owner_execute_semantics(self):
+        from tools.hia_platform_evidence import checked_files
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / "run.sh"
+            raw = b"#!/bin/sh\nexit 0\n"
+            path.write_bytes(raw)
+            def git(*args):
+                return subprocess.run(["git", "-C", str(root), *args], check=True,
+                                      capture_output=True, timeout=10).stdout
+            git("init", "--quiet")
+            for mode, expected in ((0o644, b"100644"), (0o755, b"100755"),
+                                   (0o645, b"100644"), (0o654, b"100644"),
+                                   (0o744, b"100755"), (0o400, b"100644"),
+                                   (0o500, b"100755")):
+                with self.subTest(mode=oct(mode)):
+                    path.chmod(mode)
+                    git("-c", "core.filemode=true", "add", "--all")
+                    tree = git("write-tree").decode().strip()
+                    entries = git("ls-tree", "-r", "-z", tree)
+                    self.assertEqual(entries.split(b" ", 1)[0], expected)
+                    self.assertEqual(checked_files(root, entries),
+                                     {"run.sh": sha256(raw).hexdigest()})
+
     def test_source_execute_modes_match_git_tree_writer(self):
         from tools.hia_platform_evidence import checked_files
         raw = b"reviewed source\n"

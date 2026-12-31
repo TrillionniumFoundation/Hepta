@@ -32,6 +32,50 @@ COLD = 'HEPTA_HIA_CORE_EMITTER_COLD_REPORT'
 EVIDENCE = 'HEPTA_HIA_CORE_EMITTER_FIXTURE_EVIDENCE'
 
 
+def profile_dispatch_transport(original):
+    """Apply the one reviewed hosted dispatch transport to the frozen policy.
+
+    The independently pinned six-method original remains unchanged. Both the
+    seven-method native policy and hosted class must match this expected tree,
+    authored without reading any method from the current implementation. Every
+    other statement, signature and method order must match the original.
+    """
+    expected = deepcopy(original)
+    hook = ast.parse('''def emit_function(self, fn):
+    """Canonical default; an explicit closed profile may override this hook."""
+    _Function(self, fn, self.indices[fn["name"]]).render()
+''').body[0]
+    before = ast.parse('_Function(self, fn, self.indices[fn["name"]]).render()').body[0]
+    after = ast.parse('self.emit_function(fn)').body[0]
+
+    class Dispatch(ast.NodeTransformer):
+        replacements = 0
+
+        def visit_Expr(self, node):
+            if ast.dump(node) == ast.dump(before):
+                self.replacements += 1
+                return deepcopy(after)
+            return self.generic_visit(node)
+
+    renders = [(i, node) for i, node in enumerate(expected.body)
+               if isinstance(node, ast.FunctionDef) and node.name == 'render']
+    if len(renders) != 1 or any(getattr(node, 'name', None) == 'emit_function'
+                                for node in expected.body):
+        raise AssertionError('unexpected original Emitter dispatch shape')
+    index, render = renders[0]
+    dispatch = Dispatch()
+    dispatch.visit(render)
+    if dispatch.replacements != 1:
+        raise AssertionError('one original function emission is required')
+    expected.body.insert(index, hook)
+    return expected
+
+
+def assert_profile_dispatch_transport(original, current):
+    if ast.dump(profile_dispatch_transport(original)) != ast.dump(current):
+        raise AssertionError('Emitter changed outside the exact profile dispatch transport')
+
+
 def selected_guard(manifest):
     stack = ExitStack()
     stack.enter_context(patch.dict(os.environ, {SELECTOR: str(manifest)}))
@@ -46,33 +90,13 @@ class CoreEmitterSourceTests(unittest.TestCase):
     def test_complete_original_Emitter_AST_and_constructor_transport(self):
         original = next(n for n in original_nodes().body
                         if isinstance(n, ast.ClassDef) and n.name == '_Emitter')
-        # Keep the pinned six-method baseline intact. The only reviewed delta
-        # extracts its exact function-body call into the explicit profile hook.
-        # Compare the complete resulting class with both current implementations.
-        original = deepcopy(original)
-        hook = ast.parse('''def emit_function(self, fn):
-    """Canonical default; an explicit closed profile may override this hook."""
-    _Function(self, fn, self.indices[fn["name"]]).render()
-''').body[0]
-        direct_call = ast.dump(hook.body[-1])
-        class ExtractFunction(ast.NodeTransformer):
-            count = 0
-            def visit_Expr(self, node):
-                if ast.dump(node) == direct_call:
-                    self.count += 1
-                    return ast.parse('self.emit_function(fn)').body[0]
-                return self.generic_visit(node)
-        render = next(n for n in original.body if n.name == 'render')
-        extraction = ExtractFunction()
-        extraction.visit(render)
-        self.assertEqual(extraction.count, 1)
-        original.body.insert(original.body.index(render), hook)
         policy = ast.parse((ROOT / 'tools/hia_core_emitter_policy.py').read_text()).body[-1]
-        self.assertEqual(ast.dump(original), ast.dump(policy))
+        assert_profile_dispatch_transport(original, policy)
         current = next(n for n in ast.parse(inspect.getsource(backend)).body
                        if isinstance(n, ast.ClassDef) and n.name == '_Emitter')
+        self.assertEqual(sum(getattr(n, 'name', None) == '__new__' for n in current.body), 1)
         current.body = [n for n in current.body if getattr(n, 'name', None) != '__new__']
-        self.assertEqual(ast.dump(original), ast.dump(current))
+        assert_profile_dispatch_transport(original, current)
         from tools.hia_core_emitter_ir import transported_constructor, compile_policy
         constructor = original.body[0]
         transported = transported_constructor(constructor)
@@ -84,6 +108,54 @@ class CoreEmitterSourceTests(unittest.TestCase):
         self.assertEqual(entries['_Emitter.__init__']['parameters'], ['self', '_hia_emitter_args'])
         with self.assertRaises(ValueError):
             compile_policy('class _Emitter:\n def unknown(self): pass\n')
+
+    def test_profile_dispatch_transport_rejects_policy_drift(self):
+        original = next(n for n in original_nodes().body
+                        if isinstance(n, ast.ClassDef) and n.name == '_Emitter')
+        expected = profile_dispatch_transport(original)
+        mutations = []
+        changed = deepcopy(expected)
+        hook = next(n for n in changed.body if getattr(n, 'name', None) == 'emit_function')
+        hook.body[-1].value.func.value.args[1] = ast.Name(id='other', ctx=ast.Load())
+        mutations.append(changed)
+        changed = deepcopy(expected)
+        hook = next(n for n in changed.body if getattr(n, 'name', None) == 'emit_function')
+        hook.body.insert(1, ast.parse('self.serial += 1').body[0])
+        mutations.append(changed)
+        changed = deepcopy(expected)
+        render = next(n for n in changed.body if getattr(n, 'name', None) == 'render')
+        call = next(n for n in ast.walk(render) if isinstance(n, ast.Call)
+                    and isinstance(n.func, ast.Attribute) and n.func.attr == 'emit_function')
+        call.args[0] = ast.Name(id='other', ctx=ast.Load())
+        mutations.append(changed)
+        changed = deepcopy(expected)
+        render = next(n for n in changed.body if getattr(n, 'name', None) == 'render')
+        render.body.insert(0, ast.parse('self.serial += 1').body[0])
+        mutations.append(changed)
+        for changed in mutations:
+            with self.subTest(tree=ast.dump(changed)[:80]):
+                with self.assertRaisesRegex(AssertionError, 'exact profile dispatch transport'):
+                    assert_profile_dispatch_transport(original, changed)
+
+    def test_default_dispatch_preserves_original_object_bytes_and_metadata(self):
+        from hepta.hia_program import verify_program
+        from tests.test_hia_program_native import minimal_document
+        from tests.test_hia_program_native_review import _empty_memory_program
+        from tools.qualify_hia_program import qualification_program
+        original = next(n for n in original_nodes().body
+                        if isinstance(n, ast.ClassDef) and n.name == '_Emitter')
+        namespace = dict(vars(backend))
+        exec(compile(ast.Module(body=[original], type_ignores=[]),
+                     '<independent-original-emitter>', 'exec'), namespace)
+        reference = namespace['_Emitter']
+        for document in (minimal_document(), _empty_memory_program(), qualification_program()):
+            with self.subTest(module=document['module']):
+                checked = verify_program(document)
+                with patch.dict(os.environ, {SELECTOR: ''}):
+                    actual = backend.emit_program_machine(checked)
+                    with patch.object(backend, '_Emitter', reference):
+                        expected = backend.emit_program_machine(checked)
+                self.assertEqual(comparable(actual), comparable(expected))
 
     def test_lazy_projection_preserves_partial_extend_and_unpack_errors(self):
         def observe(native):

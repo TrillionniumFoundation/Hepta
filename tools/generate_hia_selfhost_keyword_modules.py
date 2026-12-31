@@ -12,7 +12,8 @@ from pathlib import Path
 import struct
 from hepta.hia_agent_assembly import render_assembly
 from tools import generate_hia_selfhost as legacy
-from tools.hia_selfhost_limits import MAX_FUNCTIONS, MAX_BLOCKS, MAX_INSTRUCTIONS
+from tools.hia_selfhost_limits import (MAX_FUNCTIONS, MAX_BLOCKS, MAX_INSTRUCTIONS,
+                                       MAX_RELOCATIONS, RELOCATION_STRIDE)
 
 ROOT = Path(__file__).resolve().parents[1]
 LIMIT = 1 << 20
@@ -33,13 +34,17 @@ SOURCE_PATHS = {
 HEADER_WORDS = (TABLE_MAGIC, LAYOUT_VERSION, TABLE_START, TABLE_END,
                 BUCKET_COUNT, RECORD_COUNT, RECORD_BYTES, KEYWORD_LIMIT)
 WORKSPACE_REGIONS = (
-    ("function_records",4096,128*320), ("block_records",45056,1536*320),
-    ("SSA_records",536576,2048*16), ("argument_vector",569344,1024),
-    ("relative_relocations",570368,12000*24), ("call_graph",858368,128*128),
-    ("call_marks",874752,128*8), ("capability_records",875776,2048*24),
-    ("loan_pending",924928,1536), ("loan_scratch",926464,16),
-    ("loan_queue",926480,2048), ("formal_origins",928528,2048),
-    ("block_origins",930576,1536*16), ("SSA_names",955152,2048*24),
+    ("function_records",legacy.FBASE,MAX_FUNCTIONS*legacy.FSTRIDE),
+    ("block_records",legacy.BBASE,MAX_BLOCKS*legacy.BSTRIDE),
+    ("SSA_records",legacy.VBASE,2048*16), ("argument_vector",legacy.ARGS,1024),
+    ("relative_relocations",legacy.FIXBASE,MAX_RELOCATIONS*RELOCATION_STRIDE),
+    ("loan_pending",legacy.KBASE,MAX_BLOCKS),
+    ("block_origins",legacy.BLOCKORIGIN,MAX_BLOCKS*16),
+    ("call_graph",legacy.CBASE,MAX_FUNCTIONS*MAX_FUNCTIONS),
+    ("call_marks",legacy.CSTATE,MAX_FUNCTIONS*8), ("capability_records",legacy.CAPBASE,2048*24),
+    ("loan_scratch",legacy.CAPTMP,16),
+    ("loan_queue",legacy.QBASE,2048), ("formal_origins",legacy.ORIGINBASE,2048),
+    ("SSA_names",955152,2048*24),
     ("block_names",1004304,256*24), ("explicit_exports",1010448,128*48),
     ("scalar_literal_values",legacy.LITERAL_VALUES,2048*8),
     ("scalar_literal_flags",legacy.LITERAL_FLAGS,2048),

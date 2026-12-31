@@ -105,12 +105,14 @@ class ScalarHelperModuleSourceTests(unittest.TestCase):
         from tools.generate_hia_scalar_helper_module_object import document
         from tools.generate_hia_scalar_module_object import document as original_document
         from hepta.hia_scalar_module_object_native import SOURCE as ORIGINAL_SOURCE
-        from tools.hia_selfhost_limits import MAX_INSTRUCTIONS, MAX_CORE_NODES, MAX_RELOCATIONS
+        from tools.hia_selfhost_limits import (MODULE_MAX_INSTRUCTIONS, MAX_CORE_NODES,
+                                               MODULE_MAX_RELOCATIONS, MODULE_RELOCATION_STRIDE)
         doc = document()
         self.assertEqual(HELPER_SOURCE.read_bytes(), render_assembly(doc).encode())
         self.assertEqual(ORIGINAL_SOURCE.read_bytes(), render_assembly(original_document()).encode())
-        self.assertEqual((MAX_INSTRUCTIONS, MAX_CORE_NODES, MAX_RELOCATIONS),
+        self.assertEqual((MODULE_MAX_INSTRUCTIONS, MAX_CORE_NODES, MODULE_MAX_RELOCATIONS),
                          (8192, 262144, 12000))
+        self.assertEqual(MODULE_RELOCATION_STRIDE, 24)
         self.assertLessEqual(len(doc['functions']), 128)
         self.assertLessEqual(sum(len(f['blocks']) for f in doc['functions']), 1536)
         self.assertLessEqual(sum(len(b['ops']) for f in doc['functions'] for b in f['blocks']), 8192)
