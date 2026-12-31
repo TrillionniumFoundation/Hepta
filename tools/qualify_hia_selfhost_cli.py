@@ -46,10 +46,14 @@ def output_capacity_source():
 
 
 def inspect_executable(raw):
+    """Inspect either published ELF layout without admitting arbitrary headers."""
     if len(raw) <= 176 or raw[:16] != b"\x7fELF\x02\x01\x01" + bytes(9):
         raise ValueError("not a canonical ELF64 executable")
     header = struct.unpack_from("<HHIQQQIHHHHHH", raw, 16)
-    if header != (2, 62, 1, 0x4000b0, 64, 0, 0, 64, 56, 2, 0, 0, 0):
+    legacy_header = (2, 62, 1, 0x4000b0, 64, 0, 0, 64, 56, 2, 0, 0, 0)
+    delivery_header = (2, 62, 1, 0x400160, 64, 0, 0, 64, 56, 3, 0, 0, 0)
+    delivery = header == delivery_header
+    if header != legacy_header and not delivery:
         raise ValueError("unexpected executable entry/header")
     load = struct.unpack_from("<IIQQQQQQ", raw, 64)
     stack = struct.unpack_from("<IIQQQQQQ", raw, 120)
@@ -57,10 +61,32 @@ def inspect_executable(raw):
         raise ValueError("executable PT_LOAD differs from actual bytes")
     if stack != (0x6474e551, 6, 0, 0, 0, 0, 0, 16):
         raise ValueError("executable GNU_STACK differs")
-    return {"elf_type": "ET_EXEC", "machine": "EM_X86_64", "entry": header[3],
+    inspection = {"elf_type": "ET_EXEC", "machine": "EM_X86_64", "entry": header[3],
         "program_headers": ["PT_LOAD_RX", "PT_GNU_STACK_RW"],
         "interpreter": None, "dynamic_loader": False, "libc": False,
         "bytes": len(raw), "sha256": sha256(raw).hexdigest()}
+
+    if delivery:
+        if len(raw) <= 352:
+            raise ValueError("truncated executable delivery descriptor")
+        note = struct.unpack_from("<IIQQQQQQ", raw, 176)
+        if note != (4, 4, 232, 0x4000e8, 0x4000e8, 120, 120, 4):
+            raise ValueError("executable delivery PT_NOTE differs")
+        if (struct.unpack_from("<III", raw, 232) != (9, 96, 1)
+                or raw[244:256] != b"HIADELIV\0\0\0\0"):
+            raise ValueError("executable delivery note identity differs")
+        words = struct.unpack_from("<12Q", raw, 256)
+        if (words[:3] != (int.from_bytes(b"HIADCTL1", "little"), 1, header[3])
+                or not header[3] < words[3] < 0x400000 + len(raw)
+                or words[4:] != (16, 128, 96, 24, 0, 0, 63, 0)):
+            raise ValueError("executable publication delivery profile differs")
+        inspection["program_headers"].append("PT_NOTE_HIADELIV")
+        inspection["delivery_control"] = {
+            "protocol": "HIADCTL1", "version": 1, "entry": words[3],
+            "request_words": 16, "request_bytes": 128, "receipt_bytes": 96,
+            "path_role_bytes": 24, "operations_mask": 63,
+        }
+    return inspection
 
 
 def limit_source():

@@ -283,5 +283,175 @@ def hit(o:mutbuf,tag:u64) -> u64:
                                             "little"), 68)
 
 
+
+# Complete fixed57 oracle; test history is not a second production implementation.
+from hashlib import sha256 as _cfg_sha256
+from tools.generate_hia_selfhost import TYPES as _CFG_TYPES
+from tests.test_hia_program import b as _b, f as _f, jump as _jump, ret as _ret
+from tests.test_hia_program import branch as _branch, c as _const
+_COMPACT_REFERENCE_SOURCE = "def compact_authoring_cfg(document):\n    \"\"\"Compose parameter-only forwarding edges in the authoring output.\n\n    This is not an optimization of programs supplied to the native compiler.\n    Both documents pass the ordinary Core verifier. Entry parameters, resource\n    parameters, operations, branch conditions and empty forwarding cycles are\n    retained. Unobserved scalar-only edge parameters are pruned by a backwards\n    fixed point; parallel arguments are substituted simultaneously, never as\n    sequential assignments. VM step counts are not an equivalence claim.\n    \"\"\"\n    from copy import deepcopy\n    from hepta.hia_program import verify_program\n    verify_program(document)\n    result = deepcopy(document)\n    for function in result['functions']:\n        def edges(block):\n            term = block['term']\n            return ([term] if term['op'] == 'jump' else\n                    [term['then'], term['else']] if term['op'] == 'branch' else [])\n\n        blocks = {b['id']: b for b in function['blocks']}\n        # Operations are NOT dead-code eliminated: every argument of every\n        # operation is a root, including checked/trapping and effectful ops.\n        # Keep ALL resource and entry parameters, even if syntactically unused.\n        scalar = set(TYPES) - {'readbuf', 'mutbuf', 'buffer', 'chain'}\n        live = set()\n        for block in function['blocks']:\n            used = {arg for op in block['ops'] for arg in op['args']}\n            term = block['term']\n            used.update(term['values'] if term['op'] == 'ret' else\n                        [term['cond']] if term['op'] == 'branch' else [])\n            for param in block['params']:\n                typ = param['type']\n                if (block['id'] == function['entry'] or not isinstance(typ, str)\n                        or typ not in scalar or param['name'] in used):\n                    live.add((block['id'], param['name']))\n        while True:\n            previous = set(live)\n            for block in function['blocks']:\n                params = {p['name'] for p in block['params']}\n                for edge in edges(block):\n                    for actual, formal in zip(edge['args'], blocks[edge['target']]['params'], strict=True):\n                        if (edge['target'], formal['name']) in live and actual in params:\n                            live.add((block['id'], actual))\n            if live == previous:\n                break\n        keep = {b['id']: [i for i, p in enumerate(b['params']) if (b['id'], p['name']) in live]\n                for b in function['blocks']}\n        for block in function['blocks']:\n            for edge in edges(block):\n                edge['args'] = [edge['args'][i] for i in keep[edge['target']]]\n            block['params'] = [block['params'][i] for i in keep[block['id']]]\n        while True:\n            candidates = {block['id']: block for block in function['blocks']\n                if block['id'] != function['entry'] and not block['ops']\n                and block['term']['op'] == 'jump'\n                and block['term']['target'] != block['id']\n                and set(block['term']['args']) <= {p['name'] for p in block['params']}}\n            selected = None\n            for name, block in candidates.items():\n                seen = {name}\n                target = block['term']['target']\n                while target in candidates and target not in seen:\n                    seen.add(target)\n                    target = candidates[target]['term']['target']\n                if target not in seen:\n                    selected = block\n                    break\n            if selected is None:\n                break\n            names = [p['name'] for p in selected['params']]\n            for block in function['blocks']:\n                for edge in edges(block):\n                    if edge['target'] == selected['id']:\n                        actual = dict(zip(names, edge['args'], strict=True))\n                        edge['args'] = [actual[name] for name in selected['term']['args']]\n                        edge['target'] = selected['term']['target']\n            function['blocks'] = [b for b in function['blocks'] if b is not selected]\n    verify_program(result)\n    return result\n\n"
+if _cfg_sha256(_COMPACT_REFERENCE_SOURCE.encode()).hexdigest() != "f5ede999ce9a0db6ab188249128c7dcd639fd6086d72995792213050bd6d2d20":
+    raise AssertionError("fixed57 compaction oracle changed")
+_cfg_reference_namespace = {"TYPES": _CFG_TYPES}
+exec(compile(_COMPACT_REFERENCE_SOURCE, "<fixed57-compact-authoring-cfg>", "exec"),
+     _cfg_reference_namespace)
+_compact_reference = _cfg_reference_namespace["compact_authoring_cfg"]
+
+def _cfg_document(function):
+    return {"schema": "hepta.hia.program.v8", "module": "compact_index_controls",
+            "functions": [function]}
+
+def _cfg_chain(count, order="forward"):
+    params = [("x", "u64"), ("y", "u64")]
+    entry = _b("entry", params, [], _jump("hop0" if count else "finish", "y", "x"))
+    chain = []
+    for index in range(count):
+        names = ("x" + str(index), "y" + str(index))
+        target = "hop" + str(index + 1) if index + 1 < count else "finish"
+        chain.append(_b("hop" + str(index), [(names[0], "u64"), (names[1], "u64")],
+                        [], _jump(target, names[1], names[0])))
+    if order == "reverse":
+        chain.reverse()
+    elif order == "rotated":
+        chain = chain[len(chain) // 2:] + chain[:len(chain) // 2]
+    finish = _b("finish", [("left", "u64"), ("right", "u64")], [], _ret("left", "right"))
+    return _cfg_document(_f("run", params, ["u64", "u64"], [], [entry, *chain, finish]))
+
+
+class AuthoringCompactionIndexTests(unittest.TestCase):
+    def assert_reference(self, original):
+        import json
+        frozen = deepcopy(original)
+        expected = _compact_reference(original)
+        self.assertEqual(original, frozen)
+        candidate = compact_authoring_cfg(original)
+        self.assertEqual(original, frozen)
+        self.assertEqual(candidate, expected)
+        wire = lambda x: json.dumps(x, sort_keys=True, separators=(",", ":"), allow_nan=False)
+        self.assertEqual(wire(candidate).encode(), wire(expected).encode())
+        self.assertEqual(verify_program(candidate).canonical_bytes,
+                         verify_program(expected).canonical_bytes)
+        return candidate
+
+    def test_long_chains_and_all_original_block_orders_match_exactly(self):
+        for count in (0, 1, 2, 8, 64):
+            for order in ("forward", "reverse", "rotated"):
+                with self.subTest(count=count, order=order):
+                    candidate = self.assert_reference(_cfg_chain(count, order))
+                    self.assertEqual([x["id"] for x in candidate["functions"][0]["blocks"]],
+                                     ["entry", "finish"])
+        self.assert_reference(_cfg_chain(1100))
+
+    def test_parallel_arguments_and_both_incoming_branch_arms(self):
+        source = _cfg_chain(3)
+        fn = source["functions"][0]
+        fn["params"].insert(0, {"name": "condition", "type": "bool"})
+        fn["blocks"][0]["params"].insert(0, {"name": "condition", "type": "bool"})
+        fn["blocks"][0]["term"] = _branch("condition", ("hop0", "x", "y"),
+                                                       ("hop0", "y", "x"))
+        candidate = self.assert_reference(source)
+        for condition in (False, True):
+            for args in ((17, 73), (0, (1 << 64) - 1)):
+                self.assertEqual(execute_program(candidate, "run", [condition, *args])["values"],
+                                 execute_program(source, "run", [condition, *args])["values"])
+
+    def test_candidate_cycle_and_its_feeder_are_retained(self):
+        p = [("condition", "bool"), ("value", "u64")]
+        source = _cfg_document(_f("run", p, ["u64"], [], [
+            _b("entry", p, [], _branch("condition", ("feeder", "value"), ("finish", "value"))),
+            _b("feeder", [("feed", "u64")], [], _jump("first", "feed")),
+            _b("first", [("one", "u64")], [], _jump("second", "one")),
+            _b("second", [("two", "u64")], [], _jump("first", "two")),
+            _b("finish", [("answer", "u64")], [], _ret("answer")),
+        ]))
+        candidate = self.assert_reference(source)
+        self.assertEqual([x["id"] for x in candidate["functions"][0]["blocks"]],
+                         ["entry", "feeder", "first", "second", "finish"])
+
+
+    def test_chain_to_retained_self_loop_is_removed(self):
+        p = [("condition", "bool"), ("value", "u64")]
+        source = _cfg_document(_f("run", p, ["u64"], [], [
+            _b("entry", p, [], _branch("condition", ("relay", "value"), ("finish", "value"))),
+            _b("relay", [("middle", "u64")], [], _jump("loop", "middle")),
+            _b("loop", [("loop_value", "u64")], [], _jump("loop", "loop_value")),
+            _b("finish", [("answer", "u64")], [], _ret("answer")),
+        ]))
+        candidate = self.assert_reference(source)
+        self.assertEqual([x["id"] for x in candidate["functions"][0]["blocks"]],
+                         ["entry", "loop", "finish"])
+
+    def test_shared_branch_edge_dictionary_is_rewritten_once(self):
+        source = _cfg_chain(2)
+        fn = source["functions"][0]
+        fn["params"].insert(0, {"name": "condition", "type": "bool"})
+        fn["blocks"][0]["params"].insert(0, {"name": "condition", "type": "bool"})
+        edge = {"target": "hop0", "args": ["y", "x"]}
+        fn["blocks"][0]["term"] = {"op": "branch", "cond": "condition",
+                                   "then": edge, "else": edge}
+        self.assert_reference(source)
+        self.assertIs(fn["blocks"][0]["term"]["then"], fn["blocks"][0]["term"]["else"])
+
+    def test_shared_terminator_keeps_all_live_owners_in_the_index(self):
+        p = [("condition", "bool")]
+        source = _cfg_document(_f("run", p, ["u64"], [], [
+            _b("entry", p, [], _branch("condition", ("discard",), ("keep",))),
+            _b("discard", [], [], _jump("middle")),
+            _b("middle", [], [], _jump("finish")),
+            _b("keep", [], [_const("unobserved", "u64", 4)], _jump("middle")),
+            _b("finish", [], [_const("answer", "u64", 9)], _ret("answer")),
+        ]))
+        fn = source["functions"][0]
+        fn["blocks"][3]["term"] = fn["blocks"][1]["term"]
+        candidate = self.assert_reference(source)
+        self.assertEqual([x["id"] for x in candidate["functions"][0]["blocks"]],
+                         ["entry", "keep", "finish"])
+
+
+    def test_scalar_liveness_fixed_point_and_entry_parameters_are_unchanged(self):
+        source = _cfg_chain(8)
+        fn = source["functions"][0]
+        fn["returns"] = ["u64"]
+        fn["blocks"][-1]["term"] = _ret("left")
+        candidate = self.assert_reference(source)
+        self.assertEqual(candidate["functions"][0]["params"], fn["params"])
+
+    def test_returned_loan_contract_and_resource_parameters_are_preserved(self):
+        source = assemble_program("""hia-asm.v1 hepta.hia.program.v8 compact_loan
+fn f0(input:readbuf) -> (readbuf) effects() entry(start) return_loans(["input"])
+block start(input:readbuf)
+  jump relay(input)
+block relay(middle:readbuf)
+  jump finish(middle)
+block finish(result:readbuf)
+  ret(result)
+end
+""").as_dict()
+        candidate = self.assert_reference(source)
+        self.assertEqual(candidate["functions"][0]["return_loans"], ["input"])
+        self.assertEqual(candidate["functions"][0]["blocks"][1]["params"],
+                         [{"name": "result", "type": "readbuf"}])
+
+    def test_invalid_edges_ssa_and_entry_backedge_still_fail_before_transform(self):
+        for mutation in ("unknown-value", "arity", "duplicate-value", "entry-backedge"):
+            source = _cfg_chain(2)
+            fn = source["functions"][0]
+            if mutation == "unknown-value":
+                fn["blocks"][0]["term"]["args"][0] = "absent"
+            elif mutation == "arity":
+                fn["blocks"][0]["term"]["args"].pop()
+            elif mutation == "duplicate-value":
+                fn["blocks"][1]["params"][0]["name"] = "x"
+            else:
+                fn["blocks"][1]["term"] = _jump("entry", "x0", "y0")
+            frozen = deepcopy(source)
+            codes = []
+            for transform in (_compact_reference, compact_authoring_cfg):
+                with self.assertRaises(HIAProgramRejected) as raised:
+                    transform(source)
+                codes.append(raised.exception.code)
+                self.assertEqual(source, frozen)
+            self.assertEqual(codes[0], codes[1])
+
 if __name__ == "__main__":
     unittest.main()

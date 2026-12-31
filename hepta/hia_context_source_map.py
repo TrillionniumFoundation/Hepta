@@ -319,11 +319,15 @@ def _complete_mapping_for_module_link(checked, receipt, positioned, *, source_na
         target_id = "source:/target"
         if target_id not in graph.by_id:
             _source_node(graph, "/target", "target_contract", target=target)
+        _require(target in module["interface"]["targets"],
+                 "selected module target is not declared by its interface")
         for ti, observed_target in enumerate(module["interface"]["targets"]):
-            _require(observed_target == target, "module target has no admitted target relation")
             node = _source_node(graph, interface_path + "/targets/" + str(ti),
                                 "target_contract", target=observed_target)
-            graph.relation("module_target", node, target_id, interface_id=interface_id)
+            graph.relation("module_declared_target", node, interface_id,
+                           declared_target=observed_target)
+            if observed_target == target:
+                graph.relation("module_target", node, target_id, interface_id=interface_id)
         for section in ("imports", "exports"):
             for ri, declaration in enumerate(module["interface"][section]):
                 path = interface_path + "/" + section + "/" + str(ri)

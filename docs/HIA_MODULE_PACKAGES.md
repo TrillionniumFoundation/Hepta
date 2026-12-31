@@ -126,8 +126,9 @@ final file are opened without following symlinks. Inputs must be ordinary files
 with one filesystem link. Hardlinks, aliases of the same inode, FIFOs, devices,
 duplicate module paths and duplicate namespaces are rejected. The selected root
 must itself be an ordinary directory rather than a symlink. This requires a host
-with descriptor-relative no-follow file operations; the current build target and
-native graph are Linux x86-64.
+with descriptor-relative no-follow file operations. The explicitly selected native
+graph remains a Linux x86-64 hosted dependency; build targets are Linux x86-64
+and Linux AArch64. This does not claim native graph execution on AArch64.
 
 A package has 1–64 modules. Its manifest and all listed source bytes together may
 not exceed 8 MiB. Each source also obeys its own existing Core or assembly limits.
@@ -175,8 +176,18 @@ the existing structural module-origin protocol.
 `build_locked_module_package(directory, lock, output, *, native, target,
 kind="object", linker="ld", timeout_seconds=60)` builds that exact admitted
 snapshot. Graph resolution runs once per build. The existing direct emitter,
-bounded build deadline and publication policy apply; the shared-library route
-uses the selected system linker. Receipts bind package and lock identities,
+bounded build deadline and publication policy apply. The x86-64 shared-library
+route uses the selected system linker. Linux AArch64 selects the existing direct
+A64 backend and accepts only `object`; it keeps every linked function and call,
+uses no external linker, and rejects a non-default `linker` argument before graph
+entry. Its publication and independent re-emission use the same absolute build
+deadline. Mac and Android module targets remain explicitly rejected rather than
+being adapted to their separate one-function, no-call v8 profiles.
+
+The manifest target, each module interface and the command-line `--target` must
+agree. A multi-target interface retains its complete target list in the lock and
+receipt. No package source, implicit search path or context can choose a backend
+or enlarge the target ABI. Receipts bind package and lock identities,
 typed and legacy workspace identities, the selected native graph image, linked
 Core, object and published artifact. Building does not execute the generated
 program or grant deployment authority.

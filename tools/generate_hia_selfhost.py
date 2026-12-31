@@ -2183,32 +2183,51 @@ def compact_authoring_cfg(document):
             for edge in edges(block):
                 edge['args'] = [edge['args'][i] for i in keep[edge['target']]]
             block['params'] = [block['params'][i] for i in keep[block['id']]]
-        while True:
-            candidates = {block['id']: block for block in function['blocks']
-                if block['id'] != function['entry'] and not block['ops']
-                and block['term']['op'] == 'jump'
-                and block['term']['target'] != block['id']
-                and set(block['term']['args']) <= {p['name'] for p in block['params']}}
-            selected = None
-            for name, block in candidates.items():
-                seen = {name}
-                target = block['term']['target']
-                while target in candidates and target not in seen:
-                    seen.add(target)
-                    target = candidates[target]['term']['target']
-                if target not in seen:
-                    selected = block
-                    break
-            if selected is None:
-                break
+        # Classify only the original candidate-induced graph. Entry blocks
+        # and self-loops are non-candidates, so chains reaching them remain
+        # removable; candidate cycles and chains entering those cycles remain.
+        candidates = {block['id']: block for block in function['blocks']
+            if block['id'] != function['entry'] and not block['ops']
+            and block['term']['op'] == 'jump'
+            and block['term']['target'] != block['id']
+            and set(block['term']['args']) <= {p['name'] for p in block['params']}}
+        removable = {}
+        for name in candidates:
+            path, seen = [], set()
+            target = name
+            while target in candidates and target not in removable and target not in seen:
+                seen.add(target)
+                path.append(target)
+                target = candidates[target]['term']['target']
+            safe = target not in candidates or removable.get(target, False)
+            for visited in path:
+                removable[visited] = safe
+
+        # Preserve the original first-candidate order and simultaneous
+        # substitution, visiting only the actual incoming edges.
+        incoming = {}
+        for block in function['blocks']:
+            for edge in edges(block):
+                incoming.setdefault(edge['target'], []).append((block['id'], edge))
+        removed = set()
+        for name, selected in candidates.items():
+            if not removable[name]:
+                continue
             names = [p['name'] for p in selected['params']]
-            for block in function['blocks']:
-                for edge in edges(block):
-                    if edge['target'] == selected['id']:
-                        actual = dict(zip(names, edge['args'], strict=True))
-                        edge['args'] = [actual[name] for name in selected['term']['args']]
-                        edge['target'] = selected['term']['target']
-            function['blocks'] = [b for b in function['blocks'] if b is not selected]
+            target = selected['term']['target']
+            removed.add(name)
+            for owner, edge in incoming.pop(name, ()):
+                if owner in removed:
+                    continue
+                # Shared edge dictionaries are substituted once; every live
+                # owner's index follows the edge to its current target.
+                if edge['target'] == name:
+                    actual = dict(zip(names, edge['args'], strict=True))
+                    edge['args'] = [actual[value] for value in selected['term']['args']]
+                    edge['target'] = target
+                incoming.setdefault(edge['target'], []).append((owner, edge))
+        function['blocks'] = [block for block in function['blocks']
+                              if block['id'] not in removed]
     verify_program(result)
     return result
 

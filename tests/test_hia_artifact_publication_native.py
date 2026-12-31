@@ -130,6 +130,9 @@ class ArtifactPublicationKernelTests(unittest.TestCase):
             outer=json.loads(Path(cold_path).read_bytes())
             inner=json.loads(Path(outer['nested_report']).read_bytes())
             cls.app=build(cls.folder/'build',Path(inner['generations'][-1]['produced_image']),Path(cold_path))
+            cls.compiler=Path(inner['generations'][-1]['produced_image'])
+            cls.component_images={name:(cls.app.parent/(name+'.image.bin')).read_bytes()
+                                  for name in ('policy','packer','sha256')}
         else:
             # Independent policy and packer VM observations precede B0. The
             # development route is never called matching-source cold acceptance.
@@ -147,6 +150,10 @@ class ArtifactPublicationKernelTests(unittest.TestCase):
             result,raw=invoke(cls.folder,'pack',images['artifact_publication_packer'],frame)
             size=result['core_u32'];assert 0<size<=len(raw)
             cls.app=cls.folder/'hia-artifact';cls.app.write_bytes(raw[:size]);cls.app.chmod(0o700)
+            cls.compiler=second
+            cls.component_images={name:images[source].read_bytes() for name,source in
+                                  (('policy','artifact_publication_policy'),
+                                   ('packer','artifact_publication_packer'),('sha256','sha256_stream'))}
         cls.serial=0
 
     @classmethod
@@ -164,6 +171,63 @@ class ArtifactPublicationKernelTests(unittest.TestCase):
         result=subprocess.run([*prefix,str(self.app),op,str(stage or self.stage),str(dest or self.dest)],
             input=self.payload if wire is None else wire,capture_output=True,env={'PATH':''},timeout=30)
         self.assertEqual(result.returncode,code,(result.stdout,result.stderr));return result
+
+
+    def test_reviewed_publisher_pins_match_actual_native_construction(self):
+        from hashlib import sha256
+        import subprocess
+        from tools.hia_publication_native_build import FRAMER, IMAGES, PACKER, PRODUCT, PROGRAM
+        from tools.qualify_hia_selfhost import compile_stage
+        from tools.qualify_hia_selfhost_cli import inspect_executable
+
+        def digest(raw):
+            return sha256(raw).hexdigest()
+
+        def native_bytes(label, image, source):
+            original = image.read_bytes()
+            inspect_executable(original)
+            image.chmod(0o700)
+            (self.case / (label + '.stdin.bin')).write_bytes(source)
+            try:
+                result = subprocess.run([str(image)], input=source, capture_output=True,
+                                        cwd=self.case, env={'PATH':''}, timeout=20)
+            except subprocess.TimeoutExpired as error:
+                (self.case / (label + '.stdout.bin')).write_bytes(error.stdout or b'')
+                (self.case / (label + '.stderr.bin')).write_bytes(error.stderr or b'')
+                raise
+            (self.case / (label + '.stdout.bin')).write_bytes(result.stdout)
+            (self.case / (label + '.stderr.bin')).write_bytes(result.stderr)
+            self.assertEqual((result.returncode, result.stderr), (0, b''))
+            self.assertEqual(image.read_bytes(), original)
+            self.assertGreater(len(result.stdout), 0)
+            self.assertLessEqual(len(result.stdout), 1 << 20)
+            return result.stdout
+
+        # These are actual current compiler outputs from the existing cold or
+        # explicit development fixture, not a replacement acceptance receipt.
+        self.assertEqual({name:digest(raw) for name,raw in self.component_images.items()}, IMAGES)
+        self.assertEqual(digest(self.app.read_bytes()), PRODUCT)
+        framer, _ = compile_stage(self.case, 'publication-framer', self.compiler,
+                                   (ROOT / PROGRAM).read_bytes())
+        self.assertEqual(digest(framer.read_bytes()), FRAMER)
+        packer_source = (ROOT / 'examples/hia_bootstrap/artifact_publication_packer.hepta').read_bytes()
+        cli_source = native_bytes('publication-profile', framer, b'P' + packer_source)
+        self.assertEqual(cli_source,
+                         b'hia-asm.v1 hepta.hia.program.v8 selfhost_exec\n'
+                         + packer_source.split(b'\n', 1)[1])
+        cli, _ = compile_stage(self.case, 'publication-packer-cli', self.compiler,
+                                cli_source, output_extension='.elf')
+        self.assertEqual(digest(cli.read_bytes()), PACKER)
+        inspect_executable(cli.read_bytes())
+        cli.chmod(0o700)
+        policy, sha = self.component_images['policy'], self.component_images['sha256']
+        records = b''.join(struct.pack('<Q', len(raw)) + raw for raw in (policy, sha))
+        frame = native_bytes('publication-frame', framer, b'F' + records)
+        self.assertEqual(frame, struct.pack('<8s2Q', b'HIAPUB01', len(policy), len(sha)) + policy + sha)
+        product = native_bytes('publication-cli', cli, frame)
+        self.assertEqual(product, self.app.read_bytes())
+        self.assertEqual(digest(product), PRODUCT)
+        self.assertEqual(inspect_executable(product)['delivery_control']['protocol'], 'HIADCTL1')
 
     def test_copied_empty_PATH_link_verify_withdraw_and_kernel_object(self):
         import shutil,subprocess

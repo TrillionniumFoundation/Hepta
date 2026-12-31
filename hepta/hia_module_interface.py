@@ -27,7 +27,10 @@ MCP_FORMAT = "module-workspace-json.v1"
 LEGACY_MCP_FORMAT = "core-workspace-json.v1"
 MODULE_OBJECT_MAP_SCHEMA = "hepta.hia.module-object-source-map.v1"
 TARGET = "x86_64-unknown-linux-gnu"
-TARGETS = frozenset({TARGET})
+AARCH64_TARGET = "aarch64-unknown-linux-gnu"
+TARGETS = frozenset({TARGET, AARCH64_TARGET})
+# Distinguish an omitted legacy linker from an explicit external-linker request.
+_DEFAULT_MODULE_LINKER = object()
 _SIGNATURE = {"params", "results", "effects", "return_loans"}
 
 
@@ -66,7 +69,7 @@ def _keys(value, keys, where):
 
 def _target(target):
     _require(type(target) is str and target in TARGETS,
-             "explicit supported target required: " + TARGET, "E_HIA_MODULE_TARGET")
+             "explicit supported target required: " + ", ".join(sorted(TARGETS)), "E_HIA_MODULE_TARGET")
     return target
 
 
@@ -76,6 +79,17 @@ def _targets(targets):
              and len(targets) == len(set(targets)),
              "interface targets must explicitly name supported targets", "E_HIA_MODULE_TARGET")
     return sorted(targets)
+
+
+def module_build_profiles():
+    """Describe target dispatch without loading a graph or selecting a machine."""
+    return {
+        TARGET: {"backend": "native", "kinds": ["object", "shared"],
+                 "external_linker_for_shared": True, "generated_program_executed": False},
+        AARCH64_TARGET: {"backend": "aarch64-direct", "kinds": ["object"],
+                         "external_linker_used": False, "generated_program_executed": False,
+                         "native_execution_qualified": False},
+    }
 
 
 def module_interface_profile():
@@ -114,7 +128,8 @@ def module_interface_profile():
             "MCP_available": False,
             "closed_core_intake_supported": False,
         },
-        "build_backend": "native", "kinds": ["object", "shared"],
+        "build_backend": "native", "build_backend_target": TARGET,
+        "kinds": ["object", "shared"], "target_build_profiles": module_build_profiles(),
         "native_graph_required": True, "whole_linked_core_admission_required": True,
         "hosted_contract_comparison": True, "nominal_type_linking": False,
         "package_filesystem_resolution": False, "MCP_available": True,
@@ -472,7 +487,10 @@ def check_module_workspace_receipt(workspace, canonical, graph, report, *, targe
                  "invalid retained native import index")
         targets.append(row["native_function_index"])
     actual, bindings = _resolved_interfaces(legacy, checked, observed_graph, targets, target)
-    _require(actual == required and bindings == imports,
+    # The receipt retains every declared target. Observed function contracts
+    # describe this explicitly selected target; no other field is projected.
+    selected_contracts = [{**row, "targets": [target]} for row in required]
+    _require(actual == selected_contracts and bindings == imports,
              "retained module contracts differ from the original admitted functions", "E_HIA_MODULE_CONTRACT")
     expected = {"schema": "hepta.hia.module-interface-link.v1", "status": "VERIFIED_UNPUBLISHED",
                 "target": target, "workspace_schema": WORKSPACE_SCHEMA,
@@ -491,9 +509,19 @@ def check_module_workspace_receipt(workspace, canonical, graph, report, *, targe
     return legacy_raw
 
 
-def _module_build_deadline(target, kind, timeout_seconds):
+def _module_build_selection(target, kind, linker):
     _target(target)
     _require(type(kind) is str and kind in {"object", "shared"}, "object or shared output required")
+    if target == AARCH64_TARGET:
+        _require(kind == "object", "Linux AArch64 module builds support only object output",
+                 "E_HIA_MODULE_TARGET")
+        _require(type(linker) is str and linker == "ld",
+                 "Linux AArch64 object emission does not accept a linker selection",
+                 "E_HIA_MODULE_TARGET")
+
+
+def _module_build_deadline(target, kind, timeout_seconds, *, linker="ld"):
+    _module_build_selection(target, kind, linker)
     _require(type(timeout_seconds) in (int, float) and math.isfinite(timeout_seconds)
              and 0 < timeout_seconds <= 300, "build timeout must be in (0,300] seconds")
     return time.monotonic() + timeout_seconds
@@ -503,13 +531,21 @@ def _build_linked_module(checked, interfaces, output, *, target, kind, linker, d
     """Emit an already admitted snapshot without resolving its imports again."""
     remaining = deadline - time.monotonic()
     _require(remaining > 0, "build deadline exhausted after interface validation")
-    from .hia_program_native import emit_program_machine, compile_program_machine
-    image = emit_program_machine(checked, target=target)
+    if target == AARCH64_TARGET:
+        from .hia_program_aarch64_direct import emit_program_aarch64_direct, compile_program_aarch64_direct
+        image = emit_program_aarch64_direct(checked, target=target)
+    else:
+        from .hia_program_native import emit_program_machine, compile_program_machine
+        image = emit_program_machine(checked, target=target)
     _require(image.core_sha256 == checked.sha256, "direct emitter received another Core")
     remaining = deadline - time.monotonic()
     _require(remaining > 0, "build deadline exhausted after direct emission")
-    built = compile_program_machine(image, program=checked, output=output, kind=kind,
-                                    linker=linker, timeout_seconds=remaining)
+    if target == AARCH64_TARGET:
+        built = compile_program_aarch64_direct(image, program=checked, output=output,
+                                               kind=kind, target=target, deadline=deadline)
+    else:
+        built = compile_program_machine(image, program=checked, output=output, kind=kind,
+                                        linker=linker, timeout_seconds=remaining)
     _require(built["core_sha256"] == checked.sha256, "direct backend built another Core")
     return {"schema": "hepta.hia.module-interface-build.v1", "status": "VERIFIED_CORE_DIRECT_BUILD",
             "target": target, "kind": kind, "interfaces": interfaces, "native": built,
@@ -524,15 +560,115 @@ def _build_linked_module(checked, interfaces, output, *, target, kind, linker, d
                        "generated_program_executed": False, "MCP_available": False}}
 
 
-def build_module_workspace(workspace, output, *, native, target, kind="object",
-                           linker="ld", timeout_seconds=60):
-    """Check module contracts, then build that exact Core with the direct backend.
+def _module_continuation_selection(target, kind, linker, *, backend,
+                                   manifest, manifest_sha256):
+    """Validate explicit compilation authority before the native graph runs."""
+    _require(type(backend) is str and backend in {"native", "selfhost"},
+             "explicit native or selfhost module backend required", "E_HIA_MODULE_BACKEND")
+    if backend == "native":
+        _require(manifest is None and manifest_sha256 is None,
+                 "compiler manifest selection requires the selfhost module backend",
+                 "E_HIA_MODULE_BACKEND")
+        selected_linker = "ld" if linker is _DEFAULT_MODULE_LINKER else linker
+        _module_build_selection(target, kind, selected_linker)
+        return selected_linker
+    _target(target)
+    _require(target == TARGET and type(kind) is str and kind == "object",
+             "selfhost module continuation supports only Linux x86-64 object output",
+             "E_HIA_MODULE_TARGET")
+    _require(linker is _DEFAULT_MODULE_LINKER or linker is None,
+             "selfhost module object emission does not accept an external linker",
+             "E_HIA_MODULE_BACKEND")
+    from pathlib import Path
+    from .hia_program_selfhost import _digest, _path, _require_host
+    _require(isinstance(manifest, (str, Path)) and Path(manifest).is_absolute()
+             and _digest(manifest_sha256),
+             "an explicit absolute compiler manifest and lowercase SHA256 are required",
+             "E_HIA_MODULE_SELFHOST_PIN")
+    _path(manifest)
+    _require_host()
+    return None
 
-    This hosted API does not change the installed Typed producer's accepted
-    format or operator selection. Native graph and backend implementations
-    remain trusted; an interface receipt is not a machine-refinement proof.
+
+def _module_continuation_deadline(target, kind, timeout_seconds, *, linker,
+                                  backend, manifest, manifest_sha256):
+    if backend == "native":
+        selected_linker = _module_continuation_selection(
+            target, kind, linker, backend=backend, manifest=manifest,
+            manifest_sha256=manifest_sha256)
+        return (_module_build_deadline(target, kind, timeout_seconds,
+                                       linker=selected_linker), selected_linker)
+    # Selection, one graph call, complete Core checks, compilation and native
+    # publication share this clock. The compiler must not start a fresh budget.
+    started = time.monotonic()
+    _require(type(timeout_seconds) in (int, float) and math.isfinite(timeout_seconds)
+             and 0 < timeout_seconds <= 300, "build timeout must be in (0,300] seconds")
+    selected_linker = _module_continuation_selection(
+        target, kind, linker, backend=backend, manifest=manifest,
+        manifest_sha256=manifest_sha256)
+    deadline = started + timeout_seconds
+    _require(time.monotonic() < deadline, "build deadline exhausted during selection")
+    return deadline, selected_linker
+
+
+def _build_linked_module_selfhost(checked, interfaces, output, *, target,
+                                 manifest, manifest_sha256, deadline):
+    """Pass the entire admitted object to the original pinned HIA compiler."""
+    from .hia_program_selfhost import _build_program_selfhost_until
+    core_sha256 = checked.sha256
+    _require(sha256(checked.canonical_bytes).hexdigest() == core_sha256,
+             "complete linked Core identity differs before selfhost continuation")
+    _require(time.monotonic() < deadline, "build deadline exhausted after interface validation")
+    built = _build_program_selfhost_until(
+        checked, output, manifest=manifest, manifest_sha256=manifest_sha256,
+        deadline=deadline, target=target, kind="object",
+        expected_core_sha256=core_sha256)
+    _require(built["core_sha256"] == core_sha256,
+             "selfhost compiler built another complete linked Core")
+    return {
+        "schema": "hepta.hia.module-interface-selfhost-build.v1",
+        "status": "VERIFIED_CORE_SELFHOST_BUILD", "backend": "selfhost",
+        "target": target, "kind": "object", "interfaces": interfaces, "native": built,
+        "binding": {
+            "linked_core_sha256": core_sha256,
+            "interface_sha256": interfaces["interface_sha256"],
+            "workspace_input_sha256": interfaces["workspace_input_sha256"],
+            "native_graph_image_sha256": interfaces["graph"]["native_image_sha256"],
+            "object_sha256": built["object_sha256"], "artifact_sha256": built["artifact_sha256"],
+            "compiler_manifest_sha256": built["compiler_manifest_sha256"],
+            "compiler_executable_sha256": built["compiler_executable_sha256"],
+        },
+        "claims": {
+            "module_contracts_checked": True, "exact_linked_core_built": True,
+            "original_selfhost_core_admission_called": True,
+            "native_graph_receipt_retained": True,
+            "direct_machine_code": True, "python_emitter_used": False,
+            "llvm_codegen_used": False, "external_linker_used": False,
+            "module_adapter_inlining_used": False, "fallback_used": False,
+            "source_map_emitted": False, "machine_map_emitted": False,
+            "backend_refinement_proved": False, "generated_program_executed": False,
+            "MCP_available": False, "whole_language_self_hosted": False,
+        },
+    }
+
+
+def build_module_workspace(workspace, output, *, native, target, kind="object",
+                           linker=_DEFAULT_MODULE_LINKER, timeout_seconds=60,
+                           backend="native", manifest=None, manifest_sha256=None):
+    """Build one interface-checked Core with an explicitly selected backend.
+
+    The default direct route is unchanged. The optional selfhost route requires
+    an independent compiler manifest and emits only its bounded x86-64 object
+    profile. Original imports, effects and returned loans remain checked by the
+    same graph and whole-Core path. Neither route authorizes target execution.
     """
-    deadline = _module_build_deadline(target, kind, timeout_seconds)
+    deadline, selected_linker = _module_continuation_deadline(
+        target, kind, timeout_seconds, linker=linker, backend=backend,
+        manifest=manifest, manifest_sha256=manifest_sha256)
     checked, interfaces = link_module_workspace(workspace, native=native, target=target)
+    if backend == "selfhost":
+        return _build_linked_module_selfhost(
+            checked, interfaces, output, target=target, manifest=manifest,
+            manifest_sha256=manifest_sha256, deadline=deadline)
     return _build_linked_module(checked, interfaces, output, target=target, kind=kind,
-                                linker=linker, deadline=deadline)
+                                linker=selected_linker, deadline=deadline)

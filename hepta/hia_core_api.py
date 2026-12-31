@@ -683,7 +683,12 @@ def link_module_workspace_with_map(raw, *, native, target, source_name="<memory>
 
 
 def build_module_workspace(workspace, output, *, native, target, **options):
-    """Build the exact interface-checked linked Core with the direct backend."""
+    """Build the exact interface-checked Core with native or explicit selfhost.
+
+    Selfhost requires backend="selfhost", an independent manifest and
+    manifest_sha256, Linux x86-64 object output and no explicit linker.
+    Graph/interface/source identities are retained; this emits no machine map.
+    """
     from .hia_module_interface import build_module_workspace as build
     return build(workspace, output, native=native, target=target, **options)
 
@@ -702,6 +707,11 @@ def link_locked_module_package(directory, lock, *, native, target, include_prove
 
 
 def build_locked_module_package(directory, lock, output, *, native, target, **options):
-    """Build the locked package through its independently selected graph owner."""
+    """Build the locked package through its independently selected graph owner.
+
+    The default direct backend is unchanged. Explicit backend="selfhost"
+    additionally requires manifest and manifest_sha256 and retains the exact
+    lock, graph, interface and linked Core relationships. It emits no machine map.
+    """
     from .hia_module_package import build_locked_module_package as build
     return build(directory, lock, output, native=native, target=target, **options)
