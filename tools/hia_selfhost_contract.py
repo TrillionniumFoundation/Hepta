@@ -487,6 +487,7 @@ SOURCE_FILES = (
     'tests/test_hia_runtime_manifest.py',
     'examples/hia_bootstrap/source_build_bootstrap.hepta',
     'tests/test_hia_source_build_bootstrap.py',
+    'tests/fixtures/hia_source_build_bootstrap_reviewed.json',
     'examples/hia_bootstrap/source_build_policy.hepta',
     'examples/hia_bootstrap/source_build_packer.hepta',
     'tests/test_hia_source_build.py',
