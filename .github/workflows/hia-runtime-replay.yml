@@ -18,6 +18,8 @@ on:
       - 'experiments/hia_runtime_public_read/**'
       - 'experiments/hia_runtime_state_links/**'
       - 'experiments/hia_runtime_archive_profiles/**'
+      - 'experiments/hia_v2_examples/**'
+      - 'experiments/hia_v2_hints/**'
   pull_request:
     paths:
       - '.github/workflows/hia-runtime-replay.yml'
@@ -34,6 +36,8 @@ on:
       - 'experiments/hia_runtime_public_read/**'
       - 'experiments/hia_runtime_state_links/**'
       - 'experiments/hia_runtime_archive_profiles/**'
+      - 'experiments/hia_v2_examples/**'
+      - 'experiments/hia_v2_hints/**'
 
 permissions:
   contents: read
@@ -56,6 +60,14 @@ jobs:
           ref: 398ab992e334d2971b754953bdcc699c91c85d6b
           persist-credentials: false
           path: runtime
+      - name: Compare v1 and v2 text, Core, objects and all byte arguments
+        working-directory: hepta
+        run: |
+          set -euo pipefail
+          D=experiments/hia_v2_examples
+          python3 -IB "$D/check.py" --native | cmp - "$D/report.json"
+          D=experiments/hia_v2_hints
+          python3 -IB "$D/check.py" | cmp - "$D/report.json"
       - name: Reproduce input classifications and compare native results twice
         working-directory: hepta
         run: |
@@ -135,6 +147,9 @@ jobs:
           save_receipts state_links
           bash experiments/hia_runtime_archive_profiles/run.sh "$R" "$W/replay" "$T" "$W/text_calls" "$W/public_read" "$W/state_links" "$W/archive_profiles"
           save_receipts archive_profiles
+          cmp "$W/state_links/result/summary.json" experiments/hia_runtime_state_links/summary.json
+          cmp "$W/archive_profiles/result/summary.json" experiments/hia_runtime_archive_profiles/summary.json
+          cmp "$W/archive_profiles/result/remaining.jsonl" experiments/hia_runtime_archive_profiles/remaining.jsonl
       - name: Retain only the verified summaries and synthetic receipts
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:

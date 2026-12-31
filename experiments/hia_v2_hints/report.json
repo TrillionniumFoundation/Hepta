@@ -1,0 +1,390 @@
+{
+  "cli_checks": 5,
+  "existing": {
+    "cases_sha256": "edd0b6907d0f84aa2645a314a0ae25631569cb236df9de97349fe0a1789d1bfc",
+    "unchanged_diagnostics": 36,
+    "with_reference": {
+      "candidate_rejected": [
+        "A01",
+        "A10",
+        "A12"
+      ],
+      "hint": [
+        "A11"
+      ],
+      "preview": [
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "T1",
+        "T2",
+        "T3",
+        "T4",
+        "T5",
+        "T6",
+        "T7",
+        "T8",
+        "U1",
+        "U2",
+        "U3",
+        "U4",
+        "U5",
+        "U6",
+        "U7",
+        "U8",
+        "A03",
+        "A04",
+        "A05",
+        "A06"
+      ],
+      "unknown": [
+        "A02",
+        "A07",
+        "A08",
+        "A09"
+      ]
+    },
+    "without_reference": {
+      "hint": [
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "U1",
+        "U2",
+        "U3",
+        "U4",
+        "U5",
+        "U6",
+        "U7",
+        "U8",
+        "A04",
+        "A05",
+        "A06",
+        "A10",
+        "A11",
+        "A12"
+      ],
+      "unknown": [
+        "T1",
+        "T2",
+        "T3",
+        "T4",
+        "T5",
+        "T6",
+        "T7",
+        "T8",
+        "A01",
+        "A02",
+        "A03",
+        "A07",
+        "A08",
+        "A09"
+      ]
+    }
+  },
+  "previews": [
+    {
+      "case": "signed",
+      "code": "E_HIA_ASSEMBLY",
+      "range": [
+        6,
+        19,
+        21,
+        177,
+        181
+      ],
+      "rule": "literal"
+    },
+    {
+      "case": "zeros",
+      "code": "E_HIA_ASSEMBLY",
+      "range": [
+        6,
+        19,
+        19,
+        166,
+        170
+      ],
+      "rule": "literal"
+    },
+    {
+      "case": "boolean",
+      "code": "E_HIA_ASSEMBLY",
+      "range": [
+        4,
+        20,
+        20,
+        120,
+        124
+      ],
+      "rule": "literal"
+    },
+    {
+      "case": "return_keyword",
+      "code": "E_HIA_ASSEMBLY",
+      "range": [
+        8,
+        2,
+        2,
+        226,
+        232
+      ],
+      "rule": "return"
+    },
+    {
+      "case": "v1_semicolon",
+      "code": "E_HIA_ASSEMBLY",
+      "range": [
+        12,
+        11,
+        11,
+        315,
+        316
+      ],
+      "rule": "separator"
+    },
+    {
+      "case": "v2_semicolon",
+      "code": "E_HIA_ASSEMBLY",
+      "range": [
+        13,
+        10,
+        10,
+        374,
+        375
+      ],
+      "rule": "separator"
+    },
+    {
+      "case": "call",
+      "code": "E_HIA_CALL",
+      "range": [
+        12,
+        16,
+        16,
+        330,
+        334
+      ],
+      "rule": "reference_function_reference"
+    },
+    {
+      "case": "argument",
+      "code": "E_HIA_SSA",
+      "range": [
+        12,
+        21,
+        21,
+        318,
+        319
+      ],
+      "rule": "reference_value_use"
+    },
+    {
+      "case": "unknown_name",
+      "code": "E_HIA_SSA",
+      "range": [
+        7,
+        30,
+        30,
+        230,
+        235
+      ],
+      "rule": "reference_value_use"
+    },
+    {
+      "case": "missing_type",
+      "code": "E_HIA_ASSEMBLY",
+      "range": [
+        6,
+        7,
+        7,
+        163,
+        163
+      ],
+      "rule": "reference_type"
+    },
+    {
+      "case": "params",
+      "code": "E_HIA_ASSEMBLY",
+      "range": [
+        6,
+        9,
+        9,
+        156,
+        157
+      ],
+      "rule": "reference_params"
+    },
+    {
+      "case": "return_args",
+      "code": "E_HIA_TYPE",
+      "range": [
+        7,
+        7,
+        7,
+        171,
+        171
+      ],
+      "rule": "reference_return"
+    },
+    {
+      "case": "branch_args",
+      "code": "E_HIA_CFG",
+      "range": [
+        5,
+        21,
+        21,
+        145,
+        145
+      ],
+      "rule": "reference_arguments"
+    },
+    {
+      "case": "second_branch",
+      "code": "E_HIA_CFG",
+      "range": [
+        5,
+        19,
+        19,
+        143,
+        147
+      ],
+      "rule": "reference_block_reference"
+    },
+    {
+      "case": "ssa",
+      "code": "E_HIA_SSA",
+      "range": [
+        8,
+        9,
+        9,
+        185,
+        189
+      ],
+      "rule": "reference_value_definition"
+    },
+    {
+      "case": "v1_entry",
+      "code": "E_HIA_ASSEMBLY",
+      "range": [
+        4,
+        10,
+        10,
+        109,
+        110
+      ],
+      "rule": "v1_entry"
+    },
+    {
+      "case": "v1_const",
+      "code": "E_HIA_ASSEMBLY",
+      "range": [
+        5,
+        14,
+        14,
+        132,
+        139
+      ],
+      "rule": "v1_const"
+    },
+    {
+      "case": "v1_call",
+      "code": "E_HIA_ASSEMBLY",
+      "range": [
+        11,
+        12,
+        12,
+        277,
+        289
+      ],
+      "rule": "v1_call"
+    },
+    {
+      "case": "v1_callee",
+      "code": "E_HIA_CALL",
+      "range": [
+        11,
+        33,
+        33,
+        298,
+        307
+      ],
+      "rule": "reference_function_reference"
+    },
+    {
+      "case": "json_member",
+      "code": "E_HIA_NAME",
+      "range": [
+        12,
+        39,
+        39,
+        336,
+        341
+      ],
+      "rule": "reference_function_reference"
+    },
+    {
+      "case": "end_lf",
+      "code": "E_HIA_ASSEMBLY",
+      "range": [
+        14,
+        1,
+        1,
+        349,
+        349
+      ],
+      "rule": "end"
+    },
+    {
+      "case": "end_crlf",
+      "code": "E_HIA_ASSEMBLY",
+      "range": [
+        14,
+        1,
+        1,
+        376,
+        376
+      ],
+      "rule": "end"
+    },
+    {
+      "case": "end_no_lf",
+      "code": "E_HIA_ASSEMBLY",
+      "range": [
+        13,
+        15,
+        19,
+        383,
+        383
+      ],
+      "rule": "end"
+    }
+  ],
+  "reference_commit": "bbe0079425dadb5cad491042700aba1f0f1d3bd1",
+  "withheld": {
+    "accepted_v1": "accepted",
+    "accepted_v2": "accepted",
+    "ambiguous_uses": "unknown",
+    "bad_reference": "invalid_reference",
+    "binary": "unknown",
+    "changed_bytes": "stale",
+    "header": "unknown",
+    "missing_args": "unknown",
+    "no_type": "hint",
+    "range": "hint",
+    "two_errors": "candidate_rejected",
+    "unchanged_comments": "accepted",
+    "wrong_core": "different_core",
+    "wrong_entry": "hint"
+  }
+}

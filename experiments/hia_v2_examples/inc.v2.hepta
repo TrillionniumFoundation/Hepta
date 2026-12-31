@@ -1,0 +1,7 @@
+hia-asm.v2 hepta.hia.program.v8 increment
+fn inc(x:u8) -> (u8) effects() entry(start)
+block start(*)
+  one:u8 = const 1
+  result:u8 = int.add.wrap(x,one) # 255 加 1 得 0
+  ret(result)
+end

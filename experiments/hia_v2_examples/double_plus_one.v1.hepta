@@ -1,0 +1,14 @@
+hia-asm.v1 hepta.hia.program.v9 affine
+exports(double_plus_one)
+fn twice(x:u8) -> (u8) effects() entry(start)
+block start(x:u8)
+  result:u8 = int.add.wrap(x,x)
+  ret(result)
+end
+fn double_plus_one(x:u8) -> (u8) effects() entry(start)
+block start(x:u8)
+  doubled:u8 = call(x) {"function":"twice"}
+  one:u8 = const() {"value":1}
+  result:u8 = int.add.wrap(doubled,one)
+  ret(result)
+end

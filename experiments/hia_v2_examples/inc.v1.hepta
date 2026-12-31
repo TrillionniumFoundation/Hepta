@@ -1,0 +1,7 @@
+hia-asm.v1 hepta.hia.program.v8 increment
+fn inc(x:u8) -> (u8) effects() entry(start)
+block start(x:u8)
+  one:u8 = const() {"value":1}
+  result:u8 = int.add.wrap(x,one)
+  ret(result)
+end

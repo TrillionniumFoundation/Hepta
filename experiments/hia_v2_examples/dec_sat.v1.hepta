@@ -1,0 +1,13 @@
+hia-asm.v1 hepta.hia.program.v8 saturating_decrement
+fn dec_sat(x:u8) -> (u8) effects() entry(start)
+block start(x:u8)
+  zero:u8 = const() {"value":0}
+  empty:bool = compare.eq(x,zero)
+  branch empty keep(x) lower(x)
+block keep(unchanged:u8)
+  ret(unchanged)
+block lower(positive:u8)
+  one:u8 = const() {"value":1}
+  result:u8 = int.sub.wrap(positive,one)
+  ret(result)
+end
