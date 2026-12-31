@@ -1,0 +1,55 @@
+name: Core05 R12 original installation evidence readback
+on:
+  push:
+    branches:
+      - 'audit/hia-core05-r12-original-readback-a79e-r1'
+    paths:
+      - '.github/hia-core05-r12-originals/**'
+      - '.github/workflows/hia-core05-r12-originals-readback.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  read-originals:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout only the readback implementation
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github/hia-core05-r12-originals
+          sparse-checkout-cone-mode: false
+      - name: Read the fixed failed run and complete original artifact
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set +e
+          /usr/bin/python3 -I -B .github/hia-core05-r12-originals/READ.py \
+            --plan .github/hia-core05-r12-originals/INPUT.json \
+            --output "$RUNNER_TEMP/hia-core05-r12-original-readback" \
+            >"$RUNNER_TEMP/hia-core05-r12-readback.stdout" \
+            2>"$RUNNER_TEMP/hia-core05-r12-readback.stderr"
+          result=$?
+          set -e
+          cat "$RUNNER_TEMP/hia-core05-r12-readback.stdout"
+          exit "$result"
+      - name: Preserve selected complete originals and complete membership hashes
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: core05-r12-original-readback-52964101495-18329908905
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 6
+          path: |
+            ${{ runner.temp }}/hia-core05-r12-original-readback/*.json
+            ${{ runner.temp }}/hia-core05-r12-original-readback/READER.py
+            ${{ runner.temp }}/hia-core05-r12-original-readback/api/
+            ${{ runner.temp }}/hia-core05-r12-original-readback/selected-outer/
+            ${{ runner.temp }}/hia-core05-r12-original-readback/selected-inner/
+            ${{ runner.temp }}/hia-core05-r12-original-readback/original-archive-metadata/
+            ${{ runner.temp }}/hia-core05-r12-readback.stdout
+            ${{ runner.temp }}/hia-core05-r12-readback.stderr
