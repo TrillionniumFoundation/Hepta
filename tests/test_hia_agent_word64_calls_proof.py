@@ -55,8 +55,48 @@ def _resource_migration_variant():
     }
 
 
+def _reviewed_module_selfhost_result(original, name):
+    """Rebuild the one reviewed result extension from its complete preimage."""
+    projected = deepcopy(original)
+    projected["properties"]["module_selfhost_profile"] = {
+        "const": "hepta.hia.agent.module-selfhost-object.v1"}
+    properties = {
+        "target_triple": {"const": "x86_64-unknown-linux-gnu"},
+        "object_format": {"const": "elf"},
+    }
+    if name == "hia_emit":
+        projected["properties"]["codegen_backend"]["enum"].append("hia-selfhost-module")
+        properties.update(codegen_backend={"const": "hia-selfhost-module"},
+                          linker_used={"const": False})
+    elif name == "hia_verify":
+        properties.update(
+            subject={"type": "object", "properties": {"kind": {"const": "core"}},
+                     "required": ["kind"], "additionalProperties": False},
+            checks={"maxItems": 1, "items": {"properties": {
+                "claim": {"const": "core_admission"},
+                "subject": {"properties": {"kind": {"const": "core"},
+                            "base_program": {"const": None}, "base_core_sha256": {"const": None}}},
+                "checker": {"properties": {"method": {"const": "core_admission"}}},
+            }}})
+    else:
+        raise AssertionError("only the two reviewed result schemas may be projected")
+    projected["allOf"] = [{
+        "if": {"required": ["module_selfhost_profile"]},
+        "then": {
+            "required": ["module_selfhost_profile", "target_triple", "object_format"],
+            "properties": properties,
+            "not": {"anyOf": [{"required": [field]} for field in (
+                "hosted_scalar_object_profile", "hosted_scalar_object_owner_profile",
+                "hosted_scalar_object_proof_profile", "selfhost_delivery_profile",
+                "typed_scalar_workspace_profile", "complete_pipeline_source_profile")]},
+        },
+        "else": deepcopy(original),
+    }]
+    return projected
+
+
 def _schemas_before_resource_migration(schemas):
-    """Keep the historical twelve-tool contract after one exact extension."""
+    """Invert only the exact migration and module-selfhost schema extensions."""
     projected = deepcopy(schemas)
     candidates = [row for row in projected if row["name"] == "hia_candidate"]
     if len(candidates) != 1:
@@ -65,6 +105,19 @@ def _schemas_before_resource_migration(schemas):
     if len(variants) != 6 or wire(variants[-1]) != wire(_resource_migration_variant()):
         raise AssertionError("the exact appended v8-to-v9 migration schema is required")
     variants.pop()
+    for name in ("hia_emit", "hia_verify"):
+        rows = [row for row in projected if row["name"] == name]
+        if len(rows) != 1:
+            raise AssertionError("one original " + name + " schema is required")
+        result = rows[0]["outputSchema"]["properties"]["result"]
+        rules = result.get("allOf")
+        if (type(rules) is not list or len(rules) != 1 or type(rules[0]) is not dict
+                or type(rules[0].get("else")) is not dict):
+            raise AssertionError("the exact module-selfhost result wrapper is required")
+        original = rules[0]["else"]
+        if wire(result) != wire(_reviewed_module_selfhost_result(original, name)):
+            raise AssertionError("an unreviewed module-selfhost result schema changed")
+        rows[0]["outputSchema"]["properties"]["result"] = deepcopy(original)
     if sha256(wire(projected)).hexdigest() != BASELINE_NATIVE_SCHEMA_SHA256:
         raise AssertionError("an unrelated native wire schema changed")
     return projected
@@ -213,6 +266,41 @@ class AgentWord64CallProofTests(AgentToolCase):
                 choices[-1]["properties"][field] = value
             with self.subTest(mutation=mutation), self.assertRaises(AssertionError):
                 _schemas_before_resource_migration(changed)
+        for name in ("hia_emit", "hia_verify"):
+            for mutation in ("missing_profile", "profile", "if", "required", "target", "format",
+                             "missing_exclusion", "reordered_exclusions", "duplicate_branch",
+                             "outer_false_is_zero", "else_unreviewed", "branch_false_is_zero"):
+                changed = deepcopy(schemas)
+                result = next(row for row in changed if row["name"] == name)[
+                    "outputSchema"]["properties"]["result"]
+                branch = result["allOf"][0]
+                if mutation == "missing_profile":
+                    del result["properties"]["module_selfhost_profile"]
+                elif mutation == "profile":
+                    result["properties"]["module_selfhost_profile"]["const"] += "-unreviewed"
+                elif mutation == "if":
+                    branch["if"]["required"] = ["complete_pipeline_source_profile"]
+                elif mutation == "required":
+                    branch["then"]["required"].pop()
+                elif mutation in ("target", "format"):
+                    field = "target_triple" if mutation == "target" else "object_format"
+                    branch["then"]["properties"][field]["const"] = "unreviewed"
+                elif mutation == "missing_exclusion":
+                    branch["then"]["not"]["anyOf"].pop()
+                elif mutation == "reordered_exclusions":
+                    branch["then"]["not"]["anyOf"].reverse()
+                elif mutation == "duplicate_branch":
+                    result["allOf"].append(deepcopy(branch))
+                elif mutation == "outer_false_is_zero":
+                    result["additionalProperties"] = 0
+                elif mutation == "else_unreviewed":
+                    branch["else"]["properties"]["unreviewed"] = {"type": "boolean"}
+                elif name == "hia_emit":
+                    branch["then"]["properties"]["linker_used"]["const"] = 0
+                else:
+                    branch["then"]["properties"]["subject"]["additionalProperties"] = 0
+                with self.subTest(tool=name, mutation=mutation), self.assertRaises(AssertionError):
+                    _schemas_before_resource_migration(changed)
         self.assertEqual(wire(schemas), original)
 
     def test_actual_borrowed_call_build_reaches_the_explicit_checker(self):
