@@ -14,6 +14,20 @@
 
 HIA 是具有独立语义、类型、控制流、效果和资源规则的抽象汇编语言，已有真正直接机器码后端，并且能在明确范围内用 HIA 编写和自举后端。当前整语言、整套工具和 Runtime 还没有完全自闭环。Agent 驱动上下文优化的架构已经有实际接口和验证链；绝对安全、所有程序全面快于 Rust/C++、完整覆盖所有设备均未成立。
 
+### 最新精确配对的验收结果
+
+Runtime `2c23c7f0` / Hepta `bc2d9bee` 的 audited-candidate 原 native 路线、完整编译管线路线及汇总 job 已全部 success。原 native MCP/SSH 生命周期 123 项检查通过；完整管线 MCP 准备检查为 6 项，加入同源 HIA linker 的最终对象 consumer 为 9 项，前 6 项包含在后 9 项内，不能相加为 15。两路线各自执行原 cold 11/11 与 selfhost language 1,330/1,330。这里仍是有界 profile：JSON/journal 使用 Python，未部署生产，也不等于整个 Worker 已原生替代。见 [精确配对原 audited CI](HIA_RUNTIME_CURRENT_AUDITED_CI_20261230.json)。
+
+同一配对的 explicit-product 两路线也全部 success；scalar-call 原 MCP 为 12 项，完整管线 MCP 为 6 项、独立对象 consumer 为 9 项。原日志已逐字保存并核摘要；此处两套成功路线的 artifact 仅核了 GitHub 元数据，不能写成完整大包已下载验证。见 [原 product CI](HIA_RUNTIME_PRODUCT_CI_20261230.json)。
+
+另一项 current-module 四路线 CI 的 generation、generation_core 和 module_core 已 success；三组件 JSON 路线仍为 HOLD。其 step 51 已在原 CI 中完成 73 个 Worker 进程和 19 项检查，逐个核验原 45 秒资格与 3 秒清理门槛。此前失败的完整对象 encoding 请求在本次 35.209150 秒观察到退出 0，清理 0.001788 秒；这闭合了该精确提交在此步骤上的原超时问题。
+
+后续 step 53 的实际 Rust MCP/SSH 在 job 结束时被取消。原 151,254,133-byte artifact 已完整下载核验 SHA-256 并保全。合法中间报告为 STARTED，22 项已完成检查为 true，28 份已保留 owner 均已正常终止；word 与完整对象生成、encoding、controller restart 和 fresh-worker replay 已完成。逐条 journal 有 147 个 intent、146 个 response，最后第 147 个 `hia_read` 无响应；最终清理、最后 owner 状态和结束后的源身份仍未确认。job 60 分钟上限与取消时点相符，但原日志不能独立确定实际触发原因。step 57 仍失败，不能把前三路或另一工作流的成功合并成该路线 PASS。见 [四路线原终态](HIA_RUNTIME_FOUR_LANE_CI_20261230.json) 与 [完整取消产物核验](HIA_RUNTIME_JSON_CANCELLED_20261230.json)。
+
+原 journal 中 102 次 `hia_read` 的总观测耗时约 785.764 秒；该计时包含两侧源码库存检查与实际 MCP 调用，不能直接当作 Python CPU 或机器码运行时间。当前继续定位 Worker 初始化、重复源码捕获与 SSH 所有权监督成本，保持全部原请求、上下文和清理门槛。
+
+Hepta `0f6d37fe` 的 Core-only source 与 native job 后续均已完整 success（61 和 132 个步骤）；`bc2d9bee` 的 formal/final-machine-bytes 六个 job 全部 success，三个 Linux 平台 job success。`bc2d9bee` Mac CI 后续为 cancelled；其实际执行与取消原因尚未据此成立。独立物理 Mac/Android 资格仍按各自精确版本保留。下文包含此前按时间保留的历史快照。
+
 ## 2. 独立语言与直接后端
 
 HIA Core 描述闭合的带类型 SSA、块参数、控制流、调用签名、效果、所有权与借用。汇编文本经解析和完整 Core 检查后进入机器码后端。Python 宿主不意味着把用户 HIA 程序翻译成 Python 执行。独立性由语言语义和执行路径确定，不由编译器自身是否已经全部用 HIA 编写确定。
@@ -111,13 +125,21 @@ Core 优化验证保持第一个具体 trap code；现有 native ABI 的机器�
 
 | 对比 | 首轮 | 复测 |
 | --- | ---: | ---: |
-| 新 reader 相对旧 HIA 工作流提速 | 34.30% | 36.05% |
+| 新 reader 相对旧 HIA 工作流转换耗时降低 | 34.30% | 36.05% |
 | 新 HIA 工作流相对 Rust 耗时增加 | 16.27% | 11.78% |
 | 新 HIA 工作流相对 C++ 耗时增加 | 21.57% | 18.20% |
 
 以上为每轮 24 passes 的 paired wall ratio 中位数，不能与 marginal median 混算。原记录保留 132,480 次子调用与 17,856 次 workspace conversion；主差距集中在 reader CPU，部分 packer/writer 优势没有消除完整流程差距。这是具体 Linux x86_64 历史实验，本轮未伪称重新运行全部测量，也不能外推所有程序和设备。
 
 优化应优先处理实际 reader 热段、访存、寄存器和调用开销，用独立验证保护支持域内的改写；在相同算法、安全语义和强基线下报告延迟、吞吐、大小、内存、能耗与摊销，保留失败及更慢样本。
+
+### 本轮实际 reader 候选：功能通过，性能未通过
+
+针对保留的 matched reader，实际构造了一个只合并 `opcode_end / f14` 中三组同前缀 probe 的候选。原历史 compiler 和 reader 均先按冻结源码重建到原 SHA；其余 80 个 Core 函数及顶层字段保持完全相同，两个程序均通过原 verifier 与 assembly round trip。全部 20,051 个原输入、40,102 次原生调用通过，四组历史 transcript、三个实际大文件的七个 reader 请求及完整输出逐字相同。
+
+预先固定的八轮 AB/BA 配对保留全部 112 条计时记录，没有追加样本或删除不利结果。候选 ELF 缩小 546 bytes、Core 减少 20 个操作和两个块，但八轮 CPU 和 wall time 均增加：每轮七请求 CPU 差值中位数 +484 µs，配对相对增量中位数 +3.788%；wall 差值中位数 +470,483 ns。独立复核重算了全部原控制流和计时 CSV。该候选不进入生产优化；这不是重新执行完整 62-source、多语言 benchmark，也没有闭合 Rust/C++ CPU 差距。
+
+新增 [hia_records_probe](../../experiments/hia_records_probe/README.md) 保留候选、固定方案、完整 CSV、源码与原始证据身份，以及可单独执行的复现入口。可移植包装经过语法、22 个原阶段函数 AST 一致性和离线 CSV 检查，尚未作为另一次 native 资格执行；实际原 runner 和原记录独立保全。负结果的机器级原因仍未建立，静态指令更少不能代替动态测量。
 
 ## 7. 跨平台和手机
 
