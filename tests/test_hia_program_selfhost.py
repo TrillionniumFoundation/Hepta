@@ -44,7 +44,7 @@ def _test_executable(code):
     return bytes(raw)
 
 
-class SelfhostIdentityExceptionTests(unittest.TestCase):
+class SelfhostBuildSourceTests(unittest.TestCase):
     def test_iteration_failure_keeps_cause_and_stops_at_the_original_field(self):
         class EndOfMetadata(StopIteration):
             pass
@@ -90,8 +90,6 @@ class SelfhostIdentityExceptionTests(unittest.TestCase):
                 self.assertIs(caught.exception, failure)
                 self.assertEqual(seen, ["st_dev", "st_ino", "st_mode"])
 
-
-class SelfhostBuildSourceTests(unittest.TestCase):
     def test_unsupported_hosts_refuse_before_input_output_or_child_effects(self):
         from hepta.hia_core_api import build_core
         hosts = [patch.object(native.sys, "platform", "win32"),
