@@ -138,6 +138,14 @@ also accept an actual candidate that removes redundant early normalization
 while preserving the declared final result. It can refuse mathematically
 equivalent programs outside its normal form or instruction domain.
 
+Width normalization is memoized by `(width, node)` within one validation only.
+The cache is bounded by the two narrowing widths and the existing node limit;
+it never carries results between objects or Core inputs. This prevents a
+reused expression DAG from causing exponential repeated traversal when a
+candidate removes intermediate normalizations. The regression checks actual
+64-operation COFF candidates at both narrow widths and still rejects a final
+arithmetic change with a concrete scalar counterexample.
+
 The immutable receipt binds Core, input, object, text, export, frame and checked
 instruction/access/node counts. Mutation controls alter instructions, input
 registers, constants, frame size, unwind records, relocations, stack offsets

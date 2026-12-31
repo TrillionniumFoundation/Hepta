@@ -8,7 +8,8 @@ from hepta.hia_machine_x64_coff import write_scalar_coff
 from hepta.hia_program import verify_program
 from hepta.hia_windows_x64_scalar import emit_windows_x64_scalar_object
 from hepta.hia_windows_x64_scalar_verify import (
-    SCHEMA, WindowsX64VerificationRejected, verify_windows_x64_scalar_object,
+    SCHEMA, MAX_SYMBOLIC_NODES, _Expressions, WindowsX64VerificationRejected,
+    verify_windows_x64_scalar_object,
 )
 from tools.qualify_hia_macos_arm64_scalar import _document, _operation
 from tools.qualify_hia_windows_x64_scalar import fixtures
@@ -130,6 +131,50 @@ class WindowsX64TranslationValidationTests(unittest.TestCase):
         receipt = verify_windows_x64_scalar_object(program, obj)
         self.assertEqual(receipt.instructions, verify_windows_x64_scalar_object(program, image.object_bytes).instructions - 4)
         self.assertNotEqual(receipt.object_sha256, image.sha256)
+
+    def test_reused_dag_normalization_is_bounded_and_keeps_wrong_results_refused(self):
+        # This is a real supplied COFF, with 64 reused expressions and only the
+        # final normalization. Without memoization, a shared DAG becomes an
+        # exponential traversal despite having far fewer than 8192 nodes.
+        original_mask = _Expressions.mask
+        for typ, shift in (("u8", 56), ("u32", 32)):
+            operations, previous = [], "p0"
+            for index in range(64):
+                output = "v" + str(index)
+                operations.append(_operation(output, typ, "int.mul.wrap", (previous, previous)))
+                previous = output
+            program = verify_program(_document("winverify_reused_dag", typ, 1, operations, previous))
+            image = emit_windows_x64_scalar_object(program)
+            normalize = b"\x48\xc1\xe0" + bytes([shift]) + b"\x48\xc1\xe8" + bytes([shift])
+            self.assertEqual(image.text_bytes.count(normalize), 66)
+            text = image.text_bytes.replace(normalize, b"", 65)
+            good = write_scalar_coff(text, image.exports[0], image.frame_bytes)
+            # A final a*a changed to a-a has a real counterexample at p0=1.
+            multiply = b"\x49\x0f\xaf\xc2"
+            position = text.rfind(multiply)
+            self.assertGreater(position, 0)
+            bad_text = text[:position] + b"\x4c\x29\xd0" + text[position + len(multiply):]
+            bad = write_scalar_coff(bad_text, image.exports[0], image.frame_bytes)
+            calls = 0
+
+            def bounded_mask(expressions, width, value):
+                nonlocal calls
+                calls += 1
+                # A deterministic work guard avoids hanging an old verifier or
+                # making this regression depend on wall-clock runner speed.
+                self.assertLessEqual(calls, 8 * MAX_SYMBOLIC_NODES)
+                return original_mask(expressions, width, value)
+
+            with self.subTest(typ=typ), patch.object(_Expressions, "mask", bounded_mask):
+                for candidate in (good, bad, good):
+                    if candidate == bad:
+                        with self.assertRaisesRegex(WindowsX64VerificationRejected, "machine result differs"):
+                            verify_windows_x64_scalar_object(program, candidate)
+                    else:
+                        receipt = verify_windows_x64_scalar_object(program, candidate)
+                        self.assertLess(receipt.symbolic_nodes, MAX_SYMBOLIC_NODES)
+                        self.assertFalse(receipt.backend_refinement_proved)
+            self.assertLess(calls, 8 * MAX_SYMBOLIC_NODES)
 
     def test_call_branch_syscall_xmm_write_and_early_return_are_refused(self):
         program = sum_program()

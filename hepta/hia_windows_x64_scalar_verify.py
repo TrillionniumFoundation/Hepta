@@ -182,6 +182,12 @@ class _Expressions:
         self.nodes = []
         self.depths = []
         self.interned = {}
+        # One validation owns this cache. A shared expression can occur on both
+        # sides of every operation; node interning alone does not bound repeated
+        # mask traversal. Only two narrowing widths exist, so this table has at
+        # most twice MAX_SYMBOLIC_NODES entries and never crosses object/Core
+        # boundaries.
+        self.masked = {}
 
     def intern(self, key, operands=()):
         if key in self.interned:
@@ -205,16 +211,20 @@ class _Expressions:
         _require(width in (8, 32, 64), "declared scalar bit width")
         if width == 64:
             return value
+        key = (width, value)
+        if key in self.masked:
+            return self.masked[key]
         node = self.nodes[value]
         if node[0] == "constant":
-            return self.constant(node[1] & ((1 << width) - 1))
-        if node[0] == "mask":
-            return value if node[1] <= width else self.mask(width, node[2])
-        if node[0] in ("add", "sub", "mul"):
-            if node[1] <= width:
-                return value
-            return self.binary(node[0], width, node[2], node[3])
-        return self.intern(("mask", width, value), (value,))
+            result = self.constant(node[1] & ((1 << width) - 1))
+        elif node[0] == "mask":
+            result = value if node[1] <= width else self.mask(width, node[2])
+        elif node[0] in ("add", "sub", "mul"):
+            result = value if node[1] <= width else self.binary(node[0], width, node[2], node[3])
+        else:
+            result = self.intern(("mask", width, value), (value,))
+        self.masked[key] = result
+        return result
 
     def binary(self, operation, width, left, right):
         left, right = self.mask(width, left), self.mask(width, right)
