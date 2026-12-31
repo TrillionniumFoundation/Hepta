@@ -1,0 +1,97 @@
+name: Actual Rust prefix metadata transport
+on:
+  push:
+    branches: [codex/hia-installed-ssh-rust-transport-a79e-r1]
+permissions:
+  contents: read
+concurrency:
+  group: installed-ssh-rust-metadata-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  rust-prefix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+      - name: Prepare fixed tool prerequisites before transport
+        shell: bash
+        env:
+          META_BASE: ${{ runner.temp }}/hia-ssh-rust-transport-r1
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir -m 700 "$META_BASE"
+          mkdir -m 700 "$META_BASE/tmp" "$META_BASE/bootstrap"
+          python -I -B -m pip install --disable-pip-version-check --no-cache-dir \
+            'jsonschema==4.26.0' 'z3-solver==4.15.4.0' 'setuptools==78.1.1' 'wheel==0.46.3' \
+            > "$META_BASE/bootstrap/PIP.stdout" 2> "$META_BASE/bootstrap/PIP.stderr"
+          rustup toolchain install 1.95.0 --profile minimal \
+            > "$META_BASE/bootstrap/RUSTUP.stdout" 2> "$META_BASE/bootstrap/RUSTUP.stderr"
+          rustup run 1.95.0 rustc --print sysroot > "$META_BASE/bootstrap/RUST_SYSROOT.txt"
+      - name: Retain complete original and private Python prefixes
+        shell: bash
+        env:
+          META_BASE: ${{ runner.temp }}/hia-ssh-rust-transport-r1
+        run: |
+          set -euo pipefail
+          selected_python="$(command -v python)"
+          env -i HOME="$HOME" PATH="/usr/bin:/bin" TMPDIR="$META_BASE/tmp" \
+            LANG=C.UTF-8 LC_ALL=C.UTF-8 TZ=UTC PYTHONDONTWRITEBYTECODE=1 \
+            "$selected_python" -I -B sources/TRANSPORT_PYTHON.py \
+            "$META_BASE/private-python" "$META_BASE/python-transport" \
+            > "$META_BASE/bootstrap/PYTHON_TRANSPORT.stdout" 2> "$META_BASE/bootstrap/PYTHON_TRANSPORT.stderr"
+      - name: Parse complete metadata and transport sources
+        shell: bash
+        env:
+          META_BASE: ${{ runner.temp }}/hia-ssh-rust-transport-r1
+        run: |
+          set -euo pipefail
+          "$META_BASE/private-python/bin/python3.14" -I -B - <<'PY'
+          import ast, hashlib, json, pathlib
+          records={}
+          for path in sorted(pathlib.Path("sources").glob("*.py")):
+              raw=path.read_bytes()
+              ast.parse(raw, filename=str(path))
+              records[path.as_posix()]={"bytes":len(raw),"sha256":hashlib.sha256(raw).hexdigest()}
+          print(json.dumps({"syntax_only":True,"files":records},sort_keys=True))
+          PY
+      - name: Execute only new Rust-prefix transport under original 180 plus 3
+        shell: bash
+        env:
+          META_BASE: ${{ runner.temp }}/hia-ssh-rust-transport-r1
+        run: |
+          set -euo pipefail
+          umask 077
+          source_prefix="$(cat "$META_BASE/bootstrap/RUST_SYSROOT.txt")"
+          env -i HOME="$HOME" PATH="/usr/bin:/bin" TMPDIR="$META_BASE/tmp" \
+            LANG=C.UTF-8 LC_ALL=C.UTF-8 TZ=UTC PYTHONDONTWRITEBYTECODE=1 \
+            PYTHONNOUSERSITE=1 GIT_OPTIONAL_LOCKS=0 \
+            "$META_BASE/private-python/bin/python3.14" -I -B sources/RUST_METADATA.py \
+            --source "$source_prefix" --destination "$META_BASE/private-rust" \
+            --python-report "$META_BASE/python-transport/REPORT.json" --tmpdir "$META_BASE/tmp" \
+            --output "$META_BASE/observation" \
+            > "$META_BASE/bootstrap/RUST_METADATA.stdout" 2> "$META_BASE/bootstrap/RUST_METADATA.stderr"
+      - name: Publish complete original metadata and source texts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: installed-ssh-rust-metadata-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            sources/
+            MANIFEST.json
+            RUST_METADATA_MANIFEST.json
+            README.md
+            .github/workflows/rust-prefix-metadata.yml
+            ${{ runner.temp }}/hia-ssh-rust-transport-r1/bootstrap/
+            ${{ runner.temp }}/hia-ssh-rust-transport-r1/python-transport/
+            ${{ runner.temp }}/hia-ssh-rust-transport-r1/observation/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
