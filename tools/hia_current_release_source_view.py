@@ -17,6 +17,7 @@ import re
 import stat
 import struct
 import sys
+import threading
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA = 'hepta.hia.current-release-source-view.v1'
@@ -94,6 +95,33 @@ def checked_pin(ref,*,maximum=64<<20,empty=True):
       and hexadecimal(ref['sha256']),'exact bounded file pin required')
     return ref
 
+class _VerifiedDigests:
+    """Bounded digest reuse after a fresh full read with the same native9 identity.
+
+    Stored bytes are only an equality witness. They are never returned as input.
+    A full pool keeps its existing witnesses and hashes other reads normally.
+    """
+    def __init__(self,max_bytes=64<<20,max_entries=8192):
+        self.max_bytes=max_bytes;self.max_entries=max_entries
+        self._held={};self._bytes=0;self._lock=threading.Lock()
+    def _key(self,path,identity):
+        return str(path),tuple(identity[name] for name in FIELDS)
+    def find(self,path,identity,raw):
+        with self._lock:held=self._held.get(self._key(path,identity))
+        return held[1] if held is not None and held[0]==raw else None
+    def remember(self,path,identity,raw,value):
+        key=self._key(path,identity)
+        with self._lock:
+            if key in self._held or len(self._held)>=self.max_entries or len(raw)>self.max_bytes-self._bytes:
+                return
+            self._held[key]=(raw,value);self._bytes+=len(raw)
+    def after_fork(self):
+        self._held={};self._bytes=0;self._lock=threading.Lock()
+
+_verified_digests=_VerifiedDigests()
+if hasattr(os,'register_at_fork'):
+    os.register_at_fork(after_in_child=_verified_digests.after_fork)
+
 class Capture:
     """Always reread complete bytes; observations are never a data cache."""
     def __init__(self):self.records={};self.limits={}
@@ -113,11 +141,13 @@ class Capture:
             require(physical(os.fstat(fd))==physical(path.lstat())==physical(before)
               and len(raw)==before.st_size,'file changed during complete read')
         finally:os.close(fd)
-        ref=pin(raw,path)
+        identity=physical(before);known=_verified_digests.find(path,identity,raw)
+        ref=pin(raw,path) if known is None else {'path':str(path),'bytes':len(raw),'sha256':known}
         if expected is not None:
             checked_pin(expected,maximum=limit);require(ref==expected,'file differs from original reference')
-        record={**ref,'physical':physical(before)}
+        record={**ref,'physical':identity}
         require(self.records.setdefault(str(path),record)==record,'held identity or bytes changed')
+        _verified_digests.remember(path,identity,raw,ref['sha256'])
         self.limits[str(path)]=min(self.limits.get(str(path),limit),limit);return raw
     def pinned(self,ref):
         checked_pin(ref);return self.read(ref['path'],expected=ref,limit=max(8<<20,ref['bytes']))
@@ -183,8 +213,10 @@ def directory_map(root,capture,*,skip_git=False):
         for name in leaves:
             p=here/name
             if skip_git and here==root and name=='.git':raise ValueError('ordinary Git directory required')
-            raw=capture.read(p,limit=64<<20)
-            files[p.relative_to(root).as_posix()]={**pin(raw,p),'physical':physical(p.lstat())}
+            capture.read(p,limit=64<<20)
+            observed=capture.records[str(p)]
+            files[p.relative_to(root).as_posix()]={**{k:observed[k] for k in ('path','bytes','sha256')},
+              'physical':physical(p.lstat())}
         require(physical(here.lstat())==before,'tree membership changed during read')
     return {'files':files,'directories':directories}
 
