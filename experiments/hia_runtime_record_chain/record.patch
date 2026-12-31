@@ -1,0 +1,28 @@
+--- a/core8.mjs
++++ b/core8.mjs
+@@ -19,10 +19,12 @@
+-    "binary_call_plan",
+-    "binary_read_typed_params",
+-    "runtime_public_hia_slot_gateway_v1",
+-    "runtime_public_hia_worker_gateway_v1",
+-    "runtime_public_hia_worker_result_v1",
+-    "runtime_public_io_gateway",
+-    "runtime_public_read_gateway",
+-    "runtime_public_read_transport_result",
+-    "runtime_public_upload_io_gateway",
+-    "runtime_serde_json"
++    "runtime_public_process_observation_audit_prepare_v1",
++    "runtime_public_process_observation_audit_worker_v1",
++    "runtime_public_process_observation_binding_v1",
++    "runtime_public_process_observation_execution_v1",
++    "runtime_public_process_observation_preflight_v1",
++    "runtime_public_process_wait_binding_v1",
++    "runtime_public_process_wait_execution_v1",
++    "runtime_public_process_wait_preflight_v1",
++    "runtime_public_process_wait_params_v1",
++    "publication_worker_lifetime",
++    "runtime_weight_profiles_params",
++    "blocking_worker_pool"
+@@ -264,1 +266,1 @@
+-      bounded(work,offline ? 2097152 : protocol ? 65536 : weights ? 73728 : message ? 65536 : 4096)
++      bounded(work,offline ? 4259840 : protocol ? 65536 : weights ? 73728 : message ? 65536 : 4096)
