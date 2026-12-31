@@ -13,6 +13,7 @@ from hepta.hia_agent_assembly import assemble_program, render_assembly
 from hepta.hia_program_runtime import _Machine, _Owner, _View, HIAProgramTrap
 from tools import generate_hia_mcp_input_diagnostic as m
 from tools.hia_selfhost_limits import MAX_INSTRUCTIONS
+from tests.test_hia_core_arm64_composition import _catalog_before_module_selfhost
 
 MASK = (1 << 64) - 1
 
@@ -107,6 +108,13 @@ class DiagnosticSourceControls(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.catalog=m.CATALOG.read_bytes();cls.tables=m.Tables(cls.catalog)
+        failure_catalog=_catalog_before_module_selfhost(json.loads(cls.catalog))
+        cls.failure_catalog=(json.dumps(failure_catalog,indent=2,ensure_ascii=False,
+                                        allow_nan=False)+'\n').encode()
+        cls.failure_dsl=reference_source(cls.failure_catalog)
+        cls.failure_source=render_assembly(m.document(cls.failure_dsl,'mcp_input_diagnostic')).encode()
+        cls.failure_original=assemble_program(cls.failure_source)
+        # Current equivalence controls keep the current catalog identity.
         cls.original_dsl=reference_source(cls.catalog);cls.fixed_dsl=m.source_program(cls.catalog)
         cls.original_source=render_assembly(m.document(cls.original_dsl,'mcp_input_diagnostic')).encode()
         cls.fixed_source=render_assembly(m.document(cls.fixed_dsl,'mcp_input_diagnostic')).encode()
@@ -119,8 +127,11 @@ class DiagnosticSourceControls(unittest.TestCase):
         return old
 
     def test_01_complete_original_source_is_failure_input(self):
-        self.assertEqual(len(self.original_source),454419)
-        self.assertEqual(hashlib.sha256(self.original_source).hexdigest(),
+        self.assertEqual(len(self.failure_catalog),460430)
+        self.assertEqual(hashlib.sha256(self.failure_catalog).hexdigest(),
+                         'c48472aa177ddc81914cc59b10ed7a53d80d64a7aac122ad6ece1b97de0931fb')
+        self.assertEqual(len(self.failure_source),454419)
+        self.assertEqual(hashlib.sha256(self.failure_source).hexdigest(),
                          '9505adf8e30d7c1bc765557534c95cfe30dc468c12fc2f1be0a0d7e553988baa')
 
     def test_02_complete_module_budget_and_call_closure(self):
@@ -367,6 +378,57 @@ class DiagnosticSourceControls(unittest.TestCase):
             altered=m.POLICY.replace(original,original.replace(before,after,1),1)
             with self.subTest(name=name),self.assertRaisesRegex(ValueError,'original diagnostic function changed'):
                 m.acyclic_policy(altered,self.tables)
+
+
+    def test_34_complete_catalog_input_and_core_relation(self):
+        old_catalog=json.loads(self.failure_catalog)
+        current_catalog=json.loads(self.catalog)
+        self.assertNotEqual(self.failure_catalog,self.catalog)
+        self.assertEqual([(t['name'],t['inputSchema']) for t in old_catalog['tools']],
+                         [(t['name'],t['inputSchema']) for t in current_catalog['tools']])
+        self.assertEqual(bytes(m.Tables(self.failure_catalog).data),bytes(self.tables.data))
+        old_pin=m.table('pinned_catalog',[(1,hashlib.sha256(self.failure_catalog).hexdigest())])
+        current_pin=m.table('pinned_catalog',[(1,hashlib.sha256(self.catalog).hexdigest())])
+        self.assertEqual(self.failure_dsl.count(old_pin),1)
+        self.assertEqual(self.original_dsl.count(current_pin),1)
+        self.assertEqual(self.failure_dsl.replace(old_pin,current_pin,1),self.original_dsl)
+        old_names=[n.name for n in ast.parse(self.failure_dsl).body]
+        current_names=[n.name for n in ast.parse(self.original_dsl).body]
+        self.assertEqual(old_names,current_names)
+        self.assertEqual(old_names.count('pinned_catalog'),1)
+        pinned=old_names.index('pinned_catalog')
+        old=self.failure_original.as_dict();current=self.original.as_dict()
+        self.assertEqual({k:v for k,v in old.items() if k!='functions'},
+                         {k:v for k,v in current.items() if k!='functions'})
+        self.assertEqual(len(old['functions']),len(old_names))
+        self.assertEqual(len(current['functions']),len(current_names))
+        for index,(a,b) in enumerate(zip(old['functions'],current['functions'])):
+            with self.subTest(function=old_names[index]):
+                if index==pinned:self.assertNotEqual(a,b)
+                else:self.assertEqual(a,b)
+
+    def test_35_matching_catalog_identities_enter_real_vm(self):
+        raw=b'{"section":"manifest"}'
+        cases=((self.failure_original,self.failure_catalog),
+               (self.original,self.catalog),(self.fixed,self.catalog))
+        for index,(program,catalog) in enumerate(cases):
+            workspace=bytearray(m.WORKSPACE_BYTES)
+            struct.pack_into('<Q64s',workspace,0,1,hashlib.sha256(catalog).hexdigest().encode())
+            with self.subTest(program=index):
+                self.assertEqual(self.invoke(program,raw,workspace=workspace)[0],0)
+
+    def test_36_crossed_catalog_identities_refuse_before_writes_real_vm(self):
+        raw=b'{"section":"manifest"}'
+        cases=((self.failure_original,self.catalog),
+               (self.original,self.failure_catalog),(self.fixed,self.failure_catalog))
+        for index,(program,catalog) in enumerate(cases):
+            workspace=bytearray(m.WORKSPACE_BYTES)
+            struct.pack_into('<Q64s',workspace,0,1,hashlib.sha256(catalog).hexdigest().encode())
+            with self.subTest(program=index):
+                result,output,work=self.invoke(program,raw,workspace=workspace)
+                self.assertEqual(result,0xfffffffd)
+                self.assertEqual(output,b'\xcd'*m.OUTPUT_BYTES)
+                self.assertEqual(work,workspace)
 
 
 def value_arena(left,right):
