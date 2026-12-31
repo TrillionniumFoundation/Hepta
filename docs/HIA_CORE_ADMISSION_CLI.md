@@ -2,7 +2,7 @@
 
 The explicit `tools.build_hia_core_admission_cli` builder emits a standalone
 Linux x86-64 ELF executable named `hia-verify-core`. Feed one raw primitive
-Core v1–v8 JSON document on stdin. The embedded HIA verifier performs complete
+Core v1–v9 JSON document on stdin. The embedded HIA verifier performs complete
 declaration, instruction, call, type, resource/loan and CFG admission; no host
 JSON decoder, language runtime, interpreter, dynamic loader, libc or external
 image/manifest is used at execution.

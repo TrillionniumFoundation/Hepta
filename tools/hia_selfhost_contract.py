@@ -1334,6 +1334,14 @@ def _source_metadata(root):
 
 
 def support_contract(root=ROOT):
+    from hepta.hia_opcodes import OPCODES
+    from tools.generate_hia_program_shape import SCHEMA_VERSIONS
+    # Bind the description to the native declaration dispatcher, not the
+    # potentially broader hosted language registry. The body dispatcher is
+    # generated from the same OPCODES rules as instruction policy.
+    schema_range = (f"v{SCHEMA_VERSIONS[0]}-v{SCHEMA_VERSIONS[-1]}"
+                    if SCHEMA_VERSIONS == tuple(range(SCHEMA_VERSIONS[0], SCHEMA_VERSIONS[-1] + 1))
+                    else ", ".join(f"v{version}" for version in SCHEMA_VERSIONS))
     return {
         'native_scalar_leaf_immediates': {
             'profile': 'hepta.hia.native-pure-u8-leaf-producer.x86_64.v2',
@@ -2431,10 +2439,10 @@ def support_contract(root=ROOT):
         'core_admission_application': {
             "source": "examples/hia_bootstrap/core_admission.hepta",
             "selection": "operator HEPTA_HIA_CORE_ADMISSION_MANIFEST; default unchanged",
-            "input": "complete raw primitive Core JSON v1-v8",
+            "input": f"complete raw primitive Core JSON {schema_range}",
             "maximum_bytes": 8388608, "maximum_nodes": 262144,
             "maximum_depth": 64, "maximum_functions": 1024, "maximum_blocks_per_function": 4096,
-            "policy": ["complete native declarations/SSA/CFG/exports", "all 50 local opcode contracts",
+            "policy": ["complete native declarations/SSA/CFG/exports", f"all {len(OPCODES)} local opcode contracts",
                        "callee signatures and effects", "owner/loan liveness and guards",
                        "branch and loop capability graph agreement", "original-formal returned-loan origins",
                        "linear return/edge consumption and function effects"],
@@ -2450,7 +2458,7 @@ def support_contract(root=ROOT):
             "kernel_source": "examples/hia_bootstrap/core_admission.hepta",
             "command": "hia-verify-core < primitive-core.json",
             "input_bytes": 8388608, "state_bytes": 67108864, "arena_bytes": 33554432,
-            "profile": "unchanged full primitive v1-v8 admission, not compiler profile",
+            "profile": f"unchanged full primitive {schema_range} admission, not compiler profile",
             "exit_codes": {"0": "admitted", "2": "semantic or malformed refusal",
                            "3": "decoder/input budget", "4": "descriptor I/O", "64": "usage"},
             "stdout_stderr": "empty",
@@ -2492,7 +2500,7 @@ def support_contract(root=ROOT):
         'function_shape_application': {
             "source": "examples/hia_bootstrap/function_shape.hepta",
             "selection": "operator HEPTA_HIA_FUNCTION_SHAPE_MANIFEST; default unchanged",
-            "input": "raw JSON; full primitive function structure, v1-v8 feature flags",
+            "input": f"raw JSON; full primitive function structure, {schema_range} feature flags",
             "maximum_bytes": 8388608, "maximum_nodes": 262144,
             "maximum_depth": 64, "maximum_blocks": 4096,
             "policy": ["exact declaration and instruction shapes", "ASCII and reserved identifiers",
@@ -2509,7 +2517,7 @@ def support_contract(root=ROOT):
         'program_shape_application': {
             "source": "examples/hia_bootstrap/program_shape.hepta",
             "selection": "operator HEPTA_HIA_PROGRAM_SHAPE_MANIFEST; default unchanged",
-            "input": "complete raw primitive Core program JSON, v1-v8",
+            "input": f"complete raw primitive Core program JSON, {schema_range}",
             "maximum_bytes": 8388608, "maximum_nodes": 262144,
             "maximum_depth": 64, "maximum_functions": 1024, "maximum_blocks_per_function": 4096,
             "policy": ["exact program fields", "schema features", "module identifier",
