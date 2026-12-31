@@ -13,6 +13,7 @@ from pathlib import Path
 import struct
 import subprocess
 import tempfile
+import time
 import unittest
 from unittest.mock import patch
 
@@ -260,6 +261,84 @@ class AndroidArm64ScalarSourceTests(unittest.TestCase):
         for unavailable in ("", "cmd\nstat_v2\n", "shell_v2,cmd\n", "shell_v2_extra\n"):
             with self.assertRaises(ValueError):
                 require_shell_v2_feature(unavailable)
+
+
+class AndroidCompleteSourceSnapshotTests(unittest.TestCase):
+    """Git-tree controls only; these tests never access or execute a device."""
+
+    def setUp(self):
+        from tools.qualify_hia_android_arm64_scalar import REQUIRED_SOURCE
+        temporary = tempfile.TemporaryDirectory(prefix="android-source-snapshot-")
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name).resolve()
+        self.names = (*REQUIRED_SOURCE, "experiments/native/run.sh")
+        for name in self.names:
+            path = self.root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(b"# source snapshot fixture\n")
+            path.chmod(0o644)
+        self.script = self.root / self.names[-1]
+        self.script.write_bytes(b"#!/bin/sh\nexit 0\n")
+        self.script.chmod(0o755)
+        self.manifest = {name: sha256((self.root / name).read_bytes()).hexdigest()
+                         for name in self.names}
+        self.git("init", "--quiet")
+        self.git("-c", "core.filemode=true", "add", "--all")
+        self.tree = self.git("write-tree").strip()
+
+    def git(self, *args):
+        return subprocess.run(["git", "-C", str(self.root), *args], check=True,
+                              capture_output=True, text=True, timeout=10).stdout
+
+    def snapshot(self, tree=None):
+        from tools.qualify_hia_android_arm64_scalar import complete_source_snapshot
+        return complete_source_snapshot(self.root, self.manifest, tree or self.tree,
+                                        time.monotonic() + 10)
+
+    def test_complete_snapshot_matches_real_git_tree_with_executable_source(self):
+        result = self.snapshot()
+        self.assertEqual(result["git_tree"], self.tree)
+        self.assertEqual(result["files"], self.manifest)
+        self.assertEqual(result["scope"], "complete-tracked-tree")
+
+    def test_executable_mode_change_cannot_inherit_original_tree(self):
+        self.script.chmod(0o644)
+        with self.assertRaisesRegex(ValueError, "source Git tree differs"):
+            self.snapshot()
+
+    def test_original_non_executable_tree_remains_supported(self):
+        self.script.chmod(0o644)
+        self.git("-c", "core.filemode=true", "add", "--all")
+        expected = self.git("write-tree").strip()
+        self.assertNotEqual(expected, self.tree)
+        self.assertEqual(self.snapshot(expected)["git_tree"], expected)
+
+    def test_git_mode_uses_owner_execute_and_accepts_readonly_source(self):
+        for mode, expected_mode in ((0o645, "100644"), (0o654, "100644"),
+                                    (0o744, "100755"), (0o400, "100644"),
+                                    (0o500, "100755")):
+            with self.subTest(mode=oct(mode)):
+                self.script.chmod(mode)
+                self.git("-c", "core.filemode=true", "add", "--all")
+                expected_tree = self.git("write-tree").strip()
+                row = self.git("ls-tree", expected_tree, "--", self.names[-1])
+                self.assertEqual(row.split()[0], expected_mode)
+                self.assertEqual(self.snapshot(expected_tree)["git_tree"], expected_tree)
+
+    def test_hash_inventory_and_symlink_refusals_remain_enforced(self):
+        extra = self.root / "untracked.txt"
+        extra.write_bytes(b"unexpected source")
+        with self.assertRaisesRegex(ValueError, "complete source file inventory"):
+            self.snapshot()
+        extra.unlink()
+        original = self.script.read_bytes()
+        self.script.write_bytes(b"changed source\n")
+        with self.assertRaisesRegex(ValueError, "source hash differs"):
+            self.snapshot()
+        self.script.write_bytes(original)
+        extra.symlink_to(self.script)
+        with self.assertRaisesRegex(ValueError, "ordinary source members only"):
+            self.snapshot()
 
 
 if __name__ == "__main__":
