@@ -14,6 +14,8 @@ on:
       - 'experiments/hia_runtime_catalog_readback/**'
       - 'experiments/hia_runtime_storage_codec/**'
       - 'experiments/hia_runtime_abi_scope/**'
+      - 'experiments/hia_runtime_text_calls/**'
+      - 'experiments/hia_runtime_public_read/**'
   pull_request:
     paths:
       - '.github/workflows/hia-runtime-replay.yml'
@@ -26,6 +28,8 @@ on:
       - 'experiments/hia_runtime_catalog_readback/**'
       - 'experiments/hia_runtime_storage_codec/**'
       - 'experiments/hia_runtime_abi_scope/**'
+      - 'experiments/hia_runtime_text_calls/**'
+      - 'experiments/hia_runtime_public_read/**'
 
 permissions:
   contents: read
@@ -33,7 +37,7 @@ permissions:
 jobs:
   reference:
     runs-on: ubuntu-24.04
-    timeout-minutes: 330
+    timeout-minutes: 355
     steps:
       - name: Read the tested Hepta revision
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -85,6 +89,12 @@ jobs:
           D=experiments/hia_runtime_abi_scope
           patch --batch --fuzz=0 -o "$W/abi.mjs" "$R/experiments/hia_arm64_portable_inputs/core8.mjs" < "$D/core8.patch"
           node "$D/check.mjs" "$R" "$W/abi.mjs"
+          D=experiments/hia_runtime_text_calls
+          patch --batch --fuzz=0 -o "$W/text.mjs" "$R/experiments/hia_arm64_portable_inputs/core8.mjs" < "$D/core8.patch"
+          node "$D/check.mjs" "$R" "$W/text.mjs"
+          D=experiments/hia_runtime_public_read
+          patch --batch --fuzz=0 -o "$W/public.mjs" "$R/experiments/hia_arm64_portable_inputs/core8.mjs" < "$D/core8.patch"
+          node "$D/check.mjs" "$R" "$W/public.mjs"
           T="$W/increments"
           bash experiments/hia_runtime_storage_codec/suite.sh "$R" "$W/replay" "$T"
           for batch in pages codec view catalog storage; do
@@ -100,6 +110,14 @@ jobs:
           mkdir -p "$A"
           cp "$W/abi/result/"{summary.json,events.jsonl,paths.jsonl,remaining.jsonl,byte-readers.jsonl} "$A/"
           cat "$A/summary.json"
+          cmp "$T/catalog/result/summary.json" experiments/hia_runtime_catalog_readback/summary.json
+          cmp "$T/storage/result/summary.json" experiments/hia_runtime_storage_codec/summary.json
+          cmp "$T/storage/result/remaining.jsonl" experiments/hia_runtime_storage_codec/remaining.jsonl
+          cmp "$A/summary.json" experiments/hia_runtime_abi_scope/summary.json
+          bash experiments/hia_runtime_text_calls/run.sh "$R" "$W/replay" "$T" "$W/text_calls"
+          save_receipts text_calls
+          bash experiments/hia_runtime_public_read/run.sh "$R" "$W/replay" "$T" "$W/text_calls" "$W/public_read"
+          save_receipts public_read
       - name: Retain only the verified summaries and synthetic receipts
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:

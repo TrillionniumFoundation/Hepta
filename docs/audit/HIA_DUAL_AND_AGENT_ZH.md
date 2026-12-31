@@ -12,7 +12,7 @@
 
 使用 [HIA 自举包](../../experiments/hia_dual_rebuild) 和 [Agent 六目标验证](https://github.com/TrillionniumFoundation/hepta-runtime/tree/3c7f55c6dc461e97cf3a74c02103f30356383f25/experiments/hia_six_live) 可以分别试用，也可通过 [Runtime 十工具版](https://github.com/TrillionniumFoundation/hepta-runtime/tree/32f3d4fc2150720b228a407d10508690cf5b3e4e/experiments/hia_arm64_dual_corpus)从 Agent 调用原文汇编。新增构建目标可显式选用，现有默认安装和生产服务继续保留。前版报告的 [Android 真机证据](HIA_20261230_ZH.md) 已更正。
 
-**本次复核范围**　[Hepta 36ce7a5](https://github.com/TrillionniumFoundation/Hepta/tree/36ce7a5d6833d1befeab5af523edd70cd2f9ea0e) 和 [Runtime ffb38f7](https://github.com/TrillionniumFoundation/hepta-runtime/tree/ffb38f7e67760c02616ca6d5880b9513a554f5c0) 的文件盘点固定在这两个提交。路径调用统计另计[后续 Linux 复验](https://github.com/TrillionniumFoundation/Hepta/actions/runs/52863810691/job/163651801979)。788 条常规 Runtime 原件有 454 条通过非空输入或状态对照，334 条仍缺该证据。1,218 条 ARM64 三缓冲原件有 472 条做过实际调用，746 条待测。后者包括用户态模拟器调用。两个分母不同。
+**前版复核范围**　[Hepta 36ce7a5](https://github.com/TrillionniumFoundation/Hepta/tree/36ce7a5d6833d1befeab5af523edd70cd2f9ea0e) 和 [Runtime ffb38f7](https://github.com/TrillionniumFoundation/hepta-runtime/tree/ffb38f7e67760c02616ca6d5880b9513a554f5c0) 的文件盘点固定在这两个提交。路径调用统计另计[后续 Linux 复验](https://github.com/TrillionniumFoundation/Hepta/actions/runs/52863810691/job/163651801979)。最新的 [Linux 双轮复验](https://github.com/TrillionniumFoundation/Hepta/actions/runs/52873818294/job/163685587361)在 788 条常规 Runtime 原件上确认 464 条非空输入或状态对照。余下 324 条分成 227 条输入读取和 97 条特殊接口。1,218 条 ARM64 三缓冲原件有 472 条做过实际调用，746 条待测。后者包括用户态模拟器调用。两个分母不同。
 
 ## 1　仓库覆盖与版本
 
@@ -98,6 +98,27 @@ Hepta 相对 91abfa7 新增 1,360 个文件，修改 Makefile、README、支持�
 
 可在两个含对应提交及基线的 Git 检出上运行 `node docs/audit/delta_portable.mjs "$H" "$R"`。[脚本](delta_portable.mjs)按路径排序复算清单与内容摘要。这里的记录由 GitHub 树、blob 和 V8 生成。唯一同名变化是本报告的较早修订。两仓现有完整 .hepta 文件分别为 570 份和 796 份，另有 65 份及 1 份 .hepta.inc。Python、Rust、JS、Lean、目标 SDK 以及测试依赖分布在不同环节，无法用文件占比估算自举完成度。
 
+### 五代复现、带条件标志的后端及向量循环
+
+本节更新到 [Hepta 68fb61a](https://github.com/TrillionniumFoundation/Hepta/tree/68fb61adf5de202ac3e450cc2e895e58d49d0e6c) 和 [Runtime 6235d07](https://github.com/TrillionniumFoundation/hepta-runtime/tree/6235d07a7ff33e9126add34fa73dde03d1a40e4b)。两棵 Git 树合计 21,740 个文件，742,859,399 字节。相对上一对固定提交逐件读取了 250 个新增或修改路径，合计 1,673,834 字节。原始文件盘点、结构检查和针对关键路径的动态复验分别记录。覆盖全部路径不表示证明全部代码的语义。
+
+| 仓库 | 文件 | 字节 | .hepta 路径 / 原文 | .hepta.inc | Python | MJS | Rust | Lean |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Hepta | 8,823 | 255,740,966 | 570 / 567 | 65 | 3,727 | 19 | 66 | 74 |
+| hepta-runtime | 12,917 | 487,118,433 | 796 / 641 | 4 | 2,984 | 191 | 706 | 1 |
+
+[增量清单](delta_neon.json)和[复算程序](delta_neon.mjs)使用 `delta_portable.json` 为基准。在有两个版本 Git 对象的工作树执行 `node docs/audit/delta_neon.mjs "$H" "$R"`。工具重建树列表，检查新增与修改路径的 Git 标识、长度、UTF-8 和结构化记录，记录排序后内容及目录的摘要。它不会联网拉取缺少的历史。
+
+[第一次五代全件复现](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/52871006449/job/163676161405)用 Linux ARM64 原生汇编器处理 570 份 Hepta 应用原文和 11 个工具模块。每代在五个目标分别生成 2,905 件，后四代对首代逐件核对 11,620 件，合计检查 14,525 张符号表。自编模块再核对 55 份正文。该步骤运行的是工具，未运行全部生成的应用。
+
+专用 CLI 修复了启动段把两个容量都设成 4 MiB、而入口各要求恰为 1 MiB 的问题。[HIA 原文修订](https://github.com/TrillionniumFoundation/hepta-runtime/tree/6235d07a7ff33e9126add34fa73dde03d1a40e4b/experiments/hia_flag_native)保留原有入口检查，旧镜像与新镜像的两个指令各变化一个字节。平台的 11 模块自举和此独立命令分开验收。[原生作业](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/52875685679/job/163691768535)检查了三次后续自编、诊断器、发码器、前端、Core 验证器和绑定工具。带标志的寄存器计划获 165 个诊断、141 份对象和 44 个拒绝。
+
+[七目标计划汇编器](https://github.com/TrillionniumFoundation/hepta-runtime/tree/6235d07a7ff33e9126add34fa73dde03d1a40e4b/experiments/hia_call_bootstrap)用 HIA 处理目标分派、操作数、指令和对象封装。三组函数、两种计划、七个目标产生 42 个组合，分体与合体命令共 84 次输出逐字节相符，另有 161 次预期拒绝。它的输入是寄存器计划和目标名。Agent 仍要完成从应用原文到意图与约束的提取。独立 [MCP 复验](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/52871006478/job/163676161358)通过 stdio 往返核对工具发现、上下文绑定、反例、显式选择与恢复。三组函数在共享表达式计划下正文缩到 112 字节，显式计划共 60 字节。对同样两组计划，[Linux x64](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/52871006442/job/163676161247)、[Linux ARM64](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/52871006442/job/163676161265)、[Windows x64](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/52871006442/job/163676161396)及 [Windows ARM64](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/52871006442/job/163676161388)各完成 393,216 次跨函数用例调用。
+
+[带标志的五个标量函数](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/52871006415/job/163676160663)有位向量返回值与终止界检查，Lean 证明了相应模型的帧性质。[Linux ARM64 首轮样本](https://github.com/TrillionniumFoundation/hepta-runtime/tree/6235d07a7ff33e9126add34fa73dde03d1a40e4b/experiments/hia_flag_timing/36cec259)来自[这次实测](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/52871006415/job/163677373876)。2,170 个计时样本中，四条独立计算链的五个逐对耗时比中位数分别为 0.938、0.965、0.894、0.739、0.716，分母是同轮 Rust 和 C++ 较快者。单链的 exchange 和 z 分别约为 1.372 和 1.250。旧批处理为较快者的 2.58 到 3.94 倍。应当让 Agent 看到布局、依赖、目标和成本，不能把任何模式的优势推至另一个模式。
+
+[新 HIAVEC01 计划](https://github.com/TrillionniumFoundation/hepta-runtime/tree/6235d07a7ff33e9126add34fa73dde03d1a40e4b/experiments/hia_arm64_neon)直接描述可用的向量寄存器、比较、选择、移位与算术。HIA 生成含四行主循环和逐行尾部的 ELF。原生工具通过长度 77,425 字节的 Core 验证，五件输出匹配固定对象。五件正文又与 GNU as 一致。[Z3 作业](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/52875685806/job/163691768133)核对两段各自的逐通道返回值、分支位置、装卸宽度、索引不变量和下降量。其前提包括所有有效列具有 n 个元素、输出不重叠、地址可表示、调用期间内存有效。[首次三方计时](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/52875685806/job/163696389229)因 Rust 的 exchange 没有生成向量操作而在计时前停止。此轮没有可用的 NEON 胜率。
+
 ## 2　自举与直接发码
 
 | 问题 | 本次结果 | 剩余边界 |
@@ -137,6 +158,18 @@ Hepta 相对 91abfa7 新增 1,360 个文件，修改 Makefile、README、支持�
 在 452 条的阶段，除最初的 121 条外，新增部分为 331 条业务或状态路径、266 份不同原文和 265 份机器码，含历史测试。最后七条的 63 次合成调用两轮逐字节一致，每轮比较 30,797,716 字节，覆盖输入、输出、工作区和边界。对应 [V8 数据](https://github.com/TrillionniumFoundation/hepta-runtime/tree/ffb38f7e67760c02616ca6d5880b9513a554f5c0/experiments/hia_arm64_portable_inputs)单列，未重复累计。
 
 [逐路径分析](../../experiments/hia_runtime_input_scope)将这一步剩余的 336 条归并为 287 份不同原文。334 条是三缓冲接口，239 条有静态读取输入字节的路径，2 条只读长度，93 条没有找到读取首个缓冲区的路径。另外两条是无参和宽整数。因而仅向每一项传非空数据会误报进度。对无读取路径须核对可变状态、输出与拒绝行为，另列无输入契约。185 条路径名属于宿主相关模块，是否真要访问外设必须逐个看语义。[两套 JSON 投影](https://github.com/TrillionniumFoundation/hepta-runtime/tree/ffb38f7e67760c02616ca6d5880b9513a554f5c0/experiments/hia_portable_projection)已核对 12 对正文和 58 次解释调用，[Linux 原生两轮](../../experiments/hia_runtime_linux_replay/summary.json)分别执行 146 次，每轮比较 2,723,665,405 字节。791 条原始账本及前一批打包结果与历史摘要相符。新计入 529 和 535，其他仅为依赖、对照或拒绝。累计增量按路径、不同原文、不同机器码分别为 333、268、267。
+
+[Linux 增量实跑](https://github.com/TrillionniumFoundation/Hepta/actions/runs/52873818294/job/163685587361)在原有样本上追加五批。每批执行两次，重建前序输入和摘要。下表的调用数包含依赖和拒绝。仅在原路径有新的非空输入或状态对照时递增。
+
+| 增量 | 每轮调用 | 新增路径 | 累计 | 余项 |
+| --- | ---: | ---: | ---: | ---: |
+| [文本分页](../../experiments/hia_runtime_text_pages/summary.json) | 51 | 3 | 457 | 331 |
+| [行编解码](../../experiments/hia_runtime_row_codec/summary.json) | 61 | 2 | 459 | 329 |
+| [记录视图](../../experiments/hia_runtime_record_view/summary.json) | 60 | 3 | 462 | 326 |
+| [目录回读](../../experiments/hia_runtime_catalog_readback/summary.json) | 23 | 1 | 463 | 325 |
+| [存储编解码](../../experiments/hia_runtime_storage_codec/summary.json) | 30 | 1 | 464 | 324 |
+
+原有 121 条和增量 343 条组成 464 条。后一部分为 278 份不同原文、277 份不同机器码。[剩余清单](../../experiments/hia_runtime_storage_codec/remaining.jsonl)的 324 条里，227 条静态读取输入字节。其余 97 条共 60 份不同源码，单列[固定 ABI 验证](../../experiments/hia_runtime_abi_scope/summary.json)。每轮 483 次调用，其中 463 次针对 93 个状态接口，得到 365 次状态见证。另有 12 次长度接口、2 次无参及 6 次宽整数调用。每轮检查 601,861,713 字节，10 组改错控制生效。97 条均未重复计入非空正例，固定输入没有触发宿主动作。
 
 ### 新增的后端和原件调用
 

@@ -1,0 +1,97 @@
+--- a/core8.mjs
++++ b/core8.mjs
+@@ -9,12 +9,25 @@
+   }
+   const message = profile === "message"
+   const weights = profile === "weights"
+-  const protocol = profile === "protocol"
++  const offline = profile === "offline"
++  const protocol = profile === "protocol" || offline
+   const request = profile === "request"
+   const front = profile === "front" || request
+   const projection = protocol || front
+   invariant(message || weights || projection || profile === "packing", "profile")
+-  if (projection) {
++  if (offline) invariant([
++    "runtime_text_publication_call",
++    "runtime_rebuilt_batch_call",
++    "runtime_rebuilt_batch_gateway",
++    "runtime_extract_call",
++    "runtime_extract_gateway",
++    "runtime_text_editor_call",
++    "runtime_text_editor_gateway",
++    "runtime_text_publication_gateway",
++    "runtime_view_call",
++    "view_gateway"
++  ].includes(source.split("\n")[0].split(" ").pop()))
++  if (projection && !offline) {
+     const name = protocol ? "runtime_protocol_span" :
+       request ? "sdk_target_request_projection" : "sdk_target_frontend_call_projection"
+     invariant(typeof source === "string" &&
+@@ -28,7 +41,7 @@
+   const numbers = new Set(widths.keys())
+   const types = new Set([...numbers, "bool", "readbuf", "mutbuf"])
+   const functions = new Map()
+-  const variable = /^v(?:0|[1-9]\d{0,3})$/
++  const variable = offline ? /^v(?:0|[1-9]\d{0,5})$/ : /^v(?:0|[1-9]\d{0,3})$/
+   const fields = s => s === "" ? [] : s.split(",")
+   const match = (re, s) => {
+     const m = re.exec(s)
+@@ -131,7 +144,7 @@
+     if (code === "select") return exact("bool",ty,ty) && (numbers.has(ty) || ((message || weights || projection) && ty === "bool"))
+     if (code === "bool.or" || code === "bool.and") return exact("bool","bool") && ty === "bool"
+     if (code === "int.div.checked" || code === "int.rem.checked")
+-      return (message || (protocol && code === "int.div.checked")) && numbers.has(ty) && exact(ty,ty)
++      return (offline || message || (protocol && code === "int.div.checked")) && numbers.has(ty) && exact(ty,ty)
+     if (arithmetic.has(code) || code === "int.shl.checked" || code === "int.shr.checked")
+       return numbers.has(ty) && exact(ty,ty)
+     if ((code === "compare.eq" || code === "compare.ne") && a === "bool")
+@@ -147,13 +160,24 @@
+         invariant(env.has(id), "out-of-scope operand")
+         return env.get(id)
+       }
+-      // Only block-local read loans consisting of casts, a single copy and end.
+-      // No intervening calls, mutation of the source or escaping references.
++      // Accept one copy or one statically checked read helper in the pinned profile.
+       let loan = null, copied = false
+       for (const op of bb.ops) {
+         if (loan !== null) {
+           if (op.code === "loan.end") {
+             invariant(copied && op.args[0] === loan, "loan end")
++          } else if (offline && op.code === "call" && op.args[0]===loan &&
++                     ["f36","f68","f61","f70"].includes(op.callee)) {
++            const scan = (name,depth) => {
++              const f=functions.get(name)
++              return depth<2 && f && f.params[0]?.[1]==="readbuf" &&
++                f.params.slice(1).every(v=>numbers.has(v[1])) &&
++                [...f.blocks.values()].every(b=>b.ops.every(x=>x.code==="call" ?
++                  scan(x.callee,depth+1) : !(x.code.startsWith("buffer.") &&
++                    !["buffer.load","buffer.len"].includes(x.code))))
++            }
++            invariant(!copied && scan(op.callee,0), "read-only helper")
++            copied = true
+           } else if (op.code === "buffer.copy_range") {
+             invariant(!copied && op.args[1] === loan, "borrow copy")
+             copied = true
+@@ -181,7 +205,11 @@
+     }
+   }
+   // Resolve the validated block-local vN names once. A call owns its slots.
+-  const slot = name => Number(name.slice(1))
++  const numbersByName = new Map()
++  const slot = name => {
++    if (!numbersByName.has(name)) numbersByName.set(name,numbersByName.size)
++    return numbersByName.get(name)
++  }
+   for (const f of functions.values()) for (const bb of f.blocks.values()) {
+     bb.slots = bb.params.map(([v]) => slot(v))
+     for (const op of bb.ops) {
+@@ -233,7 +261,7 @@
+     const bounded = (a, limit) => a instanceof Uint8Array && a.length <= limit
+     const cap = projection ? 65536 : 2097152
+     const workspace = front ? Number.isInteger(work) && work >= 0 && work <= 100663296 :
+-      bounded(work,protocol ? 65536 : weights ? 73728 : message ? 65536 : 4096)
++      bounded(work,offline ? 2097152 : protocol ? 65536 : weights ? 73728 : message ? 65536 : 4096)
+     invariant(bounded(input,cap) && bounded(output,cap) && workspace, "size")
+     invariant(Number.isInteger(budget) && budget > 0 && budget <= 40000000, "step limit")
+     const out = Uint8Array.from(output), state = front ? new Scratch(work) : Uint8Array.from(work)
