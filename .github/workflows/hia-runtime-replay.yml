@@ -8,12 +8,18 @@ on:
       - 'experiments/hia_runtime_linux_replay/**'
       - 'experiments/hia_runtime_input_scope/**'
       - 'experiments/hia_runtime_memory_packing/**'
+      - 'experiments/hia_runtime_text_pages/**'
+      - 'experiments/hia_runtime_row_codec/**'
+      - 'experiments/hia_runtime_record_view/**'
   pull_request:
     paths:
       - '.github/workflows/hia-runtime-replay.yml'
       - 'experiments/hia_runtime_linux_replay/**'
       - 'experiments/hia_runtime_input_scope/**'
       - 'experiments/hia_runtime_memory_packing/**'
+      - 'experiments/hia_runtime_text_pages/**'
+      - 'experiments/hia_runtime_row_codec/**'
+      - 'experiments/hia_runtime_record_view/**'
 
 permissions:
   contents: read
@@ -21,7 +27,7 @@ permissions:
 jobs:
   reference:
     runs-on: ubuntu-24.04
-    timeout-minutes: 125
+    timeout-minutes: 215
     steps:
       - name: Read the tested Hepta revision
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -46,3 +52,37 @@ jobs:
           node experiments/hia_runtime_input_scope/check.mjs "$R"
           timeout --kill-after=20s 120m bash experiments/hia_runtime_linux_replay/run.sh "$R" "$W/replay"
           cat "$W/replay/result/summary.json"
+          cmp "$W/replay/result/summary.json" experiments/hia_runtime_linux_replay/summary.json
+          cmp "$W/replay/result/remaining.jsonl" experiments/hia_runtime_linux_replay/remaining.jsonl
+          save_receipts() {
+            local batch="$1"
+            local dst="$RUNNER_TEMP/hia-checked/$batch"
+            mkdir -p "$dst"
+            cp "$W/$batch/result/"{summary.json,events.jsonl,remaining.jsonl,inventory.json} "$dst/"
+          }
+          save_receipts replay
+          echo "Replaying text_pages"
+          D=experiments/hia_runtime_text_pages
+          patch --batch --fuzz=0 -o "$W/pages.mjs" "$R/experiments/hia_arm64_portable_inputs/core8.mjs" < "$D/core8.patch"
+          node "$D/check.mjs" "$R" "$W/pages.mjs"
+          timeout --kill-after=10s 30m bash "$D/run.sh" "$R" "$W/replay" "$W/pages"
+          save_receipts pages
+          echo "Replaying row_codec"
+          D=experiments/hia_runtime_row_codec
+          patch --batch --fuzz=0 -o "$W/codec.mjs" "$R/experiments/hia_arm64_portable_inputs/core8.mjs" < "$D/core8.patch"
+          node "$D/check.mjs" "$R" "$W/codec.mjs"
+          timeout --kill-after=10s 30m bash "$D/run.sh" "$R" "$W/replay" "$W/pages" "$W/codec"
+          save_receipts codec
+          echo "Replaying record_view"
+          D=experiments/hia_runtime_record_view
+          patch --batch --fuzz=0 -o "$W/view.mjs" "$R/experiments/hia_arm64_portable_inputs/core8.mjs" < "$D/core8.patch"
+          node "$D/check.mjs" "$R" "$W/view.mjs"
+          timeout --kill-after=10s 30m bash "$D/run.sh" "$R" "$W/replay" "$W/pages" "$W/codec" "$W/view"
+          save_receipts view
+      - name: Retain only the verified summaries and synthetic receipts
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hia-runtime-checked
+          path: ${{ runner.temp }}/hia-checked/
+          retention-days: 14
+          if-no-files-found: error

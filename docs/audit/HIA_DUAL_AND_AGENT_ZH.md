@@ -12,7 +12,7 @@
 
 使用 [HIA 自举包](../../experiments/hia_dual_rebuild) 和 [Agent 六目标验证](https://github.com/TrillionniumFoundation/hepta-runtime/tree/3c7f55c6dc461e97cf3a74c02103f30356383f25/experiments/hia_six_live) 可以分别试用，也可通过 [Runtime 十工具版](https://github.com/TrillionniumFoundation/hepta-runtime/tree/32f3d4fc2150720b228a407d10508690cf5b3e4e/experiments/hia_arm64_dual_corpus)从 Agent 调用原文汇编。新增构建目标可显式选用，现有默认安装和生产服务继续保留。前版报告的 [Android 真机证据](HIA_20261230_ZH.md) 已更正。
 
-**本次复核范围**　[Hepta 36ce7a5](https://github.com/TrillionniumFoundation/Hepta/tree/36ce7a5d6833d1befeab5af523edd70cd2f9ea0e) 和 [Runtime ffb38f7](https://github.com/TrillionniumFoundation/hepta-runtime/tree/ffb38f7e67760c02616ca6d5880b9513a554f5c0) 的覆盖数字分别按固定清单复算。788 条常规 Runtime 原件有 452 条通过非空输入或状态对照，336 条仍缺该证据。1,218 条 ARM64 三缓冲原件有 472 条做过实际调用，746 条待测。后者包括用户态模拟器调用。两个分母不同。
+**本次复核范围**　[Hepta 36ce7a5](https://github.com/TrillionniumFoundation/Hepta/tree/36ce7a5d6833d1befeab5af523edd70cd2f9ea0e) 和 [Runtime ffb38f7](https://github.com/TrillionniumFoundation/hepta-runtime/tree/ffb38f7e67760c02616ca6d5880b9513a554f5c0) 的文件盘点固定在这两个提交。路径调用统计另计[后续 Linux 复验](https://github.com/TrillionniumFoundation/Hepta/actions/runs/52863810691/job/163651801979)。788 条常规 Runtime 原件有 454 条通过非空输入或状态对照，334 条仍缺该证据。1,218 条 ARM64 三缓冲原件有 472 条做过实际调用，746 条待测。后者包括用户态模拟器调用。两个分母不同。
 
 ## 1　仓库覆盖与版本
 
@@ -130,12 +130,13 @@ Hepta 相对 91abfa7 新增 1,360 个文件，修改 Makefile、README、支持�
 | [正则和数组](../../experiments/hia_runtime_regex_arrays) | 2 | 444 | 344 |
 | [大型目录](../../experiments/hia_runtime_large_catalog) | 1 | 445 | 343 |
 | [内存和打包](../../experiments/hia_runtime_memory_packing) | 7 | 452 | 336 |
+| [两条 JSON 投影](../../experiments/hia_runtime_linux_replay) | 2 | 454 | 334 |
 
-[剩余清单](../../experiments/hia_runtime_memory_packing/remaining.jsonl)可用[累计复核](../../experiments/hia_runtime_memory_packing/continue_ledger.py)从固定的原始清单重算。非空正例包括使用合成内存应答完成的调用。不能据此判定网络传输、外部事务、撤销、持久化或设备服务已完成。上述统计与 ARM64 三缓冲入口的 472 条覆盖有交集，分母和通过条件也不同，不相加。
+[剩余清单](../../experiments/hia_runtime_linux_replay/remaining.jsonl)可用[累计复核](../../experiments/hia_runtime_linux_replay/review.py)从固定的原始清单重算。非空正例包括使用合成内存应答完成的调用。不能据此判定网络传输、外部事务、撤销、持久化或设备服务已完成。上述统计与 ARM64 三缓冲入口的 472 条覆盖有交集，分母和通过条件也不同，不相加。
 
-计入最初的 121 条后，新增部分为 331 条业务或状态路径、266 份不同原文和 265 份机器码，含历史测试。最后七条的 63 次合成调用两轮逐字节一致，每轮比较 30,797,716 字节，覆盖输入、输出、工作区和边界。对应 [V8 数据](https://github.com/TrillionniumFoundation/hepta-runtime/tree/ffb38f7e67760c02616ca6d5880b9513a554f5c0/experiments/hia_arm64_portable_inputs)单列，未重复累计。
+在 452 条的阶段，除最初的 121 条外，新增部分为 331 条业务或状态路径、266 份不同原文和 265 份机器码，含历史测试。最后七条的 63 次合成调用两轮逐字节一致，每轮比较 30,797,716 字节，覆盖输入、输出、工作区和边界。对应 [V8 数据](https://github.com/TrillionniumFoundation/hepta-runtime/tree/ffb38f7e67760c02616ca6d5880b9513a554f5c0/experiments/hia_arm64_portable_inputs)单列，未重复累计。
 
-[逐路径分析](../../experiments/hia_runtime_input_scope)将剩余 336 条归并为 287 份不同原文。334 条是三缓冲接口，239 条有静态读取输入字节的路径，2 条只读长度，93 条没有找到读取首个缓冲区的路径。另外两条是无参和宽整数。因而仅向每一项传非空数据会误报进度。对无读取路径须核对可变状态、输出与拒绝行为，另列无输入契约。185 条路径名属于宿主相关模块，是否真要访问外设必须逐个看语义。[两套 JSON 投影](https://github.com/TrillionniumFoundation/hepta-runtime/tree/ffb38f7e67760c02616ca6d5880b9513a554f5c0/experiments/hia_portable_projection)已核对 12 对正文和 58 次解释调用，按 Linux 原生回执另行计数。
+[逐路径分析](../../experiments/hia_runtime_input_scope)将这一步剩余的 336 条归并为 287 份不同原文。334 条是三缓冲接口，239 条有静态读取输入字节的路径，2 条只读长度，93 条没有找到读取首个缓冲区的路径。另外两条是无参和宽整数。因而仅向每一项传非空数据会误报进度。对无读取路径须核对可变状态、输出与拒绝行为，另列无输入契约。185 条路径名属于宿主相关模块，是否真要访问外设必须逐个看语义。[两套 JSON 投影](https://github.com/TrillionniumFoundation/hepta-runtime/tree/ffb38f7e67760c02616ca6d5880b9513a554f5c0/experiments/hia_portable_projection)已核对 12 对正文和 58 次解释调用，[Linux 原生两轮](../../experiments/hia_runtime_linux_replay/summary.json)分别执行 146 次，每轮比较 2,723,665,405 字节。791 条原始账本及前一批打包结果与历史摘要相符。新计入 529 和 535，其他仅为依赖、对照或拒绝。累计增量按路径、不同原文、不同机器码分别为 333、268、267。
 
 ### 新增的后端和原件调用
 
@@ -206,6 +207,8 @@ Hepta 相对 91abfa7 新增 1,360 个文件，修改 Makefile、README、支持�
 
 [独立诊断程序](../../experiments/hia_arm64_reg_diagnostics)在 Linux ARM64 模拟器和 Apple M5 上对 645 个输入逐项重放，386 条通过。21 类拒绝带源位置、寄存器和条件信息。[第九个工具](https://github.com/TrillionniumFoundation/hepta-runtime/tree/da86e747b0e1949f5a41070f8aa4356d7b258b2b/experiments/hia_arm64_diagnostics)从同一个 MCP 会话读回不同提案的对象，核对了 160 个目标结果。语法可接受、语义等价、测量通过和最终采用分开记录。提供给 Agent 的优先信息应包括目标 ISA 与 ABI、已定义寄存器、内存权限、成本目标、源位置和反例。只有在这些信息明确后，才有条件用上下文重新安排寄存器或更换算法。
 
+[十一模块整机复验](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/52862992548/job/163648975688)从 V8 解释 HIA 生成的 3,145,728 字节工具起步，在 Linux ARM64 连续四次自编。五代对 23 份输入各按计划发码，475 个对象包含 103 个不同摘要，360 次跨代逐字节核对通过。每代新增一个不同常数，另有两次预期拒绝。生成的应用对象仅核对字节。
+
 ### 建议稳定的语言与工具接口
 
 先教 Agent 使用 v2 的显式类型、块参数、效果和目标声明，保留 v1 作为兼容输入。让通用算法留在 HIA，另交 HIAREG02 作为可丢弃的目标提案。语法优先加可机读的操作签名、出错位置、允许的寄存器与修复样例。涉及整数溢出、别名、边界和可观察效果时先冻结语义与迁移测试。现有证据不要求强制迁移到第三套语法。
@@ -266,7 +269,9 @@ Hepta 相对 91abfa7 新增 1,360 个文件，修改 Makefile、README、支持�
 
 [单块多项式检查](https://github.com/TrillionniumFoundation/hepta-runtime/tree/ffb38f7e67760c02616ca6d5880b9513a554f5c0/experiments/hia_portable_choice)把有限的无副作用 u32 算式变换到二项式基底，最高总次数 48。可识别 2³¹x(x−1) 在每个输入上都按模 2³² 为零，也能在系数降为 2³⁰ 时给出 x=2 这个反例。它不处理普通循环与内存程序。[控制流对照](https://github.com/TrillionniumFoundation/hepta-runtime/tree/ffb38f7e67760c02616ca6d5880b9513a554f5c0/experiments/hia_portable_flow_semantics)覆盖 55 条目标记录、50 份不同对象、两套指令集和 25,014 次检查。七份改变过的副本全部拒绝，其中五份有明确输出反例。逐块解释和有限输入回放不等于全域证明。
 
-[五个显式计划](https://github.com/TrillionniumFoundation/hepta-runtime/tree/ffb38f7e67760c02616ca6d5880b9513a554f5c0/experiments/hia_flow_plans)把比较、交换循环、六参数谓词、饱和加法和常数乘法化成 33 条 ARM64 指令。五个函数指令区合计 132 字节，原 flow 和 typed 分别为 1,144 和 1,408 字节。HIA 产生的 25 个对象均逐字节核对。[首次检查日志](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/52862131789/job/163646096989)显示五组 Core 与指令模型的全输入返回差异、漏返回及越过 34 块上限均不可满足。交换循环把上限降至 33 就有反例。分别改变一条指令后五组都有输出反例。首轮随后因缺少 Lean 的 Std.olean 中断，不计为 Lean 通过或原生提速。
+[五个显式计划](https://github.com/TrillionniumFoundation/hepta-runtime/tree/ffb38f7e67760c02616ca6d5880b9513a554f5c0/experiments/hia_flow_plans)把比较、交换循环、六参数谓词、饱和加法和常数乘法化成 33 条 ARM64 指令。五个函数指令区合计 132 字节，原 flow 和 typed 分别为 1,144 和 1,408 字节。HIA 产生的 25 个对象均逐字节核对。[首次检查日志](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/52862131789/job/163646096989)显示五组 Core 与指令模型的全输入返回差异、漏返回及越过 34 块上限均不可满足。交换循环把上限降至 33 就有反例。分别改变一条指令后五组都有输出反例。首轮随后因缺少 Lean 的 Std.olean 中断。补齐同一锁定发行版的标准库后，[五条 Lean 定理](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/52863429744/job/163650480524)均通过，报告仅列 propext 和 Quot.sound。
+
+[Linux ARM64 原生复测](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/52863429744/job/163651877297)在 Neoverse N2 上用 g++ 13.3.0 和 rustc 1.100.1 的 O3 实现对照。两边均用相同的代数简化，单独编译，不做链接期优化。每个函数两种分布，每种六组输入，每组轮换五种顺序，共 300 行原始计时。按每组耗时中位数之比再取中位数，候选相对 typed 为 0.0201 到 0.7449，相对 flow 为 0.0223 到 0.8604，相对 Rust 为 0.9999 到 1.0037，相对 C++ 均四舍五入到 1.0000。常数乘加和 C++ 的三个指令字相同。饱和及逻辑函数各比两个强对照多两条。计时包含共同的间接调用和循环，无法证明语言整体更快。
 
 [HIA 工作负载选择器](https://github.com/TrillionniumFoundation/hepta-runtime/tree/ffb38f7e67760c02616ca6d5880b9513a554f5c0/experiments/hia_arm64_workload)用 16 组配对耗时，在预算内枚举最多 8 个提案的 256 种集合，选择最差组收益最高者。至多改一项且要求改善 5% 时，等权重选 bitcase1_31，改为 2 比 1 后选 bitcase0_31。要求 7% 时保留原件。这里给出历史测量上的策略变化，独立留出速度仍须实测。
 

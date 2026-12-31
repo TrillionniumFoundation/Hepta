@@ -1,0 +1,95 @@
+--- a/core8.mjs
++++ b/core8.mjs
+@@ -7,13 +7,16 @@
+   const invariant = (test, reason = "unsupported tool source") => {
+     if (!test) throw new TypeError(reason)
+   }
++  const extra = profile === "row-codec"
++  if (extra) invariant(["runtime_public_process_list_rows_v1","runtime_serde_json",
++                        "runtime_public_read_transport_result"].includes(source.split("\n")[0].split(" ").pop()))
+   const message = profile === "message"
+   const weights = profile === "weights"
+   const protocol = profile === "protocol"
+   const request = profile === "request"
+   const front = profile === "front" || request
+   const projection = protocol || front
+-  invariant(message || weights || projection || profile === "packing", "profile")
++  invariant(extra || message || weights || projection || profile === "packing", "profile")
+   if (projection) {
+     const name = protocol ? "runtime_protocol_span" :
+       request ? "sdk_target_request_projection" : "sdk_target_frontend_call_projection"
+@@ -48,7 +51,7 @@
+     const [id, actual] = match(/^(b\d+)\(([^()]*)\)$/, str)
+     return {id, args: fields(actual)}
+   }
+-  invariant(typeof source === "string" && source.length > 0 && source.length <= (message ? 450000 : protocol ? 360000 : 320000))
++  invariant(typeof source === "string" && source.length > 0 && source.length <= ((message || extra) ? 450000 : protocol ? 360000 : 320000))
+   const lines = source.split("\n")
+   invariant(/^hia-asm\.v1 hepta\.hia\.program\.v8 [a-z0-9_]+$/.test(lines.shift()) && lines.pop() === "")
+   let fn = null, block = null
+@@ -119,8 +122,8 @@
+       const callee = functions.get(op.callee)
+       return callee && ty === callee.result && exact(...callee.params.map(p => p[1]))
+     }
+-    if (code === "borrow.read") return projection && exact("mutbuf") && ty === "readbuf"
+-    if (code === "loan.end") return projection && exact("readbuf") && ty === null
++    if (code === "borrow.read") return (projection || extra) && exact("mutbuf") && ty === "readbuf"
++    if (code === "loan.end") return (projection || extra) && exact("readbuf") && ty === null
+     if (code === "buffer.len") return exact(a) && buffer(a) && ty === "usize"
+     if (code === "buffer.load") return exact(a,"usize") && buffer(a) && ty === "u8"
+     if (code === "buffer.store") return ty === null && exact("mutbuf","usize","u8")
+@@ -128,10 +131,10 @@
+     if (code === "buffer.move_within") return ty === null && exact("mutbuf","usize","usize","usize")
+     if (code === "buffer.copy_range") return ty === null && buffer(args[1]) &&
+       exact("mutbuf",args[1],"usize","usize","usize")
+-    if (code === "select") return exact("bool",ty,ty) && (numbers.has(ty) || ((message || weights || projection) && ty === "bool"))
++    if (code === "select") return exact("bool",ty,ty) && (numbers.has(ty) || ((extra || message || weights || projection) && ty === "bool"))
+     if (code === "bool.or" || code === "bool.and") return exact("bool","bool") && ty === "bool"
+     if (code === "int.div.checked" || code === "int.rem.checked")
+-      return (message || (protocol && code === "int.div.checked")) && numbers.has(ty) && exact(ty,ty)
++      return (message || extra || (protocol && code === "int.div.checked")) && numbers.has(ty) && exact(ty,ty)
+     if (arithmetic.has(code) || code === "int.shl.checked" || code === "int.shr.checked")
+       return numbers.has(ty) && exact(ty,ty)
+     if ((code === "compare.eq" || code === "compare.ne") && a === "bool")
+@@ -147,13 +150,24 @@
+         invariant(env.has(id), "out-of-scope operand")
+         return env.get(id)
+       }
+-      // Only block-local read loans consisting of casts, a single copy and end.
+-      // No intervening calls, mutation of the source or escaping references.
++      // A single copy or, on fixed text fixtures, a read-only byte scan.
++      // No other intervening calls, mutation of the source or escaping references.
+       let loan = null, copied = false
+       for (const op of bb.ops) {
+         if (loan !== null) {
+           if (op.code === "loan.end") {
+             invariant(copied && op.args[0] === loan, "loan end")
++          } else if (extra && op.code === "call" && op.callee === "f77" &&
++                     op.args[0] === loan && op.args.length === 4) {
++            const reader = functions.get("f77")
++            invariant(!copied && reader && reader.result === "u64" &&
++              reader.params.map(p=>p[1]).join(",") === "readbuf,u64,u64,bool" &&
++              [...reader.blocks.values()].every(b => b.ops.every(inst => [
++                "const","int.cast","int.sub.wrap","int.add.wrap","int.shl.checked","buffer.load",
++                "compare.le","compare.ge","compare.lt","compare.ne","compare.eq",
++                "bool.and","bool.or","bit.or","bit.xor","bit.and"
++              ].includes(inst.code))), "read-only scan")
++            copied = true
+           } else if (op.code === "buffer.copy_range") {
+             invariant(!copied && op.args[1] === loan, "borrow copy")
+             copied = true
+@@ -231,11 +245,11 @@
+   const bytes = a => a instanceof Scratch ? a : new Uint8Array(a.buffer,a.byteOffset,a.byteLength)
+   return function run(input, output, work, budget) {
+     const bounded = (a, limit) => a instanceof Uint8Array && a.length <= limit
+-    const cap = projection ? 65536 : 2097152
++    const cap = extra ? 4096 : projection ? 65536 : 2097152
+     const workspace = front ? Number.isInteger(work) && work >= 0 && work <= 100663296 :
+-      bounded(work,protocol ? 65536 : weights ? 73728 : message ? 65536 : 4096)
++      bounded(work,extra ? 65608 : protocol ? 65536 : weights ? 73728 : message ? 65536 : 4096)
+     invariant(bounded(input,cap) && bounded(output,cap) && workspace, "size")
+-    invariant(Number.isInteger(budget) && budget > 0 && budget <= 40000000, "step limit")
++    invariant(Number.isInteger(budget) && budget > 0 && budget <= (extra ? 3000000 : 40000000), "step limit")
+     const out = Uint8Array.from(output), state = front ? new Scratch(work) : Uint8Array.from(work)
+     let left = budget, entries = 0
+     const spend = () => invariant(--left >= 0, "step limit")
