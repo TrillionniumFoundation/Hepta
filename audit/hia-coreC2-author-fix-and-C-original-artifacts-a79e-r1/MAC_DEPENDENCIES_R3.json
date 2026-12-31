@@ -1,0 +1,283 @@
+{
+  "binary_input": {
+    "binary_bytes_complete": true,
+    "bytes": 37052538,
+    "git_blob": "37ce338651571d21303114af4ea77cacabdf15ec",
+    "native9": [
+      16777232,
+      910546939,
+      33188,
+      1,
+      501,
+      20,
+      37052538,
+      1798751988097435973,
+      1798751988097435973
+    ],
+    "original_capture_returncode": 0,
+    "path": "/Users/qianqi/hia-coreC-runtime0aaebb-macos-install-a79e-r1/dependency-preparation-r2/wheel-ssh-transport.stdout",
+    "sha256": "407e825cc9211f95ef46bdc8d151bf630e7ab2d62a21d24cd74c09cc5b73f3aa",
+    "source_transport_status": "FAIL"
+  },
+  "cleanup_seconds": 3,
+  "closure": [],
+  "commands": [
+    {
+      "argv": [
+        "/Users/qianqi/hia-runtime-r7915-macos-rust-a79e-r3/python/bin/python",
+        "-I",
+        "-B",
+        "-m",
+        "venv",
+        "--copies",
+        "/Users/qianqi/hia-coreC-runtime0aaebb-macos-install-a79e-r1/python-r3"
+      ],
+      "cleanup_seconds": 3,
+      "cwd": "/Users/qianqi/hia-coreC-runtime0aaebb-macos-install-a79e-r1",
+      "label": "create-private-venv",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "path": "/Users/qianqi/hia-coreC-runtime0aaebb-macos-install-a79e-r1/dependency-preparation-r3/create-private-venv.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "path": "/Users/qianqi/hia-coreC-runtime0aaebb-macos-install-a79e-r1/dependency-preparation-r3/create-private-venv.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timeout_seconds": 60
+    },
+    {
+      "argv": [
+        "/Users/qianqi/hia-coreC-runtime0aaebb-macos-install-a79e-r1/python-r3/bin/python",
+        "-I",
+        "-B",
+        "-m",
+        "pip",
+        "--isolated",
+        "--disable-pip-version-check",
+        "--no-input",
+        "install",
+        "--no-cache-dir",
+        "--no-compile",
+        "--only-binary=:all:",
+        "--timeout",
+        "20",
+        "--retries",
+        "0",
+        "setuptools==78.1.1",
+        "wheel==0.46.3",
+        "/Users/qianqi/hia-coreC-runtime0aaebb-macos-install-a79e-r1/dependency-preparation-r3/z3_solver-4.15.4.0-py3-none-macosx_13_0_arm64.whl",
+        "jsonschema==4.26.0"
+      ],
+      "cleanup_seconds": 3,
+      "cwd": "/Users/qianqi/hia-coreC-runtime0aaebb-macos-install-a79e-r1",
+      "label": "install-pinned-dependencies",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "path": "/Users/qianqi/hia-coreC-runtime0aaebb-macos-install-a79e-r1/dependency-preparation-r3/install-pinned-dependencies.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 1965,
+        "git_blob": "8a4a22e86bde20b73e9d10f5febd804310f5ae82",
+        "path": "/Users/qianqi/hia-coreC-runtime0aaebb-macos-install-a79e-r1/dependency-preparation-r3/install-pinned-dependencies.stdout",
+        "sha256": "2b0c3058befb1cc3725f0c6aaa533bec211f4af63d36e180e12237cdeb796901"
+      },
+      "timeout_seconds": 120
+    },
+    {
+      "argv": [
+        "/Users/qianqi/hia-coreC-runtime0aaebb-macos-install-a79e-r1/python-r3/bin/python",
+        "-I",
+        "-B",
+        "-c",
+        "import importlib.metadata as m,json,platform,sys,z3; p={n:m.version(n)for n in(\"setuptools\",\"wheel\",\"z3-solver\",\"jsonschema\")}; assert p=={\"setuptools\":\"78.1.1\",\"wheel\":\"0.46.3\",\"z3-solver\":\"4.15.4.0\",\"jsonschema\":\"4.26.0\"}; print(json.dumps({\"python\":sys.version,\"executable\":sys.executable,\"prefix\":sys.prefix,\"base_prefix\":sys.base_prefix,\"machine\":platform.machine(),\"packages\":p,\"solver_version\":z3.get_version_string()},sort_keys=True))"
+      ],
+      "cleanup_seconds": 3,
+      "cwd": "/Users/qianqi/hia-coreC-runtime0aaebb-macos-install-a79e-r1",
+      "label": "actual-private-versions",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "path": "/Users/qianqi/hia-coreC-runtime0aaebb-macos-install-a79e-r1/dependency-preparation-r3/actual-private-versions.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 527,
+        "git_blob": "7d807b84960000e7e9e547b56dcf476aa9f77d78",
+        "path": "/Users/qianqi/hia-coreC-runtime0aaebb-macos-install-a79e-r1/dependency-preparation-r3/actual-private-versions.stdout",
+        "sha256": "3f7dce315c80d2759f916676bef3ea3cd4ea5b919074c14b0532b49ffe3a07a5"
+      },
+      "timeout_seconds": 20
+    }
+  ],
+  "core": {
+    "commit": "a84635314c9b3514eb50dab9bb1456e569083fcc",
+    "tree": "6966c85223193fe017dced544cbe68b13328fbe4"
+  },
+  "direct_children_echild": true,
+  "elapsed_seconds": 24.20416845800355,
+  "held_after": {
+    "/Users/qianqi/hia-coreC-runtime0aaebb-macos-install-a79e-r1/dependency-preparation-r2/REPORT.json": {
+      "bytes": 5827,
+      "git_blob": "ea608af52a59abe7eabb76431e75c98e53da6944",
+      "native9": [
+        16777232,
+        910546946,
+        33188,
+        1,
+        501,
+        20,
+        5827,
+        1798751988945065725,
+        1798751988945065725
+      ],
+      "sha256": "64204b2bfc82ca2b8d0160ea01e84541ec73bb34fdedcac77a3328884a26c499"
+    },
+    "/Users/qianqi/hia-coreC-runtime0aaebb-macos-install-a79e-r1/dependency-preparation-r2/wheel-origin-report.stdout": {
+      "bytes": 1587,
+      "git_blob": "e052179aba7a64e40781a6908edc09efa8c20203",
+      "native9": [
+        16777232,
+        910546928,
+        33188,
+        1,
+        501,
+        20,
+        1587,
+        1798751985703985698,
+        1798751985703985698
+      ],
+      "sha256": "6eebb1652ef5cb728f7d991ea6d36d39b57da46d3ecc514fa6a8ae1a5f181d40"
+    },
+    "/Users/qianqi/hia-coreC-runtime0aaebb-macos-install-a79e-r1/dependency-preparation-r2/wheel-ssh-transport.stdout": {
+      "bytes": 37052538,
+      "git_blob": "37ce338651571d21303114af4ea77cacabdf15ec",
+      "native9": [
+        16777232,
+        910546939,
+        33188,
+        1,
+        501,
+        20,
+        37052538,
+        1798751988097435973,
+        1798751988097435973
+      ],
+      "sha256": "407e825cc9211f95ef46bdc8d151bf630e7ab2d62a21d24cd74c09cc5b73f3aa"
+    },
+    "/Users/qianqi/hia-coreC-runtime0aaebb-macos-install-a79e-r1/dependency-preparation-r3/z3_solver-4.15.4.0-py3-none-macosx_13_0_arm64.whl": {
+      "bytes": 37052538,
+      "git_blob": "37ce338651571d21303114af4ea77cacabdf15ec",
+      "native9": [
+        16777232,
+        910556610,
+        33188,
+        1,
+        501,
+        20,
+        37052538,
+        1798752322772172061,
+        1798752322772172061
+      ],
+      "sha256": "407e825cc9211f95ef46bdc8d151bf630e7ab2d62a21d24cd74c09cc5b73f3aa"
+    },
+    "/usr/bin/ssh": {
+      "bytes": 1584576,
+      "git_blob": "1170aa64bbc87e2881b1f532d66c227e58db0da9",
+      "native9": [
+        16777232,
+        1152921500312572825,
+        33261,
+        1,
+        0,
+        0,
+        1584576,
+        1786589515000000000,
+        1786589515000000000
+      ],
+      "sha256": "17542914a3fb55e7efeb35a90d594a21c84bf6a4cfe1fc8ddff5606dc2658fc3"
+    }
+  },
+  "prior_failed_capture": {
+    "bytes": 5827,
+    "git_blob": "ea608af52a59abe7eabb76431e75c98e53da6944",
+    "path": "/Users/qianqi/hia-coreC-runtime0aaebb-macos-install-a79e-r1/dependency-preparation-r3/PRIOR_CAPTURE_FAILURE.json",
+    "sha256": "64204b2bfc82ca2b8d0160ea01e84541ec73bb34fdedcac77a3328884a26c499"
+  },
+  "prior_preparation_failures_preserved": [
+    "1a2cddb3ea7-13a23-5a8e",
+    "1a2cdf9152b-13a23-5c16"
+  ],
+  "private_prefix": {
+    "bytes": 671892,
+    "git_blob": "3163b9efa2b75e5bb23a205d0aa552ace50c96fb",
+    "path": "/Users/qianqi/hia-coreC-runtime0aaebb-macos-install-a79e-r1/dependency-preparation-r3/PRIVATE_AFTER.json",
+    "sha256": "744fc9510ea9d0eb925a1f14adb23f4a2deaaedc48f02edfd7d7c2777b0cbb8c"
+  },
+  "report": "/Users/qianqi/hia-coreC-runtime0aaebb-macos-install-a79e-r1/dependency-preparation-r3/REPORT.json",
+  "runtime": {
+    "commit": "0aaebb4b87cecaf46144410fe820bedca4f56867",
+    "tree": "1f8d88c9e4ef98a9bd4af23a4d53d64ee227a20f"
+  },
+  "schema": "hepta.audit.coreC-runtime0aaebb-macos-private-python-preparation.v3",
+  "scope": "dependency-only; no Core product/native/Worker execution",
+  "script": {
+    "bytes": 13428,
+    "git_blob": "ec561d0bd80f3151b3994794a7e337fb0b9fbeab",
+    "path": "/Users/qianqi/hia-coreC-runtime0aaebb-macos-install-a79e-r1/dependency-preparation-r3/PREPARE_PYTHON.py",
+    "sha256": "4386715dd7009f21b4c41bee92d732f751e460bd2d28efd4077c2a83f1de9f75"
+  },
+  "selected": {
+    "base_prefix": "/Users/qianqi/hia-private-python314-f6-a79e-r3/Frameworks/Python.framework/Versions/3.14",
+    "executable": "/Users/qianqi/hia-coreC-runtime0aaebb-macos-install-a79e-r1/python-r3/bin/python",
+    "machine": "arm64",
+    "packages": {
+      "jsonschema": "4.26.0",
+      "setuptools": "78.1.1",
+      "wheel": "0.46.3",
+      "z3-solver": "4.15.4.0"
+    },
+    "prefix": "/Users/qianqi/hia-coreC-runtime0aaebb-macos-install-a79e-r1/python-r3",
+    "python": "3.14.3 (main, Feb  3 2026, 15:32:20) [Clang 17.0.0 (clang-1700.6.3.2)]",
+    "solver_version": "4.15.4"
+  },
+  "selected_ssh": {
+    "bytes": 1584576,
+    "git_blob": "1170aa64bbc87e2881b1f532d66c227e58db0da9",
+    "native9": [
+      16777232,
+      1152921500312572825,
+      33261,
+      1,
+      0,
+      0,
+      1584576,
+      1786589515000000000,
+      1786589515000000000
+    ],
+    "path": "/usr/bin/ssh",
+    "sha256": "17542914a3fb55e7efeb35a90d594a21c84bf6a4cfe1fc8ddff5606dc2658fc3"
+  },
+  "selected_wheel": {
+    "bytes": 37052538,
+    "git_blob": "37ce338651571d21303114af4ea77cacabdf15ec",
+    "path": "/Users/qianqi/hia-coreC-runtime0aaebb-macos-install-a79e-r1/dependency-preparation-r3/z3_solver-4.15.4.0-py3-none-macosx_13_0_arm64.whl",
+    "sha256": "407e825cc9211f95ef46bdc8d151bf630e7ab2d62a21d24cd74c09cc5b73f3aa"
+  },
+  "status": "PASS",
+  "wheel_origin": {
+    "bytes": 1587,
+    "git_blob": "e052179aba7a64e40781a6908edc09efa8c20203",
+    "path": "/Users/qianqi/hia-coreC-runtime0aaebb-macos-install-a79e-r1/dependency-preparation-r3/WHEEL_ORIGIN_REPORT.json",
+    "sha256": "6eebb1652ef5cb728f7d991ea6d36d39b57da46d3ecc514fa6a8ae1a5f181d40"
+  },
+  "whole_seconds": 180
+}
