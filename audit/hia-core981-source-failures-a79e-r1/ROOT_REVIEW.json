@@ -1,0 +1,132 @@
+{
+  "schema": "hepta.audit.core981-source-failure-repairs-root-review.v1",
+  "status": "STATIC_CANDIDATES_PENDING_ACTUAL_85",
+  "originalFailure": {
+    "run": 52978911195,
+    "job": 164032951153,
+    "head": "981fcd93a770f16882ddd12116dee3f94a9b3d91",
+    "groupTests": 1922,
+    "groupSeconds": 963.091,
+    "failures": 3,
+    "logBlob": "62b1a48c0b70139b8ba6c0b8b27c2776dbb3d59a",
+    "logBytes": 878710,
+    "logSha256": "5f9f642414318d1773942db249f510dce574faa4b4af88cc03fc37bde56c34dd",
+    "sharedInverseFailures": [
+      "tests.test_hia_agent_slot_status.SlotStatusSourceTests.test_original_tool_objects_and_private_ordinal_are_preserved",
+      "tests.test_hia_core_json_arm64_composition.CoreJsonArm64SourceTests.test_catalog_is_same_eleven_caller_inputs_and_explicit_version_only"
+    ],
+    "diagnosticFailure": "tests.test_hia_mcp_input_diagnostic.DiagnosticSourceControls.test_01_complete_original_source_is_failure_input"
+  },
+  "source": "c7fcd451b81bf4ef229371003c168eae30158f1a",
+  "languageRepair": {
+    "packet": "7775bc29fd706813ac065e828cc1afd000ad284f",
+    "bytes": 230011,
+    "sha256": "3e40da7ce3b5fa8736369dbd3731482b4f6add820c677be65ae4dafddaf68e36",
+    "rootReview": {
+      "fullPacketPinVerified": true,
+      "fullFileGitIdsVerified": true,
+      "changes": [
+        {
+          "path": "tests/test_hia_agent_slot_status.py",
+          "before": "4a40f6ad0162b0cc9c37875103bbff460b30e9df",
+          "after": "7ac03d62c87e2c361c916356e1f20812a909f6dc",
+          "spans": 1,
+          "fullPinForwardInverse": true,
+          "wholeFileMethodsUnchanged": 26
+        },
+        {
+          "path": "tests/test_hia_core_json_arm64_composition.py",
+          "before": "a914b12c184005b58a31431331f263f01945bbf5",
+          "after": "79155d8f6d8b185b7841ecf21c94fb94f2d326c8",
+          "spans": 2,
+          "fullPinForwardInverse": true,
+          "wholeFileMethodsUnchanged": 32
+        }
+      ],
+      "sharedInverseUnchanged": true,
+      "finiteMethods": 49,
+      "actualPythonParse": false,
+      "actualTests": false
+    }
+  },
+  "diagnosticRepair": {
+    "packet": "2185c3e08c81a8d9cbf143bbb9839f1235907fb6",
+    "bytes": 59616,
+    "sha256": "59323cec7965c4cc4f5f03a143445f5e7f0df6c03ffed7ea821afc128ac6b622",
+    "rootReview": {
+      "path": "tests/test_hia_mcp_input_diagnostic.py",
+      "before": {
+        "bytes": 21099,
+        "sha256": "1019c73a4793c3dda3e2454fd159221e1886e801c3e736c88d652ad9f6f57649",
+        "git_blob": "9821c6046ff7bfac15019cc894bb3e5a3d62cd08"
+      },
+      "after": {
+        "bytes": 25089,
+        "sha256": "ac57914e18b160817fa60e627ca0de205d8ee13fac06f64eb347a06e08a38524",
+        "git_blob": "570975abb939544523cd2c9a1055b1a6523af0c2"
+      },
+      "changes": [
+        {
+          "label": "strict reviewed catalog inverse import",
+          "before": "from tools.hia_selfhost_limits import MAX_INSTRUCTIONS\n",
+          "after": "from tools.hia_selfhost_limits import MAX_INSTRUCTIONS\nfrom tests.test_hia_core_arm64_composition import _catalog_before_module_selfhost\n"
+        },
+        {
+          "label": "retain separate immutable historical failure input",
+          "before": "        cls.catalog=m.CATALOG.read_bytes();cls.tables=m.Tables(cls.catalog)\n        cls.original_dsl=reference_source(cls.catalog);cls.fixed_dsl=m.source_program(cls.catalog)\n",
+          "after": "        cls.catalog=m.CATALOG.read_bytes();cls.tables=m.Tables(cls.catalog)\n        failure_catalog=_catalog_before_module_selfhost(json.loads(cls.catalog))\n        cls.failure_catalog=(json.dumps(failure_catalog,indent=2,ensure_ascii=False,\n                                        allow_nan=False)+'\\n').encode()\n        cls.failure_dsl=reference_source(cls.failure_catalog)\n        cls.failure_source=render_assembly(m.document(cls.failure_dsl,'mcp_input_diagnostic')).encode()\n        cls.failure_original=assemble_program(cls.failure_source)\n        # Current equivalence controls keep the current catalog identity.\n        cls.original_dsl=reference_source(cls.catalog);cls.fixed_dsl=m.source_program(cls.catalog)\n"
+        },
+        {
+          "label": "keep original catalog and original source byte identities",
+          "before": "    def test_01_complete_original_source_is_failure_input(self):\n        self.assertEqual(len(self.original_source),454419)\n        self.assertEqual(hashlib.sha256(self.original_source).hexdigest(),\n                         '9505adf8e30d7c1bc765557534c95cfe30dc468c12fc2f1be0a0d7e553988baa')\n",
+          "after": "    def test_01_complete_original_source_is_failure_input(self):\n        self.assertEqual(len(self.failure_catalog),460430)\n        self.assertEqual(hashlib.sha256(self.failure_catalog).hexdigest(),\n                         'c48472aa177ddc81914cc59b10ed7a53d80d64a7aac122ad6ece1b97de0931fb')\n        self.assertEqual(len(self.failure_source),454419)\n        self.assertEqual(hashlib.sha256(self.failure_source).hexdigest(),\n                         '9505adf8e30d7c1bc765557534c95cfe30dc468c12fc2f1be0a0d7e553988baa')\n"
+        },
+        {
+          "label": "complete input/Core relation and real VM catalog identity controls",
+          "before": "\n\ndef value_arena(left,right):\n",
+          "after": "\n\n    def test_34_complete_catalog_input_and_core_relation(self):\n        old_catalog=json.loads(self.failure_catalog)\n        current_catalog=json.loads(self.catalog)\n        self.assertNotEqual(self.failure_catalog,self.catalog)\n        self.assertEqual([(t['name'],t['inputSchema']) for t in old_catalog['tools']],\n                         [(t['name'],t['inputSchema']) for t in current_catalog['tools']])\n        self.assertEqual(bytes(m.Tables(self.failure_catalog).data),bytes(self.tables.data))\n        old_pin=m.table('pinned_catalog',[(1,hashlib.sha256(self.failure_catalog).hexdigest())])\n        current_pin=m.table('pinned_catalog',[(1,hashlib.sha256(self.catalog).hexdigest())])\n        self.assertEqual(self.failure_dsl.count(old_pin),1)\n        self.assertEqual(self.original_dsl.count(current_pin),1)\n        self.assertEqual(self.failure_dsl.replace(old_pin,current_pin,1),self.original_dsl)\n        old_names=[n.name for n in ast.parse(self.failure_dsl).body]\n        current_names=[n.name for n in ast.parse(self.original_dsl).body]\n        self.assertEqual(old_names,current_names)\n        self.assertEqual(old_names.count('pinned_catalog'),1)\n        pinned=old_names.index('pinned_catalog')\n        old=self.failure_original.as_dict();current=self.original.as_dict()\n        self.assertEqual({k:v for k,v in old.items() if k!='functions'},\n                         {k:v for k,v in current.items() if k!='functions'})\n        self.assertEqual(len(old['functions']),len(old_names))\n        self.assertEqual(len(current['functions']),len(current_names))\n        for index,(a,b) in enumerate(zip(old['functions'],current['functions'])):\n            with self.subTest(function=old_names[index]):\n                if index==pinned:self.assertNotEqual(a,b)\n                else:self.assertEqual(a,b)\n\n    def test_35_matching_catalog_identities_enter_real_vm(self):\n        raw=b'{\"section\":\"manifest\"}'\n        cases=((self.failure_original,self.failure_catalog),\n               (self.original,self.catalog),(self.fixed,self.catalog))\n        for index,(program,catalog) in enumerate(cases):\n            workspace=bytearray(m.WORKSPACE_BYTES)\n            struct.pack_into('<Q64s',workspace,0,1,hashlib.sha256(catalog).hexdigest().encode())\n            with self.subTest(program=index):\n                self.assertEqual(self.invoke(program,raw,workspace=workspace)[0],0)\n\n    def test_36_crossed_catalog_identities_refuse_before_writes_real_vm(self):\n        raw=b'{\"section\":\"manifest\"}'\n        cases=((self.failure_original,self.catalog),\n               (self.original,self.failure_catalog),(self.fixed,self.failure_catalog))\n        for index,(program,catalog) in enumerate(cases):\n            workspace=bytearray(m.WORKSPACE_BYTES)\n            struct.pack_into('<Q64s',workspace,0,1,hashlib.sha256(catalog).hexdigest().encode())\n            with self.subTest(program=index):\n                result,output,work=self.invoke(program,raw,workspace=workspace)\n                self.assertEqual(result,0xfffffffd)\n                self.assertEqual(output,b'\\xcd'*m.OUTPUT_BYTES)\n                self.assertEqual(work,workspace)\n\n\ndef value_arena(left,right):\n"
+        }
+      ],
+      "completeInverse": true,
+      "oldMethods": 33,
+      "newMethods": 36,
+      "allOriginalMethodsRetained": true,
+      "historicalSourceShaRetained": true,
+      "currentEquivalenceStillUsesCurrentCatalog": true,
+      "actualPythonParse": false,
+      "actualTests": false
+    },
+    "peerReview": "Language reviewed the complete packet, original four-span inverse, all 33 retained methods, and real-VM identity prewrite rejection; no static blocker."
+  },
+  "nextGate": {
+    "owner": "language_contract",
+    "naturalMethods": 85,
+    "stages": [
+      "official SUPPORT writer/check",
+      "complete catalog/source49",
+      "complete diagnostic36"
+    ],
+    "eachSeconds": 180,
+    "cleanupSeconds": 3,
+    "wholeSeconds": 570,
+    "source": "Not fixed yet: original215 actual six outputs plus three candidate test leaves",
+    "actualExecution": false
+  },
+  "original215": {
+    "owner": "core_optimizer",
+    "run": 52986285995,
+    "job": 164057541922,
+    "head": "825dc228bb586fc475506a3d329804e06902f2e9",
+    "source": "c7fcd451b81bf4ef229371003c168eae30158f1a",
+    "latestConfirmed": "queued; no completed writers or controls",
+    "restarted": false
+  },
+  "original981Native": {
+    "run": 52978911195,
+    "job": 164032950826,
+    "status": "in_progress",
+    "currentStep": "Actual original machine and Core callers with complete HIA ELF object control",
+    "completeStages": 63
+  },
+  "finalQualifiedTuple": null
+}
