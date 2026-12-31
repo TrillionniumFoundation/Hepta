@@ -87,6 +87,9 @@ tree, the previously observed compiler/linker/ADB binaries and unique device
 transport/boot/build binding, and those exact 22 fixture files. It verifies the
 whole ordinary source inventory and Git tree before and after execution. An
 operator-provided manifest is an identity input, not proof of trusted origin.
+The tree identity preserves both ordinary tracked file modes, `100644` and
+`100755`. Changing a tracked file's executable bit is rejected even when its
+byte hash is unchanged; a legitimately committed executable script is accepted.
 Selected tool executable hashes do not cover their shared libraries or OS.
 
 The existing compiler first runs 24 bounded C parser controls on the operator

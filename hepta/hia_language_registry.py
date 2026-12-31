@@ -130,7 +130,7 @@ def _capability_layers(data):
                 "admission_api": data["authority"]["core_admission"]},
             "module_interfaces": {key: data["module_interfaces"][key] for key in (
                 "workspace_schema", "interface_schema", "core_schemas", "targets",
-                "link_api", "build_api", "MCP_available")},
+                "link_api", "build_api", "MCP_available", "selfhost_continuation")},
             "module_packages": data["module_packages"],
             "complete_source_maps": data["complete_source_maps"],
         },
@@ -477,7 +477,24 @@ def render_language_reference():
         "builds on `" + module_import["target"] + "`, with at most "
         + str(module_import["max_modules"]) + " modules. This availability does not "
         "select the producer or grant target execution. See HIA_MODULE_INTERFACES.md.",
-        "", "### Original module source positions", "",
+    ]
+    continuation = modules["selfhost_continuation"]
+    if packages["selfhost_continuation"] != continuation:
+        raise RuntimeError("module and package selfhost declarations differ")
+    lines += ["", "### Explicit pinned selfhost module compilation", "",
+        "Module and locked-package builds share this declaration. The caller selects "
+        "the graph and compiler independently. Existing default direct builds and "
+        "Typed MCP selection retain their own scopes.", "",
+        "| Property | Explicit continuation |", "| --- | --- |"]
+    for key in ("profile", "backend", "compiler_profile", "compiler_scope_reference",
+                "target", "core_schemas", "kinds", "required_api_options", "api_entries",
+                "package_cli", "required_package_cli_options", "input_scope", "deadline",
+                "complete_linked_core_required", "interface_effects_and_returned_loans_checked",
+                "source_map_emitted", "machine_map_emitted", "MCP_available",
+                "backend_refinement_proved", "generated_program_executed"):
+        encoded = json.dumps(continuation[key], ensure_ascii=False, sort_keys=True).replace("|", "\\|")
+        lines.append("| " + key + " | " + encoded + " |")
+    lines += ["", "### Original module source positions", "",
         "The mapped SDK uses that same link invocation. Global function, block and value "
         "paths point to original wrapper tokens, with source namespaces and related loan positions.",
         "", "| Property | Implemented contract |", "| --- | --- |"]

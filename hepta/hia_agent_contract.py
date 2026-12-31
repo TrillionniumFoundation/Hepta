@@ -201,6 +201,7 @@ EMITTER_BUILD_FILES = (
     'examples/hia_bootstrap/core_emitter_005.hepta',
     'examples/hia_bootstrap/core_emitter_006.hepta',
     'examples/hia_bootstrap/core_emitter_007.hepta',
+    'examples/hia_bootstrap/core_emitter_008.hepta',
 )
 
 # Borrowed-byte admission and wrapper-emission multi-image resources.

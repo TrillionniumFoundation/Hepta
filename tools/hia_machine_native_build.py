@@ -52,7 +52,7 @@ for owner, members in OWNERS.items():
 
 
 BACKEND_PROGRAM = 'examples/hia_bootstrap/backend_build.hepta'
-BACKEND_COMMAND = 'f9869c887d8d5520d5c88e707fdfac0a9a315b681108555b27beec996758e104'
+BACKEND_COMMAND = 'aeacd9ae9a34b3ce8a5d151ae7b2d4e0f721459ee5cf014d5b784c18c2af421d'
 BACKEND_IMAGES = {
     'core_lowering_pool': 'cf4468192e62e8899ef2343e7a51c3b48d77c0092bbe485ed0244f200dbad4fe',
     'core_lowering_000': 'be53fb9fe510106bda5b827fe760c5a8e29debbeb6ceb84b76f2d5e0432b9d10',
@@ -87,15 +87,16 @@ BACKEND_IMAGES = {
     'core_lowering_029': '1510664fcd563a0fb36ecc91de49f50806d38f6cdddba2414a0e0ec9e7feba0a',
     'core_lowering_030': 'de3ffbed92f4b56a514c89443523991cf9984bb007b30d3bcf9dabab9d8f7248',
     'core_lowering_031': '913ff00707dff825fb1de51ea2225bf6b7969cf036f710a4d91676f9921c09ce',
-    'core_emitter_pool': 'cae102b75c03b2d941d8d9367468b8a7cfaa029cb3ca2b39cc11f256c343dc3e',
-    'core_emitter_000': '7712c390540d217151145a46bdfa8be9c39f0ee76fe9df1ec68dbf0caf896e5d',
-    'core_emitter_001': 'ed0dec8509df2ed1b7bb27a2720d6a4ab6acf85a9eebb3cfd26732fd6741363d',
-    'core_emitter_002': '121ed64572be490742819d6f89aeab68e6ff7a92f54d90ef93c30f9af206777f',
-    'core_emitter_003': 'ed3ba61287cd84f15e390ec14cdac3271eef92748a835f04a67e79f7db979981',
-    'core_emitter_004': '9f7e39768511f6373fa74f879f1d3f975b19778993f4b987c32ab151c7040d25',
-    'core_emitter_005': '44b5ee4833178b9013c902f9bed7613cd8925c0f98a59d80a1be0c63d4d7a602',
-    'core_emitter_006': '645c9ac46a7397edcf78449d433dfdfa03531b9ba600468252e2bbcc796d54c7',
-    'core_emitter_007': 'f841ba6b0e7cceb2a33583b5bea1f8be75d3914b2ceaead0f8f5ab92101f16c5',
+    'core_emitter_pool': '083b05d52d6b9cd956e0b669605e8f8de183ec368057a4d8332405b4a305fb46',
+    'core_emitter_000': '2a79f61c265d093e9ec4b4200de963d645dab7f6077c9f444fa89c7461fe8793',
+    'core_emitter_001': '61a785f937d45f3949a5a7a5d7fd6a4979dd65a29425b979545c1dfeb9ebfadf',
+    'core_emitter_002': 'd543bd9f1b5b26819be96aacc627c15fce02a99ecca8bc496176bfef4b21442c',
+    'core_emitter_003': '6806e04d8959b9499784611a8d494d40ead882b6d589b6e54904375f699dfd6a',
+    'core_emitter_004': 'bf0c4eed680c446227fcf89c0818ec16656c3cc7eb86f9225f33dce4d4f01f9e',
+    'core_emitter_005': 'aa95adcdb0c0a6c052e906df6e67b67dee4253c0f98b1f4b685cfccd13eca3bf',
+    'core_emitter_006': 'be82822198a2f7ac4570abfb2bc7a55943083ee3b40b5b7dfe4717674ceb551c',
+    'core_emitter_007': '97427e5a54b24839903f7af84fb63f2fd9be8d52c7949ee6bdef5381219f8801',
+    'core_emitter_008': 'f4cf802fb0dd4e280920750b4f88c4e3172ab0761879c27242cfefc2e149f1bb',
     'byte_wrapper_pool': 'aa843e0ef32e9ff6d59ad573912264a5828b91119c16154051eb99b14c75a1a7',
     'byte_wrapper_000': 'ce26175ed004098a49b39be6196523889042904b8ba6c7aff163e942f181f691',
     'byte_wrapper_001': '1e762f9eff30c28bb9f36dbcef813bd67de18322fd46a87e06ad048ea3337bad',
@@ -108,7 +109,7 @@ BACKEND_IMAGES = {
 }
 BACKEND_OWNERS = {
     'core_lowering': ('core_lowering_pool', *(f'core_lowering_{n:03d}' for n in range(32))),
-    'core_emitter': ('core_emitter_pool', *(f'core_emitter_{n:03d}' for n in range(8))),
+    'core_emitter': ('core_emitter_pool', *(f'core_emitter_{n:03d}' for n in range(9))),
     'byte_wrapper': ('byte_wrapper_pool', *(f'byte_wrapper_{n:03d}' for n in range(8))),
 }
 BACKEND_TAGS = {}

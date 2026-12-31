@@ -2132,6 +2132,16 @@ def total_scalar_functions(nodes):
 
 
 def compact_authoring_cfg(document):
+    """Return the original detached authoring dictionary."""
+    return _compact_authoring_cfg_result(document)[0]
+
+
+def compact_authoring_cfg_checked(document):
+    """Return this invocation's final checked bytes; consumers still reverify."""
+    return _compact_authoring_cfg_result(document)[1]
+
+
+def _compact_authoring_cfg_result(document):
     """Compose parameter-only forwarding edges in the authoring output.
 
     This is not an optimization of programs supplied to the native compiler.
@@ -2241,8 +2251,8 @@ def compact_authoring_cfg(document):
                 incoming.setdefault(edge['target'], []).append((owner, edge))
         function['blocks'] = [block for block in function['blocks']
                               if block['id'] not in removed]
-    verify_program(result)
-    return result
+    checked = verify_program(result)
+    return result, checked
 
 
 def fold_authoring_constants(document):

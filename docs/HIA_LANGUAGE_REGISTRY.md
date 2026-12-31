@@ -221,6 +221,33 @@ The same native graph resolves imports. Declared parameter/result types, effects
 
 Targets: aarch64-unknown-linux-gnu, x86_64-unknown-linux-gnu. The explicit Core API is available. The explicitly selected `hepta.hia.agent.typed-scalar-workspace-elf.v1` MCP producer accepts `module-workspace-json.v1` for compile-only builds on `x86_64-unknown-linux-gnu`, with at most 64 modules. This availability does not select the producer or grant target execution. See HIA_MODULE_INTERFACES.md.
 
+### Explicit pinned selfhost module compilation
+
+Module and locked-package builds share this declaration. The caller selects the graph and compiler independently. Existing default direct builds and Typed MCP selection retain their own scopes.
+
+| Property | Explicit continuation |
+| --- | --- |
+| profile | "hia.module-interface.pinned-selfhost.v1" |
+| backend | "selfhost" |
+| compiler_profile | "hepta.hia.program.selfhost-elf-linux-x86_64.v1" |
+| compiler_scope_reference | "#/build_profiles/selfhost" |
+| target | "x86_64-unknown-linux-gnu" |
+| core_schemas | ["hepta.hia.program.v8", "hepta.hia.program.v9"] |
+| kinds | ["object"] |
+| required_api_options | ["native", "target", "backend", "manifest", "manifest_sha256"] |
+| api_entries | ["hepta.hia_core_api.build_module_workspace", "hepta.hia_core_api.build_locked_module_package"] |
+| package_cli | "python -m hepta.hia_module_package build" |
+| required_package_cli_options | ["--directory", "--output", "--backend", "--graph-manifest", "--graph-manifest-sha256", "--selfhost-manifest", "--selfhost-manifest-sha256"] |
+| input_scope | "the original primitive selfhost profile with scalar exports" |
+| deadline | "one original module deadline for graph, admission, compilation and publication" |
+| complete_linked_core_required | true |
+| interface_effects_and_returned_loans_checked | true |
+| source_map_emitted | false |
+| machine_map_emitted | false |
+| MCP_available | false |
+| backend_refinement_proved | false |
+| generated_program_executed | false |
+
 ### Original module source positions
 
 The mapped SDK uses that same link invocation. Global function, block and value paths point to original wrapper tokens, with source namespaces and related loan positions.

@@ -233,7 +233,7 @@ def main():
         'native_step_ledger_schema': 'hepta.hia.core-emitter-native-step-returns.v1',
         'native_step_return_semantics': 'Actual admitted HIA unit entry and output framing returned status0/1/2; not method or product success.',
         'native_mode_entries_are_attempts': True,
-        'public_control_mode_count': 6, 'abi_control_mode_count': 6,
+        'public_control_mode_count': 7, 'abi_control_mode_count': 7,
         'private_fixture_modes': [],
         'native_step_unit_index_basis': 'owner.images excludes literal pool; unit_index0 is core_emitter_000; bundle_image_index is unit_index+1; complete bundle index0 is core_emitter_pool.',
         'component_denominator': 13, 'original_machine_denominator': 56,

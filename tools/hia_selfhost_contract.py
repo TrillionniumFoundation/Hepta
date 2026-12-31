@@ -23,6 +23,10 @@ CONTRACT_PATH = "docs/HIA_SELFHOST_CORE_SUPPORT.json"
 PROFILE = 'selfhost-core-linux-x86_64-v95-core-json-v9-word-memory64-owned-buffer-exec'
 # Non-package closure; every hepta Python file is inventoried separately below.
 SOURCE_FILES = (
+    'docs/HIA_MODULE_SELFHOST_CONTINUATION.md',
+    'tests/test_hia_module_selfhost_continuation.py',
+    'tests/test_hia_module_selfhost_discovery.py',
+    'tests/test_hia_module_selfhost_native.py',
     'tests/test_hia_release_owner_build.py',
     'tests/test_hia_current_worker_production.py',
     'tests/test_hia_current_native_installation_public.py',
@@ -375,6 +379,7 @@ SOURCE_FILES = (
     'examples/hia_bootstrap/core_emitter_005.hepta',
     'examples/hia_bootstrap/core_emitter_006.hepta',
     'examples/hia_bootstrap/core_emitter_007.hepta',
+    'examples/hia_bootstrap/core_emitter_008.hepta',
     'docs/HIA_CORE_LOWERING_NATIVE.md',
     'examples/hia_bootstrap/core_lowering_000.hepta',
     'examples/hia_bootstrap/core_lowering_001.hepta',

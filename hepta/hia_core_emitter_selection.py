@@ -30,7 +30,7 @@ _OWNER_CACHE = []
 _MODE_ARITIES = (
     ('_Emitter.__init__', 2), ('_Emitter.ordered_blocks', 2),
     ('_Emitter.label', 2), ('_Emitter.function_symbol', 2),
-    ('_Emitter.wrapper', 2), ('_Emitter.render', 1),
+    ('_Emitter.wrapper', 2), ('_Emitter.emit_function', 2), ('_Emitter.render', 1),
 )
 
 

@@ -30,18 +30,18 @@ KERNELS = {
 RUNTIME = ('hepta/hia_native_continuation.py', 'hepta/hia_native_continuation_selection.py',
            'hepta/hia_native_continuation_inprocess.py', 'hepta/hia_native_helpers.py',
            'hepta/hia_core_lowering_native.py')
-# Original cold-admitted bundles and packed transport images, including both observation transports.
+# Pinned bundles and actual native-packed transport images, including both observation transports.
 POLICIES = {
     'execution-observation': '40e488cc1c26fe206c1dd8ae9a3960fdfbd8e6e9397e4bf272983bc36db5a4ce',
     'core-lowering': '605733fdab98e21637781eecc13e88cbe610be41339d10ce14e02fe28a05b769',
-    'core-emitter': 'e2b0a1a26fc82a6ab86b9be1688e11afe0559c5fc52a049518610a6243625e72',
+    'core-emitter': '5d143d0da36744839620a25851031a09b1aa4e9e14e36604423e6c864f6c82c4',
     'byte-wrapper': '57e1adce6f7fc1e0d69c23d5eb38a3828ca4e6c8ec6a308736bdd00b98a81364',
     'machine-object': '5e67f35a0a8a9f9e2385f32993b23dcbda94e8e9f3b65e887eb915839ad02495',
 }
 PACKED = {
     ('execution-observation', 'inprocess'): 'ebaa254dab1784461436d8d617fdea8feb48b0736809ce9ab34c541a26d2b992',
     ('core-lowering', 'inprocess'): 'a9b12b8e4c2279121be735b50dadb28f434f1f6cbd0aff472f1f8ff0d3288f13',
-    ('core-emitter', 'inprocess'): '30a48e48237733401b47e11e4234ca065bd3550a7b20e69a41a84d4eccaff298',
+    ('core-emitter', 'inprocess'): '6210a21230c7b079321db0f0fa0e0d32399766109a75baac4f0d4d9d19d7ea18',
     ('byte-wrapper', 'inprocess'): '53207084cbf53b54db45c369a63ec6d65bcad200972e970bf2b0056a94bf4d53',
     ('machine-object', 'inprocess'): '2376520e2a01486768645a01b5b362c343a79246662f6599c341287ca9c33ff7',
     ('execution-observation', 'subprocess'): '1c819b4ff69400310b63c2807b698d5f3cbc1e615013940a38ec336d50641a48',

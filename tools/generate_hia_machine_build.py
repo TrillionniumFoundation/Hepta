@@ -8,7 +8,7 @@ from tools.generate_hia_runtime_manifest import source as runtime_source
 
 OUTPUT = Path(__file__).resolve().parents[1] / 'examples/hia_bootstrap/machine_build.hepta'
 BACKEND_OUTPUT = OUTPUT.with_name('backend_build.hepta')
-BACKEND_OWNERS = (('core_lowering', 32), ('core_emitter', 8), ('byte_wrapper', 8))
+BACKEND_OWNERS = (('core_lowering', 32), ('core_emitter', 9), ('byte_wrapper', 8))
 OWNERS = (('machine_object', 12), ('execution_observation', 7))
 
 

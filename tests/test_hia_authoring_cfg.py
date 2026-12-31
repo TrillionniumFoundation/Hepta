@@ -645,5 +645,261 @@ end
                 self.assertEqual(source, frozen)
             self.assertEqual(codes[0], codes[1])
 
+
+class CheckedAuthoringExitTests(unittest.TestCase):
+    """Real fresh-verifier controls; no native selection or artifact authority."""
+
+    SOURCE = "def keep(value:u64) -> u64:\n    return value\n"
+
+    def setUp(self):
+        import os
+        from unittest.mock import patch
+        from hepta.hia_native_helpers import current_core_json_intake
+        environment = {key: value for key, value in os.environ.items()
+                       if not key.startswith("HEPTA_HIA_")}
+        replacement = patch.dict(os.environ, environment, clear=True)
+        replacement.start()
+        self.addCleanup(replacement.stop)
+        self.assertIsNone(current_core_json_intake())
+
+    def _render_observation(self, transform, *, explicit_selector=False):
+        import os
+        from unittest.mock import patch
+        from hepta import hia_agent_assembly as assembly
+        from hepta import hia_program as core
+        source = _cfg_chain(3)
+        frozen = deepcopy(source)
+        calls = []
+        original = core.verify_program
+
+        def observed(value):
+            checked = original(value)
+            calls.append((value, checked))
+            return checked
+
+        environment = ({"HEPTA_HIA_CHECKED_AUTHORING_CONTROL": "1"}
+                       if explicit_selector else {})
+        with patch.dict(os.environ, environment):
+            self.assertEqual(core._reference_json_wire_unselected(), not explicit_selector)
+            with patch.object(core, "verify_program", observed), \
+                    patch.object(assembly, "verify_program", observed), \
+                    patch.object(core, "_bounded_detached_snapshot",
+                                 wraps=core._bounded_detached_snapshot) as snapshots, \
+                    patch.object(core, "_structure", wraps=core._structure) as structures:
+                value = transform(source)
+                rendered = assembly.render_assembly(value)
+                counts = (snapshots.call_count, structures.call_count)
+        self.assertEqual(source, frozen)
+        self.assertEqual(len(calls), 4)
+        self.assertIs(calls[0][0], source)
+        self.assertIs(calls[2][0], value)
+        self.assertEqual(calls[1][1].canonical_bytes, calls[2][1].canonical_bytes)
+        self.assertEqual(calls[2][1].canonical_bytes, calls[3][1].canonical_bytes)
+        return value, rendered, calls, counts
+
+    def test_checked_exit_returns_this_invocations_actual_final_verification(self):
+        from unittest.mock import patch
+        from hepta import hia_program as core
+        from tools.generate_hia_selfhost import compact_authoring_cfg_checked
+        source = _cfg_chain(3)
+        frozen = deepcopy(source)
+        calls = []
+        original = core.verify_program
+
+        def observed(value):
+            result = original(value)
+            calls.append((value, result))
+            return result
+
+        with patch.object(core, "verify_program", observed):
+            result = compact_authoring_cfg_checked(source)
+        self.assertEqual(len(calls), 2)
+        self.assertIs(result, calls[-1][1])
+        self.assertIs(type(result), core.VerifiedProgram)
+        self.assertIsNone(result.structured_bytes)
+        self.assertEqual(source, frozen)
+        self.assertIsNot(calls[1][0], source)
+
+    def test_old_dictionary_and_checked_bytes_are_independent(self):
+        from hepta.hia_program import VerifiedProgram
+        from tools.generate_hia_selfhost import compact_authoring_cfg_checked
+        source = _cfg_chain(4)
+        frozen = deepcopy(source)
+        old = compact_authoring_cfg(source)
+        checked = compact_authoring_cfg_checked(source)
+        self.assertIs(type(old), dict)
+        self.assertIs(type(checked), VerifiedProgram)
+        self.assertEqual(old, _compact_reference(source))
+        self.assertEqual(verify_program(old).canonical_bytes, checked.canonical_bytes)
+        frozen_bytes = checked.canonical_bytes
+        old["module"] = "caller_changed_old_result"
+        detached = checked.as_dict()
+        detached["module"] = "caller_changed_decoded_result"
+        self.assertEqual(checked.canonical_bytes, frozen_bytes)
+        self.assertEqual(source, frozen)
+        self.assertNotEqual(verify_program(old).canonical_bytes, frozen_bytes)
+
+    def test_fresh_input_mutations_are_rechecked_on_every_call(self):
+        from tools.generate_hia_selfhost import compact_authoring_cfg_checked
+        source = _cfg_chain(3)
+        first = compact_authoring_cfg_checked(source)
+        source["module"] = "second_call"
+        second = compact_authoring_cfg_checked(source)
+        self.assertIsNot(first, second)
+        self.assertNotEqual(first.canonical_bytes, second.canonical_bytes)
+        self.assertEqual(second.as_dict()["module"], "second_call")
+        for transform in (compact_authoring_cfg, compact_authoring_cfg_checked):
+            invalid = deepcopy(source)
+            invalid["functions"][0]["blocks"][0]["term"]["target"] = "missing"
+            frozen = deepcopy(invalid)
+            with self.assertRaises(HIAProgramRejected):
+                transform(invalid)
+            self.assertEqual(invalid, frozen)
+        self.assertEqual(compact_authoring_cfg_checked(source).canonical_bytes,
+                         second.canonical_bytes)
+
+    def test_reference_wire_retains_four_complete_verifications(self):
+        from hepta.hia_program import VerifiedProgram
+        from tools.generate_hia_selfhost import compact_authoring_cfg_checked
+        old = self._render_observation(compact_authoring_cfg)
+        new = self._render_observation(compact_authoring_cfg_checked)
+        self.assertEqual(old[1], new[1])
+        self.assertEqual([type(value) for value, _ in old[2]], [dict] * 4)
+        self.assertEqual([type(value) for value, _ in new[2]],
+                         [dict, dict, VerifiedProgram, dict])
+        self.assertEqual(old[3], (4, 4))
+        self.assertEqual(new[3], (3, 3))
+
+    def test_explicit_selector_bridge_keeps_the_complete_structure_pass(self):
+        from tools.generate_hia_selfhost import compact_authoring_cfg_checked
+        old = self._render_observation(compact_authoring_cfg, explicit_selector=True)
+        new = self._render_observation(compact_authoring_cfg_checked, explicit_selector=True)
+        self.assertEqual(old[1], new[1])
+        self.assertEqual(old[3], (4, 4))
+        self.assertEqual(new[3], (3, 4))
+
+    def test_forged_checked_wrappers_cannot_bypass_renderer_validation(self):
+        import json
+        from hepta.hia_program import VerifiedProgram
+        invalid = _cfg_chain(1)
+        invalid["functions"][0]["returns"][0] = "bool"
+        wires = (
+            b"{",
+            b'{"schema":"hepta.hia.program.v8","schema":"hepta.hia.program.v8"}',
+            json.dumps(invalid, sort_keys=True, separators=(",", ":")).encode(),
+            json.dumps({"schema": "hepta.hia.program.v8", "functions": []}).encode(),
+        )
+        for wire in wires:
+            with self.subTest(wire=wire[:80]):
+                with self.assertRaises(HIAProgramRejected):
+                    render_assembly(VerifiedProgram(wire))
+        valid = verify_program(_cfg_chain(1))
+        with self.assertRaises(HIAProgramRejected):
+            render_assembly(VerifiedProgram(valid.canonical_bytes, b"{}"))
+
+    def test_noncanonical_wrapper_is_normalized_by_fresh_verification(self):
+        import json
+        from unittest.mock import patch
+        from hepta import hia_agent_assembly as assembly
+        from hepta import hia_program as core
+        document = _cfg_chain(2)
+        valid = core.verify_program(document)
+        submitted = json.dumps(document, indent=3).encode()
+        self.assertNotEqual(submitted, valid.canonical_bytes)
+        wrapper = core.VerifiedProgram(submitted)
+        calls = []
+        original = core.verify_program
+
+        def observed(value):
+            result = original(value)
+            calls.append((value, result))
+            return result
+
+        with patch.object(core, "verify_program", observed), \
+                patch.object(assembly, "verify_program", observed):
+            rendered = assembly.render_assembly(wrapper)
+        self.assertEqual(len(calls), 2)
+        self.assertIs(calls[0][0], wrapper)
+        self.assertIsNot(calls[0][1], wrapper)
+        self.assertEqual(calls[0][1].canonical_bytes, valid.canonical_bytes)
+        self.assertEqual(calls[1][1].canonical_bytes, valid.canonical_bytes)
+        self.assertEqual(rendered, assembly.render_assembly(valid))
+
+    def test_lowering_service_bridge_and_audit_preserve_old_document_apis(self):
+        from hepta.hia_program import VerifiedProgram
+        from tools import generate_hia_core_lowering as lowering
+        from tools import generate_hia_mcp_service as service
+        from tools import generate_hia_mcp_job_bridge as bridge
+        from tools import generate_hia_mcp_request_audit as audit
+        self.assertIs(audit.document, service.document)
+        self.assertIs(audit.checked_document, service.checked_document)
+        for author in (lowering, service, bridge, audit):
+            with self.subTest(author=author.__name__):
+                old = author.document(self.SOURCE, "checked_authoring_api")
+                checked = author.checked_document(self.SOURCE, "checked_authoring_api")
+                self.assertIs(type(old), dict)
+                self.assertIs(type(checked), VerifiedProgram)
+                self.assertEqual(verify_program(old).canonical_bytes, checked.canonical_bytes)
+                self.assertEqual(render_assembly(old), render_assembly(checked))
+
+    def test_schema_returns_only_the_final_renumber_result_and_keeps_eight_checks(self):
+        from unittest.mock import patch
+        from hepta import hia_agent_assembly as assembly
+        from hepta import hia_program as core
+        from tools import generate_hia_agent_schema as schema
+        calls = []
+        original = core.verify_program
+
+        def observed(value):
+            result = original(value)
+            calls.append((value, result))
+            return result
+
+        with patch.object(core, "verify_program", observed), \
+                patch.object(assembly, "verify_program", observed):
+            checked = schema.checked_document(profile="plan")
+            self.assertEqual(len(calls), 6)
+            self.assertIs(checked, calls[-1][1])
+            rendered = assembly.render_assembly(checked)
+            self.assertEqual(len(calls), 8)
+        old = schema.document(profile="plan")
+        self.assertIs(type(old), dict)
+        self.assertEqual(core.verify_program(old).canonical_bytes, checked.canonical_bytes)
+        self.assertEqual(rendered, assembly.render_assembly(old))
+        old_renumbered = schema._renumber_schema_values(_cfg_chain(2))
+        self.assertIs(type(old_renumbered), dict)
+        core.verify_program(old_renumbered)
+
+    def test_actual_unit_writers_choose_checked_input_for_their_render_call(self):
+        import json
+        import tempfile
+        from unittest.mock import patch
+        from hepta.hia_program import VerifiedProgram
+        from tools import generate_hia_core_lowering as lowering
+        from tools import generate_hia_machine_object as machine
+        # This small generated-input fixture exercises the real writer. The
+        # component's four public authors separately compare all116 real outputs.
+        for author in (lowering, machine):
+            expected = render_assembly(author.document(self.SOURCE, "writer_probe"))
+            seen = []
+            original = author.render_assembly
+
+            def observed(value):
+                seen.append(value)
+                return original(value)
+
+            with tempfile.TemporaryDirectory(prefix="hia-checked-author-writer-") as temporary:
+                folder = Path(temporary)
+                metadata = {"schema": "checked-writer-control", "units": ["writer_probe"]}
+                with patch.object(author, "generated",
+                                  return_value=([("writer_probe", self.SOURCE)], metadata)), \
+                        patch.object(author, "render_assembly", observed):
+                    written = author.write(folder / "products", folder / "ABI.json")
+                self.assertEqual(written, [str(folder / "products" / "writer_probe.hepta")])
+                self.assertEqual((folder / "products" / "writer_probe.hepta").read_text(), expected)
+                self.assertEqual(json.loads((folder / "ABI.json").read_bytes()), metadata)
+                self.assertEqual(len(seen), 1)
+                self.assertIs(type(seen[0]), VerifiedProgram)
+
 if __name__ == "__main__":
     unittest.main()

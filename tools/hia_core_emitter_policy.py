@@ -1,4 +1,4 @@
-"""Authoring-only exact original Emitter policy; runtime never imports this module."""
+"""Authoring-only complete Emitter policy; runtime never imports this module."""
 
 class _Emitter:
     def __init__(self, document, allowed_exports, block_order=None, foreign_buffer_exports=(), machine_plan=None):
@@ -65,6 +65,10 @@ class _Emitter:
         self.symbols.append({"name": name, "offset": begin, "size": len(c.data) - begin, "global": True})
         self.exports.append(name)
 
+    def emit_function(self, fn):
+        """Canonical default; an explicit closed profile may override this hook."""
+        _Function(self, fn, self.indices[fn["name"]]).render()
+
     def render(self):
         # Future Core additions require an explicit lowering review. A growing
         # verifier registry cannot silently widen this backend through prefixes.
@@ -88,7 +92,7 @@ class _Emitter:
             functions = [by_name[name] for name in self.machine_plan["function_order"]]
         for fn in functions:
             self.c.align(self.function_alignment)
-            _Function(self, fn, self.indices[fn["name"]]).render()
+            self.emit_function(fn)
         for fn in functions:
             self.c.align(self.function_alignment)
             self.wrapper(fn)

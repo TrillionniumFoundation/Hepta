@@ -73,6 +73,27 @@ class CoreEmitterSourceTests(unittest.TestCase):
     def test_complete_original_Emitter_AST_and_constructor_transport(self):
         original = next(n for n in original_nodes().body
                         if isinstance(n, ast.ClassDef) and n.name == '_Emitter')
+        # Keep the pinned six-method baseline intact. The only reviewed delta
+        # extracts its exact function-body call into the explicit profile hook.
+        # Compare the complete resulting class with both current implementations.
+        original = deepcopy(original)
+        hook = ast.parse('''def emit_function(self, fn):
+    """Canonical default; an explicit closed profile may override this hook."""
+    _Function(self, fn, self.indices[fn["name"]]).render()
+''').body[0]
+        direct_call = ast.dump(hook.body[-1])
+        class ExtractFunction(ast.NodeTransformer):
+            count = 0
+            def visit_Expr(self, node):
+                if ast.dump(node) == direct_call:
+                    self.count += 1
+                    return ast.parse('self.emit_function(fn)').body[0]
+                return self.generic_visit(node)
+        render = next(n for n in original.body if n.name == 'render')
+        extraction = ExtractFunction()
+        extraction.visit(render)
+        self.assertEqual(extraction.count, 1)
+        original.body.insert(original.body.index(render), hook)
         policy = ast.parse((ROOT / 'tools/hia_core_emitter_policy.py').read_text()).body[-1]
         self.assertEqual(ast.dump(original), ast.dump(policy))
         current = next(n for n in ast.parse(inspect.getsource(backend)).body
@@ -85,7 +106,7 @@ class CoreEmitterSourceTests(unittest.TestCase):
         self.assertEqual(ast.dump(ast.Module(body=transported.body[5:], type_ignores=[])),
                          ast.dump(ast.Module(body=constructor.body, type_ignores=[])))
         _, functions, entries, _ = compile_policy((ROOT / 'tools/hia_core_emitter_policy.py').read_text())
-        self.assertEqual(len(functions), 6)
+        self.assertEqual(len(functions), 7)
         self.assertTrue(all(len(f.parameters) <= 4 for f in functions))
         self.assertEqual(entries['_Emitter.__init__']['parameters'], ['self', '_hia_emitter_args'])
         with self.assertRaises(ValueError):
@@ -144,7 +165,12 @@ class CoreEmitterSourceTests(unittest.TestCase):
         from tests.test_hia_program_native import minimal_document
         abi = checked_abi((ROOT / ABI_SOURCE).read_bytes())
         self.assertEqual(EMITTER_BUILD_FILES, (ABI_SOURCE, *source_names(abi)))
-        self.assertEqual(len(source_names(abi)), 9)
+        self.assertEqual(len(source_names(abi)), 10)
+        legacy_abi = deepcopy(abi)
+        del legacy_abi['modes']['_Emitter.emit_function']
+        legacy_abi['modes']['_Emitter.render']['number'] = 6
+        with self.assertRaisesRegex(ValueError, 'mode inventory differs'):
+            checked_abi(json.dumps(legacy_abi).encode())
         programs = []
         for name in source_names(abi):
             raw = (ROOT / name).read_bytes()
@@ -179,11 +205,26 @@ class CoreEmitterSourceTests(unittest.TestCase):
                     ctypes.memmove(pointer, bytes(owner.data), len(owner.data))
                 observations.append(machine.resources())
                 return result
-        owner = NativeCoreEmitter([VMImage(p) for p in programs[1:]], VMImage(programs[0]), abi, vars(backend))
+        namespace = dict(vars(backend))
+        owner = NativeCoreEmitter([VMImage(p) for p in programs[1:]], VMImage(programs[0]), abi, namespace)
         receiver = types.SimpleNamespace()
         owner.invoke('_Emitter.__init__', (receiver, (minimal_document(), {'run'}, None, (), None)))
         self.assertEqual(receiver.serial, 0)
         self.assertEqual(owner.invoke('_Emitter.label', (receiver, 'block')), 'block_1')
+        function_calls = []
+        class Function:
+            def __init__(self, parent, fn, index):
+                function_calls.append((parent, fn, index))
+            def render(self):
+                function_calls.append('render')
+        namespace['_Function'] = Function
+        function = minimal_document()['functions'][0]
+        receiver.indices = {function['name']: 7}
+        with patch.object(backend._Emitter, 'emit_function',
+                          side_effect=AssertionError('retained function hook entered')):
+            selected = owner.emitter_class(backend._Emitter)
+            self.assertIsNone(selected.emit_function(receiver, function))
+        self.assertEqual(function_calls, [(receiver, function, 7), 'render'])
         self.assertTrue(observations)
         self.assertTrue(all(o['live_owners'] == o['live_local_loans'] == 0 for o in observations))
 
@@ -447,7 +488,7 @@ class CoreEmitterNativeTests(unittest.TestCase):
                       str(self.manifest), str(request)], 'installed-execution', env)
         observed = json.loads(result.stdout)
         self.assertEqual(observed['status'], 'INSTALLED_CORE_EMITTER_PASS')
-        self.assertEqual(observed['units'], 9)
+        self.assertEqual(observed['units'], 10)
         (case / 'report.json').write_text(json.dumps(observed, indent=2, sort_keys=True) + '\n')
 
 

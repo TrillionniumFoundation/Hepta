@@ -55,7 +55,7 @@ def require(condition, message):
 
 
 def complete_source_snapshot(root, manifest, expected_tree, deadline):
-    """Bind an exact complete ordinary 100644/100755 tree, without invoking Git."""
+    """Bind all ordinary tracked bytes and executable modes without invoking Git."""
     require(type(manifest) is dict and 1 <= len(manifest) <= 10000, "bounded source manifest")
     require(re.fullmatch(r"[0-9a-f]{40}", expected_tree) is not None, "explicit Git tree identity")
     require(all(name in manifest for name in REQUIRED_SOURCE), "complete producer/observer source closure")
@@ -79,6 +79,8 @@ def complete_source_snapshot(root, manifest, expected_tree, deadline):
         raw = path.read_bytes()
         digest = sha256(raw).hexdigest()
         require(digest == expected, "source hash differs: " + relative)
+        # Git records the owner execute bit for an ordinary file. Its mode is
+        # part of the selected tree identity, not an exemption from it.
         mode = b"100755" if path.stat().st_mode & 0o100 else b"100644"
         observed[relative] = digest
         blob = sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).digest()

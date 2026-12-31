@@ -15,8 +15,10 @@ import stat
 
 from .hia_module_interface import (
     TARGET, TARGETS, WORKSPACE_SCHEMA, _build_linked_module, _interface,
+    _DEFAULT_MODULE_LINKER, _build_linked_module_selfhost,
+    _module_continuation_deadline, _module_continuation_selection,
     _module_build_deadline, _module_build_selection, _target, link_module_workspace,
-    module_build_profiles,
+    module_build_profiles, module_selfhost_continuation_profile,
 )
 from .hia_program_tools import bounded_json_wire, decode_json
 from .hia_module_package_diagnostics import (
@@ -324,12 +326,28 @@ def link_locked_module_package(directory, lock, *, native, target, include_prove
 
 
 def build_locked_module_package(directory, lock, output, *, native, target, kind="object",
-                                linker="ld", timeout_seconds=60):
-    """Build exactly one locked admitted snapshot with the existing direct backend."""
-    deadline = _module_build_deadline(target, kind, timeout_seconds, linker=linker)
+                                linker=_DEFAULT_MODULE_LINKER, timeout_seconds=60,
+                                backend="native", manifest=None, manifest_sha256=None):
+    """Build one freshly re-admitted locked snapshot with an explicit backend."""
+    deadline, selected_linker = _module_continuation_deadline(
+        target, kind, timeout_seconds, linker=linker, backend=backend,
+        manifest=manifest, manifest_sha256=manifest_sha256)
     checked, package = link_locked_module_package(directory, lock, native=native, target=target)
+    if backend == "selfhost":
+        built = _build_linked_module_selfhost(
+            checked, package["interfaces"], output, target=target, manifest=manifest,
+            manifest_sha256=manifest_sha256, deadline=deadline)
+        return {
+            "schema": "hepta.hia.module-package-selfhost-build.v1",
+            "status": "VERIFIED_PACKAGE_SELFHOST_BUILD", "backend": "selfhost",
+            "target": target, "kind": "object", "package": package, "build": built,
+            "binding": {**built["binding"], "lock_sha256": package["lock_sha256"],
+                        "package_input_sha256": package["package"]["sha256"]},
+            "claims": {**built["claims"], "exact_source_bytes_locked": True,
+                       "local_explicit_dependencies_only": True, "network_resolution_used": False},
+        }
     built = _build_linked_module(checked, package["interfaces"], output, target=target, kind=kind,
-                                 linker=linker, deadline=deadline)
+                                 linker=selected_linker, deadline=deadline)
     return {"schema": "hepta.hia.module-package-build.v1", "status": "VERIFIED_PACKAGE_DIRECT_BUILD",
             "target": target, "kind": kind, "package": package, "build": built,
             "binding": {**built["binding"], "lock_sha256": package["lock_sha256"],
@@ -343,6 +361,7 @@ def module_package_profile():
     return {"profile": "hia.module-package.local-lock.v1", "package_schema": PACKAGE_SCHEMA,
             "lock_schema": LOCK_SCHEMA, "workspace_schema": WORKSPACE_SCHEMA, "targets": sorted(TARGETS),
             "target_build_profiles": module_build_profiles(),
+            "selfhost_continuation": module_selfhost_continuation_profile(),
             "source_formats": list(SOURCE_FORMATS), "max_modules": MAX_MODULES,
             "max_total_input_bytes": MAX_BYTES, "relative_paths_only": True,
             "symlinks_allowed": False, "hardlinks_allowed": False, "network_resolution": False,
@@ -381,14 +400,22 @@ def main(argv=None):
                         help="independently selected installed graph manifest identity")
     parser.add_argument("--output")
     parser.add_argument("--kind", choices=("object", "shared"), default="object")
-    parser.add_argument("--linker", default="ld")
+    parser.add_argument("--linker", default=_DEFAULT_MODULE_LINKER)
+    parser.add_argument("--backend", choices=("native", "selfhost"), default="native")
+    parser.add_argument("--selfhost-manifest")
+    parser.add_argument("--selfhost-manifest-sha256")
     parser.add_argument("--timeout-seconds", type=float, default=60)
     args = parser.parse_args(argv)
     if (args.action == "build") != (args.output is not None):
         parser.error("--output is required only for build")
+    if args.action != "build" and (args.backend != "native"
+            or args.selfhost_manifest is not None or args.selfhost_manifest_sha256 is not None):
+        parser.error("compiler backend and manifest selection require build")
     try:
         if args.action == "build":
-            _module_build_selection(args.target, args.kind, args.linker)
+            _module_continuation_selection(
+                args.target, args.kind, args.linker, backend=args.backend,
+                manifest=args.selfhost_manifest, manifest_sha256=args.selfhost_manifest_sha256)
         _require(_DIGEST.fullmatch(args.graph_manifest_sha256) is not None,
                  "graph manifest identity must be lowercase SHA-256")
         native = installed_module_graph(args.graph_manifest)
@@ -404,7 +431,8 @@ def main(argv=None):
             if args.action == "build":
                 result = build_locked_module_package(
                     directory, lock, args.output, native=native, target=args.target, kind=args.kind,
-                    linker=args.linker, timeout_seconds=args.timeout_seconds)
+                    linker=args.linker, timeout_seconds=args.timeout_seconds, backend=args.backend,
+                    manifest=args.selfhost_manifest, manifest_sha256=args.selfhost_manifest_sha256)
             else:
                 checked, result = link_locked_module_package(directory, lock, native=native, target=args.target)
                 if args.action == "core":

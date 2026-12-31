@@ -13,6 +13,7 @@ from pathlib import Path
 import struct
 import subprocess
 import tempfile
+import time
 import unittest
 from unittest.mock import patch
 
@@ -25,7 +26,10 @@ from hepta.hia_program import HIAProgramRejected, execute_program, verify_progra
 from hepta.hia_routes import route_inventory
 from hepta.object_symbols import inspect_object_symbols
 from tests.test_hia_arm64_scalar import scalar_document
-from tools.qualify_hia_android_arm64_scalar import elf_function, require_shell_v2_feature, validate_android_observer
+from tools.qualify_hia_android_arm64_scalar import (
+    REQUIRED_SOURCE, complete_source_snapshot, elf_function,
+    require_shell_v2_feature, validate_android_observer,
+)
 from tools.qualify_hia_macos_arm64_scalar import canonical, fixture_files, fixtures
 
 
@@ -260,6 +264,84 @@ class AndroidArm64ScalarSourceTests(unittest.TestCase):
         for unavailable in ("", "cmd\nstat_v2\n", "shell_v2,cmd\n", "shell_v2_extra\n"):
             with self.assertRaises(ValueError):
                 require_shell_v2_feature(unavailable)
+
+
+class AndroidCompleteSourceIdentityTests(unittest.TestCase):
+    """Compare qualification source identities with Git's independent tree writer."""
+
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory(prefix="android-source-identity-")
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name).resolve()
+        for relative in (*REQUIRED_SOURCE, "scripts/run.sh"):
+            path = self.root / relative
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("source fixture: " + relative + "\n")
+            path.chmod(0o644)
+        self.script = self.root / "scripts/run.sh"
+        self.script.chmod(0o755)
+        self.manifest = {
+            path.relative_to(self.root).as_posix(): sha256(path.read_bytes()).hexdigest()
+            for path in self.root.rglob("*") if path.is_file()
+        }
+        subprocess.run(["git", "init", "-q", str(self.root)], check=True,
+                       capture_output=True, timeout=10)
+        subprocess.run(["git", "-C", str(self.root), "-c", "core.filemode=true", "add", "--all"],
+                       check=True, capture_output=True, timeout=10)
+        self.tree = subprocess.check_output(
+            ["git", "-C", str(self.root), "write-tree"], text=True, timeout=10).strip()
+
+    def snapshot(self):
+        return complete_source_snapshot(self.root, self.manifest, self.tree, time.monotonic() + 10)
+
+    def test_complete_tree_accepts_committed_executable_source(self):
+        result = self.snapshot()
+        self.assertEqual(result["git_tree"], self.tree)
+        self.assertEqual(result["files"], self.manifest)
+        self.assertEqual(result["scope"], "complete-tracked-tree")
+
+    def assert_git_tree_for_mode(self, mode):
+        self.script.chmod(mode)
+        subprocess.run(
+            ["git", "-C", str(self.root), "-c", "core.filemode=true", "add", "--", "scripts/run.sh"],
+            check=True, capture_output=True, timeout=10,
+        )
+        self.tree = subprocess.check_output(
+            ["git", "-C", str(self.root), "write-tree"], text=True, timeout=10).strip()
+        self.assertEqual(self.snapshot()["git_tree"], self.tree)
+
+    def test_group_execute_only_matches_git_tree(self):
+        self.assert_git_tree_for_mode(0o654)
+
+    def test_other_execute_only_matches_git_tree(self):
+        self.assert_git_tree_for_mode(0o645)
+
+    def test_owner_execute_only_matches_git_tree(self):
+        self.assert_git_tree_for_mode(0o744)
+
+    def test_executable_bit_drift_is_not_hidden_by_unchanged_byte_hashes(self):
+        self.script.chmod(0o644)
+        self.assertEqual(sha256(self.script.read_bytes()).hexdigest(), self.manifest["scripts/run.sh"])
+        with self.assertRaisesRegex(ValueError, "source Git tree differs"):
+            self.snapshot()
+
+    def test_content_drift_and_extra_files_still_refuse(self):
+        original = self.script.read_bytes()
+        self.script.write_bytes(original + b"changed\n")
+        with self.assertRaisesRegex(ValueError, "source hash differs"):
+            self.snapshot()
+        self.script.write_bytes(original)
+        (self.root / "untracked.txt").write_text("not in the complete manifest")
+        with self.assertRaisesRegex(ValueError, "exact complete source file inventory"):
+            self.snapshot()
+
+    def test_symlink_cannot_replace_an_identical_source_file(self):
+        target = self.root / "script-copy"
+        target.write_bytes(self.script.read_bytes())
+        self.script.unlink()
+        self.script.symlink_to(target)
+        with self.assertRaisesRegex(ValueError, "ordinary source members only"):
+            self.snapshot()
 
 
 class ArmCompleteSourceModeTests(unittest.TestCase):

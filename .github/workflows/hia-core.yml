@@ -25,6 +25,11 @@ jobs:
           tests.test_hia_release_owner_build
           tests.test_hia_current_worker_production
           tests.test_hia_current_native_installation_public
+      - name: Explicit pinned module selfhost source selection and discovery
+        run: >-
+          python -B tools/run_hia_unittest_gate.py
+          tests.test_hia_module_selfhost_continuation.ModuleSelfhostContinuationSourceTests
+          tests.test_hia_module_selfhost_discovery.ModuleSelfhostDiscoveryTests
       - name: Unified language registry and exact assembly source positions
         run: |
           python -B tools/generate_hia_language_registry.py --check
@@ -869,6 +874,10 @@ jobs:
       - name: Original identifier bytes and native classification controls
         run: python -B -m unittest tests.test_hia_selfhost_identifier_efficiency.IdentifierNativeTests -v
       - run: python -B tests/test_hia_selfhost_language_coverage.py --output "$RUNNER_TEMP/hia-language.json"
+      - name: Current-cold complete module and locked-package selfhost continuation
+        env:
+          HEPTA_HIA_SOURCE_BUILD_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_module_selfhost_native.ModuleSelfhostNativeTests
       - name: Explicit selfhost scalar execution, ownership and refusal gates
         env:
           HEPTA_HIA_SOURCE_BUILD_COLD_REPORT: ${{ runner.temp }}/hia-cold.json

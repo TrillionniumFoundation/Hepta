@@ -999,6 +999,7 @@ def build_optimized_direct(base, candidate, output, *, policy=None, kind="object
             raise OptimizationRejected("E_HIA_OPT_DIRECT_BINDING: final direct artifact differs from the exact build")
         if selection[2] is not None:
             from .hia_safe_core import (
+                SCHEMA as SAFE_CORE_SCHEMA, ARTIFACT_PROFILE_V2, ARTIFACT_PROFILE_V3, LIMITS,
                 ARTIFACT_OBLIGATIONS, SCALAR_CALL_ARTIFACT_PROFILE, SCALAR_CALL_LAYOUT,
                 SCALAR_CALL_LIMITS, WORD64_CALL_ARTIFACT_PROFILE, WORD64_CALL_LAYOUT,
                 WORD64_CALL_LIMITS, CLAIMS, WORD_MEMORY_CLAIMS, WORD64_CALL_CLAIMS,
@@ -1032,6 +1033,38 @@ def build_optimized_direct(base, candidate, output, *, policy=None, kind="object
                     or machine_proof.get("validation_mode") != "independent_supplied_bytes"
                     or machine_proof.get("checker", {}).get("producer_reemission_used") is not False):
                 raise OptimizationRejected("E_HIA_OPT_DIRECT_PROOF: final-image proof subject differs from this build")
+            if selection[2] == "single-function":
+                # The independently recomputed result must retain the exact
+                # selected single-function relation at publication as well.
+                # Matching byte digests cannot substitute a different profile,
+                # range contract, limit set, claim set or obligation inventory.
+                entry = document["functions"][0]["name"]
+                expected_profile = ARTIFACT_PROFILE_V3 if version == 3 else ARTIFACT_PROFILE_V2
+                expected_claims = {**CLAIMS, **WORD_MEMORY_CLAIMS} if version == 3 else dict(CLAIMS)
+                rows = machine_proof.get("obligations")
+                limits = machine_proof.get("limits")
+                claims = machine_proof.get("claims")
+                if (len(document["functions"]) != 1
+                        or machine_proof.get("schema") != SAFE_CORE_SCHEMA
+                        or machine_proof.get("profile") != expected_profile
+                        or machine_proof.get("artifact_input_profile") != expected_profile
+                        or machine_proof.get("core_schema") != document["schema"]
+                        or machine_proof.get("core_sha256") != program.sha256
+                        or machine_proof.get("input_sha256") != program.input_sha256
+                        or machine_proof.get("function") != entry
+                        or type(limits) is not dict or _wire(limits) != _wire(LIMITS)
+                        or type(claims) is not dict or _wire(claims) != _wire(expected_claims)
+                        or set(subject) != {"core_sha256", "input_sha256", "object_sha256",
+                                            "final_image_sha256", "entry_symbol", "foreign_buffer_exports"}
+                        or subject.get("entry_symbol") != entry
+                        or subject.get("foreign_buffer_exports") != []
+                        or machine_proof.get("foreign_buffer_exports") != []
+                        or native.get("foreign_buffer_exports") != []
+                        or native.get("exports") != [entry]
+                        or type(rows) is not list or not all(type(row) is dict for row in rows)
+                        or tuple((row.get("name"), row.get("result"), row.get("expected")) for row in rows)
+                            != tuple((name, expected, expected) for name, expected in ARTIFACT_OBLIGATIONS)):
+                    raise OptimizationRejected("E_HIA_OPT_DIRECT_PROOF: single-function scope or obligation inventory differs")
             if call_profile:
                 calls = machine_proof.get("scalar_call_profile")
                 exports = document.get("exports")

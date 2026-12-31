@@ -1,4 +1,4 @@
-"""Render all six Emitter methods as independent bounded HIA continuations."""
+"""Render all seven Emitter methods as independent bounded HIA continuations."""
 from __future__ import annotations
 
 import json
