@@ -325,6 +325,29 @@ class ProgramStructureResultSourceTests(unittest.TestCase):
         else:
             self.assertIsNone(expected)
 
+    def test_65_raw_core_numbers_keep_the_existing_integer_only_wire_contract(self):
+        # These are valid JSON number spellings, but not Core wire integers.
+        # Even opaque instruction attrs pass through this scanner boundary.
+        # Keep parity with both the retained raw image and ordinary _decode;
+        # the separate full-JSON Agent data decoder has a different domain.
+        value = copy.deepcopy(VALID)
+        value['functions'][0]['blocks'][0]['ops'] = [
+            {'op': 'not_an_opcode', 'args': [], 'out': [],
+             'attrs': {'n': 'NUMBER_TOKEN'}}]
+        template = wire(value)
+        self.assertEqual(template.count(b'"NUMBER_TOKEN"'), 1)
+        for number in (b'1.0', b'1e0', b'-0.0', b'1e999'):
+            raw = template.replace(b'"NUMBER_TOKEN"', number)
+            with self.subTest(number=number):
+                expected = reference(raw)
+                self.assertEqual(expected[1:3], (
+                    'E_HIA_FORMAT', 'E_HIA_FORMAT: invalid/deep UTF-8 JSON'))
+                actual = diagnose(raw)
+                self.assertEqual(actual.status, 0xffffffff)
+                self.assertEqual(actual.status, vm_bytes(raw, original=True)[0])
+                self.assertEqual(actual.reason, 'JSON_SCAN')
+                self.assertEqual(exception_tuple(actual.exception()), expected)
+
     def test_70_public_VM_owner_witness(self):
         from tools.hia_selfhost_bulk import Body
         from hepta.hia_agent_assembly import assemble_program
