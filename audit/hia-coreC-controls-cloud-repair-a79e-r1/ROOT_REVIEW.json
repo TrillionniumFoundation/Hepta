@@ -1,0 +1,201 @@
+{
+  "schema": "hepta.audit.coreC-controls-cloud-repair-root-review.v1",
+  "ordinary_core": {
+    "commit": "a84635314c9b3514eb50dab9bb1456e569083fcc",
+    "tree": "6966c85223193fe017dced544cbe68b13328fbe4",
+    "parents": [
+      "2a07267eee058de97e480d9be6977db9c2c88b8e"
+    ],
+    "files": 7303,
+    "bytes": 296137097
+  },
+  "independent_local_controls": {
+    "status": "PASS",
+    "source": "a84635314c9b3514eb50dab9bb1456e569083fcc",
+    "tree": "6966c85223193fe017dced544cbe68b13328fbe4",
+    "source119_seconds": 148.656424795,
+    "generation251_seconds": 47.936775935,
+    "whole_seconds": 204.533654022,
+    "actual_discovered_and_completed_ids_exact": true,
+    "original_command_rc0": true,
+    "source_unchanged": true,
+    "closure": [],
+    "python_version": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]",
+    "physical_archive_root_review_pending": true,
+    "host": "rog",
+    "job_id": "1a2cd728d98-13a23-55ca",
+    "owner_limits": {
+      "source119": 180,
+      "generation251": 180,
+      "cleanup": 3,
+      "whole": 570
+    },
+    "originals_packet": {
+      "git_blob": "eca028affea93bc33a585f3e7815189724f07a0f",
+      "bytes": 238327,
+      "sha256": "47c33252ebcfcfb4d1a4bc2233ccc6f24f44fe35451d6862f1d340c2edc83aed"
+    },
+    "root_verified_originals": [
+      {
+        "name": "REPORT.json",
+        "bytes": 167884,
+        "sha256": "835743797a70f75c092251467447130bc22a0a9d636fde1fa348b8eae44b471a"
+      },
+      {
+        "name": "preparation/REPORT.json",
+        "bytes": 43562,
+        "sha256": "72e9483a06fd3675d16a2f65375f1676ca709965fb647ee3036253fc941ce415"
+      },
+      {
+        "name": "MEMBERS.json",
+        "bytes": 8527,
+        "sha256": "2e051ddc37cdc54518c3db6d47f17554c1b3ba73b8c716b9672029e1e1b6aa3d"
+      }
+    ],
+    "physical_archive": {
+      "bytes": 2717854,
+      "git_blob": "1e3e5e385ee7d43945c26e99f1d05e267cf3fa83",
+      "sha256": "6a2d81bd519aea24da0577d8977a3608ec1f53363266ac48d6978e9646390aa5"
+    }
+  },
+  "cloud_original_failure": {
+    "run_id": 53005961291,
+    "job_id": 164123598415,
+    "head": "60ce3080418e62e86c210a119d0db32c65cd9689",
+    "metadata_seconds": 180,
+    "elapsed_seconds": 187.384006178,
+    "clone_seconds": 37.730325941,
+    "fsck_seconds": 29.411036559,
+    "git_commands_all_rc0": true,
+    "writers_executed": 0,
+    "source119_executed": 0,
+    "generation251_executed": 0,
+    "reason": "metadata180 exceeded",
+    "retained_selected_originals_root_verified": {
+      "files": 14,
+      "original_bytes": 8260,
+      "archive_bytes": 4313,
+      "archive_sha256": "35d620367b9a5010eaa2715ca31e1cafaf78df5d77bfa328e0e7e1bf7413cd6f",
+      "all_crc_bytes_verified": true
+    }
+  },
+  "cloud_preparation_fix": {
+    "commit": "68846a9fc33a1748fc9480648c6f4555cc13a9ff",
+    "tree": "54d97fa01d83c2e34475e562d5fb242b40dfdb29",
+    "parents": [
+      "60ce3080418e62e86c210a119d0db32c65cd9689"
+    ],
+    "ref": "refs/heads/audit/hia-main4fd-catalog-controls370-a79e-r1",
+    "changes": [
+      {
+        "path": "ci/hia_main4fd_catalog370/PREPARE.py",
+        "before_pin": {
+          "bytes": 10886,
+          "sha256": "ed09fcd972657c0bffd5a7815cf2f15df3d59ef30e2c7fa7e32edaa96b0984ec",
+          "git_blob": "2fb66dbd8ce22a66d60fabc708ff0a01037e67b3"
+        },
+        "after_pin": {
+          "bytes": 10883,
+          "sha256": "592f0f951a11f14dc56611797081fd022ed70e484465d1756e2c6d2683097f08",
+          "git_blob": "05872efc80d2f4454da4efe98c9ea5f19085f886"
+        },
+        "spans": [
+          {
+            "before": "command([str(git),\"clone\",\"--no-local\",\"--no-hardlinks\",\"--no-checkout\",",
+            "after": "command([str(git),\"clone\",\"--local\",\"--no-hardlinks\",\"--no-checkout\","
+          }
+        ]
+      },
+      {
+        "path": "ci/hia_main4fd_catalog370/MANIFEST.json",
+        "before_pin": {
+          "bytes": 2413,
+          "sha256": "3cfbdf3dc6e9a081d699197e50646976d16de1aacf20a41bb58c5a5327524e17",
+          "git_blob": "ef11be02b8670dde8fa8efa5e3dc5f154c0cf3ab"
+        },
+        "after_pin": {
+          "bytes": 2413,
+          "sha256": "48ba21ef1a9b92509d0a716e4328da4d25b195c4edf81e25160250902e7929c2",
+          "git_blob": "9d11e00cedacfff146442d279635fcb99fbd96cc"
+        },
+        "spans": [
+          {
+            "before": "    \"PREPARE.py\": {\n      \"bytes\": 10886,\n      \"sha256\": \"ed09fcd972657c0bffd5a7815cf2f15df3d59ef30e2c7fa7e32edaa96b0984ec\",\n      \"git_blob\": \"2fb66dbd8ce22a66d60fabc708ff0a01037e67b3\"\n    },",
+            "after": "    \"PREPARE.py\": {\n      \"bytes\": 10883,\n      \"sha256\": \"592f0f951a11f14dc56611797081fd022ed70e484465d1756e2c6d2683097f08\",\n      \"git_blob\": \"05872efc80d2f4454da4efe98c9ea5f19085f886\"\n    },"
+          }
+        ]
+      },
+      {
+        "path": ".github/workflows/hia-main4fd-catalog-controls370.yml",
+        "before_pin": {
+          "bytes": 5051,
+          "sha256": "147354dd6230f114ebedf5a130b3728dea8e237c445e63c5b2a0d1a8861a3f40",
+          "git_blob": "f9aa143a9d3c7e960be9befd19edafc614132b2e"
+        },
+        "after_pin": {
+          "bytes": 5051,
+          "sha256": "3afbc9f572a6fc8a7958f674c0723ac4ad29a5090718a3a3d4614c907a31df2e",
+          "git_blob": "de37daae3fe4d1e32f133e9fe953c36dc7b0dc88"
+        },
+        "spans": [
+          {
+            "before": "3cfbdf3dc6e9a081d699197e50646976d16de1aacf20a41bb58c5a5327524e17",
+            "after": "48ba21ef1a9b92509d0a716e4328da4d25b195c4edf81e25160250902e7929c2"
+          }
+        ]
+      }
+    ],
+    "full_changed_trees_root_rehashed": true,
+    "raw_commit_sha_rehashed": true,
+    "all_original_budgets_and_project_commands_unchanged": true,
+    "all_original_source_and_tool_checks_unchanged": true,
+    "new_run": 53022628866,
+    "last_observed_status": "queued",
+    "local_validation": {
+      "job_id": "1a2cd7c995d-13a23-5631",
+      "status": "FAIL_OBJECT_PHYSICAL_PATH_EXPECTATION",
+      "reason": "Git explicitly ignored --local on the actual shallow C donor; nine metadata Git commands and full object identity comparison passed, but local copying was not exercised.",
+      "original_status_preserved": true,
+      "source_and_donor_closure": [],
+      "git_fsck_full_strict_rc": 0,
+      "project_executions": 0
+    },
+    "complete_originals_packet": {
+      "bytes": 416760,
+      "sha256": "7cbbefc26eaab9ee6de1dd7a66432a447b4802b65cb75f49948e6849f5bdf84d",
+      "git_blob": "34df92ae6ab749251e18790fae597b11b0b2a796"
+    }
+  },
+  "ordinary_cloud_runs": [
+    {
+      "run_id": 53018607908,
+      "last_observed_status": "queued"
+    },
+    {
+      "run_id": 53018607925,
+      "last_observed_status": "queued"
+    },
+    {
+      "run_id": 53018607875,
+      "last_observed_status": "queued"
+    },
+    {
+      "run_id": 53018607891,
+      "last_observed_status": "queued"
+    },
+    {
+      "run_id": 53018607847,
+      "last_observed_status": "queued"
+    }
+  ],
+  "next_actual_work": {
+    "linux_scalar": "delegated original same-source native producer; no result yet",
+    "selected_heap": "dependency acquisition job1a2cd859c71-13a23-56a2; proof executions zero",
+    "runtime_source_pair": {
+      "source_seed": "6cb906c73399339a133c6806975b2a7e01712737",
+      "runtime_base": "f34077674cf52cd22b14b7fd2aabbfab9e18d901",
+      "actual_generated_release": null
+    }
+  },
+  "all_blockers_closed": false
+}
