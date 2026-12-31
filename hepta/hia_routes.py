@@ -131,6 +131,8 @@ def route_inventory():
                  "agent_entry_allowed":False,"fallback_used":False}] }
     from .hia_core_api import build_profiles
     profiles = build_profiles()
+    from .hia_ndu_proof import ranking_profile
+    inventory["ndu_ranking"] = ranking_profile()
     for route in inventory["backends"]:
         # Preserve the historical route name while publishing the exact public
         # API/CLI selector. Research routes are not public build selections.

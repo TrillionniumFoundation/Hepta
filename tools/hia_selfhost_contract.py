@@ -266,6 +266,7 @@ SOURCE_FILES = (
     'tests/test_hia_caller_inventory.py',
     'tests/test_hia_agent_selfhost_producer.py',
     'tests/test_hia_ndu_contract_types.py',
+    'tests/test_hia_ndu_modern_proof.py',
     'tests/test_hia_program_selfhost_deadline.py',
     'docs/HIA_WORD_MEMORY_V9.md',
     'docs/hia-opcode-catalog.v9.json',

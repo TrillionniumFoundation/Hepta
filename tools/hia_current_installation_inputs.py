@@ -25,6 +25,7 @@ from tools import hia_current_release_source_view as sv
 
 SCHEMA = "hepta.hia.public-current-installation-inputs.v1"
 COMMON_SCHEMA = "hepta.hia.public-current-installation-common.v1"
+COMMON_SCHEMA_V2 = "hepta.hia.public-current-installation-common.v2"
 PHASES = ("prepared8", "source27", "dynamic21")
 GROUPS = ("store", "prerequisites", "mcp", "nominal", "safe", "core", "typed", "service")
 STAGES = ("helpers", "report", "execution_observation", "core_lowering",
@@ -59,14 +60,35 @@ def deadline_remaining(deadline_ns, maximum=180):
 def same_common(left, right):
     require(sv.same(left, right), "complete current input binding changed")
 
+def checked_parent_identity(expected):
+    """Admit the complete ordered parent list only under explicit common v2."""
+    exact(expected, {"head", "tree", "parents"},
+          "explicit published commit/tree/complete ordered parents required")
+    parents = expected["parents"]
+    require(sv.hexadecimal(expected["head"], 40) and sv.hexadecimal(expected["tree"], 40)
+            and type(parents) is list and parents
+            and all(sv.hexadecimal(parent, 40) for parent in parents)
+            and len(set(parents)) == len(parents) and expected["head"] not in parents,
+            "published ordered parent identity is absent or malformed")
+    return parents
+
+def admit_ordered_parents(header, expected):
+    parents = checked_parent_identity(expected)
+    observed = [line for line in header if line.startswith(b"parent ")]
+    require(observed == [("parent " + parent).encode("ascii") for parent in parents],
+            "raw commit complete ordered parents differ")
+
 def checked_common_shape(value):
     exact(value, {"schema", "context", "expected_core", "compiler", "cold_report",
                   "tools", "environment"}, "closed current common input required")
-    require(value["schema"] == COMMON_SCHEMA, "current common input schema differs")
     expected = value["expected_core"]
-    exact(expected, {"head", "tree", "parent"}, "explicit published commit/tree/sole parent required")
-    require(all(sv.hexadecimal(expected[k], 40) for k in expected)
-            and expected["head"] != expected["parent"], "published identity is absent or malformed")
+    if value["schema"] == COMMON_SCHEMA:
+        exact(expected, {"head", "tree", "parent"}, "explicit published commit/tree/sole parent required")
+        require(all(sv.hexadecimal(expected[k], 40) for k in expected)
+                and expected["head"] != expected["parent"], "published identity is absent or malformed")
+    else:
+        require(value["schema"] == COMMON_SCHEMA_V2, "current common input schema differs")
+        checked_parent_identity(expected)
     for key in ("context", "compiler", "cold_report"):
         sv.checked_pin(value[key], empty=False)
     require(type(value["tools"]) is dict and "python" in value["tools"], "explicit selected Python required")
@@ -115,8 +137,11 @@ class Binding:
                 and identity["tree"] == expected["tree"], "selected Core differs from explicit publication")
         raw = self.capture.pinned(identity["raw_commit"])
         header = raw.split(b"\n\n", 1)[0].splitlines()
-        require([x[7:].decode("ascii") for x in header if x.startswith(b"parent ")]
-                == [expected["parent"]], "raw commit has another or multiple parent")
+        if common["schema"] == COMMON_SCHEMA:
+            require([x[7:].decode("ascii") for x in header if x.startswith(b"parent ")]
+                    == [expected["parent"]], "raw commit has another or multiple parent")
+        else:
+            admit_ordered_parents(header, expected)
         for ref in common["tools"].values():
             self.capture.pinned(ref)
         require(sv.canonical(common["tools"]["python"]["path"])

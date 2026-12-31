@@ -124,23 +124,31 @@ class JournalSourceTests(unittest.TestCase):
         self.assertEqual(len(emissions), 1, 'unique Typed replay emission branch required')
         self.assertIn(typed_assignment, emissions[0].body)
         typed_receipt_field = typed_call.args[3].slice
-        # The new complete-pipeline replay is a separately named data-only
-        # bridge. Admit only its exact selected/completed call and local import.
-        pipeline_expected = ast.parse(
-            "if self.complete_pipeline_source is not None and cached.get('status') == 'completed':\n"
-            "    from .hia_complete_pipeline_agent import replay\n"
-            "    replay(self, tool, cached['result'], arguments)\n").body[0]
-        pipeline_shape = ast.dump(pipeline_expected, include_attributes=False)
-        pipeline_nodes = [node for node in ast.walk(tree) if isinstance(node, ast.If)
-                          and ast.dump(node, include_attributes=False) == pipeline_shape]
-        self.assertEqual(len(pipeline_nodes), 1, 'exact selected completed pipeline replay required')
-        pipeline_imports = [node for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)
-                            and any(alias.name == 'replay' for alias in node.names)]
-        self.assertEqual(pipeline_imports, [pipeline_nodes[0].body[0]])
-        pipeline_names = [node for node in ast.walk(tree)
-                          if isinstance(node, ast.Name) and node.id == 'replay']
-        self.assertEqual(pipeline_names, [pipeline_nodes[0].body[1].value.func],
-                         'one unshadowed complete-pipeline replay call is required')
+        # Each selected/completed replay is a data-only retained-input bridge.
+        # Admit both exact local imports/calls; no additional replay name,
+        # import, shadowing or misplaced call is allowed anywhere in this owner.
+        replay_nodes = []
+        for label, selection, module in (
+            ('module-selfhost', 'module_selfhost', 'hia_module_selfhost_agent'),
+            ('complete-pipeline', 'complete_pipeline_source', 'hia_complete_pipeline_agent'),
+        ):
+            expected = ast.parse(
+                "if self." + selection + " is not None and cached.get('status') == 'completed':\n"
+                "    from ." + module + " import replay\n"
+                "    replay(self, tool, cached['result'], arguments)\n").body[0]
+            shape = ast.dump(expected, include_attributes=False)
+            branches = [node for node in ast.walk(tree) if isinstance(node, ast.If)
+                        and ast.dump(node, include_attributes=False) == shape]
+            self.assertEqual(len(branches), 1, label + ' exact selected completed replay required')
+            replay_nodes.append(branches[0])
+        replay_imports = [node for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)
+                          and any(alias.name == 'replay' for alias in node.names)]
+        self.assertCountEqual(replay_imports, [node.body[0] for node in replay_nodes],
+                              'only both selected local replay imports are allowed')
+        replay_names = [node for node in ast.walk(tree)
+                        if isinstance(node, ast.Name) and node.id == 'replay']
+        self.assertCountEqual(replay_names, [node.body[1].value.func for node in replay_nodes],
+                              'only both unshadowed selected replay calls are allowed')
         for node in ast.walk(tree):
             if node in receipt_fields or node is typed_receipt_field:
                 continue
@@ -322,6 +330,66 @@ class JournalSourceTests(unittest.TestCase):
         for name, changed in controls.items():
             with self.subTest(name=name), self.assertRaises(AssertionError):
                 self.assert_reference_owner_has_no_native_dispatch(changed)
+
+    def test_reference_owner_guard_binds_complete_module_selfhost_replay(self):
+        import inspect
+        source = textwrap.dedent(inspect.getsource(HIAAgentService._reference_call))
+        self.assert_reference_owner_has_no_native_dispatch(source)
+        self.assert_reference_owner_has_no_native_dispatch(ast.unparse(ast.parse(source)))
+
+        def module_branch(tree):
+            branches = [node for node in ast.walk(tree) if isinstance(node, ast.If)
+                        and any(isinstance(child, ast.ImportFrom)
+                                and child.module == 'hia_module_selfhost_agent'
+                                for child in node.body)]
+            self.assertEqual(len(branches), 1)
+            return branches[0]
+
+        def changed(kind):
+            tree = ast.parse(source)
+            branch = module_branch(tree)
+            declaration, statement = branch.body
+            call = statement.value
+            if kind == 'missing-completion':
+                branch.test = ast.parse('self.module_selfhost is not None', mode='eval').body
+            elif kind == 'wrong-owner':
+                branch.test = ast.parse(
+                    "self.complete_pipeline_source is not None and cached.get('status') == 'completed'",
+                    mode='eval').body
+            elif kind == 'wrong-import':
+                declaration.module = 'hia_agent_store'
+            elif kind == 'absolute-import':
+                declaration.level = 0
+            elif kind == 'aliased-import':
+                declaration.names[0].asname = 'other_replay'
+            elif kind == 'wrong-callee':
+                call.func.id = 'other_replay'
+            elif kind == 'wrong-result':
+                call.args[2] = ast.Name(id='other_result', ctx=ast.Load())
+            elif kind == 'wrong-argument-order':
+                call.args[2], call.args[3] = call.args[3], call.args[2]
+            elif kind == 'extra-argument':
+                call.args.append(ast.Constant(value=None))
+            elif kind == 'native-dispatch':
+                call.func.id = 'call_with_native_journal'
+            elif kind == 'misplaced-call':
+                branch.body.remove(statement)
+                tree.body[0].body.append(statement)
+            elif kind == 'duplicate-branch':
+                tree.body[0].body.append(ast.parse(ast.unparse(branch)).body[0])
+            elif kind == 'shadowed-reader':
+                tree.body[0].body.extend(ast.parse('replay = object()').body)
+            else:
+                raise AssertionError('unknown exact mutation')
+            return ast.unparse(ast.fix_missing_locations(tree))
+
+        for kind in ('missing-completion', 'wrong-owner', 'wrong-import',
+                     'absolute-import', 'aliased-import', 'wrong-callee',
+                     'wrong-result', 'wrong-argument-order', 'extra-argument',
+                     'native-dispatch', 'misplaced-call', 'duplicate-branch',
+                     'shadowed-reader'):
+            with self.subTest(kind=kind), self.assertRaises(AssertionError):
+                self.assert_reference_owner_has_no_native_dispatch(changed(kind))
 
     def test_independent_core_VM_request_identity(self):
         # Bound the child, rather than risking the test controller when a VM

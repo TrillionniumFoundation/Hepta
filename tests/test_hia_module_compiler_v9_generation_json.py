@@ -570,6 +570,7 @@ class RequestProgramReaderTests(unittest.TestCase):
         producer.json_owner = owner
         self.producer, self.owner = producer, owner
         self.service = object.__new__(HIAAgentService)
+        self.service.module_selfhost = None
         self.service.producer, self.service.store = producer, self.store
         self.service.profiles = {}  # This wire fixture issues no word64 proof profile.
         self.service.hosted_scalar = self.service.typed_workspace = self.service.complete_pipeline_source = None

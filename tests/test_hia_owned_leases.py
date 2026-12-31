@@ -60,6 +60,7 @@ class FixtureService(HIAAgentService):
         self._macos = None
         self.store = AgentStore(state)
         self.producer = self.complete_pipeline_source = self.typed_workspace = self.hosted_scalar = None
+        self.module_selfhost = None
         self.scalar_call_execution = self._slot_ledger = self._candidate_budget = None
         self.identities = {'qualification': 'owned-lease-lifecycle-fixture'}
         if NATIVE_LEDGER_MANIFEST is not None:

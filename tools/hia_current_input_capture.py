@@ -22,6 +22,7 @@ from tools import hia_current_installation_inputs as preparation
 from tools import hia_current_release_source_view as sv
 
 SCHEMA = "hepta.hia.public-current-input-capture.v1"
+SCHEMA_V2 = "hepta.hia.public-current-input-capture.v2"
 AUTHORITY_PATH = "docs/HIA_NATIVE_SOURCE_AUTHORITY.json"
 AUTHORITY_SCHEMA = "hepta.hia.native-source-authority.v1"
 SCOPE = {**preparation.SCOPE, "producer_executions": 0,
@@ -30,21 +31,30 @@ require = preparation.require
 exact = preparation.exact
 
 
+def common_schema(schema):
+    if schema == SCHEMA:
+        return preparation.COMMON_SCHEMA
+    require(schema == SCHEMA_V2, "current input capture schema differs")
+    return preparation.COMMON_SCHEMA_V2
+
 def shape(value):
     exact(value, {"schema", "expected_core", "raw_commit", "source_rows",
                   "compiler", "cold_report", "tools", "environment"},
           "closed current input capture request required")
-    require(value["schema"] == SCHEMA, "current input capture schema differs")
+    selected_common_schema = common_schema(value["schema"])
     expected = value["expected_core"]
-    exact(expected, {"head", "tree", "parent"}, "explicit published Core identity required")
-    require(all(sv.hexadecimal(expected[k], 40) for k in expected)
-            and expected["head"] != expected["parent"], "invalid published Core identity")
+    if value["schema"] == SCHEMA:
+        exact(expected, {"head", "tree", "parent"}, "explicit published Core identity required")
+        require(all(sv.hexadecimal(expected[k], 40) for k in expected)
+                and expected["head"] != expected["parent"], "invalid published Core identity")
+    else:
+        preparation.checked_parent_identity(expected)
     for name in ("raw_commit", "source_rows", "compiler", "cold_report"):
         sv.checked_pin(value[name], empty=False)
     # Reuse the public common validator before creating any output. The source
     # rows reference is only a shape placeholder, never admitted as a context.
     preparation.checked_common_shape({
-        "schema": preparation.COMMON_SCHEMA, "context": value["source_rows"],
+        "schema": selected_common_schema, "context": value["source_rows"],
         **{k: value[k] for k in ("expected_core", "compiler", "cold_report",
                                 "tools", "environment")},
     })
@@ -57,9 +67,15 @@ def published_rows(capture, spec):
     require(hashlib.sha1(b"commit " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
             == expected["head"], "complete raw commit differs from selected head")
     header = raw.split(b"\n\n", 1)[0].splitlines()
-    require(header and header[0] == ("tree " + expected["tree"]).encode()
-            and [line[7:].decode("ascii") for line in header if line.startswith(b"parent ")]
-            == [expected["parent"]], "raw commit tree or sole parent differs")
+    if spec["schema"] == SCHEMA:
+        require(header and header[0] == ("tree " + expected["tree"]).encode()
+                and [line[7:].decode("ascii") for line in header if line.startswith(b"parent ")]
+                == [expected["parent"]], "raw commit tree or sole parent differs")
+    else:
+        require(spec["schema"] == SCHEMA_V2, "current input capture schema differs")
+        require(header and header[0] == ("tree " + expected["tree"]).encode(),
+                "raw commit tree differs")
+        preparation.admit_ordered_parents(header, expected)
     rows = sv.document(capture.pinned(spec["source_rows"]))
     require(type(rows) is dict and 1 <= len(rows) <= 16384, "complete bounded Git row map required")
     for name, row in rows.items():
@@ -109,7 +125,7 @@ def capture_current(spec, output, *, deadline_ns):
     cap = sv.Capture()
     binding = None
     common = None
-    result = {"schema": SCHEMA, "status": "FAIL", "input": spec,
+    result = {"schema": spec["schema"], "status": "FAIL", "input": spec,
               "error": None, "closure": [], **SCOPE}
     created = False
     try:
@@ -125,7 +141,7 @@ def capture_current(spec, output, *, deadline_ns):
             "raw_commit": spec["raw_commit"], "source_rows": spec["source_rows"]},
             "native_sources": native_ref}
         context_ref = sv.new_file(output / "CONTEXT.json", sv.wire(context), mode=0o600)
-        common = {"schema": preparation.COMMON_SCHEMA, "context": context_ref,
+        common = {"schema": common_schema(spec["schema"]), "context": context_ref,
                   **{k: spec[k] for k in ("expected_core", "compiler", "cold_report",
                                          "tools", "environment")}}
         binding = preparation.Binding(common)
@@ -207,7 +223,7 @@ def main(argv=None):
             closure.append({"domain": "original capture request", "error": repr(failure)})
     completed = (result is not None and result["status"] == "CAPTURED_CURRENT_INPUTS"
                  and error is None and not closure and time.monotonic_ns() < deadline)
-    print(json.dumps({"schema": SCHEMA, "report": reference,
+    print(json.dumps({"schema": result["schema"] if result is not None else SCHEMA, "report": reference,
         "status": "CAPTURED_CURRENT_INPUTS" if completed else "FAIL",
         "error": error, "closure": closure, "metadata_observation_seconds": 180,
         "elapsed_seconds": (time.monotonic_ns() - started) / 1e9,
