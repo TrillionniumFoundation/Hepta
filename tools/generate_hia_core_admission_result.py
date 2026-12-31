@@ -12,6 +12,7 @@ from pathlib import Path
 
 from hepta.hia_agent_assembly import render_assembly
 from hepta.hia_core_admission_result import MAGIC, REASONS, TRAILER_BYTES
+from hepta import hia_core_diagnostic_protocol as retained_diagnostic
 from tools import generate_hia_function_shape as original
 from tools.generate_hia_core_json_frontend import KEYS, packed
 from tools.generate_hia_selfhost import Builder, compact_authoring_cfg, total_scalar_functions
@@ -46,7 +47,9 @@ def admission_result(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
     slots = 2
     while slots < bound * 4:
         slots = slots * 2
-    required_state = 128 + slots * 24 + 4096 * 40 + RESULT_BYTES
+    # Preserve the complete retained owner allocation before this result trailer.
+    diagnostic_state = RETAINED_TABLE_BYTES + bound * 8 + RETAINED_TRAILER_BYTES
+    required_state = 128 + slots * 24 + 4096 * 40 + diagnostic_state + RESULT_BYTES
     required_arena = 64 + bound * 56 + length(s)
     if required_arena < 128 + 65 * 32:
         required_arena = 128 + 65 * 32
@@ -236,6 +239,8 @@ def source_program():
     constants = {'K_' + n: 1 << i for i, n in enumerate(KEYS)}
     constants.update({'NONE': (1 << 64) - 1, 'ABI': 0xfffffffd, 'LIMIT': 0xfffffffe,
                       'RESULT_BYTES': TRAILER_BYTES, 'RESULT_MAGIC': MAGIC, **original.ERRORS})
+    constants.update({'RETAINED_TABLE_BYTES': retained_diagnostic.TABLE_CAPACITY,
+                      'RETAINED_TRAILER_BYTES': retained_diagnostic.TRAILER_BYTES})
     constants.update({'T_' + n: i + 1 for i, n in enumerate(original.TYPES)})
     constants.update({'R_' + n: value for n, value in REASONS.items()})
     literals = {'L_' + n: packed(n) for n in ('ret', 'jump', 'branch', 'trap')}

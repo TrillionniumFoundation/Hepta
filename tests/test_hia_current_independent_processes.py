@@ -92,6 +92,35 @@ def holding_reader(path):
     time.sleep(20)
 
 
+
+def producer_select(kind, context, config):
+    if config.get("select_error"):
+        raise ValueError("select-" + kind)
+    return ObservedReader({"kind": kind, "config": config}, witness=context.get("witness"))
+
+def producer_prepare_old(selected, output):
+    kind = selected.report["kind"]
+    config = selected.report["config"]
+    if config.get("prepare_error"):
+        raise ValueError("prepare-" + kind)
+    report = {"kind": kind, "config": config}
+    return report, {"kind": kind, "config": config}
+
+def producer_prepare_new(kind, selected, output):
+    if selected.report["kind"] != kind:
+        raise AssertionError("crossed producer kind")
+    return producer_prepare_old(selected, output)
+
+def producer_read(reference, context):
+    kind = reference["kind"]
+    config = reference["config"]
+    if config.get("admit_error"):
+        raise ValueError("admit-" + kind)
+    report = {"kind": kind, "config": config}
+    if config.get("relation_error"):
+        report["changed"] = True
+    return ObservedReader(report, reference, context.get("witness"))
+
 class IndependentProcessControls(unittest.TestCase):
     def calls(self):
         return [(identity, ("slow", 0.06), {}), (identity, ("fast", 0.001), {}),
@@ -387,6 +416,128 @@ class IndependentProcessControls(unittest.TestCase):
             self.assertEqual(result["cleanup"]["remaining_direct_children"], [])
             reaped = [row for row in result["events"] if row["kind"] == "owned_child_reaped"]
             self.assertGreaterEqual(len(reaped), 3)
+
+
+    def product_fixture(self, folder, changes, witness=None):
+        binding = self.binding_fixture(witness)
+        old = SimpleNamespace(KINDS=installation.GROUPS[:3], select=producer_select,
+                              prepare=producer_prepare_old, admit_prepared=producer_read)
+        new = SimpleNamespace(KINDS=installation.GROUPS[3:], select=producer_select,
+                              prepare=producer_prepare_new, admit_prepared=producer_read)
+        binding.module = lambda name: old if name.endswith("worker_prepared_inputs") else new
+        configs = {kind: {"compiler": binding.common["compiler"], "cold_report": binding.common["cold_report"],
+                          **changes.get(kind, {})} for kind in installation.GROUPS}
+        return binding, {"schema": installation.SCHEMA, "phase": "prepared8",
+                         "common": binding.common, "producer_configurations": configs}
+
+    @unittest.skipUnless(sv.sys.platform == "linux", "owned Linux process path")
+    def test_eight_preparations_keep_complete_original_domain_and_order(self):
+        for enabled in (False, True):
+            with self.subTest(parallel=enabled), tempfile.TemporaryDirectory() as name:
+                folder = Path(name).resolve()
+                binding, spec = self.product_fixture(folder, {})
+                with sv.independent_processes(enabled=enabled, workers=2):
+                    result = installation.prepare_eight(binding, spec, folder,
+                        time.monotonic_ns() + 180_000_000_000)
+                self.assertEqual(list(result["prepared_inputs"]), list(installation.GROUPS))
+                self.assertEqual((result["prepared_groups"], result["prepared_stages"]), (8, 16))
+                self.assertEqual([label for label, _ in binding.observers],
+                    [label + kind for kind in installation.GROUPS
+                     for label in ("actual producer ", "prepared ")])
+                self.assertEqual(binding.close(), [])
+                self.assertTrue(all(item.rechecks == 1 for _, item in binding.observers))
+
+    @unittest.skipUnless(sv.sys.platform == "linux", "owned Linux process path")
+    def test_prepare_failure_preserves_selected_producer_for_closure(self):
+        for enabled in (False, True):
+            with self.subTest(parallel=enabled), tempfile.TemporaryDirectory() as name:
+                folder = Path(name).resolve()
+                binding, spec = self.product_fixture(folder, {"prerequisites": {"prepare_error": True}})
+                with self.assertRaisesRegex(ValueError, "prepare-prerequisites"):
+                    with sv.independent_processes(enabled=enabled, workers=2):
+                        installation.prepare_eight(binding, spec, folder,
+                            time.monotonic_ns() + 180_000_000_000)
+                actual = dict(binding.observers)
+                self.assertIn("actual producer prerequisites", actual)
+                self.assertNotIn("prepared prerequisites", actual)
+                self.assertIn("prepared store", actual)
+                self.assertEqual(binding.close(), [])
+                self.assertEqual(actual["actual producer prerequisites"].rechecks, 1)
+
+    @unittest.skipUnless(sv.sys.platform == "linux", "owned Linux process path")
+    def test_admit_failure_preserves_selected_producer_for_closure(self):
+        for enabled in (False, True):
+            with self.subTest(parallel=enabled), tempfile.TemporaryDirectory() as name:
+                folder = Path(name).resolve()
+                binding, spec = self.product_fixture(folder, {"prerequisites": {"admit_error": True}})
+                with self.assertRaisesRegex(ValueError, "admit-prerequisites"):
+                    with sv.independent_processes(enabled=enabled, workers=2):
+                        installation.prepare_eight(binding, spec, folder,
+                            time.monotonic_ns() + 180_000_000_000)
+                actual = dict(binding.observers)
+                self.assertIn("actual producer prerequisites", actual)
+                self.assertNotIn("prepared prerequisites", actual)
+                self.assertEqual(binding.close(), [])
+                self.assertEqual(actual["actual producer prerequisites"].rechecks, 1)
+
+    @unittest.skipUnless(sv.sys.platform == "linux", "owned Linux process path")
+    def test_prepared_relation_error_precedes_later_producer_select_failure(self):
+        for enabled in (False, True):
+            with self.subTest(parallel=enabled), tempfile.TemporaryDirectory() as name:
+                folder = Path(name).resolve()
+                binding, spec = self.product_fixture(folder, {"store": {"relation_error": True},
+                                                             "prerequisites": {"select_error": True}})
+                with self.assertRaisesRegex(ValueError, "complete prepared report differs.*store"):
+                    with sv.independent_processes(enabled=enabled, workers=2):
+                        installation.prepare_eight(binding, spec, folder,
+                            time.monotonic_ns() + 180_000_000_000)
+                self.assertIn("actual producer store", dict(binding.observers))
+                self.assertEqual(binding.close(), [])
+
+    @unittest.skipUnless(sv.sys.platform == "linux", "owned Linux process path")
+    def test_first_preparation_failure_precedes_a_later_configuration_failure(self):
+        for enabled in (False, True):
+            with self.subTest(parallel=enabled), tempfile.TemporaryDirectory() as name:
+                folder = Path(name).resolve()
+                binding, spec = self.product_fixture(folder, {"store": {"prepare_error": True},
+                                                             "prerequisites": {"compiler": {"changed": True}}})
+                with self.assertRaisesRegex(ValueError, "prepare-store"):
+                    with sv.independent_processes(enabled=enabled, workers=2):
+                        installation.prepare_eight(binding, spec, folder,
+                            time.monotonic_ns() + 180_000_000_000)
+                self.assertIn("actual producer store", dict(binding.observers))
+                self.assertEqual(binding.close(), [])
+
+    @unittest.skipUnless(sv.sys.platform == "linux", "owned Linux process path")
+    def test_failed_preparation_original_still_rejects_changed_bytes_at_close(self):
+        for enabled in (False, True):
+            with self.subTest(parallel=enabled), tempfile.TemporaryDirectory() as name:
+                folder = Path(name).resolve()
+                witness_path = folder / "witness"
+                witness_path.write_bytes(b"original")
+                witness_path.chmod(0o600)
+                binding, spec = self.product_fixture(folder, {"store": {"prepare_error": True}},
+                                                      sv.pin(b"original", witness_path))
+                with self.assertRaisesRegex(ValueError, "prepare-store"):
+                    with sv.independent_processes(enabled=enabled, workers=2):
+                        installation.prepare_eight(binding, spec, folder,
+                            time.monotonic_ns() + 180_000_000_000)
+                witness_path.write_bytes(b"changed!")
+                errors = binding.close()
+                self.assertTrue(any(row["domain"] == "actual producer store" for row in errors))
+                self.assertEqual(dict(binding.observers)["actual producer store"].rechecks, 1)
+
+    @unittest.skipUnless(sv.sys.platform == "linux", "owned Linux process path")
+    def test_expired_preparation_still_rejects_before_any_producer_is_observed(self):
+        for enabled in (False, True):
+            with self.subTest(parallel=enabled), tempfile.TemporaryDirectory() as name:
+                folder = Path(name).resolve()
+                binding, spec = self.product_fixture(folder, {})
+                with self.assertRaisesRegex(ValueError, "original qualification deadline expired"):
+                    with sv.independent_processes(enabled=enabled, workers=2):
+                        installation.prepare_eight(binding, spec, folder, time.monotonic_ns() - 1)
+                self.assertEqual(binding.observers, [])
+                self.assertEqual(binding.close(), [])
 
 
 if __name__ == "__main__":

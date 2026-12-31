@@ -52,7 +52,9 @@ def program_result(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
     slots = 2
     while slots < bound * 4:
         slots = slots * 2
-    required_state = 128 + slots * 24 + 4096 * 40 + PROGRAM_BYTES
+    # Include the original diagnostic region retained by the shared allocator.
+    diagnostic_state = RETAINED_TABLE_BYTES + bound * 8 + RETAINED_TRAILER_BYTES
+    required_state = 128 + slots * 24 + 4096 * 40 + diagnostic_state + PROGRAM_BYTES
     required_arena = 64 + bound * 56 + length(s)
     if required_arena < 128 + 65 * 32:
         required_arena = 128 + 65 * 32
@@ -204,6 +206,8 @@ def source_program():
     constants = {
         **program_author.ERRORS, **{'K_' + name: 1 << i for i, name in enumerate(KEYS)},
         'ABI': result.ABI, 'LIMIT': 0xfffffffe,
+        'RETAINED_TABLE_BYTES': function_author.retained_diagnostic.TABLE_CAPACITY,
+        'RETAINED_TRAILER_BYTES': function_author.retained_diagnostic.TRAILER_BYTES,
         'PROGRAM_BYTES': result.TRAILER_BYTES, 'OUTER_BYTES': result.OUTER_BYTES,
         'FUNCTION_BYTES': function_result.TRAILER_BYTES, 'RESULT_MAGIC': result.MAGIC,
         **{'P_' + name: value for name, value in result.REASONS.items()},

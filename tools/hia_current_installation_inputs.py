@@ -216,6 +216,23 @@ def author_outputs(output, logical_names):
         sv.relative(name)
     return {name: str(output / "products" / Path(name).name) for name in logical_names}
 
+def _prepare_product(kind, select, prepare, admit, old_style, context, cfg,
+                     compiler, cold_report, output, deadline_ns):
+    """Return the live originals even when a later preparation step fails."""
+    selected = admitted = report = reference = error = None
+    try:
+        deadline_remaining(deadline_ns)
+        require(type(cfg) is dict and sv.same(cfg.get("compiler"), compiler)
+                and sv.same(cfg.get("cold_report"), cold_report),
+                "producer uses another compiler or cold report: " + kind)
+        selected = select(kind, context, cfg)
+        report, reference = (prepare(selected, output) if old_style
+                             else prepare(kind, selected, output))
+        admitted = admit(reference, context)
+    except BaseException as failure:
+        error = failure
+    return selected, report, reference, admitted, error
+
 def prepare_eight(binding, spec, output, deadline_ns):
     exact(spec, {"schema", "phase", "common", "producer_configurations"},
           "closed eight-product preparation request required")
@@ -226,24 +243,24 @@ def prepare_eight(binding, spec, output, deadline_ns):
     require(old.KINDS == GROUPS[:3] and new.KINDS == GROUPS[3:],
             "canonical three-plus-five producer domain changed")
     result = {}
+    calls = []
     for kind in GROUPS:
-        deadline_remaining(deadline_ns)
-        cfg = configs[kind]
-        require(type(cfg) is dict and sv.same(cfg.get("compiler"), binding.common["compiler"])
-                and sv.same(cfg.get("cold_report"), binding.common["cold_report"]),
-                "producer uses another compiler or cold report: " + kind)
         module = old if kind in old.KINDS else new
-        selected = module.select(kind, binding.context, cfg)
-        binding.observe("actual producer " + kind, selected)
-        if module is old:
-            report, reference = old.prepare(selected, output / kind)
-        else:
-            report, reference = new.prepare(kind, selected, output / kind)
-        admitted = module.admit_prepared(reference, binding.context)
+        calls.append((_prepare_product, (kind, module.select, module.prepare, module.admit_prepared,
+            module is old, binding.context, configs[kind], binding.common["compiler"],
+            binding.common["cold_report"], output / kind, deadline_ns), {}))
+    def retain(index, original):
+        kind = GROUPS[index]
+        selected, report, reference, admitted, error = original
+        if selected is not None:
+            binding.observe("actual producer " + kind, selected)
+        if error is not None:
+            raise error
         require(sv.same(admitted.reference, reference) and sv.same(admitted.report, report),
                 "complete prepared report differs after original reader: " + kind)
         binding.observe("prepared " + kind, admitted)
         result[kind] = reference
+    sv.independent_calls(calls, observe=retain)
     require(len(result) == 8, "eight actual prepared groups required")
     return {"prepared_inputs": result, "prepared_groups": 8, "prepared_stages": 16}
 
@@ -519,7 +536,8 @@ def prepare_child(spec, output, owner_request, input_path):
     output = independent_output(output)
     output.mkdir(mode=0o700)
     try:
-        with sv.independent_processes(enabled=spec["phase"] == "dynamic21", workers=4):
+        with sv.independent_processes(enabled=spec["phase"] in ("prepared8", "dynamic21"),
+                                      workers=2 if spec["phase"] == "prepared8" else 4):
             try:
                 request = sv.document(request_cap.read(owner_request, limit=4 << 20))
                 require(request.get("schema") == sv.OWNER_SCHEMA
