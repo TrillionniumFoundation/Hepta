@@ -1,0 +1,25 @@
+--- a/core8.mjs
++++ b/core8.mjs
+@@ -19,10 +19,9 @@
+-    "binary_call_plan",
+-    "binary_read_typed_params",
+-    "runtime_public_hia_slot_gateway_v1",
+-    "runtime_public_hia_worker_gateway_v1",
+-    "runtime_public_hia_worker_result_v1",
+-    "runtime_public_io_gateway",
+-    "runtime_public_read_gateway",
+-    "runtime_public_read_transport_result",
+-    "runtime_public_upload_io_gateway",
+-    "runtime_serde_json"
++    "runtime_public_process_observation_audit_mkdir_v1",
++    "runtime_public_process_observation_capture_v1",
++    "runtime_public_process_observation_directory_native_v1",
++    "runtime_public_process_lifecycle_v1",
++    "runtime_public_process_statx_metadata_v1",
++    "runtime_service_status_capture_io",
++    "runtime_service_status_command",
++    "runtime_service_status_controller",
++    "runtime_service_status_observation"
+@@ -170,1 +169,1 @@
+-                     ["f77"].includes(op.callee)) {
++                     ({"runtime_public_process_lifecycle_v1":"f73","runtime_service_status_command":"f7","runtime_service_status_controller":"f9","runtime_service_status_observation":"f16"})[source.split("\n")[0].split(" ").pop()]===op.callee) {

@@ -23,6 +23,9 @@ on:
       - 'experiments/hia_runtime_segment_projection/**'
       - 'experiments/hia_runtime_frame_chain/**'
       - 'experiments/hia_runtime_record_chain/**'
+      - 'experiments/hia_runtime_layout_projection/**'
+      - 'experiments/hia_runtime_catalog_projection/**'
+      - 'experiments/hia_runtime_record_extent/**'
       - 'experiments/hia_v2_examples/**'
       - 'experiments/hia_v2_hints/**'
   pull_request:
@@ -46,6 +49,9 @@ on:
       - 'experiments/hia_runtime_segment_projection/**'
       - 'experiments/hia_runtime_frame_chain/**'
       - 'experiments/hia_runtime_record_chain/**'
+      - 'experiments/hia_runtime_layout_projection/**'
+      - 'experiments/hia_runtime_catalog_projection/**'
+      - 'experiments/hia_runtime_record_extent/**'
       - 'experiments/hia_v2_examples/**'
       - 'experiments/hia_v2_hints/**'
 
@@ -142,6 +148,15 @@ jobs:
           D=experiments/hia_runtime_record_chain
           patch --batch --fuzz=0 -o "$W/record.mjs" "$W/public.mjs" < "$D/record.patch"
           node "$D/check.mjs" "$R" "$W/record.mjs"
+          D=experiments/hia_runtime_layout_projection
+          patch --batch --fuzz=0 -o "$W/layout.mjs" "$W/public.mjs" < "$D/layout.patch"
+          node "$D/check.mjs" "$R" "$W/layout.mjs"
+          D=experiments/hia_runtime_catalog_projection
+          patch --batch --fuzz=0 -o "$W/recatalog.mjs" "$W/public.mjs" < "$D/catalog.patch"
+          node "$D/check.mjs" "$R" "$W/recatalog.mjs"
+          D=experiments/hia_runtime_record_extent
+          patch --batch --fuzz=0 -o "$W/extent.mjs" "$W/public.mjs" < "$D/extent.patch"
+          node "$D/check.mjs" "$R" "$W/extent.mjs"
           T="$W/increments"
           bash experiments/hia_runtime_storage_codec/suite.sh "$R" "$W/replay" "$T"
           for batch in pages codec view catalog storage; do
@@ -189,8 +204,18 @@ jobs:
           cmp "$W/segment/result/remaining.jsonl" experiments/hia_runtime_segment_projection/remaining.jsonl
           bash experiments/hia_runtime_frame_chain/run.sh "$R" "$W/replay" "$T" "$W/text_calls" "$W/public_read" "$W/state_links" "$W/archive_profiles" "$W/wire" "$W/numeric" "$W/segment" "$W/frame"
           save_receipts frame
+          cmp "$W/frame/result/summary.json" experiments/hia_runtime_frame_chain/summary.json
+          cmp "$W/frame/result/remaining.jsonl" experiments/hia_runtime_frame_chain/remaining.jsonl
           bash experiments/hia_runtime_record_chain/run.sh "$R" "$W/replay" "$T" "$W/text_calls" "$W/public_read" "$W/state_links" "$W/archive_profiles" "$W/wire" "$W/numeric" "$W/segment" "$W/frame" "$W/record"
           save_receipts record
+          cmp "$W/record/result/summary.json" experiments/hia_runtime_record_chain/summary.json
+          cmp "$W/record/result/remaining.jsonl" experiments/hia_runtime_record_chain/remaining.jsonl
+          bash experiments/hia_runtime_layout_projection/run.sh "$R" "$W/replay" "$T" "$W/text_calls" "$W/public_read" "$W/state_links" "$W/archive_profiles" "$W/wire" "$W/numeric" "$W/segment" "$W/frame" "$W/record" "$W/layout"
+          save_receipts layout
+          bash experiments/hia_runtime_catalog_projection/run.sh "$R" "$W/replay" "$T" "$W/text_calls" "$W/public_read" "$W/state_links" "$W/archive_profiles" "$W/wire" "$W/numeric" "$W/segment" "$W/frame" "$W/record" "$W/layout" "$W/catalog"
+          save_receipts catalog
+          bash experiments/hia_runtime_record_extent/run.sh "$R" "$W/replay" "$T" "$W/text_calls" "$W/public_read" "$W/state_links" "$W/archive_profiles" "$W/wire" "$W/numeric" "$W/segment" "$W/frame" "$W/record" "$W/layout" "$W/catalog" "$W/extent"
+          save_receipts extent
       - name: Retain only the verified summaries and synthetic receipts
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:

@@ -1,0 +1,21 @@
+--- a/core8.mjs
++++ b/core8.mjs
+@@ -19,10 +19,1 @@
+-    "binary_call_plan",
+-    "binary_read_typed_params",
+-    "runtime_public_hia_slot_gateway_v1",
+-    "runtime_public_hia_worker_gateway_v1",
+-    "runtime_public_hia_worker_result_v1",
+-    "runtime_public_io_gateway",
+-    "runtime_public_read_gateway",
+-    "runtime_public_read_transport_result",
+-    "runtime_public_upload_io_gateway",
+-    "runtime_serde_json"
++    "runtime_public_process_record_io_v1"
+@@ -264,1 +255,1 @@
+-      bounded(work,offline ? 2097152 : protocol ? 65536 : weights ? 73728 : message ? 65536 : 4096)
++      bounded(work,offline ? 4198400 : protocol ? 65536 : weights ? 73728 : message ? 65536 : 4096)
+@@ -265,1 +256,2 @@
+-    invariant(bounded(input,cap) && bounded(output,cap) && workspace, "size")
++    invariant(bounded(input,cap) && bounded(output,offline ? 4194368 : cap) && workspace, "size")
++    if (offline) invariant(input.length===128 && output.length===4194368 && work.length===4198400,"fixed extent")

@@ -1,0 +1,50 @@
+--- a/caller.S
++++ b/caller.S
+@@ -7,3 +7,3 @@
+-.equ input_max, 65536
+-.equ output_max, 4194304
+-.equ work_max, 268435456
++.equ input_bytes, 128
++.equ output_bytes, 4194368
++.equ work_bytes, 4198400
+@@ -20,2 +20,2 @@
+-    cmp r13, input_max
+-    ja .Lfail
++    cmp r13, input_bytes
++    jne .Lfail
+@@ -23,2 +23,2 @@
+-    cmp r14, output_max
+-    ja .Lfail
++    cmp r14, output_bytes
++    jne .Lfail
+@@ -26,2 +26,2 @@
+-    cmp r15, work_max
+-    ja .Lfail
++    cmp r15, work_bytes
++    jne .Lfail
+--- a/large.py
++++ b/large.py
+@@ -16,2 +16,2 @@
+-ASSEMBLY = '8db0101eaa3dc4b8237cce1bdf4659bd6c2bf5c85adea655487ae72eeef089a9'
+-CALLER = 'd608da42a1cd918468781e1b1cb22e3cf7bc7c197a8c67f6017655fb9c7abf3c'
++ASSEMBLY = '8aea6a5d402df5096ec8ed181034310d002d35842bb22bc1a9eaae1182d1d6db'
++CALLER = 'aead33e512427ad56d411f0297cc5847bff3cb4272260ac647e7f95ce7f1cb09'
+@@ -63,1 +63,1 @@
+-    need(0 < len(src) <= 65536 and 0 < len(out) <= 4*M and 0 < len(work) <= 256*M,
++    need((len(src), len(out), len(work)) == (128, 4194368, 4198400),
+--- a/static_batch.py
++++ b/static_batch.py
+@@ -13,1 +13,1 @@
+-sys.path.insert(0, str(HERE.parent/'hia_runtime_linux_replay'))
++# The trusted entry has already inserted the pinned catalog path.
+@@ -21,1 +21,1 @@
+-DRIVER = 'e57a757fa4c204e41d62e0c86484398e7c03be5d697e1be70ef0676bfea84bfc'
++DRIVER = '085439c44821b558e1cfaedc9492c62037cedcab940dc3fa64f816430dc168ea'
+@@ -65,2 +65,2 @@
+-            need(len(raw) == length and 0 < length <= 65536 and 0 < capacity <= 65536
+-                 and 0 < work <= 65536 and len(answer) <= capacity, tag)
++            need(i == 467 and len(raw) == length == 128 and capacity == 4194368
++                 and work == 4198400 and len(answer) <= capacity, tag)
+@@ -114,1 +114,1 @@
+-        source = EXP/'hia_runtime_large_arrays/large.py'
++        source = HERE/'large.py'
