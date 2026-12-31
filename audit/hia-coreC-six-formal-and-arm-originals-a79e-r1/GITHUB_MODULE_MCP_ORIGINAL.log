@@ -1,0 +1,655 @@
+﻿2026-12-31T20:35:42.6935354Z Current runner version: '2.338.2'
+2026-12-31T20:35:42.6960968Z ##[group]Runner Image Provisioner
+2026-12-31T20:35:42.6962126Z Hosted Compute Agent
+2026-12-31T20:35:42.6962720Z Version: 20261111.635
+2026-12-31T20:35:42.6963336Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-31T20:35:42.6964180Z Build Date: 2026-11-11T01:49:01Z
+2026-12-31T20:35:42.6964854Z Worker ID: {3a074be6-74b5-41e0-ba3f-aa3d18317729}
+2026-12-31T20:35:42.6965643Z Region: westus
+2026-12-31T20:35:42.6966183Z Cloud: Azure
+2026-12-31T20:35:42.6966708Z ##[endgroup]
+2026-12-31T20:35:42.6968270Z ##[group]Operating System
+2026-12-31T20:35:42.6968898Z Ubuntu
+2026-12-31T20:35:42.6969800Z 24.04.5
+2026-12-31T20:35:42.6970410Z LTS
+2026-12-31T20:35:42.6971000Z ##[endgroup]
+2026-12-31T20:35:42.6971675Z ##[group]Runner Image
+2026-12-31T20:35:42.6972315Z Image: ubuntu-24.04
+2026-12-31T20:35:42.6972968Z Version: 20261129.29.1
+2026-12-31T20:35:42.6974248Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-31T20:35:42.6975832Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-31T20:35:42.6976819Z ##[endgroup]
+2026-12-31T20:35:42.6977973Z ##[group]GITHUB_TOKEN Permissions
+2026-12-31T20:35:42.6980266Z Contents: read
+2026-12-31T20:35:42.6980945Z Metadata: read
+2026-12-31T20:35:42.6981531Z ##[endgroup]
+2026-12-31T20:35:42.6983555Z Secret source: Actions
+2026-12-31T20:35:42.6984653Z Cache mode: write
+2026-12-31T20:35:42.6985345Z Prepare workflow directory
+2026-12-31T20:35:42.7382751Z Prepare all required actions
+2026-12-31T20:35:42.7455776Z Getting action download info
+2026-12-31T20:35:43.2374214Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-31T20:35:43.3762758Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+2026-12-31T20:35:43.4941795Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-31T20:35:43.7048115Z Complete job name: module-mcp
+2026-12-31T20:35:43.7935830Z ##[group]Run actions/checkout@v4
+2026-12-31T20:35:43.7936728Z with:
+2026-12-31T20:35:43.7937212Z   repository: TrillionniumFoundation/Hepta
+2026-12-31T20:35:43.7941074Z   token: ***
+2026-12-31T20:35:43.7941515Z   ssh-strict: true
+2026-12-31T20:35:43.7941948Z   ssh-user: git
+2026-12-31T20:35:43.7942382Z   persist-credentials: true
+2026-12-31T20:35:43.7942868Z   clean: true
+2026-12-31T20:35:43.7943313Z   sparse-checkout-cone-mode: true
+2026-12-31T20:35:43.7943820Z   fetch-depth: 1
+2026-12-31T20:35:43.7944233Z   fetch-tags: false
+2026-12-31T20:35:43.7944664Z   show-progress: true
+2026-12-31T20:35:43.7945095Z   lfs: false
+2026-12-31T20:35:43.7945496Z   submodules: false
+2026-12-31T20:35:43.7945933Z   set-safe-directory: true
+2026-12-31T20:35:43.7946481Z   allow-unsafe-pr-checkout: false
+2026-12-31T20:35:43.7947234Z env:
+2026-12-31T20:35:43.7947655Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-31T20:35:43.7948148Z ##[endgroup]
+2026-12-31T20:35:44.0687156Z Syncing repository: TrillionniumFoundation/Hepta
+2026-12-31T20:35:44.0689721Z ##[group]Getting Git version info
+2026-12-31T20:35:44.0690942Z Working directory is '/home/runner/work/Hepta/Hepta'
+2026-12-31T20:35:44.0692677Z [command]/usr/bin/git version
+2026-12-31T20:35:44.0798943Z git version 2.56.1
+2026-12-31T20:35:44.0822345Z ##[endgroup]
+2026-12-31T20:35:44.0840208Z Temporarily overriding HOME='/home/runner/work/_temp/c3803382-650d-4a8e-9951-8cfd50c69394' before making global git config changes
+2026-12-31T20:35:44.0842624Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-31T20:35:44.0845458Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Hepta/Hepta
+2026-12-31T20:35:44.0904500Z Deleting the contents of '/home/runner/work/Hepta/Hepta'
+2026-12-31T20:35:44.0912828Z ##[group]Initializing the repository
+2026-12-31T20:35:44.0920985Z [command]/usr/bin/git init /home/runner/work/Hepta/Hepta
+2026-12-31T20:35:44.1050848Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-31T20:35:44.1051932Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-31T20:35:44.1052967Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-31T20:35:44.1053742Z hint: call:
+2026-12-31T20:35:44.1054141Z hint:
+2026-12-31T20:35:44.1054658Z hint: 	git config --global init.defaultBranch <name>
+2026-12-31T20:35:44.1055409Z hint:
+2026-12-31T20:35:44.1056132Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-31T20:35:44.1057475Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-31T20:35:44.1058454Z hint:
+2026-12-31T20:35:44.1058886Z hint: 	git branch -m <name>
+2026-12-31T20:35:44.1059934Z hint:
+2026-12-31T20:35:44.1061190Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-31T20:35:44.1063042Z Initialized empty Git repository in /home/runner/work/Hepta/Hepta/.git/
+2026-12-31T20:35:44.1071220Z [command]/usr/bin/git remote add origin https://github.com/TrillionniumFoundation/Hepta
+2026-12-31T20:35:44.1171892Z ##[endgroup]
+2026-12-31T20:35:44.1173594Z ##[group]Disabling automatic garbage collection
+2026-12-31T20:35:44.1178339Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-31T20:35:44.1201812Z ##[endgroup]
+2026-12-31T20:35:44.1203034Z ##[group]Setting up auth
+2026-12-31T20:35:44.1204221Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-31T20:35:44.1243953Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-31T20:35:44.1667844Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-31T20:35:44.1719668Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-31T20:35:44.1957474Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-31T20:35:44.2003227Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-31T20:35:44.2242335Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-31T20:35:44.2290600Z ##[endgroup]
+2026-12-31T20:35:44.2292079Z ##[group]Fetching the repository
+2026-12-31T20:35:44.2307044Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +a84635314c9b3514eb50dab9bb1456e569083fcc:refs/remotes/origin/codex/hia-p1-current-main-integration-a79e-r1
+2026-12-31T20:35:56.7884523Z From https://github.com/TrillionniumFoundation/Hepta
+2026-12-31T20:35:56.7908011Z  * [new ref]         a84635314c9b3514eb50dab9bb1456e569083fcc -> origin/codex/hia-p1-current-main-integration-a79e-r1
+2026-12-31T20:35:56.7911383Z ##[endgroup]
+2026-12-31T20:35:56.7912704Z ##[group]Determining the checkout info
+2026-12-31T20:35:56.7913713Z ##[endgroup]
+2026-12-31T20:35:56.7914320Z [command]/usr/bin/git sparse-checkout disable
+2026-12-31T20:35:56.7975383Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-31T20:35:56.8021212Z ##[group]Checking out the ref
+2026-12-31T20:35:56.8025562Z [command]/usr/bin/git checkout --progress --force -B codex/hia-p1-current-main-integration-a79e-r1 refs/remotes/origin/codex/hia-p1-current-main-integration-a79e-r1
+2026-12-31T20:35:57.8171966Z Updating files:  78% (5727/7303)
+2026-12-31T20:35:57.8246714Z Updating files:  79% (5770/7303)
+2026-12-31T20:35:57.8314667Z Updating files:  80% (5843/7303)
+2026-12-31T20:35:57.8371964Z Updating files:  81% (5916/7303)
+2026-12-31T20:35:57.8449580Z Updating files:  82% (5989/7303)
+2026-12-31T20:35:57.8509866Z Updating files:  83% (6062/7303)
+2026-12-31T20:35:57.8577869Z Updating files:  84% (6135/7303)
+2026-12-31T20:35:57.8644553Z Updating files:  85% (6208/7303)
+2026-12-31T20:35:57.8709925Z Updating files:  86% (6281/7303)
+2026-12-31T20:35:57.8763640Z Updating files:  87% (6354/7303)
+2026-12-31T20:35:57.8804925Z Updating files:  88% (6427/7303)
+2026-12-31T20:35:57.8863999Z Updating files:  89% (6500/7303)
+2026-12-31T20:35:57.8931322Z Updating files:  90% (6573/7303)
+2026-12-31T20:35:57.8988464Z Updating files:  91% (6646/7303)
+2026-12-31T20:35:57.9053256Z Updating files:  92% (6719/7303)
+2026-12-31T20:35:57.9122099Z Updating files:  93% (6792/7303)
+2026-12-31T20:35:57.9197119Z Updating files:  94% (6865/7303)
+2026-12-31T20:35:57.9324557Z Updating files:  95% (6938/7303)
+2026-12-31T20:35:57.9343599Z Updating files:  96% (7011/7303)
+2026-12-31T20:35:57.9383299Z Updating files:  97% (7084/7303)
+2026-12-31T20:35:57.9463280Z Updating files:  98% (7157/7303)
+2026-12-31T20:35:57.9532239Z Updating files:  99% (7230/7303)
+2026-12-31T20:35:57.9532868Z Updating files: 100% (7303/7303)
+2026-12-31T20:35:57.9533553Z Updating files: 100% (7303/7303), done.
+2026-12-31T20:35:57.9614746Z Switched to a new branch 'codex/hia-p1-current-main-integration-a79e-r1'
+2026-12-31T20:35:57.9621487Z branch 'codex/hia-p1-current-main-integration-a79e-r1' set up to track 'origin/codex/hia-p1-current-main-integration-a79e-r1'.
+2026-12-31T20:35:57.9686791Z ##[endgroup]
+2026-12-31T20:35:57.9742361Z [command]/usr/bin/git log -1 --format=%H
+2026-12-31T20:35:57.9781951Z a84635314c9b3514eb50dab9bb1456e569083fcc
+2026-12-31T20:35:58.0067397Z ##[group]Run actions/setup-python@v5
+2026-12-31T20:35:58.0067768Z with:
+2026-12-31T20:35:58.0068019Z   python-version: 3.14.10
+2026-12-31T20:35:58.0068311Z   check-latest: false
+2026-12-31T20:35:58.0071240Z   token: ***
+2026-12-31T20:35:58.0071528Z   update-environment: true
+2026-12-31T20:35:58.0071831Z   allow-prereleases: false
+2026-12-31T20:35:58.0072112Z   freethreaded: false
+2026-12-31T20:35:58.0072362Z env:
+2026-12-31T20:35:58.0072608Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-31T20:35:58.0072918Z ##[endgroup]
+2026-12-31T20:35:58.1450350Z ##[group]Installed versions
+2026-12-31T20:35:58.1490059Z (node:2284) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-31T20:35:58.1491476Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-31T20:35:58.1492646Z Successfully set up CPython (3.14.10)
+2026-12-31T20:35:58.1493606Z ##[endgroup]
+2026-12-31T20:35:58.1682684Z ##[group]Run set -euo pipefail
+2026-12-31T20:35:58.1683145Z [36;1mset -euo pipefail[0m
+2026-12-31T20:35:58.1683809Z [36;1mcurl --fail --location --retry 3 --output "$RUNNER_TEMP/hia-llvm.asc" https://apt.llvm.org/llvm-snapshot.gpg.key[0m
+2026-12-31T20:35:58.1684729Z [36;1mfingerprint=$(gpg --show-keys --with-colons "$RUNNER_TEMP/hia-llvm.asc" | awk -F: '$1 == "fpr" { print $10; exit }')[0m
+2026-12-31T20:35:58.1685430Z [36;1mtest "$fingerprint" = 6084F3CF814B57C1CF12EFD515CF4D18AF4F7421[0m
+2026-12-31T20:35:58.1686036Z [36;1msudo install -m 0644 "$RUNNER_TEMP/hia-llvm.asc" /usr/share/keyrings/hia-llvm.asc[0m
+2026-12-31T20:35:58.1687041Z [36;1mprintf '%s\n' 'deb [arch=amd64 signed-by=/usr/share/keyrings/hia-llvm.asc] https://apt.llvm.org/noble/ llvm-toolchain-noble-20 main' | sudo tee /etc/apt/sources.list.d/hia-llvm20.list[0m
+2026-12-31T20:35:58.1687855Z [36;1msudo apt-get update[0m
+2026-12-31T20:35:58.1688311Z [36;1msudo apt-get install -y binutils gcc clang-20 libclang-rt-20-dev strace[0m
+2026-12-31T20:35:58.1688831Z [36;1mtest -x /usr/lib/llvm-20/bin/clang[0m
+2026-12-31T20:35:58.1689323Z [36;1mtest "$(readlink -f /usr/lib/llvm-20/bin/clang)" = "$(readlink -f /usr/bin/clang-20)"[0m
+2026-12-31T20:35:58.1690593Z [36;1mprintf 'CLANG=/usr/bin/clang-20\nHEPTA_CLANG=/usr/bin/clang-20\nHEPTA_TEST_CLANG=/usr/bin/clang-20\n' >> "$GITHUB_ENV"[0m
+2026-12-31T20:35:58.1691265Z [36;1mprintf '%s\n' /usr/lib/llvm-20/bin >> "$GITHUB_PATH"[0m
+2026-12-31T20:35:58.1821635Z shell: /usr/bin/bash -e {0}
+2026-12-31T20:35:58.1822700Z env:
+2026-12-31T20:35:58.1823231Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-31T20:35:58.1823910Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-31T20:35:58.1824657Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-31T20:35:58.1825166Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-31T20:35:58.1825835Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-31T20:35:58.1826427Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-31T20:35:58.1826891Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-31T20:35:58.1827286Z ##[endgroup]
+2026-12-31T20:35:58.2106979Z   % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+2026-12-31T20:35:58.2108011Z                                  Dload  Upload   Total   Spent    Left  Speed
+2026-12-31T20:35:58.2112381Z 
+2026-12-31T20:35:58.2440352Z   0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+2026-12-31T20:35:58.2441287Z 100  3167  100  3167    0     0  94551      0 --:--:-- --:--:-- --:--:-- 95969
+2026-12-31T20:35:58.2520977Z gpg: directory '/home/runner/.gnupg' created
+2026-12-31T20:35:58.2523183Z gpg: keybox '/home/runner/.gnupg/pubring.kbx' created
+2026-12-31T20:35:58.2758124Z gpg: /home/runner/.gnupg/trustdb.gpg: trustdb created
+2026-12-31T20:35:58.2915819Z deb [arch=amd64 signed-by=/usr/share/keyrings/hia-llvm.asc] https://apt.llvm.org/noble/ llvm-toolchain-noble-20 main
+2026-12-31T20:35:58.3721433Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+2026-12-31T20:35:58.3972170Z Get:6 https://apt.llvm.org/noble llvm-toolchain-noble-20 InRelease [5554 B]
+2026-12-31T20:35:58.4061349Z Get:7 https://packages.microsoft.com/ubuntu/24.04/prod noble InRelease [3600 B]
+2026-12-31T20:35:58.4803830Z Get:8 https://apt.llvm.org/noble llvm-toolchain-noble-20/main amd64 Packages [13.2 kB]
+2026-12-31T20:35:58.5299922Z Get:9 https://packages.microsoft.com/ubuntu/24.04/prod noble/main armhf Packages [12.7 kB]
+2026-12-31T20:35:58.5330442Z Hit:2 http://azure.archive.ubuntu.com/ubuntu noble InRelease
+2026-12-31T20:35:58.5332182Z Get:10 https://packages.microsoft.com/ubuntu/24.04/prod noble/main arm64 Packages [962 kB]
+2026-12-31T20:35:58.5348036Z Get:3 http://azure.archive.ubuntu.com/ubuntu noble-updates InRelease [126 kB]
+2026-12-31T20:35:58.5395565Z Get:4 http://azure.archive.ubuntu.com/ubuntu noble-backports InRelease [126 kB]
+2026-12-31T20:35:58.5443285Z Get:11 https://packages.microsoft.com/ubuntu/24.04/prod noble/main amd64 Packages [1040 kB]
+2026-12-31T20:35:58.5444720Z Get:5 http://azure.archive.ubuntu.com/ubuntu noble-security InRelease [126 kB]
+2026-12-31T20:35:58.6568096Z Get:12 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages [1598 kB]
+2026-12-31T20:35:58.6651982Z Get:13 http://azure.archive.ubuntu.com/ubuntu noble-updates/main Translation-en [336 kB]
+2026-12-31T20:35:58.6681076Z Get:14 http://azure.archive.ubuntu.com/ubuntu noble-updates/universe amd64 Packages [1762 kB]
+2026-12-31T20:35:58.6775004Z Get:15 http://azure.archive.ubuntu.com/ubuntu noble-updates/universe Translation-en [366 kB]
+2026-12-31T20:35:58.6800385Z Get:16 http://azure.archive.ubuntu.com/ubuntu noble-updates/restricted amd64 Packages [2153 kB]
+2026-12-31T20:35:58.6888710Z Get:17 http://azure.archive.ubuntu.com/ubuntu noble-updates/restricted Translation-en [488 kB]
+2026-12-31T20:35:58.6926337Z Get:18 http://azure.archive.ubuntu.com/ubuntu noble-updates/multiverse amd64 Packages [50.9 kB]
+2026-12-31T20:35:58.6933057Z Get:19 http://azure.archive.ubuntu.com/ubuntu noble-updates/multiverse Translation-en [15.2 kB]
+2026-12-31T20:35:58.7241862Z Get:20 http://azure.archive.ubuntu.com/ubuntu noble-backports/main amd64 Packages [64.9 kB]
+2026-12-31T20:35:58.7255996Z Get:21 http://azure.archive.ubuntu.com/ubuntu noble-backports/universe amd64 Packages [34.8 kB]
+2026-12-31T20:35:58.8464360Z Get:22 http://azure.archive.ubuntu.com/ubuntu noble-security/main amd64 Packages [1350 kB]
+2026-12-31T20:35:58.8534260Z Get:23 http://azure.archive.ubuntu.com/ubuntu noble-security/main Translation-en [265 kB]
+2026-12-31T20:35:58.8553352Z Get:24 http://azure.archive.ubuntu.com/ubuntu noble-security/universe amd64 Packages [1300 kB]
+2026-12-31T20:35:58.8616677Z Get:25 http://azure.archive.ubuntu.com/ubuntu noble-security/universe Translation-en [278 kB]
+2026-12-31T20:35:58.8635525Z Get:26 http://azure.archive.ubuntu.com/ubuntu noble-security/restricted amd64 Packages [2043 kB]
+2026-12-31T20:35:58.8734669Z Get:27 http://azure.archive.ubuntu.com/ubuntu noble-security/restricted Translation-en [467 kB]
+2026-12-31T20:35:58.8757897Z Get:28 http://azure.archive.ubuntu.com/ubuntu noble-security/multiverse amd64 Packages [46.0 kB]
+2026-12-31T20:35:58.8766010Z Get:29 http://azure.archive.ubuntu.com/ubuntu noble-security/multiverse Translation-en [13.3 kB]
+2026-12-31T20:36:04.0500173Z Fetched 15.0 MB in 2s (9971 kB/s)
+2026-12-31T20:36:05.7658884Z Reading package lists...
+2026-12-31T20:36:05.8056096Z Reading package lists...
+2026-12-31T20:36:06.1270766Z Building dependency tree...
+2026-12-31T20:36:06.1278074Z Reading state information...
+2026-12-31T20:36:06.2619944Z gcc is already the newest version (4:13.2.0-7ubuntu1).
+2026-12-31T20:36:06.2620856Z strace is already the newest version (6.8-0ubuntu2).
+2026-12-31T20:36:06.2621515Z strace set to manually installed.
+2026-12-31T20:36:06.2622132Z The following additional packages will be installed:
+2026-12-31T20:36:06.2623002Z   binutils-common binutils-x86-64-linux-gnu clang-tools-20 libbinutils
+2026-12-31T20:36:06.2624026Z   libclang-common-20-dev libclang-cpp20 libclang1-20 libctf-nobfd0 libctf0
+2026-12-31T20:36:06.2625410Z   libgprofng0 libllvm20 libsframe1 llvm-20 llvm-20-dev llvm-20-linker-tools
+2026-12-31T20:36:06.2627030Z   llvm-20-runtime llvm-20-tools
+2026-12-31T20:36:06.2632949Z Suggested packages:
+2026-12-31T20:36:06.2633530Z   binutils-doc gprofng-gui clang-20-doc wasi-libc llvm-20-doc
+2026-12-31T20:36:06.2927754Z The following NEW packages will be installed:
+2026-12-31T20:36:06.2928879Z   clang-20 clang-tools-20 libclang-common-20-dev libclang-cpp20
+2026-12-31T20:36:06.2933343Z   libclang-rt-20-dev libclang1-20 llvm-20 llvm-20-dev llvm-20-linker-tools
+2026-12-31T20:36:06.2935492Z   llvm-20-runtime llvm-20-tools
+2026-12-31T20:36:06.2938269Z The following packages will be upgraded:
+2026-12-31T20:36:06.2940013Z   binutils binutils-common binutils-x86-64-linux-gnu libbinutils libctf-nobfd0
+2026-12-31T20:36:06.2945340Z   libctf0 libgprofng0 libllvm20 libsframe1
+2026-12-31T20:36:06.3198296Z 9 upgraded, 11 newly installed, 0 to remove and 251 not upgraded.
+2026-12-31T20:36:06.3199278Z Need to get 146 MB of archives.
+2026-12-31T20:36:06.3200438Z After this operation, 703 MB of additional disk space will be used.
+2026-12-31T20:36:06.3201169Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+2026-12-31T20:36:06.3395861Z Get:2 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libgprofng0 amd64 2.42-4ubuntu2.12 [849 kB]
+2026-12-31T20:36:06.3430313Z Get:10 https://apt.llvm.org/noble llvm-toolchain-noble-20/main amd64 libllvm20 amd64 1:20.1.8~++20250804090239+87f0227cb601-1~exp1~20250804210352.139 [30.6 MB]
+2026-12-31T20:36:06.3482127Z Get:3 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libctf0 amd64 2.42-4ubuntu2.12 [94.5 kB]
+2026-12-31T20:36:06.3498332Z Get:4 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libctf-nobfd0 amd64 2.42-4ubuntu2.12 [98.9 kB]
+2026-12-31T20:36:06.3517816Z Get:5 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 binutils-x86-64-linux-gnu amd64 2.42-4ubuntu2.12 [2463 kB]
+2026-12-31T20:36:06.3667063Z Get:6 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libbinutils amd64 2.42-4ubuntu2.12 [578 kB]
+2026-12-31T20:36:06.3710876Z Get:7 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 binutils amd64 2.42-4ubuntu2.12 [18.1 kB]
+2026-12-31T20:36:06.3722930Z Get:8 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 binutils-common amd64 2.42-4ubuntu2.12 [241 kB]
+2026-12-31T20:36:06.3748318Z Get:9 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libsframe1 amd64 2.42-4ubuntu2.12 [16.6 kB]
+2026-12-31T20:36:06.5820949Z Get:11 https://apt.llvm.org/noble llvm-toolchain-noble-20/main amd64 libclang-cpp20 amd64 1:20.1.8~++20250804090239+87f0227cb601-1~exp1~20250804210352.139 [14.3 MB]
+2026-12-31T20:36:06.6921514Z Get:12 https://apt.llvm.org/noble llvm-toolchain-noble-20/main amd64 libclang-common-20-dev amd64 1:20.1.8~++20250804090239+87f0227cb601-1~exp1~20250804210352.139 [780 kB]
+2026-12-31T20:36:06.7002147Z Get:13 https://apt.llvm.org/noble llvm-toolchain-noble-20/main amd64 llvm-20-linker-tools amd64 1:20.1.8~++20250804090239+87f0227cb601-1~exp1~20250804210352.139 [1381 kB]
+2026-12-31T20:36:06.7121100Z Get:14 https://apt.llvm.org/noble llvm-toolchain-noble-20/main amd64 libclang1-20 amd64 1:20.1.8~++20250804090239+87f0227cb601-1~exp1~20250804210352.139 [8379 kB]
+2026-12-31T20:36:06.7697790Z Get:15 https://apt.llvm.org/noble llvm-toolchain-noble-20/main amd64 clang-20 amd64 1:20.1.8~++20250804090239+87f0227cb601-1~exp1~20250804210352.139 [121 kB]
+2026-12-31T20:36:06.7755309Z Get:16 https://apt.llvm.org/noble llvm-toolchain-noble-20/main amd64 clang-tools-20 amd64 1:20.1.8~++20250804090239+87f0227cb601-1~exp1~20250804210352.139 [9631 kB]
+2026-12-31T20:36:06.8449729Z Get:17 https://apt.llvm.org/noble llvm-toolchain-noble-20/main amd64 libclang-rt-20-dev amd64 1:20.1.8~++20250804090239+87f0227cb601-1~exp1~20250804210352.139 [4740 kB]
+2026-12-31T20:36:06.8784634Z Get:18 https://apt.llvm.org/noble llvm-toolchain-noble-20/main amd64 llvm-20-runtime amd64 1:20.1.8~++20250804090239+87f0227cb601-1~exp1~20250804210352.139 [601 kB]
+2026-12-31T20:36:06.8854283Z Get:19 https://apt.llvm.org/noble llvm-toolchain-noble-20/main amd64 llvm-20 amd64 1:20.1.8~++20250804090239+87f0227cb601-1~exp1~20250804210352.139 [19.8 MB]
+2026-12-31T20:36:07.0257374Z Get:20 https://apt.llvm.org/noble llvm-toolchain-noble-20/main amd64 llvm-20-tools amd64 1:20.1.8~++20250804090239+87f0227cb601-1~exp1~20250804210352.139 [558 kB]
+2026-12-31T20:36:07.0327634Z Get:21 https://apt.llvm.org/noble llvm-toolchain-noble-20/main amd64 llvm-20-dev amd64 1:20.1.8~++20250804090239+87f0227cb601-1~exp1~20250804210352.139 [51.0 MB]
+2026-12-31T20:36:07.6386013Z Fetched 146 MB in 1s (137 MB/s)
+2026-12-31T20:36:07.6904156Z (Reading database ... 
+2026-12-31T20:36:07.6904608Z (Reading database ... 5%
+2026-12-31T20:36:07.6905118Z (Reading database ... 10%
+2026-12-31T20:36:07.6905549Z (Reading database ... 15%
+2026-12-31T20:36:07.6906015Z (Reading database ... 20%
+2026-12-31T20:36:07.6906255Z (Reading database ... 25%
+2026-12-31T20:36:07.6906472Z (Reading database ... 30%
+2026-12-31T20:36:07.6906694Z (Reading database ... 35%
+2026-12-31T20:36:07.6906918Z (Reading database ... 40%
+2026-12-31T20:36:07.6907416Z (Reading database ... 45%
+2026-12-31T20:36:07.6907812Z (Reading database ... 50%
+2026-12-31T20:36:07.6953767Z (Reading database ... 55%
+2026-12-31T20:36:07.8128076Z (Reading database ... 60%
+2026-12-31T20:36:07.9313802Z (Reading database ... 65%
+2026-12-31T20:36:08.0766380Z (Reading database ... 70%
+2026-12-31T20:36:08.3201401Z (Reading database ... 75%
+2026-12-31T20:36:08.4213764Z (Reading database ... 80%
+2026-12-31T20:36:08.5747208Z (Reading database ... 85%
+2026-12-31T20:36:08.6798230Z (Reading database ... 90%
+2026-12-31T20:36:08.8463017Z (Reading database ... 95%
+2026-12-31T20:36:08.8463562Z (Reading database ... 100%
+2026-12-31T20:36:08.8464325Z (Reading database ... 217194 files and directories currently installed.)
+2026-12-31T20:36:08.8504595Z Preparing to unpack .../00-libgprofng0_2.42-4ubuntu2.12_amd64.deb ...
+2026-12-31T20:36:08.8613859Z Unpacking libgprofng0:amd64 (2.42-4ubuntu2.12) over (2.42-4ubuntu2.11) ...
+2026-12-31T20:36:08.9150506Z Preparing to unpack .../01-libctf0_2.42-4ubuntu2.12_amd64.deb ...
+2026-12-31T20:36:08.9223471Z Unpacking libctf0:amd64 (2.42-4ubuntu2.12) over (2.42-4ubuntu2.11) ...
+2026-12-31T20:36:08.9656146Z Preparing to unpack .../02-libctf-nobfd0_2.42-4ubuntu2.12_amd64.deb ...
+2026-12-31T20:36:08.9682223Z Unpacking libctf-nobfd0:amd64 (2.42-4ubuntu2.12) over (2.42-4ubuntu2.11) ...
+2026-12-31T20:36:09.0055660Z Preparing to unpack .../03-binutils-x86-64-linux-gnu_2.42-4ubuntu2.12_amd64.deb ...
+2026-12-31T20:36:09.0080047Z Unpacking binutils-x86-64-linux-gnu (2.42-4ubuntu2.12) over (2.42-4ubuntu2.11) ...
+2026-12-31T20:36:09.1293939Z Preparing to unpack .../04-libbinutils_2.42-4ubuntu2.12_amd64.deb ...
+2026-12-31T20:36:09.1323136Z Unpacking libbinutils:amd64 (2.42-4ubuntu2.12) over (2.42-4ubuntu2.11) ...
+2026-12-31T20:36:09.1778818Z Preparing to unpack .../05-binutils_2.42-4ubuntu2.12_amd64.deb ...
+2026-12-31T20:36:09.1804397Z Unpacking binutils (2.42-4ubuntu2.12) over (2.42-4ubuntu2.11) ...
+2026-12-31T20:36:09.2283039Z Preparing to unpack .../06-binutils-common_2.42-4ubuntu2.12_amd64.deb ...
+2026-12-31T20:36:09.2307408Z Unpacking binutils-common:amd64 (2.42-4ubuntu2.12) over (2.42-4ubuntu2.11) ...
+2026-12-31T20:36:09.2798077Z Preparing to unpack .../07-libsframe1_2.42-4ubuntu2.12_amd64.deb ...
+2026-12-31T20:36:09.2828535Z Unpacking libsframe1:amd64 (2.42-4ubuntu2.12) over (2.42-4ubuntu2.11) ...
+2026-12-31T20:36:09.3222120Z Preparing to unpack .../08-libllvm20_1%3a20.1.8~++20250804090239+87f0227cb601-1~exp1~20250804210352.139_amd64.deb ...
+2026-12-31T20:36:09.3254472Z Unpacking libllvm20:amd64 (1:20.1.8~++20250804090239+87f0227cb601-1~exp1~20250804210352.139) over (1:20.1.2-0ubuntu1~24.04.3) ...
+2026-12-31T20:36:09.8759846Z Selecting previously unselected package libclang-cpp20.
+2026-12-31T20:36:09.8898953Z Preparing to unpack .../09-libclang-cpp20_1%3a20.1.8~++20250804090239+87f0227cb601-1~exp1~20250804210352.139_amd64.deb ...
+2026-12-31T20:36:09.8908056Z Unpacking libclang-cpp20 (1:20.1.8~++20250804090239+87f0227cb601-1~exp1~20250804210352.139) ...
+2026-12-31T20:36:10.1378795Z Selecting previously unselected package libclang-common-20-dev:amd64.
+2026-12-31T20:36:10.1517453Z Preparing to unpack .../10-libclang-common-20-dev_1%3a20.1.8~++20250804090239+87f0227cb601-1~exp1~20250804210352.139_amd64.deb ...
+2026-12-31T20:36:10.1526682Z Unpacking libclang-common-20-dev:amd64 (1:20.1.8~++20250804090239+87f0227cb601-1~exp1~20250804210352.139) ...
+2026-12-31T20:36:10.2493017Z Selecting previously unselected package llvm-20-linker-tools.
+2026-12-31T20:36:10.2631612Z Preparing to unpack .../11-llvm-20-linker-tools_1%3a20.1.8~++20250804090239+87f0227cb601-1~exp1~20250804210352.139_amd64.deb ...
+2026-12-31T20:36:10.2640748Z Unpacking llvm-20-linker-tools (1:20.1.8~++20250804090239+87f0227cb601-1~exp1~20250804210352.139) ...
+2026-12-31T20:36:10.3051015Z Selecting previously unselected package libclang1-20.
+2026-12-31T20:36:10.3190983Z Preparing to unpack .../12-libclang1-20_1%3a20.1.8~++20250804090239+87f0227cb601-1~exp1~20250804210352.139_amd64.deb ...
+2026-12-31T20:36:10.3199192Z Unpacking libclang1-20 (1:20.1.8~++20250804090239+87f0227cb601-1~exp1~20250804210352.139) ...
+2026-12-31T20:36:10.4709112Z Selecting previously unselected package clang-20.
+2026-12-31T20:36:10.4849934Z Preparing to unpack .../13-clang-20_1%3a20.1.8~++20250804090239+87f0227cb601-1~exp1~20250804210352.139_amd64.deb ...
+2026-12-31T20:36:10.4858674Z Unpacking clang-20 (1:20.1.8~++20250804090239+87f0227cb601-1~exp1~20250804210352.139) ...
+2026-12-31T20:36:10.5124969Z Selecting previously unselected package clang-tools-20.
+2026-12-31T20:36:10.5263671Z Preparing to unpack .../14-clang-tools-20_1%3a20.1.8~++20250804090239+87f0227cb601-1~exp1~20250804210352.139_amd64.deb ...
+2026-12-31T20:36:10.5271600Z Unpacking clang-tools-20 (1:20.1.8~++20250804090239+87f0227cb601-1~exp1~20250804210352.139) ...
+2026-12-31T20:36:10.6990983Z Selecting previously unselected package libclang-rt-20-dev.
+2026-12-31T20:36:10.7130916Z Preparing to unpack .../15-libclang-rt-20-dev_1%3a20.1.8~++20250804090239+87f0227cb601-1~exp1~20250804210352.139_amd64.deb ...
+2026-12-31T20:36:10.7147410Z Unpacking libclang-rt-20-dev (1:20.1.8~++20250804090239+87f0227cb601-1~exp1~20250804210352.139) ...
+2026-12-31T20:36:10.8919606Z Selecting previously unselected package llvm-20-runtime.
+2026-12-31T20:36:10.9059272Z Preparing to unpack .../16-llvm-20-runtime_1%3a20.1.8~++20250804090239+87f0227cb601-1~exp1~20250804210352.139_amd64.deb ...
+2026-12-31T20:36:10.9067619Z Unpacking llvm-20-runtime (1:20.1.8~++20250804090239+87f0227cb601-1~exp1~20250804210352.139) ...
+2026-12-31T20:36:10.9378439Z Selecting previously unselected package llvm-20.
+2026-12-31T20:36:10.9517613Z Preparing to unpack .../17-llvm-20_1%3a20.1.8~++20250804090239+87f0227cb601-1~exp1~20250804210352.139_amd64.deb ...
+2026-12-31T20:36:10.9526762Z Unpacking llvm-20 (1:20.1.8~++20250804090239+87f0227cb601-1~exp1~20250804210352.139) ...
+2026-12-31T20:36:11.2728314Z Selecting previously unselected package llvm-20-tools.
+2026-12-31T20:36:11.2867911Z Preparing to unpack .../18-llvm-20-tools_1%3a20.1.8~++20250804090239+87f0227cb601-1~exp1~20250804210352.139_amd64.deb ...
+2026-12-31T20:36:11.2876090Z Unpacking llvm-20-tools (1:20.1.8~++20250804090239+87f0227cb601-1~exp1~20250804210352.139) ...
+2026-12-31T20:36:11.4061114Z Selecting previously unselected package llvm-20-dev.
+2026-12-31T20:36:11.4203224Z Preparing to unpack .../19-llvm-20-dev_1%3a20.1.8~++20250804090239+87f0227cb601-1~exp1~20250804210352.139_amd64.deb ...
+2026-12-31T20:36:11.4215472Z Unpacking llvm-20-dev (1:20.1.8~++20250804090239+87f0227cb601-1~exp1~20250804210352.139) ...
+2026-12-31T20:36:12.8640543Z Setting up libclang-common-20-dev:amd64 (1:20.1.8~++20250804090239+87f0227cb601-1~exp1~20250804210352.139) ...
+2026-12-31T20:36:12.8663404Z Setting up binutils-common:amd64 (2.42-4ubuntu2.12) ...
+2026-12-31T20:36:12.8697013Z Setting up libctf-nobfd0:amd64 (2.42-4ubuntu2.12) ...
+2026-12-31T20:36:12.8718122Z Setting up libsframe1:amd64 (2.42-4ubuntu2.12) ...
+2026-12-31T20:36:12.8738537Z Setting up libclang-rt-20-dev (1:20.1.8~++20250804090239+87f0227cb601-1~exp1~20250804210352.139) ...
+2026-12-31T20:36:12.8758227Z Setting up libllvm20:amd64 (1:20.1.8~++20250804090239+87f0227cb601-1~exp1~20250804210352.139) ...
+2026-12-31T20:36:12.8794442Z Setting up libbinutils:amd64 (2.42-4ubuntu2.12) ...
+2026-12-31T20:36:12.8814596Z Setting up libclang1-20 (1:20.1.8~++20250804090239+87f0227cb601-1~exp1~20250804210352.139) ...
+2026-12-31T20:36:12.8834311Z Setting up libctf0:amd64 (2.42-4ubuntu2.12) ...
+2026-12-31T20:36:12.8873531Z Setting up llvm-20-runtime (1:20.1.8~++20250804090239+87f0227cb601-1~exp1~20250804210352.139) ...
+2026-12-31T20:36:12.8905584Z Setting up llvm-20-linker-tools (1:20.1.8~++20250804090239+87f0227cb601-1~exp1~20250804210352.139) ...
+2026-12-31T20:36:12.8931330Z Setting up llvm-20-tools (1:20.1.8~++20250804090239+87f0227cb601-1~exp1~20250804210352.139) ...
+2026-12-31T20:36:12.8952381Z Setting up libgprofng0:amd64 (2.42-4ubuntu2.12) ...
+2026-12-31T20:36:12.8973526Z Setting up libclang-cpp20 (1:20.1.8~++20250804090239+87f0227cb601-1~exp1~20250804210352.139) ...
+2026-12-31T20:36:12.8996200Z Setting up llvm-20 (1:20.1.8~++20250804090239+87f0227cb601-1~exp1~20250804210352.139) ...
+2026-12-31T20:36:12.9016307Z Setting up llvm-20-dev (1:20.1.8~++20250804090239+87f0227cb601-1~exp1~20250804210352.139) ...
+2026-12-31T20:36:12.9038365Z Setting up binutils-x86-64-linux-gnu (2.42-4ubuntu2.12) ...
+2026-12-31T20:36:12.9060004Z Setting up binutils (2.42-4ubuntu2.12) ...
+2026-12-31T20:36:12.9081253Z Setting up clang-20 (1:20.1.8~++20250804090239+87f0227cb601-1~exp1~20250804210352.139) ...
+2026-12-31T20:36:12.9105870Z Setting up clang-tools-20 (1:20.1.8~++20250804090239+87f0227cb601-1~exp1~20250804210352.139) ...
+2026-12-31T20:36:12.9128775Z Processing triggers for systemd (255.4-1ubuntu8.19) ...
+2026-12-31T20:36:12.9453277Z Processing triggers for man-db (2.12.0-4build2) ...
+2026-12-31T20:36:12.9476536Z Not building database; man-db/auto-update is not 'true'.
+2026-12-31T20:36:12.9489655Z Processing triggers for libc-bin (2.39-0ubuntu8.12) ...
+2026-12-31T20:36:13.6562278Z 
+2026-12-31T20:36:13.6562918Z Running kernel seems to be up-to-date.
+2026-12-31T20:36:13.6563276Z 
+2026-12-31T20:36:13.6563419Z No services need to be restarted.
+2026-12-31T20:36:13.6563652Z 
+2026-12-31T20:36:13.6563797Z No containers need to be restarted.
+2026-12-31T20:36:13.6564403Z 
+2026-12-31T20:36:13.6564587Z No user sessions are running outdated binaries.
+2026-12-31T20:36:13.6564867Z 
+2026-12-31T20:36:13.6565120Z No VM guests are running outdated hypervisor (qemu) binaries on this host.
+2026-12-31T20:36:14.8758111Z ##[group]Run python -m pip install setuptools==78.1.1 wheel==0.46.3 z3-solver==4.15.4.0 jsonschema==4.26.0
+2026-12-31T20:36:14.8758851Z [36;1mpython -m pip install setuptools==78.1.1 wheel==0.46.3 z3-solver==4.15.4.0 jsonschema==4.26.0[0m
+2026-12-31T20:36:14.8811191Z shell: /usr/bin/bash -e {0}
+2026-12-31T20:36:14.8811448Z env:
+2026-12-31T20:36:14.8811658Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-31T20:36:14.8811991Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-31T20:36:14.8812444Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-31T20:36:14.8812884Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-31T20:36:14.8813272Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-31T20:36:14.8813675Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-31T20:36:14.8814057Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-31T20:36:14.8814385Z   CLANG: /usr/bin/clang-20
+2026-12-31T20:36:14.8814666Z   HEPTA_CLANG: /usr/bin/clang-20
+2026-12-31T20:36:14.8814916Z   HEPTA_TEST_CLANG: /usr/bin/clang-20
+2026-12-31T20:36:14.8815164Z ##[endgroup]
+2026-12-31T20:36:17.4770639Z Collecting setuptools==78.1.1
+2026-12-31T20:36:17.5524789Z   Downloading setuptools-78.1.1-py3-none-any.whl.metadata (6.5 kB)
+2026-12-31T20:36:17.5743535Z Collecting wheel==0.46.3
+2026-12-31T20:36:17.5865367Z   Downloading wheel-0.46.3-py3-none-any.whl.metadata (2.4 kB)
+2026-12-31T20:36:17.6198846Z Collecting z3-solver==4.15.4.0
+2026-12-31T20:36:17.6319013Z   Downloading z3_solver-4.15.4.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (602 bytes)
+2026-12-31T20:36:17.6518999Z Collecting jsonschema==4.26.0
+2026-12-31T20:36:17.6631686Z   Downloading jsonschema-4.26.0-py3-none-any.whl.metadata (7.6 kB)
+2026-12-31T20:36:17.6794981Z Collecting packaging>=24.0 (from wheel==0.46.3)
+2026-12-31T20:36:17.6911210Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-12-31T20:36:17.7051485Z Collecting attrs>=22.2.0 (from jsonschema==4.26.0)
+2026-12-31T20:36:17.7162586Z   Downloading attrs-26.2.0-py3-none-any.whl.metadata (10 kB)
+2026-12-31T20:36:17.7296716Z Collecting jsonschema-specifications>=2023.03.6 (from jsonschema==4.26.0)
+2026-12-31T20:36:17.7417208Z   Downloading jsonschema_specifications-2025.9.1-py3-none-any.whl.metadata (2.9 kB)
+2026-12-31T20:36:17.7603959Z Collecting referencing>=0.28.4 (from jsonschema==4.26.0)
+2026-12-31T20:36:17.7716136Z   Downloading referencing-0.37.0-py3-none-any.whl.metadata (2.8 kB)
+2026-12-31T20:36:18.0290493Z Collecting rpds-py>=0.25.0 (from jsonschema==4.26.0)
+2026-12-31T20:36:18.0406247Z   Downloading rpds_py-2026.12.2-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (4.1 kB)
+2026-12-31T20:36:18.0587168Z Downloading setuptools-78.1.1-py3-none-any.whl (1.3 MB)
+2026-12-31T20:36:18.1061476Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 46.3 MB/s  0:00:00
+2026-12-31T20:36:18.1184464Z Downloading wheel-0.46.3-py3-none-any.whl (30 kB)
+2026-12-31T20:36:18.1319961Z Downloading z3_solver-4.15.4.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (29.3 MB)
+2026-12-31T20:36:18.2355976Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 29.3/29.3 MB 287.5 MB/s  0:00:00
+2026-12-31T20:36:18.2469209Z Downloading jsonschema-4.26.0-py3-none-any.whl (90 kB)
+2026-12-31T20:36:18.2604120Z Downloading attrs-26.2.0-py3-none-any.whl (70 kB)
+2026-12-31T20:36:18.2737677Z Downloading jsonschema_specifications-2025.9.1-py3-none-any.whl (18 kB)
+2026-12-31T20:36:18.2866669Z Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-31T20:36:18.3002125Z Downloading referencing-0.37.0-py3-none-any.whl (26 kB)
+2026-12-31T20:36:18.3134235Z Downloading rpds_py-2026.12.2-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (371 kB)
+2026-12-31T20:36:18.5411849Z Installing collected packages: z3-solver, setuptools, rpds-py, packaging, attrs, wheel, referencing, jsonschema-specifications, jsonschema
+2026-12-31T20:36:20.3304010Z 
+2026-12-31T20:36:20.3321021Z Successfully installed attrs-26.2.0 jsonschema-4.26.0 jsonschema-specifications-2025.9.1 packaging-26.4 referencing-0.37.0 rpds-py-2026.12.2 setuptools-78.1.1 wheel-0.46.3 z3-solver-4.15.4.0
+2026-12-31T20:36:20.3328878Z 
+2026-12-31T20:36:20.3329167Z [notice] A new release of pip is available: 26.3 -> 26.3.1
+2026-12-31T20:36:20.3329872Z [notice] To update, run: pip install --upgrade pip
+2026-12-31T20:36:20.4140981Z ##[group]Run set -euo pipefail
+2026-12-31T20:36:20.4141327Z [36;1mset -euo pipefail[0m
+2026-12-31T20:36:20.4141649Z [36;1mHIA_MODULE_MCP_EVIDENCE="$RUNNER_TEMP/hia-module-mcp"[0m
+2026-12-31T20:36:20.4142141Z [36;1mprintf 'HIA_MODULE_MCP_EVIDENCE=%s\n' "$HIA_MODULE_MCP_EVIDENCE" >> "$GITHUB_ENV"[0m
+2026-12-31T20:36:20.4142625Z [36;1mmkdir "$HIA_MODULE_MCP_EVIDENCE"[0m
+2026-12-31T20:36:20.4142954Z [36;1mtest "$(git rev-parse HEAD)" = "$GITHUB_SHA"[0m
+2026-12-31T20:36:20.4143265Z [36;1mgit diff --exit-code HEAD[0m
+2026-12-31T20:36:20.4143603Z [36;1mtest -z "$(git status --porcelain=v1 --untracked-files=all)"[0m
+2026-12-31T20:36:20.4144056Z [36;1mgit rev-parse HEAD > "$HIA_MODULE_MCP_EVIDENCE/source-commit.txt"[0m
+2026-12-31T20:36:20.4144534Z [36;1mgit rev-parse "HEAD^{tree}" > "$HIA_MODULE_MCP_EVIDENCE/source-tree.txt"[0m
+2026-12-31T20:36:20.4145038Z [36;1mgit cat-file commit HEAD > "$HIA_MODULE_MCP_EVIDENCE/source-before.commit"[0m
+2026-12-31T20:36:20.4145583Z [36;1mgit ls-files --stage -z > "$HIA_MODULE_MCP_EVIDENCE/source-before.index"[0m
+2026-12-31T20:36:20.4193499Z shell: /usr/bin/bash -e {0}
+2026-12-31T20:36:20.4193742Z env:
+2026-12-31T20:36:20.4193943Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-31T20:36:20.4194264Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-31T20:36:20.4194716Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-31T20:36:20.4195204Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-31T20:36:20.4195582Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-31T20:36:20.4195962Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-31T20:36:20.4196349Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-31T20:36:20.4196672Z   CLANG: /usr/bin/clang-20
+2026-12-31T20:36:20.4196903Z   HEPTA_CLANG: /usr/bin/clang-20
+2026-12-31T20:36:20.4197152Z   HEPTA_TEST_CLANG: /usr/bin/clang-20
+2026-12-31T20:36:20.4197399Z ##[endgroup]
+2026-12-31T20:36:22.0222276Z ##[group]Run python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_journal_native.JournalSourceTests.test_source_reproduces_and_original_owner_is_unchanged tests.test_hia_slot_result_native.SlotResultSourceTests.test_complete_original_author_regenerates_checked_in_source
+2026-12-31T20:36:22.0224276Z [36;1mpython -B tools/run_hia_unittest_gate.py tests.test_hia_agent_journal_native.JournalSourceTests.test_source_reproduces_and_original_owner_is_unchanged tests.test_hia_slot_result_native.SlotResultSourceTests.test_complete_original_author_regenerates_checked_in_source[0m
+2026-12-31T20:36:22.0273314Z shell: /usr/bin/bash -e {0}
+2026-12-31T20:36:22.0273559Z env:
+2026-12-31T20:36:22.0273769Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-31T20:36:22.0274083Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-31T20:36:22.0274525Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-31T20:36:22.0275005Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-31T20:36:22.0275390Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-31T20:36:22.0275765Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-31T20:36:22.0276143Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-31T20:36:22.0276466Z   CLANG: /usr/bin/clang-20
+2026-12-31T20:36:22.0276695Z   HEPTA_CLANG: /usr/bin/clang-20
+2026-12-31T20:36:22.0277128Z   HEPTA_TEST_CLANG: /usr/bin/clang-20
+2026-12-31T20:36:22.0277455Z   HIA_MODULE_MCP_EVIDENCE: /home/runner/work/_temp/hia-module-mcp
+2026-12-31T20:36:22.0277791Z ##[endgroup]
+2026-12-31T20:36:25.3421701Z test_source_reproduces_and_original_owner_is_unchanged (tests.test_hia_agent_journal_native.JournalSourceTests.test_source_reproduces_and_original_owner_is_unchanged) ... ok
+2026-12-31T20:36:27.9617164Z test_complete_original_author_regenerates_checked_in_source (tests.test_hia_slot_result_native.SlotResultSourceTests.test_complete_original_author_regenerates_checked_in_source) ... ok
+2026-12-31T20:36:27.9618291Z 
+2026-12-31T20:36:27.9618505Z ----------------------------------------------------------------------
+2026-12-31T20:36:27.9618994Z Ran 2 tests in 4.867s
+2026-12-31T20:36:27.9619169Z 
+2026-12-31T20:36:27.9619258Z OK
+2026-12-31T20:36:27.9935139Z ##[group]Run set -euo pipefail
+2026-12-31T20:36:27.9935690Z [36;1mset -euo pipefail[0m
+2026-12-31T20:36:27.9936099Z [36;1mset +e[0m
+2026-12-31T20:36:27.9937430Z [36;1mpython -B tools/replay_hia_selfhost_cold.py --output "$HIA_MODULE_MCP_EVIDENCE/hia-cold.json" > "$HIA_MODULE_MCP_EVIDENCE/cold.stdout.log" 2> "$HIA_MODULE_MCP_EVIDENCE/cold.stderr.log"[0m
+2026-12-31T20:36:27.9938922Z [36;1mhia_module_mcp_rc=$?[0m
+2026-12-31T20:36:27.9939351Z [36;1mset -e[0m
+2026-12-31T20:36:27.9940028Z [36;1mcat "$HIA_MODULE_MCP_EVIDENCE/cold.stdout.log"[0m
+2026-12-31T20:36:27.9940714Z [36;1mcat "$HIA_MODULE_MCP_EVIDENCE/cold.stderr.log" >&2[0m
+2026-12-31T20:36:27.9941306Z [36;1mexit "$hia_module_mcp_rc"[0m
+2026-12-31T20:36:27.9991289Z shell: /usr/bin/bash -e {0}
+2026-12-31T20:36:27.9991536Z env:
+2026-12-31T20:36:27.9991734Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-31T20:36:27.9992061Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-31T20:36:27.9992534Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-31T20:36:27.9992965Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-31T20:36:27.9993334Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-31T20:36:27.9993722Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-31T20:36:27.9994103Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-31T20:36:27.9994427Z   CLANG: /usr/bin/clang-20
+2026-12-31T20:36:27.9994657Z   HEPTA_CLANG: /usr/bin/clang-20
+2026-12-31T20:36:27.9994906Z   HEPTA_TEST_CLANG: /usr/bin/clang-20
+2026-12-31T20:36:27.9995237Z   HIA_MODULE_MCP_EVIDENCE: /home/runner/work/_temp/hia-module-mcp
+2026-12-31T20:36:27.9995564Z ##[endgroup]
+2026-12-31T20:39:09.8383185Z {"checks_passed": 11, "checks_total": 11, "generation_sha256": ["b795b6c7113388d6beb58e0e545164ad1cd03cc30ab07a7786b740efe4b9df96", "b795b6c7113388d6beb58e0e545164ad1cd03cc30ab07a7786b740efe4b9df96", "b795b6c7113388d6beb58e0e545164ad1cd03cc30ab07a7786b740efe4b9df96"], "modified_generation_sha256": ["9dd1c61dd12aac2d36680839a70b4d9847de9db8eea87b68f0dc833acebe660a", "3a4d38c179862df59622fe05f3a0ace6ed10be037e8a61798ea67b835d11fb83", "3a4d38c179862df59622fe05f3a0ace6ed10be037e8a61798ea67b835d11fb83"], "output": "/home/runner/work/_temp/hia-module-mcp/hia-cold.json", "status": "COLD_SELFHOST_REPLAY_PASS"}
+2026-12-31T20:39:09.8461133Z ##[group]Run set -euo pipefail
+2026-12-31T20:39:09.8461474Z [36;1mset -euo pipefail[0m
+2026-12-31T20:39:09.8461706Z [36;1mset +e[0m
+2026-12-31T20:39:09.8461938Z [36;1mpython -B -c 'import unittest[0m
+2026-12-31T20:39:09.8462586Z [36;1msuite=unittest.defaultTestLoader.loadTestsFromName('"'"'tests.test_hia_typed_workspace_agent.TypedWorkspaceAgentNativeTests'"'"')[0m
+2026-12-31T20:39:09.8463245Z [36;1mexpected=suite.countTestCases()[0m
+2026-12-31T20:39:09.8463599Z [36;1mresult=unittest.TextTestRunner(verbosity=2).run(suite)[0m
+2026-12-31T20:39:09.8463971Z [36;1mcomplete=result.testsRun==expected==8[0m
+2026-12-31T20:39:09.8464558Z [36;1mclean=not(result.errors or result.failures or result.skipped or result.expectedFailures or result.unexpectedSuccesses)[0m
+2026-12-31T20:39:09.8465661Z [36;1mraise SystemExit(0 if complete and clean and result.wasSuccessful() else 1)' > "$HIA_MODULE_MCP_EVIDENCE/typed-native.stdout.log" 2> "$HIA_MODULE_MCP_EVIDENCE/typed-native.stderr.log"[0m
+2026-12-31T20:39:09.8466623Z [36;1mhia_module_mcp_rc=$?[0m
+2026-12-31T20:39:09.8466859Z [36;1mset -e[0m
+2026-12-31T20:39:09.8467126Z [36;1mcat "$HIA_MODULE_MCP_EVIDENCE/typed-native.stdout.log"[0m
+2026-12-31T20:39:09.8467536Z [36;1mcat "$HIA_MODULE_MCP_EVIDENCE/typed-native.stderr.log" >&2[0m
+2026-12-31T20:39:09.8467881Z [36;1mexit "$hia_module_mcp_rc"[0m
+2026-12-31T20:39:09.8514959Z shell: /usr/bin/bash -e {0}
+2026-12-31T20:39:09.8515224Z env:
+2026-12-31T20:39:09.8515431Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-31T20:39:09.8515753Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-31T20:39:09.8516196Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-31T20:39:09.8516638Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-31T20:39:09.8517020Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-31T20:39:09.8517424Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-31T20:39:09.8517819Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-31T20:39:09.8518143Z   CLANG: /usr/bin/clang-20
+2026-12-31T20:39:09.8518378Z   HEPTA_CLANG: /usr/bin/clang-20
+2026-12-31T20:39:09.8518625Z   HEPTA_TEST_CLANG: /usr/bin/clang-20
+2026-12-31T20:39:09.8518954Z   HIA_MODULE_MCP_EVIDENCE: /home/runner/work/_temp/hia-module-mcp
+2026-12-31T20:39:09.8519617Z   HEPTA_HIA_TYPED_WORKSPACE_AGENT_COLD_REPORT: /home/runner/work/_temp/hia-module-mcp/hia-cold.json
+2026-12-31T20:39:09.8520349Z   HEPTA_HIA_TYPED_WORKSPACE_AGENT_FIXTURE_EVIDENCE: /home/runner/work/_temp/hia-module-mcp/typed-workspace-agent-fixture
+2026-12-31T20:39:09.8520876Z ##[endgroup]
+2026-12-31T20:47:07.1524375Z test_actual_module_core_refusals_retain_original_locations_without_byte_owners (tests.test_hia_typed_workspace_agent.TypedWorkspaceAgentNativeTests.test_actual_module_core_refusals_retain_original_locations_without_byte_owners) ... ok
+2026-12-31T20:47:07.1527975Z test_declared_module_public_flow_retains_outer_projection_and_same_graph (tests.test_hia_typed_workspace_agent.TypedWorkspaceAgentNativeTests.test_declared_module_public_flow_retains_outer_projection_and_same_graph) ... ok
+2026-12-31T20:47:07.1530538Z test_declared_module_refusals_precede_object_entries_and_bind_original_format (tests.test_hia_typed_workspace_agent.TypedWorkspaceAgentNativeTests.test_declared_module_refusals_precede_object_entries_and_bind_original_format) ... ok
+2026-12-31T20:47:07.1532715Z test_explicit_module_contracts_bind_public_candidate_build_and_replay (tests.test_hia_typed_workspace_agent.TypedWorkspaceAgentNativeTests.test_explicit_module_contracts_bind_public_candidate_build_and_replay) ... ok
+2026-12-31T20:47:07.1534717Z test_module_contract_refusals_do_not_reach_byte_owners_or_infer_semantics (tests.test_hia_typed_workspace_agent.TypedWorkspaceAgentNativeTests.test_module_contract_refusals_do_not_reach_byte_owners_or_infer_semantics) ... ok
+2026-12-31T20:47:07.1537136Z test_real_installed_one_request_worker_binds_three_owners_and_original_replays (tests.test_hia_typed_workspace_agent.TypedWorkspaceAgentNativeTests.test_real_installed_one_request_worker_binds_three_owners_and_original_replays) ... ok
+2026-12-31T20:47:07.1539248Z test_service_public_flow_preserves_real_raw_bytes_and_exact_replay_entries (tests.test_hia_typed_workspace_agent.TypedWorkspaceAgentNativeTests.test_service_public_flow_preserves_real_raw_bytes_and_exact_replay_entries) ... ok
+2026-12-31T20:47:07.1542884Z test_service_rejects_foreign_receipts_execution_and_partial_publication (tests.test_hia_typed_workspace_agent.TypedWorkspaceAgentNativeTests.test_service_rejects_foreign_receipts_execution_and_partial_publication) ... ok
+2026-12-31T20:47:07.1543726Z 
+2026-12-31T20:47:07.1543882Z ----------------------------------------------------------------------
+2026-12-31T20:47:07.1544227Z Ran 8 tests in 476.503s
+2026-12-31T20:47:07.1544581Z 
+2026-12-31T20:47:07.1544660Z OK
+2026-12-31T20:47:07.1577658Z ##[group]Run set -euo pipefail
+2026-12-31T20:47:07.1578167Z [36;1mset -euo pipefail[0m
+2026-12-31T20:47:07.1578585Z [36;1mset +e[0m
+2026-12-31T20:47:07.1578914Z [36;1mpython -B -c 'import unittest[0m
+2026-12-31T20:47:07.1580390Z [36;1msuite=unittest.defaultTestLoader.loadTestsFromName('"'"'tests.test_hia_complete_pipeline_agent.CompletePipelineAgentSourceTests.test_real_service_public_object_route_retains_originals_and_replays_after_restart'"'"')[0m
+2026-12-31T20:47:07.1581494Z [36;1mexpected=suite.countTestCases()[0m
+2026-12-31T20:47:07.1581966Z [36;1mresult=unittest.TextTestRunner(verbosity=2).run(suite)[0m
+2026-12-31T20:47:07.1582498Z [36;1mcomplete=result.testsRun==expected==1[0m
+2026-12-31T20:47:07.1583191Z [36;1mclean=not(result.errors or result.failures or result.skipped or result.expectedFailures or result.unexpectedSuccesses)[0m
+2026-12-31T20:47:07.1584580Z [36;1mraise SystemExit(0 if complete and clean and result.wasSuccessful() else 1)' > "$HIA_MODULE_MCP_EVIDENCE/complete-replay.stdout.log" 2> "$HIA_MODULE_MCP_EVIDENCE/complete-replay.stderr.log"[0m
+2026-12-31T20:47:07.1585492Z [36;1mhia_module_mcp_rc=$?[0m
+2026-12-31T20:47:07.1640102Z [36;1mset -e[0m
+2026-12-31T20:47:07.1640624Z [36;1mcat "$HIA_MODULE_MCP_EVIDENCE/complete-replay.stdout.log"[0m
+2026-12-31T20:47:07.1641350Z [36;1mcat "$HIA_MODULE_MCP_EVIDENCE/complete-replay.stderr.log" >&2[0m
+2026-12-31T20:47:07.1641943Z [36;1mexit "$hia_module_mcp_rc"[0m
+2026-12-31T20:47:07.1691626Z shell: /usr/bin/bash -e {0}
+2026-12-31T20:47:07.1691868Z env:
+2026-12-31T20:47:07.1692072Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-31T20:47:07.1692393Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-31T20:47:07.1692824Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-31T20:47:07.1693261Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-31T20:47:07.1693633Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-31T20:47:07.1694021Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-31T20:47:07.1694391Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-31T20:47:07.1694715Z   CLANG: /usr/bin/clang-20
+2026-12-31T20:47:07.1694944Z   HEPTA_CLANG: /usr/bin/clang-20
+2026-12-31T20:47:07.1695191Z   HEPTA_TEST_CLANG: /usr/bin/clang-20
+2026-12-31T20:47:07.1695522Z   HIA_MODULE_MCP_EVIDENCE: /home/runner/work/_temp/hia-module-mcp
+2026-12-31T20:47:07.1695851Z ##[endgroup]
+2026-12-31T20:48:03.2214113Z test_real_service_public_object_route_retains_originals_and_replays_after_restart (tests.test_hia_complete_pipeline_agent.CompletePipelineAgentSourceTests.test_real_service_public_object_route_retains_originals_and_replays_after_restart) ... ok
+2026-12-31T20:48:03.2216235Z 
+2026-12-31T20:48:03.2216509Z ----------------------------------------------------------------------
+2026-12-31T20:48:03.2217077Z Ran 1 test in 55.105s
+2026-12-31T20:48:03.2217312Z 
+2026-12-31T20:48:03.2217467Z OK
+2026-12-31T20:48:03.2253269Z ##[group]Run set -euo pipefail
+2026-12-31T20:48:03.2253606Z [36;1mset -euo pipefail[0m
+2026-12-31T20:48:03.2253980Z [36;1mgit cat-file commit HEAD > "$HIA_MODULE_MCP_EVIDENCE/source-after.commit"[0m
+2026-12-31T20:48:03.2254514Z [36;1mgit ls-files --stage -z > "$HIA_MODULE_MCP_EVIDENCE/source-after.index"[0m
+2026-12-31T20:48:03.2255123Z [36;1mcmp "$HIA_MODULE_MCP_EVIDENCE/source-before.commit" "$HIA_MODULE_MCP_EVIDENCE/source-after.commit"[0m
+2026-12-31T20:48:03.2255811Z [36;1mcmp "$HIA_MODULE_MCP_EVIDENCE/source-before.index" "$HIA_MODULE_MCP_EVIDENCE/source-after.index"[0m
+2026-12-31T20:48:03.2256317Z [36;1mgit diff --exit-code HEAD[0m
+2026-12-31T20:48:03.2256671Z [36;1mtest -z "$(git status --porcelain=v1 --untracked-files=all)"[0m
+2026-12-31T20:48:03.2303126Z shell: /usr/bin/bash -e {0}
+2026-12-31T20:48:03.2303373Z env:
+2026-12-31T20:48:03.2303571Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-31T20:48:03.2303884Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-31T20:48:03.2304535Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-31T20:48:03.2304971Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-31T20:48:03.2305344Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-31T20:48:03.2305717Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-31T20:48:03.2306093Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-31T20:48:03.2306413Z   CLANG: /usr/bin/clang-20
+2026-12-31T20:48:03.2306638Z   HEPTA_CLANG: /usr/bin/clang-20
+2026-12-31T20:48:03.2306891Z   HEPTA_TEST_CLANG: /usr/bin/clang-20
+2026-12-31T20:48:03.2307218Z   HIA_MODULE_MCP_EVIDENCE: /home/runner/work/_temp/hia-module-mcp
+2026-12-31T20:48:03.2307547Z ##[endgroup]
+2026-12-31T20:48:03.2820213Z ##[group]Run actions/upload-artifact@v4
+2026-12-31T20:48:03.2820533Z with:
+2026-12-31T20:48:03.2820837Z   name: hia-module-mcp-a84635314c9b3514eb50dab9bb1456e569083fcc-1
+2026-12-31T20:48:03.2821235Z   path: /home/runner/work/_temp/hia-module-mcp/
+2026-12-31T20:48:03.2821561Z   include-hidden-files: true
+2026-12-31T20:48:03.2821802Z   if-no-files-found: error
+2026-12-31T20:48:03.2822028Z   compression-level: 6
+2026-12-31T20:48:03.2822240Z   overwrite: false
+2026-12-31T20:48:03.2822432Z env:
+2026-12-31T20:48:03.2822617Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-31T20:48:03.2822919Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-31T20:48:03.2823336Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-31T20:48:03.2823750Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-31T20:48:03.2824127Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-31T20:48:03.2824552Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-31T20:48:03.2824951Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-31T20:48:03.2825278Z   CLANG: /usr/bin/clang-20
+2026-12-31T20:48:03.2825515Z   HEPTA_CLANG: /usr/bin/clang-20
+2026-12-31T20:48:03.2825775Z   HEPTA_TEST_CLANG: /usr/bin/clang-20
+2026-12-31T20:48:03.2826108Z   HIA_MODULE_MCP_EVIDENCE: /home/runner/work/_temp/hia-module-mcp
+2026-12-31T20:48:03.2826443Z ##[endgroup]
+2026-12-31T20:48:03.4541929Z (node:11627) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-31T20:48:03.4543598Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-31T20:48:04.4421373Z With the provided path, there will be 8170 files uploaded
+2026-12-31T20:48:04.4427061Z Artifact name is valid!
+2026-12-31T20:48:04.4427958Z Root directory input is valid!
+2026-12-31T20:48:04.8898453Z Beginning upload of artifact content to blob storage
+2026-12-31T20:48:06.2402427Z (node:11627) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-31T20:48:07.1521212Z Uploaded bytes 8388608
+2026-12-31T20:48:07.4923680Z Uploaded bytes 16777216
+2026-12-31T20:48:07.5179163Z Uploaded bytes 25165824
+2026-12-31T20:48:07.8531041Z Uploaded bytes 33554432
+2026-12-31T20:48:07.8644134Z Uploaded bytes 41943040
+2026-12-31T20:48:09.4605854Z Uploaded bytes 50331648
+2026-12-31T20:48:10.8332605Z Uploaded bytes 58720256
+2026-12-31T20:48:12.3832756Z Uploaded bytes 67108864
+2026-12-31T20:48:13.5962960Z Uploaded bytes 75497472
+2026-12-31T20:48:15.0891622Z Uploaded bytes 83886080
+2026-12-31T20:48:15.8595510Z Uploaded bytes 92274688
+2026-12-31T20:48:17.2906249Z Uploaded bytes 100663296
+2026-12-31T20:48:17.9543530Z Uploaded bytes 109051904
+2026-12-31T20:48:18.6638353Z Uploaded bytes 117440512
+2026-12-31T20:48:19.1321999Z Uploaded bytes 122408274
+2026-12-31T20:48:19.2142177Z Finished uploading artifact content to blob storage!
+2026-12-31T20:48:19.2146487Z SHA256 digest of uploaded artifact zip is 47baa6e4bd622f280bb9943be47c982fde1c8976a5b9a40e6e6e81f03731230a
+2026-12-31T20:48:19.2148714Z Finalizing artifact upload
+2026-12-31T20:48:19.7303581Z Artifact hia-module-mcp-a84635314c9b3514eb50dab9bb1456e569083fcc-1.zip successfully finalized. Artifact ID 18358509439
+2026-12-31T20:48:19.7304894Z Artifact hia-module-mcp-a84635314c9b3514eb50dab9bb1456e569083fcc-1 has been successfully uploaded! Final size is 122408274 bytes. Artifact ID is 18358509439
+2026-12-31T20:48:19.7312127Z Artifact download URL: https://github.com/TrillionniumFoundation/Hepta/actions/runs/53018607891/artifacts/18358509439
+2026-12-31T20:48:19.7795949Z Post job cleanup.
+2026-12-31T20:48:19.9035917Z (node:11643) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-31T20:48:19.9036810Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-31T20:48:19.9258574Z Post job cleanup.
+2026-12-31T20:48:20.0300258Z [command]/usr/bin/git version
+2026-12-31T20:48:20.0370522Z git version 2.56.1
+2026-12-31T20:48:20.0415543Z Temporarily overriding HOME='/home/runner/work/_temp/b9a671d6-be5c-429d-9a3c-af3555c4d962' before making global git config changes
+2026-12-31T20:48:20.0420482Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-31T20:48:20.0421655Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Hepta/Hepta
+2026-12-31T20:48:20.0487929Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-31T20:48:20.0533318Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-31T20:48:20.0898046Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-31T20:48:20.0927784Z http.https://github.com/.extraheader
+2026-12-31T20:48:20.0941506Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-31T20:48:20.0987153Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-31T20:48:20.1293509Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-31T20:48:20.1346045Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-31T20:48:20.1752430Z Cleaning up orphan processes
+2026-12-31T20:48:20.2149586Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
