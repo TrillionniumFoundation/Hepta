@@ -16,6 +16,8 @@ on:
       - 'experiments/hia_runtime_abi_scope/**'
       - 'experiments/hia_runtime_text_calls/**'
       - 'experiments/hia_runtime_public_read/**'
+      - 'experiments/hia_runtime_state_links/**'
+      - 'experiments/hia_runtime_archive_profiles/**'
   pull_request:
     paths:
       - '.github/workflows/hia-runtime-replay.yml'
@@ -30,6 +32,8 @@ on:
       - 'experiments/hia_runtime_abi_scope/**'
       - 'experiments/hia_runtime_text_calls/**'
       - 'experiments/hia_runtime_public_read/**'
+      - 'experiments/hia_runtime_state_links/**'
+      - 'experiments/hia_runtime_archive_profiles/**'
 
 permissions:
   contents: read
@@ -95,6 +99,12 @@ jobs:
           D=experiments/hia_runtime_public_read
           patch --batch --fuzz=0 -o "$W/public.mjs" "$R/experiments/hia_arm64_portable_inputs/core8.mjs" < "$D/core8.patch"
           node "$D/check.mjs" "$R" "$W/public.mjs"
+          D=experiments/hia_runtime_state_links
+          patch --batch --fuzz=0 -o "$W/state_links.mjs" "$R/experiments/hia_arm64_portable_inputs/core8.mjs" < "$D/core8.patch"
+          node "$D/check.mjs" "$R" "$W/state_links.mjs"
+          D=experiments/hia_runtime_archive_profiles
+          patch --batch --fuzz=0 -o "$W/archive_profiles.mjs" "$R/experiments/hia_arm64_portable_inputs/core8.mjs" < "$D/core8.patch"
+          node "$D/check.mjs" "$R" "$W/archive_profiles.mjs"
           T="$W/increments"
           bash experiments/hia_runtime_storage_codec/suite.sh "$R" "$W/replay" "$T"
           for batch in pages codec view catalog storage; do
@@ -118,6 +128,13 @@ jobs:
           save_receipts text_calls
           bash experiments/hia_runtime_public_read/run.sh "$R" "$W/replay" "$T" "$W/text_calls" "$W/public_read"
           save_receipts public_read
+          cmp "$W/text_calls/result/summary.json" experiments/hia_runtime_text_calls/summary.json
+          cmp "$W/public_read/result/summary.json" experiments/hia_runtime_public_read/summary.json
+          cmp "$W/public_read/result/remaining.jsonl" experiments/hia_runtime_public_read/remaining.jsonl
+          bash experiments/hia_runtime_state_links/run.sh "$R" "$W/replay" "$T" "$W/text_calls" "$W/public_read" "$W/state_links"
+          save_receipts state_links
+          bash experiments/hia_runtime_archive_profiles/run.sh "$R" "$W/replay" "$T" "$W/text_calls" "$W/public_read" "$W/state_links" "$W/archive_profiles"
+          save_receipts archive_profiles
       - name: Retain only the verified summaries and synthetic receipts
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:

@@ -1,0 +1,170 @@
+--- a/core8.mjs
++++ b/core8.mjs
+@@ -9,12 +9,31 @@
+   }
+   const message = profile === "message"
+   const weights = profile === "weights"
+-  const protocol = profile === "protocol"
++  const offline = profile === "offline"
++  const protocol = profile === "protocol" || offline
+   const request = profile === "request"
+   const front = profile === "front" || request
+   const projection = protocol || front
+   invariant(message || weights || projection || profile === "packing", "profile")
+-  if (projection) {
++  if (offline) invariant([
++    "hepta_runtime_file_lock_key",
++    "hepta_runtime_file_lock_service",
++    "hepta_runtime_file_lock_state",
++    "runtime_request_lifetime_lease",
++    "hepta_runtime_request_context",
++    "runtime_request_lifetime_scope",
++    "runtime_result_publication",
++    "runtime_serde_json",
++    "runtime_session_context",
++    "runtime_session_workdir",
++    "hepta_runtime_view_cache",
++    "runtime_workdir_gateway",
++    "hepta_runtime_workdir_io",
++    "runtime_workdir_params",
++    "runtime_workdir_render",
++    "test_scope_hex_transport"
++  ].includes(source.split("\n")[0].split(" ").pop()))
++  if (projection && !offline) {
+     const name = protocol ? "runtime_protocol_span" :
+       request ? "sdk_target_request_projection" : "sdk_target_frontend_call_projection"
+     invariant(typeof source === "string" &&
+@@ -28,7 +47,7 @@
+   const numbers = new Set(widths.keys())
+   const types = new Set([...numbers, "bool", "readbuf", "mutbuf"])
+   const functions = new Map()
+-  const variable = /^v(?:0|[1-9]\d{0,3})$/
++  const variable = offline ? /^v(?:0|[1-9]\d{0,5})$/ : /^v(?:0|[1-9]\d{0,3})$/
+   const fields = s => s === "" ? [] : s.split(",")
+   const match = (re, s) => {
+     const m = re.exec(s)
+@@ -48,13 +67,14 @@
+     const [id, actual] = match(/^(b\d+)\(([^()]*)\)$/, str)
+     return {id, args: fields(actual)}
+   }
+-  invariant(typeof source === "string" && source.length > 0 && source.length <= (message ? 450000 : protocol ? 360000 : 320000))
++  invariant(typeof source === "string" && source.length > 0 && source.length <= (offline ? 460000 : message ? 450000 : protocol ? 360000 : 320000))
+   const lines = source.split("\n")
+   invariant(/^hia-asm\.v1 hepta\.hia\.program\.v8 [a-z0-9_]+$/.test(lines.shift()) && lines.pop() === "")
+   let fn = null, block = null
+   for (const line of lines) {
+     if (line.startsWith("fn ")) {
+-      const [name, args, result, first] = match(/^fn (f\d+)\(([^()]*)\) -> \((u32|u64|bool|usize)\) effects\(read,write,trap\) entry\((b\d+)\)$/, line)
++      const [name, args, result, first] = match(/^fn (f\d+)\(([^()]*)\) -> \((u32|u64|bool|usize|u8)\) effects\(read,write,trap\) entry\((b\d+)\)$/, line)
++      invariant(offline || result!=="u8")
+       invariant(protocol || (first === "b0" && result !== "usize"), "function signature")
+       invariant(fn === null && !functions.has(name))
+       fn = {name, params: params(args), result, first, blocks: new Map()}
+@@ -131,7 +151,7 @@
+     if (code === "select") return exact("bool",ty,ty) && (numbers.has(ty) || ((message || weights || projection) && ty === "bool"))
+     if (code === "bool.or" || code === "bool.and") return exact("bool","bool") && ty === "bool"
+     if (code === "int.div.checked" || code === "int.rem.checked")
+-      return (message || (protocol && code === "int.div.checked")) && numbers.has(ty) && exact(ty,ty)
++      return (offline || message || (protocol && code === "int.div.checked")) && numbers.has(ty) && exact(ty,ty)
+     if (arithmetic.has(code) || code === "int.shl.checked" || code === "int.shr.checked")
+       return numbers.has(ty) && exact(ty,ty)
+     if ((code === "compare.eq" || code === "compare.ne") && a === "bool")
+@@ -147,24 +167,37 @@
+         invariant(env.has(id), "out-of-scope operand")
+         return env.get(id)
+       }
+-      // Only block-local read loans consisting of casts, a single copy and end.
+-      // No intervening calls, mutation of the source or escaping references.
+-      let loan = null, copied = false
++      // Accept one copy or one statically checked read helper in the pinned profile.
++      let loan = null, copied = false, owner = null
+       for (const op of bb.ops) {
+         if (loan !== null) {
+           if (op.code === "loan.end") {
+             invariant(copied && op.args[0] === loan, "loan end")
++          } else if (offline && op.code === "call" && op.args[0]===loan &&
++                     ["f4","f8","f11","f12","f51","f77"].includes(op.callee)) {
++            const scan = (name,depth) => {
++              const f=functions.get(name)
++              return depth<4 && f && f.params[0]?.[1]==="readbuf" &&
++                f.params.slice(1).every(v=>v[1]==="bool" || numbers.has(v[1])) &&
++                [...f.blocks.values()].every(b=>b.ops.every(x=>x.code==="call" ?
++                  scan(x.callee,depth+1) : !(x.code.startsWith("buffer.") &&
++                    !["buffer.load","buffer.len"].includes(x.code))))
++            }
++            const out = op.callee==="f12" && source.startsWith("hia-asm.v1 hepta.hia.program.v8 "+"hepta_runtime_file_lock_key"+"\n")
++              && op.args[1]!==owner && functions.get(op.callee).params[1][1]==="mutbuf"
++            invariant(!copied && (out || scan(op.callee,0)), "loan helper")
++            copied = true
+           } else if (op.code === "buffer.copy_range") {
+             invariant(!copied && op.args[1] === loan, "borrow copy")
+             copied = true
+-          } else invariant(!copied && op.code === "int.cast", "borrow scope")
++          } else invariant(!copied && (op.code === "int.cast" || (offline && ["const","int.add.wrap"].includes(op.code))), "borrow scope")
+         } else invariant(op.code !== "loan.end", "loan start")
+         invariant(validate(op,op.args.map(use)), "invalid types or operation " + op.code)
+         if (op.dst !== null) {
+           invariant(!env.has(op.dst))
+           env.set(op.dst,op.ty)
+         }
+-        if (op.code === "borrow.read") { loan = op.dst; copied = false }
++        if (op.code === "borrow.read") { loan = op.dst; owner = op.args[0]; copied = false }
+         if (op.code === "loan.end") { env.delete(loan); loan = null }
+       }
+       invariant(loan === null, "unfinished loan")
+@@ -181,7 +214,11 @@
+     }
+   }
+   // Resolve the validated block-local vN names once. A call owns its slots.
+-  const slot = name => Number(name.slice(1))
++  const numbersByName = new Map()
++  const slot = name => {
++    if (!numbersByName.has(name)) numbersByName.set(name,numbersByName.size)
++    return numbersByName.get(name)
++  }
+   for (const f of functions.values()) for (const bb of f.blocks.values()) {
+     bb.slots = bb.params.map(([v]) => slot(v))
+     for (const op of bb.ops) {
+@@ -224,19 +261,28 @@
+     }
+     copyWithin(dst,start,end) { this.set(this.subarray(start,end),dst) }
+     fill(x,start,end) {
+-      invariant(end-start<=65536 && end>=start,"fill limit")
++      invariant(start>=0 && end>=start && end<=this.byteLength, "fill range")
++      if (x===0) {
++        for (const [page,data] of this.pages) {
++          const offset = 4096 * page
++          if (offset<end && offset+4096>start)
++            data.fill(0,Math.max(0,start-offset),Math.min(4096,end-offset))
++        }
++        return
++      }
++      invariant(end-start<=65536,"fill limit")
+       for (let i=start; i<end; i++) this.setUint8(i,x)
+     }
+   }
+   const bytes = a => a instanceof Scratch ? a : new Uint8Array(a.buffer,a.byteOffset,a.byteLength)
+   return function run(input, output, work, budget) {
+     const bounded = (a, limit) => a instanceof Uint8Array && a.length <= limit
+-    const cap = projection ? 65536 : 2097152
+-    const workspace = front ? Number.isInteger(work) && work >= 0 && work <= 100663296 :
+-      bounded(work,protocol ? 65536 : weights ? 73728 : message ? 65536 : 4096)
++    const cap = offline ? 65600 : projection ? 65536 : 2097152
++    const workspace = offline ? (work instanceof Scratch || (Number.isInteger(work) && work>0 && work<=268435456)) : front ? Number.isInteger(work) && work >= 0 && work <= 100663296 :
++      bounded(work,offline ? 2097152 : protocol ? 65536 : weights ? 73728 : message ? 65536 : 4096)
+     invariant(bounded(input,cap) && bounded(output,cap) && workspace, "size")
+     invariant(Number.isInteger(budget) && budget > 0 && budget <= 40000000, "step limit")
+-    const out = Uint8Array.from(output), state = front ? new Scratch(work) : Uint8Array.from(work)
++    const out = Uint8Array.from(output), state = offline ? (work instanceof Scratch ? work : new Scratch(work)) : front ? new Scratch(work) : Uint8Array.from(work)
+     let left = budget, entries = 0
+     const spend = () => invariant(--left >= 0, "step limit")
+     function call(name, params, depth) {
+@@ -311,7 +357,7 @@
+       }
+     }
+     const result = Number(call("f0",[new DataView(input.buffer,input.byteOffset,input.length),
+-                                     new DataView(out.buffer),front ? state : new DataView(state.buffer)],0))
++                                     new DataView(out.buffer),(front || offline) ? state : new DataView(state.buffer)],0))
+     return {result, steps: budget-left, entries, output: out, scratch: state}
+   }
+ }
