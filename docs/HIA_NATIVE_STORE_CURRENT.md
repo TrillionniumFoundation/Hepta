@@ -29,6 +29,16 @@ identities of 46 unchanged files and the canonical Python 3.14 AST identities
 of 17 reused helper functions. This inventory is source evidence, not native
 qualification. There are 38 restored HIA programs including companions.
 
+The recorded `helper_ast_runtime` identifies the historical AST display format,
+not a Python 3.14-only host requirement. Hosts with `ast.dump(show_empty=...)`
+select `False` explicitly. Older hosts serialize a deep copy after deleting
+only actual empty list fields; the original parsed function is unchanged.
+Optional `None`, `False`, zero and every nonempty field remain untouched.
+The complete signature, decorators and body must still match the original
+17 AST digests, and all 46 byte pins remain unchanged. Current cold admission
+separately binds the complete helper module bytes. This compatibility check
+does not run a Store or establish native qualification.
+
 ## Source and Core controls
 
 ```sh
