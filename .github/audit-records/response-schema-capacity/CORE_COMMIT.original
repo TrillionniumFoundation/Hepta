@@ -1,0 +1,12 @@
+tree f40ad437bfaa2fa6509c6a981ed46230f66e5276
+parent d24fd30bd1a2a1381701974993a219055f9b149b
+author Qian QI <102159240+ProfHepta@users.noreply.github.com> 1798726118 -0500
+committer Qian QI <102159240+ProfHepta@users.noreply.github.com> 1798726118 -0500
+
+fix: fit response schema within original selfhost capacity
+
+The current response author produced 129 functions and 8388 instructions, exceeding the original 128-function and 8192-instruction limits used by native installation producers.
+
+Reuse pure table-head comparisons after the original eager reads, inline only the exact reviewed widen and single-get boolean helpers, and apply the existing constant-folding pass to this response profile. Preserve encounter order, first traps, ownership and checked arithmetic. The other four schema profiles remain byte-identical.
+
+Regenerate the MCP author closure and selfhost support manifest with the ordinary writers. All 38 natural source tests pass without skips; the response now has 128 functions, 1460 blocks and 8173 instructions. Native and complete installation qualification remain separate gates.
