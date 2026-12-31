@@ -28,6 +28,7 @@ SINGLE_SOURCE_BINDINGS={
 }
 DYNAMIC_SOURCE_BINDINGS={
     'core_admission_result':'hepta.hia_core_admission_result',
+    'program_admission_result':'hepta.hia_program_admission_result',
 }
 BUNDLED_SOURCE_BINDINGS={
     'borrowed_module_object':('hepta.hia_borrowed_module_native','borrowed-object'),
