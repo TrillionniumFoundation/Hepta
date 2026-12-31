@@ -1,5 +1,10 @@
 name: HIA Core-only
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+    branches-ignore:
+      - 'codex/hia-unified-source-generation-a79e-r6'
+  pull_request:
+  workflow_dispatch:
 jobs:
   source:
     runs-on: ubuntu-latest
