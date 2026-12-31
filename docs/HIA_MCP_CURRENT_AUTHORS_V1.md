@@ -54,15 +54,22 @@ including `hepta/hia_agent_contract.py` after adding an installed HIA resource:
 
 ```sh
 python -B tools/qualify_hia_mcp_author_closure.py --update-contract
+python -B tests/test_hia_selfhost_language_coverage.py --generate-inventory
 python -B tools/generate_hia_selfhost_contract.py
 python -B tools/qualify_hia_mcp_author_closure.py --check-contract
 python -B tools/generate_hia_selfhost_contract.py --check
+python -B tools/run_hia_unittest_gate.py tests.test_hia_selfhost_language_coverage.SelfhostLanguageSourceTests tests.test_hia_selfhost_contract.SelfhostContractTests tests.test_hia_mcp_author_closure
 ```
 
 The selfhost contract includes the complete author manifest. Updating only that
 outer contract preserves a stale inner source pin and the current-author gate
-correctly rejects it. Regeneration updates the recorded bytes and hashes; it
-does not relax source custody, change the member domain, or qualify native code.
+correctly rejects it. The language inventory also records the semantic support
+projection, which excludes `source_identity`. Generate it before the outer
+source identity so both its semantic digest and its recorded file digest agree.
+This projection excludes the source identity to avoid a hash cycle. Regeneration
+updates recorded bytes and hashes; it does not relax source custody, change the
+member domain, or qualify native code. If any generator changes source bytes,
+regenerate the dependent contracts before running their original checks.
 
 ## Runtime boundary
 

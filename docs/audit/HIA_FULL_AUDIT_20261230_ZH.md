@@ -10,10 +10,10 @@
 | 最近完成的原 M3 开发链 | 精确 `4959d900`：原 14 阶段、173 个原 45/3 秒 Worker owner 通过；6,341 个 tracked 文件和原构建身份前后保持一致 |
 | 当前 Runtime 验收配对 | Runtime [`ee6104c5008e589a57405c9857360b9ac10e8391`](https://github.com/TrillionniumFoundation/hepta-runtime/commit/ee6104c5008e589a57405c9857360b9ac10e8391) 精确绑定 Hepta `4959d900`；原 source-pair、完整 Rust 构建和原 JSON MCP/SSH 开发阶段均通过 |
 | 最近完成的原 Rust MCP/SSH 开发阶段 | 新 `ee6104c5 / 4959d900`：独立执行原 30/30 检查，实算 155 条 ToolClient 记录、33 个唯一 retained owner；最终两个 inventory 共 122 个不重复终态 |
-| 新配对 CI 最新终态 | `ee6104 / 4959` 四路线和两条 product 路线 success；audited-native 原任务 cancelled，汇总 failure，98/123 不能写成整轮 PASS；generic CI 继续独立核对 |
+| 新配对 CI 最新终态 | `ee6104 / 4959` 四路线、两条 product 路线和 generic CI success；audited-native 原任务 cancelled，汇总 failure，98/123 不能写成整轮 PASS |
 | 本次新增 HIA 单元 | 已发布 [`028773c4`](https://github.com/TrillionniumFoundation/Hepta/commit/028773c4bfa2cd9adba0a954570dd51f4513ac48) 的永久 CLI 独立通过 938 样例、1,884 次实际原生入口及全部七组；完整记录为 1,929 项观察，不混同入口数 |
 | 最新实体平台观察 | `4959d900` Mac ARM64 原 11 程序/868 案例通过；Android 同版本原轮严格失败后，以经核实的私有 ext4 临时目录执行一次新原资格，完整 11/868 通过，旧失败保留 |
-| 新 Hepta 集成发现与修复 | `028773c4` source CI 的 MCP author 契约过期而失败；本次同步原 220-member 内层契约和 2,206-member 外层 selfhost 契约，原检查器与拒绝规则不变 |
+| 新 Hepta 集成发现与修复 | `028773c4` source CI 拒绝过期 MCP author 契约，native CI 拒绝过期 language inventory；两处分别修复，原 56 项 source controls 通过，原检查器与拒绝规则不变，新完整 CI 另行取得 |
 | 已安装服务 | 仓库提交没有切换默认生产 Worker；实际安装态与开发资格分别核对 |
 
 两个仓库各自的最新 main 不能直接解释为已经端到端验证的组合。Runtime 配对继续锁定 `4959d900`；新增诊断组件的源码、原生组件资格、后续整仓 CI 和生产安装分别验收。包含新组件的 Hepta 提交不会自动取得旧 source-pair 或整轮资格。
@@ -38,6 +38,8 @@ Runtime `ee6104c5` 保留并发主干 `0ee15de1` 的 Colab 固定 kernel 更新�
 
 `028773c4` 的原 Core source CI 在 step 46 正确拒绝了过期的 MCP author 源码契约：唯一过期成员是新增资源后的 `hepta/hia_agent_contract.py`，其 31,520-byte 当前源未同步进入内层契约。当前修复只更新该成员的实际长度/摘要，再更新依赖它的 selfhost 契约；220 个 author 成员、64 个角色、62 个唯一 HIA 源与原检查器全部不变。原 20 项来源/拒绝测试已通过，完整 author replay 也以 `CURRENT_AUTHORS_REPRODUCED` 结束：62 个 canonical HIA 源和一个 HTTP 补充源逐字一致、Core round-trip 全部通过、原来源和私有副本完整复核。文档同时明确先生成 author 契约、再生成 selfhost 契约的依赖顺序，避免只更新外层而保留过期内层。该源码验收没有进入任何生成目标；原失败继续保留，新提交 CI 独立取得。见 [契约修复及原完整重建](HIA_MCP_AUTHOR_CONTRACT_REPAIR_20261231.json)。
 
+同一 `028773c4` 原 native CI 的 step 45 又在实际 language qualification 前拒绝了过期的覆盖清单。逐字段比较表明只有 `source.semantic_support_sha256` 过期，opcode、特性、样例与边界列表均未变化。此前 `6b1be293` 只关闭 author 层，不能据此宣称覆盖清单也已同步。本次按 author 契约、language inventory、selfhost 来源契约的顺序重新生成；language 的语义投影明确排除 `source_identity`，没有哈希循环。外层 2,206 个成员集合不变，只更新清单和说明文档两个摘要。原语言、契约与 author 三组 **56 tests / 45.803 秒 / OK，零跳过**；生产代码、检查器和预算均未修改。这项修复关闭上述过期数据，不把旧失败重标为通过，也不构成新完整 native CI 结果。见 [覆盖清单依赖修复](HIA_LANGUAGE_INVENTORY_REPAIR_20261231.json)。
+
 ### 新精确配对的原 Rust MCP/SSH 开发阶段
 
 新 `ee6104c5 / 4959d900` 的完整 locked/all-features 构建实际通过，550,710,672-byte 可执行文件 SHA-256 为 `8dc1cb4926038f075f7d41eb8ce0e930b320ae2d4c86eadd4bff049303983d7d`。原开发阶段在同一真实 Rust stdio MCP、私有 SSH 和已安装 Python HIA Worker 上单次完成 30/30 检查，原任务 exit 0，完整 durable 终态，无超时。新报告独立实算 155 条 ToolClient 记录（140 completed、15 expected rejected），35 条 retained 观察对应 33 个唯一 owner 与 30 个唯一 request SHA；两个最终 inventory 为 90 与 32 项、无交集，全部正常终止。
@@ -57,6 +59,8 @@ Runtime `ee6104c5` 保留并发主干 `0ee15de1` 的 Colab 固定 kernel 更新�
 新 `ee6104 / 4959` 的四路线 CI 全部 success，JSON 路线原 29 项检查通过；两条 product 路线也 success，其中 scalar-call 为 12 项、complete-pipeline 最终 consumer 为 9 项，准备阶段 6 项包含在这 9 项内。独立 audited-native 路线却在真实 MCP/SSH step 21 被取消，汇总原 job failure。其 178,917,093-byte 完整 artifact 已核 SHA 并保存；中间报告仍为 STARTED，98/123 已记录检查为 true，2,107 行 journal 有 830 intents 和 829 responses，最后是 Mac proof 场景的 `hia_emit` sequence 19 未应答。最终 owner、源码复核和清理继续未知；取消靠近原 60 分钟边界，日志没有独立给出具体触发原因。见 [新原 CI 终态与完整原件指向](HIA_RUNTIME_EE6104_CI_TERMINALS_20261231.json)。
 
 当前对固定 immutable schema 的重复深拷贝候选执行真实差分与预声明微基准，要求完整验证分支、首错顺序、current/retained/C703 catalog 和物理身份检查不变。该候选的结果必须独立取得，不能把局部微基准或私有 30 项资格替换尚未完成的原 audited gate。
+
+新 `ee6104 / 4959` 的 generic run `52969890003` 随后完整 success：exact-head 原 30 个步骤全部成功，all-features 为 3,013 passed / 46 skipped，no-default 为 2,968 passed / 34 skipped；45 次 Python unittest invocation 中 44 次 OK、一次 OK(skipped=1)。push 场景的 prospective-merge 为 skipped，不作通过计。原完整日志逐字保全；这项结果不关闭独立 cancelled 的 audited-native gate。见 [原 generic CI 完整终态](HIA_RUNTIME_EE6104_GENERIC_CI_20261231.json)。Runtime 并发主干随后新增 `22e35749` 的五个 Colab scoped-deployment 文件，未改本轮 Rust/schema/Cargo 与配对输入；本轮仍保留该并发工作，`ee6104` 的原结果不重标为新提交的资格。
 
 审计期间 Runtime 主干推进至 `2bfd1fcc39d8a58b34117bfff0be40978bba4353`；该段增加 15 个研究文件，未改本轮修复的 Rust、配置和构建输入，发布时保留这些变更。
 
