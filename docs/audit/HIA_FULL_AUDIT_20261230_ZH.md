@@ -4,7 +4,9 @@
 
 审计期间 Runtime 主干推进至 `2bfd1fcc39d8a58b34117bfff0be40978bba4353`；该段增加 15 个研究文件，未改本轮修复的 Rust、配置和构建输入，发布时保留这些变更。
 
-源码清单覆盖 Hepta 6,283 个 tracked files 和 Runtime 11,678 个 tracked files。实质复核集中在语言、后端、自举、Agent/Worker、形式化与最终字节验证、平台、现行 CI 及对等性能实验；这不是对每个实验数据行完成逐行证明的声明。
+本轮代码已直接发布到两仓 main：Hepta 首批修复 [`7f1074ed48cc3b7b574b9eddf1eb2d3daa2c53ee`](https://github.com/TrillionniumFoundation/Hepta/commit/7f1074ed48cc3b7b574b9eddf1eb2d3daa2c53ee)、后续平台源身份修复 [`0f6d37fe78e9947a436e5eb510207173fd17bf57`](https://github.com/TrillionniumFoundation/Hepta/commit/0f6d37fe78e9947a436e5eb510207173fd17bf57)，以及 Runtime [`f1f6dc47c69861dfed9fa179cc11b73c6a663c3d`](https://github.com/TrillionniumFoundation/hepta-runtime/commit/f1f6dc47c69861dfed9fa179cc11b73c6a663c3d)。以下最终原生资格绑定 Hepta `7f1074ed` 与 tree `8a4ebb58d026bdb9dbae12e22b064f96abcdbe7b`；`0f6d37fe` 的源身份修复另有 62 项回归，不把前者重标成后者。这些仓库提交也不是当前安装服务已升级的声明。
+
+初始源码清单覆盖 Hepta 6,283 个 tracked files 和 Runtime 11,678 个 tracked files；Hepta 首批修复后为 6,291 个 tracked files。实质复核集中在语言、后端、自举、Agent/Worker、形式化与最终字节验证、平台、现行 CI 及对等性能实验；这不是对每个实验数据行完成逐行证明的声明。
 
 ## 1. 总体判断
 
@@ -73,6 +75,10 @@ flowchart TD
 
 本会话客户端 callable schema 与 live discovery 有差距：这里只有 11 个可调用 HIA 工具，缺 hia_slot_status；candidate enum 只暴露 v1，而 live catalog 描述 v2。需核对部署 tools/list 及客户端/Facade 投影后定位，不能单凭此观察断言故障在哪一层，也不能将仓库提交视为当前服务已升级。
 
+随后还实际提交了显式 v5 机器计划：将 identity 的 value 置于 r8，使用受检的栈槽省略和明确布局选择。Core 保持不变，机器文本从 148 bytes 降到 134 bytes，函数帧从 80 bytes 降到 64 bytes；最终 shared ELF 都为 13,712 bytes。因此预先声明的 artifact_bytes 目标结果仍为 unchanged，未采用，不能把局部缩小写成整体提速或净收益。计划保持检查与独立最终 ELF refinement 都在各自范围内 proved，三组实际输入均正确。
+
+第一次评价引用其他上下文的旧基线，服务以 E_HIA_RECEIPT_BINDING 拒绝。随后在当前上下文重新生成 canonical 基线（字节与旧基线相同），才完成合法配对评价；原拒绝记录保留。完整计划、产物摘要、证明范围与评价见 [HIA_AGENT_PLAN_OBSERVATION_20261230.json](HIA_AGENT_PLAN_OBSERVATION_20261230.json)。
+
 ## 5. 形式化安全及与 Rust 的比较
 
 详细实现、精确 CI 和本轮 102 项严格 gate 见 [HIA_VERIFIER_AUDIT_20261230.md](HIA_VERIFIER_AUDIT_20261230.md)。需要分别建立 Core 接纳、优化行为关系、最终机器字节实现、实际加载执行四项保证，不能用其中一个代替其余。
@@ -120,6 +126,10 @@ Mac/Android 公开 scalar profile 限单函数、单块、0–6 个 u8/u32/u64 �
 
 本轮已在连接实际 Android 16 ARM64 设备的开发主机复现源身份 blocker：检查器错误要求所有 tracked 文件为 mode 100644，而仓库有合法 100755 脚本。修复按 Git owner execute 位生成模式，保留完整清单、字节、符号链接和最终 tree 检查。新增七项独立 Git oracle 回归，严格 Android 源 gate 共 20 项通过。最终物理设备结果见配套执行记录；源 gate 本身不代表手机资格已通过。
 
+物理 Mac 上又分别执行了原基准与最终 `7f1074ed` 的原有资格器：两轮均为 11 个程序、868 个用例 PASS，fixture map 一致，最终 11 个标量对象与基准字节完全相同。最终轮源码前后保持 6,291 个 tracked files、相同提交和 tree，工作树干净；对象、最终 Mach-O 与实际加载的函数文本相符，指定整数 ABI 和完整函数范围的 RX、不可写映射检查通过。原 180 秒上限未改变。4.102819 秒和 12.879451 秒是两轮资格流程的耗时，不是性能比较。见 [Mac 基准观察](HIA_MACOS_BASELINE_OBSERVATION_20261230.json) 与 [Mac 最终观察](HIA_MACOS_FINAL_OBSERVATION_20261230.json)。这些事实不扩张 scalar profile，也不证明全部 ARM64 ISA、FP/SIMD、整 ABI 或完整发布闭环。
+
+Linux x86_64 同源 scalar 原 CI job 亦已 success：11 程序、868 用例，原 qualifier 与 native observer 都 exit 0，完整 Git 源身份在运行前后相同。原 artifact 的 22 个 fixtures 逐项重算匹配，canonical fixture map 摘要 `7daf9dff3dfe8728d45de51a3f2c89cf018c959606ebf46096a909ea25071e16` 与 Mac、Android 完全一致。原 180 秒上限保留；2.910171 秒是资格流程耗时。原 artifact、52 个文件及完整 job log 已持久保全，见 [HIA_LINUX_FINAL_OBSERVATION_20261230.json](HIA_LINUX_FINAL_OBSERVATION_20261230.json)。这完成三平台同源 scalar 功能交叉核对，不代表通用跨平台应用、完整发布或性能领先。
+
 ## 8. 语法升级方向
 
 保持语义稳定，优先完成组合、发现与诊断：
@@ -133,7 +143,25 @@ Mac/Android 公开 scalar profile 限单函数、单块、0–6 个 u8/u32/u64 �
 
 ## 9. 本轮工程修复与后续验收
 
-本轮执行三类修复：Emitter 保留新增 emit_function hook 和完整七方法 AST，增加 continuation 片并更新真实原生产物摘要/打包清单；Android 全树身份按 Git 模式计算并增加独立 oracle 回归；Runtime 在请求预检与成功回报绑定两处一致识别两类 workspace import，并修正说明中已过时的硬编码 source-pair。Runtime 新回归先在原实现复现两项错误，现行 catalog、retained contract、compile-only 和执行权限限制保留。
+### 后续完成的精确资格
+
+CI 快照中，`7f1074ed` 的 formal/final-machine-bytes、selected-proof、cross-host preflight 已 success；Core-only 的 source job 已 success，完整 native job 仍运行。native-platform 的 Linux 三个作业成功，整个 workflow 尚未完成。`0f6d37fe` 新工作流仍 queued。Runtime `f1f6dc47` 的 explicit-product integration 与 documentary provenance 已 success，Runtime CI 为 cancelled，另外两项 native integration 仍运行。状态按精确提交记录，不把排队、取消或局部成功当成整组通过，见 [HIA_CI_OBSERVATION_20261230.json](HIA_CI_OBSERVATION_20261230.json)。
+
+精确 `7f1074ed` 的 GitHub 原 source job 已整体 success。其第 55 步完整执行原 151-selector heredoc，894 tests / 566.921 秒 / OK，完整非空且无 skip/xfail；命令 echo 与原 workflow 字节一致，使用原 Python 3.14.10、jsonschema 4.26.0。没有拼接分组结果，也没有在外部开发主机重复整组。本地 Python 3.12.16 的不完整尝试和精确 pin 拒绝保留为失败记录，不改成通过。见 [HIA_SOURCE_GATE_OBSERVATION_20261230.json](HIA_SOURCE_GATE_OBSERVATION_20261230.json)。
+
+精确 `7f1074ed` 的完整 M3 开发链已得到 `LOCAL_M3_DEVELOPMENT_CHAIN_PASS`：冷启动 63.312553 秒、11/11 外层及 5,157/5,157 嵌套检查通过，M0、三代生成、M3/Core/JSON 安装、三个预设中断控制、两组独立控制和三个实际安装 Worker 工具路径全部完成。14 个阶段子进程合计 821.807236 秒。这是隔离开发安装；Rust MCP/SSH Worker 产品协议和默认生产路由不在该 driver 的资格范围。操作通道经 SSH 启动，不等于测试了产品的 SSH 协议。
+
+首轮 cold 通过后 M0 拒绝了 SSH umask 0002 产生的 0664 输入。原 HOLD 和 cold PASS 保留，仅移除本任务副本的 group/world write 并以进程 umask 0077 重跑。源码、Git executable 位和原门槛/限额未改。M3 环境为 CPython 3.14.4、jsonschema 4.19.2；caller 隔离环境为 CI 固定的 jsonschema 4.26.0、Z3 4.15.4.0。见 [HIA_M3_FINAL_OBSERVATION_20261230.json](HIA_M3_FINAL_OBSERVATION_20261230.json)。
+
+同源 cold 驱动的 Emitter 与 Emitter+Function 组合各完成 122 项严格测试（11 组件、56 原机器调用、55 原 Core 调用），分别耗时 45.602763 和 71.535262 秒，均 PASS。旧宿主控制入口被禁止进入，retained_owner_entries 为空，七个 Emitter 模式均有真实 native 返回；组合轮另观察到实际 Function native steps。源码、ABI、镜像稳定且清理完成。每轮另加的 180 秒 audit owner 与 3 秒清理上限不是 CI 自带外层限额。见 [HIA_EMITTER_CALLERS_FINAL_OBSERVATION_20261230.json](HIA_EMITTER_CALLERS_FINAL_OBSERVATION_20261230.json)。
+
+Android 实际设备资格也已通过：11 程序、868 用例、一次设备原生调用、2.054989 秒，设备目录清理 CONFIRMED。原 240 秒整轮预算和其中 45 秒清理预留未变。独立复核重新解析 11 对象、最终 ELF 和 912 行原执行记录，确认返回值、指定整数 ABI、完整函数范围加载字节以及执行前后 RX/private/nonwritable 映射一致，没有新增设备调用。见 [HIA_ANDROID_FINAL_OBSERVATION_20261230.json](HIA_ANDROID_FINAL_OBSERVATION_20261230.json)。
+
+又发布了 [`0f6d37fe78e9947a436e5eb510207173fd17bf57`](https://github.com/TrillionniumFoundation/Hepta/commit/0f6d37fe78e9947a436e5eb510207173fd17bf57)，修复通用平台 wrapper 与 retained scalar consumer 同类 Git 模式错误：按任意 execute 位判断会误拒合法 nonexecutable 条目，也会误接纳 owner execute 已撤销、仅 group/other execute 残留的漂移。两处均改为 owner execute 位；四项新增测试使用真实 Git tree writer。原实现产生 4 个失败和 4 个错误子例，修复后三个原模块 62 tests 全部通过，RED/GREEN 测试源码字节相同，source contract 只更新三项源摘要。原生后端未改；此前精确 `7f1074ed` 资格不重标成此新提交。见 [HIA_PLATFORM_SOURCE_MODE_REPAIR_20261230.json](HIA_PLATFORM_SOURCE_MODE_REPAIR_20261230.json)。
+
+本轮安装态只读配置确认 registered contract 为 default，native_helpers 已选择，selfhost_compiler、selfhost_delivery、selfhost_execution 和 worker_release 均未选择。它与 live discovery 的 hosted-python 一致；两仓提交没有切换生产服务。
+
+首批执行三类修复：Emitter 保留新增 emit_function hook 和完整七方法 AST，增加 continuation 片并更新真实原生产物摘要/打包清单；Android 全树身份按 Git 模式计算并增加独立 oracle 回归；Runtime 在请求预检与成功回报绑定两处一致识别两类 workspace import，并修正说明中已过时的硬编码 source-pair。Runtime 新回归先在原实现复现两项错误，现行 catalog、retained contract、compile-only 和执行权限限制保留。
 
 | 顺序 | 工作 | 闭合标准 |
 | --- | --- | --- |

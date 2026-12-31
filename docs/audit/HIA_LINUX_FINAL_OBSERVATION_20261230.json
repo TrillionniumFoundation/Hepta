@@ -1,0 +1,106 @@
+{
+  "schema": "hepta.audit.public-retained-ci-linux-scalar.v1",
+  "audit_date": "2026-12-30",
+  "scope": "Read-only verification and retention of original GitHub CI evidence; no test rerun",
+  "source": {
+    "commit": "7f1074ed48cc3b7b574b9eddf1eb2d3daa2c53ee",
+    "manifest_sha256": "9dbc293ac931fe185c73a1e07eac6f418b1fb616e0f2c85f9e5a4b016eb8f59b",
+    "tracked_files": 6291,
+    "tree": "8a4ebb58d026bdb9dbae12e22b064f96abcdbe7b"
+  },
+  "run_url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/52906608300",
+  "job_url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/52906608300/job/163793814964",
+  "job_conclusion": "success",
+  "original_terminal_status": "PASS",
+  "artifact_id": 18306047377,
+  "artifact_sha256": "68166a203129fa8199df25fd14f22f4500d43919d522fc3b10cadcd49768c789",
+  "original_summary_sha256": "73107be1169ffd1e9e669d5ef8aa92b9b6a89aa31f28556db3a05c45b927e21f",
+  "original_retention_receipt_sha256": "a73b27b66038f0419f92fbfc88ea3b520029e484c54dfe19194223eee1957ff0",
+  "canonical_fixture_map_receipt_sha256": "ddd417ed2cb15c682abece8fb97939718e3d5a7afdf571ff57d28cbb2309e198",
+  "canonical_fixture_map": {
+    "bytes": 2313,
+    "sha256": "7daf9dff3dfe8728d45de51a3f2c89cf018c959606ebf46096a909ea25071e16",
+    "serialization": "json.dumps(map, sort_keys=True, separators=(',', ':')) + one newline",
+    "source": "original CI qualification/summary.json fixture_sha256; all 22 original archive files rehashed and matched"
+  },
+  "fixture_files": 22,
+  "fixture_hashes_match_archive": true,
+  "source_files_stable": true,
+  "observer_source_before_after_equal": true,
+  "artifact_before_after_equal": true,
+  "terminal_artifact_hashes_verified": 22,
+  "python": "3.14.10 (main, Oct 26 2026, 14:19:15) [GCC 13.3.0]",
+  "python_sha256": "ee456eb76dd1a7a1b86a41a8002901f24a7b7ae9ca89ea8ceae77dc5a9f94cba",
+  "qualifier_command": {
+    "label": "qualifier",
+    "returncode": 0,
+    "status": "COMPLETED",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_sha256": "dfd6b29494e8cd060be4b60b949fa2d228806f21e5d8e686e00356981ef04ca0",
+    "timeout_seconds": 180,
+    "wall_seconds": 2.910170602000001
+  },
+  "original_summary_commands": [
+    {
+      "effective_timeout_seconds": 10,
+      "label": "compiler-version",
+      "returncode": 0,
+      "status": "COMPLETED",
+      "stderr_retained_bytes": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_retained_bytes": 266,
+      "stdout_sha256": "ae487f55927d605284a32711e4ecf6bc3be2bcd5a9de414ace0936264b741f85",
+      "timeout_seconds": 10,
+      "wall_seconds": 0.002976580000002116
+    },
+    {
+      "effective_timeout_seconds": 30,
+      "label": "link-observer",
+      "returncode": 0,
+      "status": "COMPLETED",
+      "stderr_retained_bytes": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_retained_bytes": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "timeout_seconds": 30,
+      "wall_seconds": 1.2567050269999953
+    },
+    {
+      "effective_timeout_seconds": 20,
+      "label": "native-observer",
+      "returncode": 0,
+      "status": "COMPLETED",
+      "stderr_retained_bytes": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_retained_bytes": 22458,
+      "stdout_sha256": "bd68ed13638fe73d4ffcbabe2bc3465c08c3e9c03d639687d19f77cfac177f10",
+      "timeout_seconds": 20,
+      "wall_seconds": 0.0011060279999952627
+    }
+  ],
+  "observation": {
+    "all_expected_results": true,
+    "cases": 868,
+    "fp_simd_registers_observed": false,
+    "mac_actual_loaded_bytes_equal_before_after": false,
+    "mac_integer_abi_observed": false,
+    "mac_loaded_mapping_permissions_observed": false,
+    "mac_mapping_observation": null,
+    "mac_observed_registers": [],
+    "programs": 11,
+    "whole_abi_formally_proved": false
+  },
+  "limits": {
+    "benchmark": false,
+    "lan_installation_recovery_qualified": false,
+    "physical_device_release_qualified": false,
+    "refinement_proof": false,
+    "self_hosted": false,
+    "whole_language_qualified": false,
+    "whole_release_qualified": false
+  },
+  "public_summary_omissions": [
+    "Private retention directory and absolute command argument paths are omitted; raw evidence retains original bytes."
+  ],
+  "timing_scope": "Qualification wall time only; not a program performance benchmark."
+}
