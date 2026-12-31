@@ -48,7 +48,7 @@ jobs:
           from pathlib import Path
           p=Path(os.environ["GITHUB_WORKSPACE"])/"carrier/ci/hia_main4fd_catalog370"
           raw=(p/"MANIFEST.json").read_bytes()
-          assert hashlib.sha256(raw).hexdigest()=="3cfbdf3dc6e9a081d699197e50646976d16de1aacf20a41bb58c5a5327524e17"
+          assert hashlib.sha256(raw).hexdigest()=="48ba21ef1a9b92509d0a716e4328da4d25b195c4edf81e25160250902e7929c2"
           manifest=json.loads(raw)
           assert {x.name for x in p.iterdir()}==set(manifest["files"])|{"MANIFEST.json"}
           for name,expected in manifest["files"].items():

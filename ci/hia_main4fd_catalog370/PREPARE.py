@@ -113,7 +113,7 @@ def main():
         require(actual_commit==raw_commit,"actual donor raw commit differs")
         old_umask=os.umask(0o022)
         try:
-            command([str(git),"clone","--no-local","--no-hardlinks","--no-checkout",
+            command([str(git),"clone","--local","--no-hardlinks","--no-checkout",
                      str(donor),str(source)],"clone")
             command([str(git),"-C",str(source),"checkout","--detach",data["base"]],"checkout")
         finally:
