@@ -57,3 +57,22 @@ python -B tools/run_hia_unittest_gate.py tests.test_hia_mcp_native_current
 ```
 
 The original v3 source observations are recorded in [HIA_CURRENT_MCP_READMISSION_SOURCE_V3.json](audit/HIA_CURRENT_MCP_READMISSION_SOURCE_V3.json). They do not change the ordinary compiler, runtime selection, native budgets or target support matrix.
+
+## File replacement before opening
+
+The current contract opens captured regular files with O_NONBLOCK as well as
+O_NOFOLLOW. A path that becomes a FIFO after its initial metadata check must
+reach the descriptor identity check immediately; opening it must not wait for
+an unrelated writer. The complete original identity comparison and descriptor
+close on refusal remain in place.
+
+Two additional source controls replace a real temporary file immediately before
+the operating-system open: one uses a real FIFO and the other a regular file
+with identical bytes and a new inode. Each uses an isolated Python child with a
+five-second regression deadline, checks the original identity refusal and
+verifies that the actual opened descriptor was closed. The original 24 controls,
+complete package admission and seven-round discovery scope remain unchanged.
+
+These two added controls are pending execution because the executor is offline.
+The earlier v3 observations above apply to the original 24 controls only.
+The added code and tests are a source candidate, not a native observation.

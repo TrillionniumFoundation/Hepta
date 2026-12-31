@@ -125,7 +125,8 @@ def capture_file(value, *, maximum=None, keep=True, allow_symlink=False):
         if keep:
             chunks.append(raw)
     else:
-        fd = os.open(path, os.O_RDONLY | os.O_CLOEXEC | os.O_NOFOLLOW)
+        # A regular file can become a FIFO after lstat; reject its fd before reading.
+        fd = os.open(path, os.O_RDONLY | os.O_CLOEXEC | os.O_NOFOLLOW | os.O_NONBLOCK)
         try:
             require(identity(os.fstat(fd)) == identity(before), "file changed before opening")
             total = 0

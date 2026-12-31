@@ -13,6 +13,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import subprocess
 import sys
 import tempfile
 from types import SimpleNamespace
@@ -153,6 +154,92 @@ class SourceCustodyControls(unittest.TestCase):
             c.Expected(True, self.tree, "0" * 64, "0" * 64, "0" * 64,
                        tuple((name, "0" * 64) for name in c.FAMILIES),
                        tuple((name, "0" * 64) for name in c.FAMILIES))
+
+
+class FileCaptureRaceControls(unittest.TestCase):
+    """Real replacement at open, bounded independently of the source gate."""
+
+    def assert_replacement_refused(self, kind):
+        child_source = r"""
+import errno
+import importlib.util
+import os
+from pathlib import Path
+import sys
+
+contract, target, replacement = (Path(value) for value in sys.argv[1:])
+name = "_hia_current_capture_race_child"
+spec = importlib.util.spec_from_file_location(name, contract)
+module = importlib.util.module_from_spec(spec)
+sys.modules[name] = module
+spec.loader.exec_module(module)
+original_open = module.os.open
+opened = []
+swapped = False
+
+def open_after_replacement(path, flags, *args, **kwargs):
+    global swapped
+    if Path(path) != target or swapped:
+        raise AssertionError("unexpected open in single-file custody control")
+    os.replace(replacement, target)
+    swapped = True
+    descriptor = original_open(path, flags, *args, **kwargs)
+    opened.append(descriptor)
+    return descriptor
+
+module.os.open = open_after_replacement
+try:
+    module.capture_file(target)
+except ValueError as error:
+    if str(error) != "file changed before opening":
+        raise
+else:
+    raise AssertionError("replacement file was admitted")
+finally:
+    module.os.open = original_open
+
+if not swapped or len(opened) != 1:
+    raise AssertionError("the actual replacement descriptor was not observed")
+try:
+    os.fstat(opened[0])
+except OSError as error:
+    if error.errno != errno.EBADF:
+        raise
+else:
+    raise AssertionError("refused descriptor was not closed")
+print("REPLACEMENT_REFUSED_DESCRIPTOR_CLOSED")
+"""
+        with tempfile.TemporaryDirectory(prefix="hia-current-open-race-") as temporary:
+            base = Path(temporary)
+            target, replacement = base / "original", base / "replacement"
+            write(target, b"complete original bytes\n")
+            if kind == "fifo":
+                os.mkfifo(replacement, 0o600)
+            elif kind == "same-bytes":
+                write(replacement, target.read_bytes())
+                self.assertNotEqual(target.stat().st_ino, replacement.stat().st_ino)
+            else:
+                self.fail("unknown replacement control")
+            process = subprocess.Popen(
+                [sys.executable, "-I", "-B", "-c", child_source,
+                 str(HERE / "current_contract.py"), str(target), str(replacement)],
+                stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
+            try:
+                stdout, stderr = process.communicate(timeout=5)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                stdout, stderr = process.communicate()
+                self.fail("capture blocked before custody rejection: "
+                          + repr((kind, stdout, stderr)))
+            self.assertEqual(process.returncode, 0, repr((stdout, stderr)))
+            self.assertEqual(stdout, b"REPLACEMENT_REFUSED_DESCRIPTOR_CLOSED\n")
+            self.assertEqual(stderr, b"")
+
+    def test_fifo_replacement_before_open_refuses_without_blocking(self):
+        self.assert_replacement_refused("fifo")
+
+    def test_same_bytes_inode_replacement_before_open_refuses_and_closes(self):
+        self.assert_replacement_refused("same-bytes")
 
 
 class HeaderFixture:
