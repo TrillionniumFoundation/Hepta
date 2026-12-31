@@ -21,6 +21,7 @@ from hepta.hia_windows_x64_scalar import (
     PROFILE, TARGET, WindowsX64ScalarRejected, emit_windows_x64_scalar_object,
     windows_x64_scalar_object_profile,
 )
+from hepta.hia_windows_x64_scalar_verify import WindowsX64VerificationRejected
 from hepta.object_symbols import inspect_object_symbols
 from tests.test_hia_arm64_scalar import scalar_document
 from tools.qualify_hia_windows_x64_scalar import coff_sections, fixtures, run_observer
@@ -113,6 +114,13 @@ class WindowsX64ScalarTests(unittest.TestCase):
         with patch("hepta.hia_windows_x64_scalar.inspect_object_symbols",
                    return_value={"defined": frozenset({"other"}), "undefined": frozenset()}):
             with self.assertRaises(WindowsX64ScalarRejected):
+                emit_windows_x64_scalar_object(program)
+
+    def test_producer_cannot_return_bytes_after_independent_validation_refusal(self):
+        program = verify_program(scalar_document())
+        with patch("hepta.hia_windows_x64_scalar.verify_windows_x64_scalar_object",
+                   side_effect=WindowsX64VerificationRejected("changed actual instruction")):
+            with self.assertRaisesRegex(WindowsX64ScalarRejected, "independent translation validation refused"):
                 emit_windows_x64_scalar_object(program)
 
     def test_profile_has_no_unearned_qualification_or_publication(self):

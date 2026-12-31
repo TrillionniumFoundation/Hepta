@@ -17,6 +17,10 @@ from .hia_arm64_scalar import (
 )
 from .hia_machine_x64 import Code
 from .hia_machine_x64_coff import AMD64, scalar_unwind_info, write_scalar_coff
+from .hia_windows_x64_scalar_verify import (
+    SCHEMA as VALIDATION_SCHEMA, WindowsX64ScalarVerification,
+    WindowsX64VerificationRejected, verify_windows_x64_scalar_object,
+)
 from .object_symbols import inspect_object_symbols
 
 TARGET = "x86_64-pc-windows-msvc"
@@ -58,6 +62,7 @@ def windows_x64_scalar_object_profile():
         "backend_refinement_proved": False, "native_execution_established": False,
         "whole_native_delivery_qualified": False,
         "source_identity_scope": "hosted-python-file-snapshot.v1",
+        "translation_validation": VALIDATION_SCHEMA,
         "abi_scope": "unsigned scalars, four register and at most two stack arguments; no calls or FP/SIMD",
     }
 
@@ -72,6 +77,7 @@ class WindowsX64ScalarObject:
     source_snapshot_sha256: str
     exports: tuple[str, ...]
     frame_bytes: int
+    verification: WindowsX64ScalarVerification
     profile: str = PROFILE
     target: str = TARGET
 
@@ -143,7 +149,11 @@ def emit_windows_x64_scalar_object(program, *, target=TARGET, machine_plan=None,
     inventory = inspect_object_symbols(obj, "COFF", AMD64)
     if inventory["defined"] != frozenset({symbol}) or inventory["undefined"]:
         _reject("object export/import inventory differs from the scalar contract")
+    try:
+        verification = verify_windows_x64_scalar_object(checked, obj)
+    except WindowsX64VerificationRejected as error:
+        _reject("independent translation validation refused actual object bytes: " + str(error))
     if _shared(_source_snapshot) != before:
         _reject("hosted source snapshot changed during emission")
     return WindowsX64ScalarObject(obj, text, scalar_unwind_info(frame), checked.sha256,
-                                 checked.input_sha256, before, (symbol,), frame)
+                                 checked.input_sha256, before, (symbol,), frame, verification)

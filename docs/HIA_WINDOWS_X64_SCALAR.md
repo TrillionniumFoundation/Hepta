@@ -106,6 +106,43 @@ developer environment. Host checks reject substituted platforms. A workflow
 definition is a runnable gate, not evidence that it has passed: use the exact
 run's original terminal and artifacts to establish its result.
 
+## Independent finite translation validation
+
+Every emitted object is passed to
+`hepta.hia_windows_x64_scalar_verify.verify_windows_x64_scalar_object` before
+the producer returns it. The checker accepts admitted Core plus actual COFF
+bytes. It never calls the emitter, instruction encoder or object writer.
+
+The checker parses the function's export, section boundaries, relocation
+targets and actual unwind bytes. It decodes every instruction in the finite
+integer subset, requires one aligned allocation and matching stack restoration,
+and rejects calls, branches, system calls, SIMD writes and nonvolatile register
+writes. Every explicit memory read must name an initialized local word or the
+exact declared fifth/sixth parameter slot. Every write must fit within the local
+frame. The return instruction is the sole implicit return-address read; the
+checker assumes a valid ABI caller and does not treat that address as an
+ordinary readable/writable local.
+
+A bounded symbolic DAG models the admitted Core and decoded arithmetic.
+Masking commutes with wrapping add/subtract/multiply modulo a power of two;
+the checker uses that identity when comparing the returned expressions. DAG
+equality is a sufficient condition for this finite translation relation. It can
+also accept an actual candidate that removes redundant early normalization
+while preserving the declared final result. It can refuse mathematically
+equivalent programs outside its normal form or instruction domain.
+
+The immutable receipt binds Core, input, object, text, export, frame and checked
+instruction/access/node counts. Mutation controls alter instructions, input
+registers, constants, frame size, unwind records, relocations, stack offsets
+and result widths; those broken candidates must fail. The producer cannot
+silently return an object after a validation refusal.
+
+This is translation validation implemented by an independently structured
+decoder and symbolic checker. It is not a mechanically verified proof of the
+decoder, current Core admission checker, Python runtime, instruction-set model,
+operating system or hardware. It does not grant a PE loader proof, execution
+permission, arbitrary-code equivalence, or any existing qualification flag.
+
 ## Remaining Windows delivery work
 
 This bounded hosted object producer does not close general native Windows

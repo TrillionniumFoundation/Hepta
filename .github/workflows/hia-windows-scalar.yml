@@ -21,7 +21,7 @@ jobs:
         with:
           python-version: '3.14'
       - name: Check finite Core scope and original refusal conditions
-        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_windows_x64_scalar
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_windows_x64_scalar tests.test_hia_windows_x64_scalar_verify
       - name: Observe actual Win64 instructions through GCC ms_abi and register sentinels
         run: |
           python -B -m tools.qualify_hia_windows_x64_scalar \

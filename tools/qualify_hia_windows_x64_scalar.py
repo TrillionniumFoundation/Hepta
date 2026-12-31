@@ -10,6 +10,7 @@ Neither mode grants a capability or establishes backend refinement/selfhosting.
 from __future__ import annotations
 
 import argparse
+from dataclasses import asdict
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -243,6 +244,7 @@ def run_observer(output, mode):
               "subjects": [{"name": row["name"], "core_sha256": image.core_sha256,
                   "input_sha256": image.input_sha256, "object_sha256": image.sha256,
                   "text_sha256": sha256(image.text_bytes).hexdigest(), "frame_bytes": image.frame_bytes,
+                  "translation_validation": asdict(image.verification),
                   "source_snapshot_sha256": image.source_snapshot_sha256} for row, image in zip(rows, images)],
               "windows_native_observed": windows, "backend_refinement_proved": False,
               "self_hosted": False, "whole_native_delivery_qualified": False,
