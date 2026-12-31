@@ -1,19 +1,47 @@
 # Hepta / HIA 全仓审计与执行记录
 
-日期：2026-12-30（America/New_York）。初始源码基准：Hepta `809f3523b585a33f2229db941de052cce9b35be8`；hepta-runtime `41091c355af0eb91dc3d9eff1bc72ef3944e4ac2`。
+审计开始：2026-12-30；本次更新：2026-12-31（America/New_York）。初始源码基准：Hepta `809f3523b585a33f2229db941de052cce9b35be8`；hepta-runtime `41091c355af0eb91dc3d9eff1bc72ef3944e4ac2`。下方历史记录保留其原提交、失败和当时状态；最新状态以本节为准。
 
-## 当前生产代码与验收版本
+## 当前源码与验收版本
 
 | 项目 | 精确版本与状态 |
 | --- | --- |
-| 最新生产代码修复 | Hepta [`0fa2a55377e7f13007f7b8eb22090e75788197ba`](https://github.com/TrillionniumFoundation/Hepta/commit/0fa2a55377e7f13007f7b8eb22090e75788197ba)：元数据 helper 及两项永久回归，集成 135 tests 通过；该补丁的原生/MCP 资格独立记录，不继承父提交 PASS |
-| 最近完成的原 M3 开发链 | Hepta `6dceb06af486c69b7703d46ae6c75bce6792ef5f`：14 阶段、173 个原 45/3 秒 Worker owner 通过 |
-| 当前 Runtime 验收配对 | Runtime `89d4996c01cbdeabc8ba0b9fc84b53517b792712` 的 `config/hia-source-pair.json` 精确绑定 Hepta `6dceb06a`，并未改绑 `0fa2a553` |
-| 最近完成的原 Rust MCP/SSH 开发阶段 | 上述 `89d / 6d`：原 30/30 检查通过，155 条 ToolClient 记录、33 个唯一 retained owner，完整原件与独立复核已保全；不替代原 GitHub whole-job |
-| 新完成的原 GitHub 四路线 CI | Runtime `89d / 6d` 的四个 job 全部 success，JSON 原 MCP 阶段 29/29 检查通过，原 whole-job 已闭合；通用 Rust 和 Hepta native 在各自最新快照中仍执行中 |
+| 当前已完成完整 Core CI 的基准 | Hepta [`4959d90065628ef211531e7272e74d4f980d11b3`](https://github.com/TrillionniumFoundation/Hepta/commit/4959d90065628ef211531e7272e74d4f980d11b3)：包含 `_identity` 修复及原 CI 选择器遗漏修复；原 source 61/61、native 132/132 步骤 success |
+| 最近完成的原 M3 开发链 | 精确 `4959d900`：原 14 阶段、173 个原 45/3 秒 Worker owner 通过；6,341 个 tracked 文件和原构建身份前后保持一致 |
+| 当前 Runtime 验收配对 | Runtime [`ee6104c5008e589a57405c9857360b9ac10e8391`](https://github.com/TrillionniumFoundation/hepta-runtime/commit/ee6104c5008e589a57405c9857360b9ac10e8391) 精确绑定 Hepta `4959d900`；原 source-pair checker 通过，新完整 Rust 构建及 MCP 阶段独立执行中 |
+| 最近完成的原 Rust MCP/SSH 开发阶段 | 旧 `89d4996c / 6dceb06a`：原 30/30 检查通过、155 条 ToolClient 记录和 33 个唯一 retained owner；不转移给新 `ee6104c5 / 4959d900` |
+| 旧配对 CI 最新终态 | `89d / 6d` 四路线整体 success、generic exact-head success；另一项 audited-native 原任务 cancelled，98 项已完成检查不构成整轮 PASS |
+| 本次新增 HIA 单元 | `core_admission_result.hepta`：HIA 在函数形状实际拒绝点产生完整结构化诊断；精确 `4959d900` 加四文件候选的 source/VM 和 1,884 次实际原生入口均通过，作用域为 function-shape |
+| 最新实体平台观察 | `4959d900` Mac ARM64 原 11 程序/868 案例通过；Android 同版本原轮因输出不完整而严格失败，原记录、清理和原因调查单独保留 |
 | 已安装服务 | 仓库提交没有切换默认生产 Worker；实际安装态与开发资格分别核对 |
 
-两个仓库各自的最新 main 不能直接解释为已经端到端验证的组合。当前配对资格按上述 Runtime 配置取精确 Hepta 源版本；helper 后续补丁仍有自己的源码、回归和资格范围。后续仅更新审计文档的提交也不改变这些生产代码与执行证据的绑定。
+两个仓库各自的最新 main 不能直接解释为已经端到端验证的组合。Runtime 配对继续锁定 `4959d900`；新增诊断组件的源码、原生组件资格、后续整仓 CI 和生产安装分别验收。包含新组件的 Hepta 提交不会自动取得旧 source-pair 或整轮资格。
+
+### 本次实际闭合：最新基准、自举与 HIA 诊断单元
+
+原 Hepta Core run `52951211764` 在 2026-12-31 13:10:10 UTC 完成 success。native 原 job 的 132 个步骤及 source 原 job 的 61 个步骤全部成功；source controls 为 896 tests，native 日志包含 92 个 unittest group、合计 2,100 次测试执行，后者不是去重测试数。原日志和 API 已完整保全，见 [4959 原 Core CI](HIA_CORE_4959_ORIGINAL_CI_SUCCESS_20261231.json)。
+
+同一精确源码的原 M3 driver 也完成原 14 阶段。普通、Core、JSON 路径的 49、51、73 个 Worker owner 全部在原 45 秒执行和 3 秒清理限额内完成；三个预设中断发布仍按原条件 HOLD。新默认 Worker 身份来自该源码的实际发现，为 `a3745b9c1d5814fe0b4511d46a3390560c9a42a7e7fb98d1fcdd8d510240a7cc`。原 357,422,287-byte 大包逐成员核验；归档不替代原物理 custody。见 [4959 原 M3](HIA_M3_4959_ORIGINAL_20261231.json)。
+
+Runtime `ee6104c5` 保留并发主干 `0ee15de1` 的 Colab 固定 kernel 更新，随后只发布精确 source-pair 和审计/覆盖范围文档。原 source-pair checker 分别在完整、干净、非 promisor 的 Hepta 检出中通过；执行原件分别记录。第一次远程启动响应不明后，通过原相同幂等键与相同参数确认新接纳，不能把最初的未知响应改写为成功。checker 使用 Runtime 的十文件依赖包，不等于完整 Runtime 构建或 MCP 资格。见 [Runtime 新配对及原 checker 结果](https://github.com/TrillionniumFoundation/hepta-runtime/blob/ee6104c5008e589a57405c9857360b9ac10e8391/docs/audit/20261231-hia-source-pair-4959d900.json)。
+
+新 HIA 诊断组件保留旧函数形状策略的错误状态和首错顺序，在实际拒绝分支写出闭合 reason、函数/块/定义位置、相关值和消息参数。宿主消费 320-byte 结果记录，只校验和呈现这些字段，不再次解析提交的 JSON 来推断错误。实现、明确 API、输入边界、调用者职责和剩余闭环见 [组件说明](../HIA_CORE_ADMISSION_RESULT_FUNCTION_SHAPE_V1.md)。
+
+这次组件实测是 `4959d900` 的完整 6,341 文件加四个冻结新文件。source/VM 的 10 项测试通过、零跳过；原 seed→B1→B2 的后两代逐字一致，生成 269,603-byte 新原生镜像。938 个固定样例分别经过 direct image 和 explicit selection，再加 8 次协议/身份控制的实际入口，共 **1,884 次 native entry**，七个有限子进程组均在原限额内完成并确认 ECHILD。包含全部语义 reason、特性组合、多故障首错以及 8 MiB、262,144 nodes、depth 64、4,096 blocks 的边界。全部输入、加载字节、源码与构建输入的物理身份前后相同。见 [实际原生结果](HIA_FUNCTION_SHAPE_RESULT_NATIVE_20261231.json) 和 [独立源码/VM 复核](HIA_FUNCTION_SHAPE_RESULT_SOURCE_REVIEW_20261231.json)。
+
+该组件只接纳函数声明形状。未知 opcode 或错误 export 仍须由完整 Core 检查拒绝；声明成功没有 execute/adopt 权限，也没有把整个 verifier、自举工具、宿主对象回调或默认 Worker 宣称完成。永久 CLI 与 CI 接入必须按其自身精确源码另行执行，不能继承临时原 harness 的 PASS。
+
+本次实际集成也补齐 wheel/sdist 的显式 HIA 源资源、安装态 source-binding consumer、原生成检查、两项 source test class 选择、独立原生资格命令，以及成功/失败时的完整产物保全。资源与源码契约的原 27 项 source tests 通过，零跳过；另一个 15 项集成尝试在执行器断线时失去终态，原日志保留为 UNKNOWN。Core-only 全树扫描通过 499 个 HIA 源和 2,624 个 Python 源，运行后重新计算全部源摘要仍一致。最终 support contract 包含 2,206 个成员，重新生成与检查通过。三工具改造保留原 14 个函数 AST，并明确固定协议组 53 个观察/8 次实际入口和总计 1,884 次入口。详见 [集成范围与执行记录](HIA_FUNCTION_SHAPE_RESULT_INTEGRATION_20261231.json)；新永久入口和实际安装包消费者继续各自验收。
+
+### 仍保留的失败与下一条实际修复
+
+旧 `89d / 6d` audited-native 原任务 cancelled。已完整核验其 178,908,005-byte artifact；合法中间报告仍为 STARTED，98 项已完成检查为 true。journal 有 823 个 HIA intent、822 个 response，最后一个 `hia_context` 没有 response，也没有可确认的最终 owner。Mac/Android 后续案例、typed MCP、slot 和最终源身份/清理尚有原义务。原取消发生在约 60 分钟附近，但具体触发原因未由日志独立证明。见 [取消产物逐项复核](https://github.com/TrillionniumFoundation/hepta-runtime/blob/ee6104c5008e589a57405c9857360b9ac10e8391/docs/audit/20261231-hia-audited-native-89d-cancellation.json)。
+
+新实体 Mac `4959d900` 已完成原 11 程序、868 案例、实际加载字节和整数 ABI/RX 检查，原 180 秒上限不变；11 个对象与旧合格版本相同。原件保全范围和逐项摘要见 [Mac 4959](HIA_MACOS_4959_PHYSICAL_20261231.json)。这不改变另一条 cancelled Mac GitHub job 的状态。
+
+新实体 Android `4959d900` 原轮严格失败：设备命令返回 0、stderr 为空，但原捕获 stdout 只有 212,992 bytes，在第 695 号 case 的半行截断；11 个 before mapping 和 11 个 before text 存在，全部 after 记录缺失。原 gate 正确拒绝，整个 qualifier exit 1，设备清理 CONFIRMED；没有因 adb exit 0 而接受不完整分母。当前正在定位输出丢失的实际原因，后续修复需保留全部 868 cases 和前后映射/加载字节观测。见 [Android 原失败](HIA_ANDROID_4959_ORIGINAL_FAILURE_20261231.json)。
+
+当前继续执行新 `ee6104c5 / 4959d900` 的完整 Rust 构建和原 MCP 阶段；同时对固定 immutable schema 的重复深拷贝构造候选，要求完整验证分支、首错顺序、current/retained/C703 catalog 和物理身份检查不变。尚未完成的 gate 不写成 PASS，资格流程计时不写成性能收益。
 
 审计期间 Runtime 主干推进至 `2bfd1fcc39d8a58b34117bfff0be40978bba4353`；该段增加 15 个研究文件，未改本轮修复的 Rust、配置和构建输入，发布时保留这些变更。
 
