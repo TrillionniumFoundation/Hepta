@@ -1,0 +1,64 @@
+[
+  {
+    "file": "merge.py",
+    "exact_inverse": true,
+    "changes": [
+      {
+        "before": "'/home/agent/hia-5ff1fe7-core-main-recovery-v2/repo'",
+        "after": "os.environ['HIA_SOURCE117_REPOSITORY']"
+      },
+      {
+        "before": "'/workspace/scratch/5ff1fe7fbfe5/root-recovery-v2/normal-main9a-reconstruction-v1'",
+        "after": "str(Path(os.environ['HIA_SOURCE117_OUTPUT']) / 'normal-main9a-reconstruction-v1')"
+      }
+    ]
+  },
+  {
+    "file": "reconstruct.py",
+    "exact_inverse": true,
+    "changes": [
+      {
+        "before": "'/home/agent/hia-5ff1fe7-core-main-recovery-v2/repo'",
+        "after": "os.environ['HIA_SOURCE117_REPOSITORY']"
+      },
+      {
+        "before": "'/workspace/scratch/5ff1fe7fbfe5/root-recovery-v2/inputs'",
+        "after": "os.environ['HIA_SOURCE117_INPUTS']"
+      },
+      {
+        "before": "'/workspace/scratch/5ff1fe7fbfe5/root-recovery-v2/source-reconstruction-117-v1'",
+        "after": "str(Path(os.environ['HIA_SOURCE117_OUTPUT']) / 'source-reconstruction-117-v1')"
+      },
+      {
+        "before": "'/workspace/scratch/5ff1fe7fbfe5/core-shift-frontier-v1/final-handoff/main9a-inventory-union-original.patch'",
+        "after": "str(Path(os.environ['HIA_SOURCE117_INPUTS']) / 'main9a-inventory-union-original.patch')"
+      },
+      {
+        "before": "'/workspace/scratch/5ff1fe7fbfe5/root-recovery-v2/inputs/prefix-empty-fields-source.patch'",
+        "after": "os.environ['HIA_SOURCE117_PREFIX_PATCH']"
+      }
+    ]
+  },
+  {
+    "file": "validate.py",
+    "exact_inverse": true,
+    "changes": [
+      {
+        "before": "'/home/agent/hia-5ff1fe7-core-main-recovery-v2/repo'",
+        "after": "os.environ['HIA_SOURCE117_REPOSITORY']"
+      },
+      {
+        "before": "'/workspace/scratch/5ff1fe7fbfe5/root-recovery-v2/derived-source-validation-v1'",
+        "after": "str(Path(os.environ['HIA_SOURCE117_OUTPUT']) / 'derived-source-validation-v1')"
+      },
+      {
+        "before": "'/home/agent/hia-5ff1fe7-core-main-recovery-v2/venv/bin/python'",
+        "after": "os.environ['HIA_SOURCE117_PYTHON']"
+      },
+      {
+        "before": "'independent_local_run':True",
+        "after": "'independent_local_run':False,'independent_hosted_run':True,'previous_local3553_outcome':'FAIL_SIGKILL_84.409182255_SECONDS_CAUSE_UNESTABLISHED'"
+      }
+    ]
+  }
+]
