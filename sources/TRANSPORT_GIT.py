@@ -332,13 +332,13 @@ def child(args):
         report["repack_performed"]=bool(large)
         if large:
             d.check_time(deadline,45)
-            _,operation=run_git(root,["repack","-a","-d","--keep-unreachable",
+            _,operation=run_git(root,["repack","-a","-d","-n","--keep-unreachable",
                 "--max-pack-size=32m","--no-write-bitmap-index"],"repack",output,scratch,
                 data["environment"],deadline,held,limit=90)
             report["repack_command"]=operation
         git_after=git_snapshot(root/".git",allow_oversized_pack=False)
-        immutable_git(git_before,git_after)
         report["git_after"]=d.new_file(output/"GIT_AFTER.json",d.wire(git_after))
+        immutable_git(git_before,git_after)
         objects_after_ref,_=run_git(root,["cat-file","--batch-all-objects","--batch"],"objects-after",
                                    output,scratch,data["environment"],deadline,held,large=True)
         objects_after=object_stream(Path(objects_after_ref["path"]),objects_after_ref)

@@ -1,7 +1,7 @@
 name: Actual fixed Runtime private Cargo compatibility
 on:
   push:
-    branches: [codex/hia-private-cargo-compatibility-a79e-r2]
+    branches: [codex/hia-private-cargo-compatibility-a79e-r3]
 permissions:
   contents: read
 concurrency:
@@ -33,7 +33,7 @@ jobs:
       - name: Prepare explicit build tools before complete admission
         shell: bash
         env:
-          BUILD_BASE: ${{ runner.temp }}/hia-private-cargo-preparation-r2
+          BUILD_BASE: ${{ runner.temp }}/hia-private-cargo-preparation-r3
         run: |
           set -euo pipefail
           umask 077
@@ -51,7 +51,7 @@ jobs:
       - name: Prepare fresh complete private Python for this runner
         shell: bash
         env:
-          BUILD_BASE: ${{ runner.temp }}/hia-private-cargo-preparation-r2
+          BUILD_BASE: ${{ runner.temp }}/hia-private-cargo-preparation-r3
           AUDIT_ROOT: ${{ github.workspace }}/transport-audit
         run: |
           set -euo pipefail
@@ -64,7 +64,7 @@ jobs:
       - name: Parse and pin every complete audit source before execution
         shell: bash
         env:
-          BUILD_BASE: ${{ runner.temp }}/hia-private-cargo-preparation-r2
+          BUILD_BASE: ${{ runner.temp }}/hia-private-cargo-preparation-r3
           AUDIT_ROOT: ${{ github.workspace }}/transport-audit
         run: |
           set -euo pipefail
@@ -85,7 +85,7 @@ jobs:
       - name: Transport the actual Rust prefix in the new runner
         shell: bash
         env:
-          BUILD_BASE: ${{ runner.temp }}/hia-private-cargo-preparation-r2
+          BUILD_BASE: ${{ runner.temp }}/hia-private-cargo-preparation-r3
           AUDIT_ROOT: ${{ github.workspace }}/transport-audit
         run: |
           set -euo pipefail
@@ -99,7 +99,7 @@ jobs:
       - name: Prepare a bounded representation of the exact new Git checkout
         shell: bash
         env:
-          BUILD_BASE: ${{ runner.temp }}/hia-private-cargo-preparation-r2
+          BUILD_BASE: ${{ runner.temp }}/hia-private-cargo-preparation-r3
           AUDIT_ROOT: ${{ github.workspace }}/transport-audit
           ACTUAL_RUNTIME: ${{ github.workspace }}/ordinary-runtime
         run: |
@@ -119,11 +119,11 @@ jobs:
       - name: Observe the unchanged fresh locked offline build and complete closure
         shell: bash
         env:
-          BUILD_BASE: ${{ runner.temp }}/hia-private-cargo-preparation-r2
+          BUILD_BASE: ${{ runner.temp }}/hia-private-cargo-preparation-r3
           AUDIT_ROOT: ${{ github.workspace }}/transport-audit
           ACTUAL_RUNTIME: ${{ github.workspace }}/ordinary-runtime
           AUDIT_HEAD: ${{ github.sha }}
-          OBSERVATION: ${{ runner.temp }}/hia-private-cargo-observation-r2
+          OBSERVATION: ${{ runner.temp }}/hia-private-cargo-observation-r3
         run: |
           set -euo pipefail
           umask 077
@@ -150,14 +150,14 @@ jobs:
           root=Path(os.environ["RUNNER_TEMP"])
           assert root.is_absolute() and root.resolve(strict=True)==root
           paths=(
-              root/"hia-private-cargo-observation-r2"/"REPORT.json",
-              root/"hia-private-cargo-observation-r2"/"child"/"REPORT.json",
-              root/"hia-private-cargo-observation-r2"/"owner"/"RETURNED.json",
-              root/"hia-private-cargo-preparation-r2"/"bootstrap"/"CARGO_COMPONENT.stderr",
-              root/"hia-private-cargo-preparation-r2"/"git-transport"/"REPORT.json",
-              root/"hia-private-cargo-preparation-r2"/"git-transport"/"child"/"REPORT.json",
-              root/"hia-private-cargo-preparation-r2"/"git-transport"/"owner"/"RETURNED.json",
-              root/"hia-private-cargo-preparation-r2"/"bootstrap"/"GIT_TRANSPORT.stderr",
+              root/"hia-private-cargo-observation-r3"/"REPORT.json",
+              root/"hia-private-cargo-observation-r3"/"child"/"REPORT.json",
+              root/"hia-private-cargo-observation-r3"/"owner"/"RETURNED.json",
+              root/"hia-private-cargo-preparation-r3"/"bootstrap"/"CARGO_COMPONENT.stderr",
+              root/"hia-private-cargo-preparation-r3"/"git-transport"/"REPORT.json",
+              root/"hia-private-cargo-preparation-r3"/"git-transport"/"child"/"REPORT.json",
+              root/"hia-private-cargo-preparation-r3"/"git-transport"/"owner"/"RETURNED.json",
+              root/"hia-private-cargo-preparation-r3"/"bootstrap"/"GIT_TRANSPORT.stderr",
           )
           fields=("st_dev","st_ino","st_mode","st_nlink","st_uid","st_gid","st_size","st_mtime_ns","st_ctime_ns")
           for path in paths:
@@ -207,14 +207,17 @@ jobs:
             transport-audit/SSH_EXACT_EDITS_R4.json
             transport-audit/SSH_TERMINAL_EXACT_R5.json
             transport-audit/CARGO_COMPONENT_EXACT_R2.json
+            transport-audit/CARGO_COMPONENT_EXACT_R3.json
+            transport-audit/GIT_PHYSICAL_TRANSPORT_EXACT_R2.json
             transport-audit/WORKFLOW_EXACT_R2.json
+            transport-audit/WORKFLOW_EXACT_R3.json
             transport-audit/PYTHON_TRANSPORT_EXACT_EDITS.json
-            transport-audit/.github/workflows/hia-private-cargo-compatibility-r2.yml
-            ${{ runner.temp }}/hia-private-cargo-preparation-r2/bootstrap/
-            ${{ runner.temp }}/hia-private-cargo-preparation-r2/python-transport/
-            ${{ runner.temp }}/hia-private-cargo-preparation-r2/rust-transport/
-            ${{ runner.temp }}/hia-private-cargo-preparation-r2/git-transport/
-            ${{ runner.temp }}/hia-private-cargo-observation-r2/
+            transport-audit/.github/workflows/hia-private-cargo-compatibility-r3.yml
+            ${{ runner.temp }}/hia-private-cargo-preparation-r3/bootstrap/
+            ${{ runner.temp }}/hia-private-cargo-preparation-r3/python-transport/
+            ${{ runner.temp }}/hia-private-cargo-preparation-r3/rust-transport/
+            ${{ runner.temp }}/hia-private-cargo-preparation-r3/git-transport/
+            ${{ runner.temp }}/hia-private-cargo-observation-r3/
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 7

@@ -1,0 +1,32 @@
+{
+  "schema": "hepta.audit.bounded-git-transport-r2-exact.v1",
+  "basis": {
+    "git_blob": "c0a76af0f5646c1a13365cf18608b4b2d18e4c15",
+    "bytes": 36563,
+    "sha256": "b9d59b38d8232bdb114ecebfa0332a3822575249cf829c43658becf2d0e02e16"
+  },
+  "candidate": {
+    "bytes": 36568,
+    "sha256": "1f476eec7c6fd651f4dcc8e58ace9f5f98093d29062192f32099c50f139b890f"
+  },
+  "edits": [
+    {
+      "before": "run_git(root,[\"repack\",\"-a\",\"-d\",\"--keep-unreachable\",",
+      "after": "run_git(root,[\"repack\",\"-a\",\"-d\",\"-n\",\"--keep-unreachable\",",
+      "before_sha256": "b9d59b38d8232bdb114ecebfa0332a3822575249cf829c43658becf2d0e02e16",
+      "after_sha256": "9512a0369cbd53f375bef2736f17979f878512c55d17679f0ff8d457180d53c2"
+    },
+    {
+      "before": "        git_after=git_snapshot(root/\".git\",allow_oversized_pack=False)\n        immutable_git(git_before,git_after)\n        report[\"git_after\"]=d.new_file(output/\"GIT_AFTER.json\",d.wire(git_after))\n",
+      "after": "        git_after=git_snapshot(root/\".git\",allow_oversized_pack=False)\n        report[\"git_after\"]=d.new_file(output/\"GIT_AFTER.json\",d.wire(git_after))\n        immutable_git(git_before,git_after)\n",
+      "before_sha256": "9512a0369cbd53f375bef2736f17979f878512c55d17679f0ff8d457180d53c2",
+      "after_sha256": "1f476eec7c6fd651f4dcc8e58ace9f5f98093d29062192f32099c50f139b890f"
+    }
+  ],
+  "whole_inverse_equal": true,
+  "immutable_git_function_unchanged": true,
+  "all_original_guard_limits_and_budgets_unchanged": true,
+  "all_object_full_content_comparisons_unchanged": true,
+  "R2_actual_failure_preserved": true,
+  "scope": "Use the documented -n option to keep repack from updating non-object server catalogs; retain complete GIT_AFTER before the unchanged immutable comparison, including failures."
+}
