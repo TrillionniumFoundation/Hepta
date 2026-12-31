@@ -1,0 +1,27 @@
+{
+  "schema": "hepta.audit.cargo-executable-empty-refusal-exact.v1",
+  "before": {
+    "blob": "d5513ca1b40eb4fd35e7475764ac2791fbf9b5e1",
+    "bytes": 13444,
+    "sha256": "19a899b1f52d8fd9bf24ab9b1cfcf8c82a6343ec51811a8352deac5366a43f71"
+  },
+  "after": {
+    "bytes": 13444,
+    "sha256": "7bcaee9f9483c018c3711306c04e8c4d8c3c6b0f8440269d44083f4eb1c84f47"
+  },
+  "edits": [
+    {
+      "before": "and 0 <= row[\"bytes\"] <= FILE_LIMIT",
+      "after": "and 4 <= row[\"bytes\"] <= FILE_LIMIT",
+      "before_source_sha256": "19a899b1f52d8fd9bf24ab9b1cfcf8c82a6343ec51811a8352deac5366a43f71",
+      "after_source_sha256": "433b1d857b288469176dab0e982075a81c89228ee062aaee17943050015cefc8"
+    },
+    {
+      "before": "\"declared_2gib_bound\": before is not None and 0 <= before[\"st_size\"] <= FILE_LIMIT,",
+      "after": "\"declared_2gib_bound\": before is not None and 4 <= before[\"st_size\"] <= FILE_LIMIT,",
+      "before_source_sha256": "433b1d857b288469176dab0e982075a81c89228ee062aaee17943050015cefc8",
+      "after_source_sha256": "7bcaee9f9483c018c3711306c04e8c4d8c3c6b0f8440269d44083f4eb1c84f47"
+    }
+  ],
+  "complete_inverse_equal": true
+}

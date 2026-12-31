@@ -1,0 +1,51 @@
+{
+  "schema": "hepta.audit.cargo-v2-workflow-exact.v1",
+  "basis": {
+    "blob": "50985a32fb4007e5e82e60bee2d8e1ec3dc1c142",
+    "bytes": 12224,
+    "sha256": "0291fd0609bcecbdee39d4817f9bc633ddf9d2141c7daca21893d147a9bec69a"
+  },
+  "candidate": {
+    "bytes": 13134,
+    "sha256": "76b79de36da9215dc50ec9130457170a5c1e4066c79c4c4c6bacb0595db52e11"
+  },
+  "edits": [
+    {
+      "kind": "exact_literal_replacements",
+      "before_source_sha256": "0291fd0609bcecbdee39d4817f9bc633ddf9d2141c7daca21893d147a9bec69a",
+      "after_source_sha256": "7cf6f14c45d7d296ecf3a7fb8b07063d5000e72157da747ee3bb5fa2d20df73c",
+      "pairs": [
+        [
+          "hia-private-cargo-compatibility-a79e-r3",
+          "hia-private-cargo-compatibility-a79e-r4"
+        ],
+        [
+          "hia-private-cargo-preparation-r3",
+          "hia-private-cargo-preparation-r4"
+        ],
+        [
+          "hia-private-cargo-observation-r3",
+          "hia-private-cargo-observation-r4"
+        ],
+        [
+          "hia-private-cargo-compatibility-r3.yml",
+          "hia-private-cargo-compatibility-r4.yml"
+        ]
+      ]
+    },
+    {
+      "before": "      - name: Observe the unchanged fresh locked offline build and complete closure\n",
+      "after": "      - name: Observe capture23 then the unchanged fresh locked offline build within its original2700\n"
+    },
+    {
+      "before": "              root/\"hia-private-cargo-preparation-r4\"/\"bootstrap\"/\"GIT_TRANSPORT.stderr\",\n",
+      "after": "              root/\"hia-private-cargo-preparation-r4\"/\"bootstrap\"/\"GIT_TRANSPORT.stderr\",\n              root/\"hia-private-cargo-observation-r4\"/\"child\"/\"build\"/\"CARGO_EXECUTABLE_INITIAL.json\",\n              root/\"hia-private-cargo-observation-r4\"/\"child\"/\"build\"/\"CARGO_EXECUTABLE_HEADER.json\",\n              root/\"hia-private-cargo-observation-r4\"/\"child\"/\"build\"/\"CARGO_EXECUTABLE_FAILURE.json\",\n              root/\"hia-private-cargo-observation-r4\"/\"child\"/\"build\"/\"CARGO_EXECUTABLE_CAPTURE.json\",\n              root/\"hia-private-cargo-observation-r4\"/\"child\"/\"capture-controls\"/\"observations\"/\"REPORT.json\",\n"
+    },
+    {
+      "before": "            transport-audit/PYTHON_TRANSPORT_EXACT_EDITS.json\n",
+      "after": "            transport-audit/PYTHON_TRANSPORT_EXACT_EDITS.json\n            transport-audit/CARGO_EXECUTABLE_EMPTY_EXACT_R2.json\n            transport-audit/DRIVER_CARGO_ARCHIVE_EXACT_R6.json\n            transport-audit/SSH_CARGO_CAPTURE_EXACT_R8.json\n            transport-audit/GIT_DRIVER_PIN_EXACT_R3.json\n            transport-audit/CARGO_CAPTURE_COMPONENT_EXACT_R4.json\n            transport-audit/WORKFLOW_CAPTURE_EXACT_R4.json\n"
+    }
+  ],
+  "original_four_cargo_commands_and_budgets_unchanged": true,
+  "only_new_control23_seconds": 180
+}

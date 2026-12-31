@@ -41,6 +41,7 @@ FIELDS = ("st_dev", "st_ino", "st_mode", "st_uid", "st_gid", "st_nlink",
 FILES_LIMIT, TOTAL_LIMIT = 65536, 16 << 30
 PRIVATE_PYTHON_SHA256 = "b0ed7792c39d992faeb09d84bd22cde3f0dd5534966bfd826434e4c7094d7290"
 PLANNER_SHA256 = "48d768643c19e972d3a923eaa16be6c71dedd2b9c501280fe132fc719fc556b6"
+CARGO_CAPTURE_SHA256 = "7bcaee9f9483c018c3711306c04e8c4d8c3c6b0f8440269d44083f4eb1c84f47"
 OWNER_SHA256 = "2b78912ef1f2f76a6176fbbcadbbfde965c03933f7cfa379dfe8702c09cf63b8"
 SCOPE = {"new_external_coordinator": True, "historical_private_runner_replayed": False,
          "runtime_qualified": False, "ssh_worker_qualified": False, "device_qualified": False,
@@ -1129,6 +1130,142 @@ def outer(args):
             print(wire(report).decode(), end="", flush=True)
     return 0 if report["status"] == "PASS_PUBLIC_CURRENT_INSTALLATION_CHAIN" and time.monotonic_ns() < outer_deadline else 1
 
+def archive_cargo_relation(args, run_root, held, deadline):
+    """Select a large Cargo member only through its completed actual owner."""
+    supplied = (getattr(args, "cargo_build", None), getattr(args, "cargo_owner_profile", None))
+    require(all(value is None for value in supplied) or all(value is not None for value in supplied),
+            "Cargo archive selection requires both the actual BUILD and completed owner profile")
+    if supplied[0] is None:
+        return None
+    check_time(deadline)
+    runtime_output = run_root / "scenario" / "runtime"
+    evidence = run_root / "scenario" / "runtime-owner"
+    profile_path = canonical(args.cargo_owner_profile)
+    require(profile_path == evidence / "PROFILE.json",
+            "exact retained Runtime owner profile path required")
+    profile_raw = held.read(profile_path)
+    profile = document(profile_raw)
+    exact(profile, {"schema", "mode", "seconds", "cleanup_seconds", "command",
+        "owner_returned", "owner_files", "status", "child_report", "returned_file",
+        "observed_status", "observed_error"}, "complete actual Runtime owner profile required")
+    require(profile["schema"] == "hepta.audit.current-installed-rust-mcp.v1"
+            and profile["mode"] == "runtime" and profile["seconds"] == 2700
+            and profile["cleanup_seconds"] == 3 and profile["status"] == "PASS"
+            and profile["observed_status"] == "PASS_RUNTIME_NATIVE_MCP12_RESTART"
+            and profile["observed_error"] is None,
+            "Cargo archive selection lacks a successful actual Runtime owner")
+    names = {"request": "owner.json.request.json", "receipt_path": "owner.json",
+             "stdout_path": "stdout.bin", "stderr_path": "stderr.bin",
+             "owner_stdout": "owner.json.stdout.log", "owner_stderr": "owner.json.stderr.log"}
+    exact(profile["owner_files"], set(names), "all six original owner files required")
+    original = {}
+    for name, filename in names.items():
+        reference = profile["owner_files"][name]
+        require(reference["path"] == str(evidence / filename),
+                "actual Runtime owner original path differs: " + name)
+        original[name] = held.pinned(reference, 64 << 20)
+        check_time(deadline)
+    require(profile["returned_file"]["path"] == str(evidence / "RETURNED.json")
+            and same(document(held.pinned(profile["returned_file"])), profile["owner_returned"])
+            and profile["child_report"]["path"] == str(runtime_output / "REPORT.json"),
+            "complete actual owner returned/report relation differs")
+    child = document(held.pinned(profile["child_report"]))
+    require(child["input"]["path"] == str(run_root / "scenario" / "RUNTIME_INPUT.json"),
+            "actual Runtime child input path differs")
+    data = document(held.pinned(child["input"]))
+    require(data["schema"] == profile["schema"], "actual Runtime child input schema differs")
+    transport_root = canonical(data["transport_root"])
+    snapshot = document(held.pinned(data["transport_identity"]["snapshot"]))
+    require(snapshot["source"]["root"] == str(transport_root)
+            and BUNDLE.is_relative_to(transport_root),
+            "actual Runtime transport source identity differs")
+    implementations = {}
+    for filename in ("SSH_WRAPPER.py", "SSH_OWNER.py", "CARGO_EXECUTABLE.py"):
+        path = BUNDLE / filename
+        raw = held.read(path)
+        relative = path.relative_to(transport_root).as_posix()
+        require(relative in snapshot["source"]["files"],
+                "actual owner source is absent from the captured transport tree")
+        expected = snapshot["source"]["files"][relative]
+        actual = held.records[str(path)]
+        require(all(same(expected[key], actual[key])
+                    for key in ("path", "bytes", "sha256", "native9"))
+                and expected["blob"] == git_blob(raw),
+                "complete actual owner source bytes/native identity changed")
+        implementations[filename] = pin(raw, path)
+    owner_sha = "8e8e363935e31bdfcb405da71902d94902f745121e35f053e753daed13d91d40"
+    require(implementations["SSH_OWNER.py"]["sha256"] == owner_sha
+            and implementations["CARGO_EXECUTABLE.py"]["sha256"] == CARGO_CAPTURE_SHA256,
+            "actual owner or Cargo-only capture implementation differs")
+    paths = {key: str(evidence / names[key])
+             for key in ("stdout_path", "stderr_path", "receipt_path")}
+    argv = [str(Path(sys.executable).resolve(strict=True)), "-I", "-B",
+        str(BUNDLE / "SSH_WRAPPER.py"), "--runtime", "--runtime-input", child["input"]["path"],
+        "--output", str(runtime_output), "--owner-request", str(evidence / names["request"])]
+    historical_request = document(original["request"])
+    require(type(historical_request["parent_pid"]) is int and historical_request["parent_pid"] > 0,
+            "original Runtime owner parent identity required")
+    request, receipt = validate_completed_owner(profile["owner_returned"],
+        original["request"], original["receipt_path"],
+        schema="hepta.audit.current-installed-rust-mcp-owner.v1", seconds=2700,
+        command=argv, cwd=Path(data["core_root"]), environment=data["environment"],
+        paths=paths, implementation=owner_sha, parent_pid=historical_request["parent_pid"])
+    require(profile["command"] == argv
+            and child["schema"] == profile["schema"]
+            and child["status"] == "PASS_RUNTIME_NATIVE_MCP12_RESTART"
+            and child["error"] is None and child["closure"] == []
+            and child["actual_pid"] == receipt["qualification_pid"]
+            and child["actual_parent_pid"] == receipt["supervisor_pid"]
+            and child["deadline_ns"] == request["deadline_ns"]
+            and request["started_ns"] < child["finished_ns"] < request["deadline_ns"]
+            and same(child["owner_request"], profile["owner_files"]["request"])
+            and original["stderr_path"] == b""
+            and original["stdout_path"] == wire({
+                "schema": child["schema"], "status": child["status"], "report": profile["child_report"]}),
+            "complete original Runtime child/owner/streams relation differs")
+    build_path = canonical(args.cargo_build)
+    require(build_path == runtime_output / "build" / "BUILD.json"
+            and child["build"]["path"] == str(build_path),
+            "Cargo archive must use the actual child REPORT's complete BUILD pin")
+    build = document(held.pinned(child["build"]))
+    require(build["kind"] == "new_actual_all_features_debug_build"
+            and same(build["source"], data["runtime_identity"])
+            and build["shared_runtime_deadline_ns"] == request["deadline_ns"]
+            and type(build["commands"]) is list and len(build["commands"]) == 4,
+            "actual completed Cargo source/deadline/command domain differs")
+    cargo, rustc = build["tools"]["cargo"]["path"], build["tools"]["rustc"]["path"]
+    expected = (
+        ("cargo-version", [cargo, "--version"]),
+        ("rustc-version", [rustc, "--version", "--verbose"]),
+        ("cargo-fetch", [cargo, "fetch", "--locked", "--manifest-path",
+                         str(Path(data["runtime_root"]) / "Cargo.toml")]),
+        ("cargo-build", [cargo, "build", "--locked", "--all-features", "--bin", "hepta-runtime"]))
+    require(build["command"] == expected[-1][1], "actual debug build command differs")
+    for index, ((label, command), record) in enumerate(zip(expected, build["commands"], strict=True)):
+        directory = build_path.parent / label
+        require(same(document(held.read(directory / "REPORT.json")), record)
+                and record["argv"] == command and record["cwd"] == data["runtime_root"]
+                and record["returncode"] == 0 and record["timed_out"] is False
+                and request["started_ns"] <= record["started_ns"] <= record["finished_ns"]
+                < request["deadline_ns"],
+                "actual Cargo command REPORT/BUILD relation differs: " + label)
+        environment = dict(build["environment"])
+        environment["CARGO_NET_OFFLINE"] = "true" if index == 3 else "false"
+        require(same(record["environment"], environment),
+                "actual original fetch/offline build environment differs")
+        exact(record["streams"], {"stdout", "stderr"}, "complete original Cargo streams required")
+        for name in ("stdout", "stderr"):
+            reference = record["streams"][name]
+            require(reference["path"] == str(directory / (name + ".bin")),
+                    "original Cargo command stream path differs")
+            held.pinned(reference, 512 << 20)
+            check_time(deadline)
+    return {"build": build, "build_reference": child["build"],
+        "completed_owner_profile": pin(profile_raw, profile_path),
+        "actual_child_report": profile["child_report"], "owner_files": profile["owner_files"],
+        "returned_file": profile["returned_file"], "implementations": implementations}
+
+
 def archive_originals(args):
     """Read-only artifact transport; never changes or upgrades a gate result."""
     began = time.monotonic_ns()
@@ -1141,7 +1278,35 @@ def archive_originals(args):
     roots = {"run": canonical(args.archive_run), "python-transport": canonical(args.python_metadata),
              "bootstrap": canonical(args.bootstrap)}
     archive = destination / "FULL_CHAIN_ORIGINALS.zip"
+    cargo_capture, cargo_relation, cargo_path = None, None, None
     try:
+        root_values = list(roots.values())
+        require(not any(left.is_relative_to(right) or right.is_relative_to(left)
+                        for index, left in enumerate(root_values)
+                        for right in root_values[index + 1:]),
+                "complete original archive roots must be pairwise disjoint")
+        cargo_authority = archive_cargo_relation(args, roots["run"], held, deadline)
+        cargo_member_count = 0
+        if cargo_authority is not None:
+            build = cargo_authority["build"]
+            build_path = Path(cargo_authority["build_reference"]["path"])
+            module_path = BUNDLE / "CARGO_EXECUTABLE.py"
+            raw = held.read(module_path)
+            require(digest(raw) == CARGO_CAPTURE_SHA256, "Cargo-only archive capture implementation differs")
+            cargo_capture = external_module(module_path, "_archive_cargo_executable_capture")
+            cargo_relation = build["binary_transport"]
+            original, copied = cargo_capture.relation_rows(cargo_relation)
+            cargo_path = canonical(copied["path"])
+            require(cargo_path == build_path.parent / "hepta-runtime"
+                    and same(build["binary"], raw_pin(copied)),
+                    "one exact completed Cargo build/copy archive domain required")
+            cargo_capture.recheck(cargo_relation, deadline)
+            report["cargo_executable_capture"] = {
+                "actual_owner_authority": {key: value for key, value in cargo_authority.items()
+                                           if key != "build"},
+                "build": cargo_authority["build_reference"], "relation": cargo_relation,
+                "specific_member_maximum_bytes": cargo_capture.FILE_LIMIT,
+                "other_member_maximum_bytes": 512 << 20, "total_maximum_bytes": TOTAL_LIMIT}
         for root in roots.values():
             require(not destination.is_relative_to(root) and not root.is_relative_to(destination),
                     "archive output overlaps an original")
@@ -1174,6 +1339,15 @@ def archive_originals(args):
                         meta.create_system = 3
                         meta.compress_type = zipfile.ZIP_DEFLATED
                         meta.external_attr = info.st_mode << 16
+                        if cargo_path is not None and path == cargo_path:
+                            cargo_member_count += 1
+                            require(cargo_member_count == 1 and stat.S_ISREG(info.st_mode),
+                                    "declared Cargo copy must occur exactly once as a regular member")
+                            row = cargo_capture.archive_member(writer, meta, cargo_relation, deadline)
+                            total += row["bytes"]
+                            require(total <= TOTAL_LIMIT, "complete evidence archive exceeded its bound")
+                            observed[arcname] = row
+                            continue
                         if stat.S_ISLNK(info.st_mode):
                             require(info.st_uid == os.geteuid() and info.st_nlink == 1,
                                     "original refusal-link identity differs")
@@ -1189,6 +1363,10 @@ def archive_originals(args):
                         writer.writestr(meta, raw)
                         observed[arcname] = row
                     require(native9(here.lstat()) == before, "original directory changed while archiving")
+            require(cargo_member_count == (1 if cargo_path is not None else 0),
+                    "declared Cargo-only archive member is absent or duplicated")
+            if cargo_path is not None:
+                report["cargo_executable_capture"]["archive_member_count"] = cargo_member_count
             manifest = wire({"schema": report["schema"], "members": observed,
                 "directories": directory_before, "total_original_bytes": total,
                 "symlinks_are_literal_link_bytes_not_followed": True,
@@ -1205,6 +1383,7 @@ def archive_originals(args):
                 h, size = hashlib.sha256(), 0
                 with reader.open(name) as stream:
                     while True:
+                        check_time(deadline)
                         part = stream.read(1 << 20)
                         if not part:
                             break
@@ -1239,6 +1418,11 @@ def archive_originals(args):
     except BaseException as error:
         report.update(error=repr(error), traceback=traceback.format_exc(), status="FAIL")
     finally:
+        if cargo_relation is not None:
+            try:
+                cargo_capture.recheck(cargo_relation, deadline)
+            except BaseException as error:
+                report["closure"].append({"specific_Cargo_original_and_copy": repr(error)})
         try:
             held.close()
         except BaseException as error:
@@ -1269,6 +1453,8 @@ def main(argv=None):
     parser.add_argument("--runtime-input", type=Path)
     parser.add_argument("--owner-request", type=Path)
     parser.add_argument("--archive-run", type=Path)
+    parser.add_argument("--cargo-build", type=Path)
+    parser.add_argument("--cargo-owner-profile", type=Path)
     parser.add_argument("--python-metadata", type=Path)
     parser.add_argument("--bootstrap", type=Path)
     args = parser.parse_args(argv)

@@ -1,0 +1,103 @@
+{
+  "schema": "hepta.audit.ssh-cargo-capture-v2-exact-spans.v1",
+  "basis": {
+    "blob": "0e011a41d8ac5eb1e14cf34d9e19e3ff0509742c",
+    "bytes": 91583,
+    "sha256": "220b07c440078ed4453a208b1f28c3d02f0817e68af6696435cd4688529fc6b5"
+  },
+  "candidate": {
+    "bytes": 91610,
+    "sha256": "f3a62c614ef7fb5c4754c86e358f5a0ebbbc23ce704cc8f9aece35dc0222356a"
+  },
+  "edits": [
+    {
+      "before": "DRIVER_SHA = \"4ec0a8b6b33a677158d0d921ea17036488d716839bad057c09b9bfc8b50e31aa\"",
+      "after": "DRIVER_SHA = \"40f8e024dbc5389097a4c2a46ed58d417d4d3195facffd7b0229f018bf93f627\"",
+      "before_source_sha256": "220b07c440078ed4453a208b1f28c3d02f0817e68af6696435cd4688529fc6b5",
+      "after_source_sha256": "ca331469c32e99ce1c4e8ddca62cdf1ddd834acbe511e2caeebc2b28c10ead7e"
+    },
+    {
+      "before": "RUST_TRANSPORT_SHA = \"6d8487692d4c298243dcc8f68f6c3bb3425f8dad8bd2dfdc05c528957db08275\"",
+      "after": "RUST_TRANSPORT_SHA = \"6d8487692d4c298243dcc8f68f6c3bb3425f8dad8bd2dfdc05c528957db08275\"\nCARGO_CAPTURE_SHA = \"19a899b1f52d8fd9bf24ab9b1cfcf8c82a6343ec51811a8352deac5366a43f71\"",
+      "before_source_sha256": "ca331469c32e99ce1c4e8ddca62cdf1ddd834acbe511e2caeebc2b28c10ead7e",
+      "after_source_sha256": "e27279c69c2722c2c6c9feb7564d91e632a43fa169da0384549fb0c2a355e7f3"
+    },
+    {
+      "before": "def binary_copy(original, output, held):\n    helper = rust_transport_module(held)\n    raw, before = helper.source_file(original)\n    require(raw.startswith(b\"\\x7fELF\") and before[\"native9\"][\"st_mode\"] & 0o111,\n            \"fresh Cargo executable is absent\")\n    destination = output / \"hepta-runtime\"\n    copied = helper.create(destination, raw, 0o500)\n    after_raw, after = helper.source_file(original, before)\n    require(after_raw == raw and before == after\n            and held.read(destination, 512 << 20) == raw, \"complete Cargo original/ordinary copy differs\")\n    return {\"schema\": \"hepta.audit.cargo-executable-transport.v1\",\n            \"original_before\": before, \"original_after\": after, \"ordinary_copy\": copied,\n            \"bytes_equal\": True, \"source_mode_unchanged\": True, \"original_permission_or_link_changes\": 0}\n\ndef binary_recheck(relation, held):\n    helper = rust_transport_module(held)\n    raw, actual = helper.source_file(Path(relation[\"original_before\"][\"path\"]),\n                                     relation[\"original_before\"])\n    require(actual == relation[\"original_after\"] and relation[\"bytes_equal\"] is True\n            and held.pinned(d.raw_pin(relation[\"ordinary_copy\"]), 512 << 20) == raw\n            and held.records[relation[\"ordinary_copy\"][\"path\"]][\"native9\"] ==\n                relation[\"ordinary_copy\"][\"native9\"], \"Cargo source/copy changed after observation\")\n",
+      "after": "def cargo_capture_module(held):\n    path = BUNDLE / \"CARGO_EXECUTABLE.py\"\n    raw = held.read(path)\n    require(d.digest(raw) == CARGO_CAPTURE_SHA, \"complete Cargo capture implementation differs\")\n    name = \"_current_cargo_executable_capture\"\n    if name not in sys.modules:\n        return module_bytes(path, raw, name)\n    module = sys.modules[name]\n    require(Path(module.__file__) == path, \"Cargo capture helper origin differs\")\n    return module\n\ndef binary_copy(original, output, held, deadline):\n    helper = cargo_capture_module(held)\n    return helper.copy_completed_build(original, output / \"hepta-runtime\", deadline)\n\ndef binary_recheck(relation, held, deadline):\n    helper = cargo_capture_module(held)\n    return helper.recheck(relation, deadline)\n",
+      "before_source_sha256": "e27279c69c2722c2c6c9feb7564d91e632a43fa169da0384549fb0c2a355e7f3",
+      "after_source_sha256": "9b24de42dc415c406b3487360e090209f58f9b1951416d4497d796dc1f230345"
+    },
+    {
+      "before": "        relation = binary_copy(original_binary, output, held)",
+      "after": "        relation = binary_copy(original_binary, output, held, deadline)",
+      "before_source_sha256": "9b24de42dc415c406b3487360e090209f58f9b1951416d4497d796dc1f230345",
+      "after_source_sha256": "2b4e05012553983486ebcf4af035cdd38d5c7809cb530c5bda4d4a1ca16f6756"
+    },
+    {
+      "before": "                binary_recheck(result[\"binary_transport\"], held)",
+      "after": "                binary_recheck(result[\"binary_transport\"], held, deadline)",
+      "before_source_sha256": "2b4e05012553983486ebcf4af035cdd38d5c7809cb530c5bda4d4a1ca16f6756",
+      "after_source_sha256": "8c2e41e684c8847fd949e8f05315faa4f25bebd663add4d8ad71e6fe252acb06"
+    },
+    {
+      "before": "def live_runtime_maps(transport, binary, held, output, label):",
+      "after": "def live_runtime_maps(transport, binary, relation, held, output, label, deadline):",
+      "before_source_sha256": "8c2e41e684c8847fd949e8f05315faa4f25bebd663add4d8ad71e6fe252acb06",
+      "after_source_sha256": "742d2ca87a89640437ddbadd7053ccdb56a1f8fed421ff1a3eb977b32ed59c91"
+    },
+    {
+      "before": "    mapped = {name: d.pin(held.read(name, 512 << 20), name) for name in sorted(paths)}",
+      "after": "    mapped = {}\n    for name in sorted(paths):\n        d.check_time(deadline)\n        if name == binary[\"path\"]:\n            row = binary_recheck(relation, held, deadline)\n            require(d.same(d.raw_pin(row), binary), \"mapped Cargo executable differs from actual build\")\n            mapped[name] = d.raw_pin(row)\n        else:\n            mapped[name] = d.pin(held.read(name, 512 << 20), name)",
+      "before_source_sha256": "742d2ca87a89640437ddbadd7053ccdb56a1f8fed421ff1a3eb977b32ed59c91",
+      "after_source_sha256": "3192db6484e4adc998a59a4bec8f357e89201641a36db3bd42c8272d58a76264"
+    },
+    {
+      "before": "        require(held.pinned(build[\"binary\"], 512 << 20) == binary_raw,\n                \"actual same-source Rust executable changed\")",
+      "after": "        require(d.same(d.raw_pin(binary_recheck(build[\"binary_transport\"], held, deadline)),\n                       build[\"binary\"]), \"actual same-source Rust executable changed\")",
+      "before_source_sha256": "3192db6484e4adc998a59a4bec8f357e89201641a36db3bd42c8272d58a76264",
+      "after_source_sha256": "9bdafbd02df1f48b740f04d44c66c4ecd1446bcdcf77669951a207c511c9d5bc"
+    },
+    {
+      "before": "            obj, build[\"binary\"], held, output, \"mcp-\" + str(transport_index)))",
+      "after": "            obj, build[\"binary\"], build[\"binary_transport\"], held, output,\n            \"mcp-\" + str(transport_index), deadline))",
+      "before_source_sha256": "9bdafbd02df1f48b740f04d44c66c4ecd1446bcdcf77669951a207c511c9d5bc",
+      "after_source_sha256": "41e70bc3a5ec17d28cdb31dfaa28365d547f38b7d0f66a6d4f9996643f649481"
+    },
+    {
+      "before": "        binary_raw = held.pinned(build[\"binary\"], 512 << 20)",
+      "after": "        require(d.same(d.raw_pin(binary_recheck(build[\"binary_transport\"], held, deadline)),\n                       build[\"binary\"]), \"complete new Cargo executable capture differs\")",
+      "before_source_sha256": "41e70bc3a5ec17d28cdb31dfaa28365d547f38b7d0f66a6d4f9996643f649481",
+      "after_source_sha256": "974587c5c5d2b0ecd10f13bd1282e11e5b5c6c088bf8104661a34c1f8014c8cc"
+    },
+    {
+      "before": "                    binary_recheck(build[\"binary_transport\"], held)",
+      "after": "                    binary_recheck(build[\"binary_transport\"], held, deadline)",
+      "before_source_sha256": "974587c5c5d2b0ecd10f13bd1282e11e5b5c6c088bf8104661a34c1f8014c8cc",
+      "after_source_sha256": "a731ee8cc4a9e9e97f688d26487f4cfb47e0240f828dc7578c1efcffd8290d7d"
+    },
+    {
+      "before": "40f8e024dbc5389097a4c2a46ed58d417d4d3195facffd7b0229f018bf93f627",
+      "after": "c5d033916da335dd37395582c9f7f67e243f1a14e1d61312557ab8be458ed9fa",
+      "before_source_sha256": "a731ee8cc4a9e9e97f688d26487f4cfb47e0240f828dc7578c1efcffd8290d7d",
+      "after_source_sha256": "26cddbac02171d89fbc70451dee0bb366d8bbd6ea4979fcd79c6d88fd1a6719e"
+    },
+    {
+      "before": "19a899b1f52d8fd9bf24ab9b1cfcf8c82a6343ec51811a8352deac5366a43f71",
+      "after": "7bcaee9f9483c018c3711306c04e8c4d8c3c6b0f8440269d44083f4eb1c84f47",
+      "before_source_sha256": "26cddbac02171d89fbc70451dee0bb366d8bbd6ea4979fcd79c6d88fd1a6719e",
+      "after_source_sha256": "3e12ea344685214bb0288415684419c49ab5610d09c7c59140d9f4dea0a0995d"
+    },
+    {
+      "before": "DRIVER_SHA = \"c5d033916da335dd37395582c9f7f67e243f1a14e1d61312557ab8be458ed9fa\"",
+      "after": "DRIVER_SHA = \"5d345fb9d993fd0d01ba720c386755a0e1af8e06907bde41ec95e9e2dbd8947b\"",
+      "before_source_sha256": "3e12ea344685214bb0288415684419c49ab5610d09c7c59140d9f4dea0a0995d",
+      "after_source_sha256": "f3a62c614ef7fb5c4754c86e358f5a0ebbbc23ce704cc8f9aece35dc0222356a"
+    }
+  ],
+  "complete_forward_equal": true,
+  "complete_inverse_equal": true,
+  "original_four_build_commands_unchanged": true,
+  "all_original_budgets_unchanged": true,
+  "generic_held_and_rust_transport_unchanged": true
+}

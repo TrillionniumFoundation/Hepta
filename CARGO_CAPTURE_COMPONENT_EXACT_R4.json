@@ -1,0 +1,66 @@
+{
+  "schema": "hepta.audit.private-cargo-capture-component-exact.v2",
+  "basis": {
+    "blob": "4f7531c50018d116bad11ad19f2d4488bac1ff73",
+    "bytes": 26822,
+    "sha256": "1f39aa0b93db4c1ac33ed9b587645f0fc2a7cccf0628423c2807f604275c5abc"
+  },
+  "candidate": {
+    "bytes": 33471,
+    "sha256": "d8bc672088046059fbc55742a6bbd907304dff7e79fd55aad03f2edca7be1ca6"
+  },
+  "edits": [
+    {
+      "before": "HELPERS_SHA = \"a789e2f98420d1a8a6534498c7c12a1d5e58c530732058ccee59ef28c13410b3\"",
+      "after": "HELPERS_SHA = \"6af3aa94a68349455cd6838dec3ff0a8042ca2c49276ddffb6d65b8ec5bd83a8\"",
+      "before_source_sha256": "1f39aa0b93db4c1ac33ed9b587645f0fc2a7cccf0628423c2807f604275c5abc",
+      "after_source_sha256": "e4ee779bad14e37ed96c2549d6dbe128e7dba24847d8f1f4e7d45d6c339ce204"
+    },
+    {
+      "before": "GIT_TRANSPORT_SHA = \"1f476eec7c6fd651f4dcc8e58ace9f5f98093d29062192f32099c50f139b890f\"",
+      "after": "GIT_TRANSPORT_SHA = \"84f50a37d59278c588df5eec720005b516dfb12dc8f32816be505e41ad2030e2\"",
+      "before_source_sha256": "e4ee779bad14e37ed96c2549d6dbe128e7dba24847d8f1f4e7d45d6c339ce204",
+      "after_source_sha256": "68fcb4b481ed1be65dd9f2c3c7a724b7c1630a26230fc565b3bd411a6ff5a5f6"
+    },
+    {
+      "before": "SECONDS, CLEANUP, WHOLE = 2700, 3, 2760\n",
+      "after": "SECONDS, CLEANUP, WHOLE = 2700, 3, 2760\nCAPTURE_SHA = \"7bcaee9f9483c018c3711306c04e8c4d8c3c6b0f8440269d44083f4eb1c84f47\"\nCONTROLS_SHA = \"55bad369d10ecbf1f145098e1d51c2dc0e64823323a51fafdeb51ecc1766f46d\"\n",
+      "before_source_sha256": "68fcb4b481ed1be65dd9f2c3c7a724b7c1630a26230fc565b3bd411a6ff5a5f6",
+      "after_source_sha256": "234fa0a320628ee1aa755b6a0cd37f22d5570db1d0ddb92fa59d7341ee4ab93c"
+    },
+    {
+      "before": "def child(args):\n",
+      "after": "def admit_capture_controls(reference, held, output, environment, runtime_deadline):\n    \"\"\"Recheck the actual finite capture observation before using its profile.\"\"\"\n    d.exact(reference, {\"command_report\", \"report\", \"tree\", \"deadline_ns\", \"maximum_seconds\"},\n            \"complete finite capture observation required\")\n    folder = output/\"capture-controls\"\n    actual_output = folder/\"observations\"\n    require(reference[\"maximum_seconds\"] == 180 and type(reference[\"deadline_ns\"]) is int\n            and reference[\"deadline_ns\"] < runtime_deadline\n            and reference[\"command_report\"][\"path\"] == str(folder/\"REPORT.json\")\n            and reference[\"report\"][\"path\"] == str(actual_output/\"REPORT.json\")\n            and reference[\"tree\"][\"path\"] == str(output/\"CAPTURE_CONTROLS_TREE.json\"),\n            \"exact original180 capture observation paths required\")\n    command = d.document(held.pinned(reference[\"command_report\"]))\n    expected = [str(Path(sys.executable).resolve(strict=True)), \"-I\", \"-B\",\n        str(BUNDLE/\"test_hia_cargo_executable_capture_v2.py\"), \"--capture-module\",\n        str(BUNDLE/\"CARGO_EXECUTABLE.py\"), \"--output\", str(actual_output),\n        \"--deadline-ns\", str(reference[\"deadline_ns\"])]\n    require(command[\"argv\"] == expected and command[\"cwd\"] == str(BUNDLE)\n            and d.same(command[\"environment\"],environment)\n            and command[\"returncode\"] == 0 and command[\"timed_out\"] is False\n            and 0 < command[\"timeout_seconds\"] <= 180\n            and command[\"started_ns\"] < command[\"finished_ns\"] < reference[\"deadline_ns\"],\n            \"complete actual finite capture command failed or exceeded its original180\")\n    for name in (\"stdout\",\"stderr\"):\n        stream = command[\"streams\"][name]\n        require(stream[\"path\"] == str(folder/(name+\".bin\")), \"actual control stream path differs\")\n        held.pinned(stream,64<<20)\n    observed = d.document(held.pinned(reference[\"report\"]))\n    require(observed[\"schema\"] == \"hepta.audit.cargo-executable-capture-controls.v1\"\n            and observed[\"status\"] == \"PASS_CARGO_EXECUTABLE_CAPTURE_CONTROLS\"\n            and observed.get(\"error\") is None and observed[\"closure\"] == []\n            and observed[\"maximum_seconds\"] == 180\n            and observed[\"deadline_ns\"] == reference[\"deadline_ns\"]\n            and observed[\"tests_run\"] == 23 and observed[\"cargo_executions\"] == 0\n            and observed[\"elf_executions\"] == 0 and observed[\"compiled_product_qualified\"] is False\n            and observed[\"rust_tool_prefix_limit_changed\"] is False\n            and observed[\"general_held_limit_changed\"] is False\n            and observed[\"source_module_expected_sha256\"] == CAPTURE_SHA\n            and observed[\"source_module_expected_bytes\"] == 13444\n            and observed[\"module\"][\"path\"] == str(BUNDLE/\"CARGO_EXECUTABLE.py\")\n            and observed[\"module\"][\"sha256\"] == CAPTURE_SHA\n            and d.same(observed[\"module\"],held.records[str(BUNDLE/\"CARGO_EXECUTABLE.py\")]),\n            \"complete actual capture profile/control source relation differs\")\n    tests = d.document(held.pinned(observed[\"tests\"]))\n    discovery = d.document(held.pinned(observed[\"discovery\"]))\n    ids = discovery[\"methods\"]\n    require(discovery[\"count\"] == 23 and len(ids) == len(set(ids)) == 23\n            and tests[\"discovered\"] == tests[\"started\"] == ids\n            and [item[\"id\"] for item in tests[\"completed\"]] == ids\n            and tests[\"tests_run\"] == 23\n            and all(tests[key] == [] for key in (\"failures\",\"errors\",\"skips\",\n                                              \"expected_failures\",\"unexpected_successes\")),\n            \"all23 natural capture controls must complete without omission or skip\")\n    terminal = d.document(held.read(actual_output/\"EXIT.json\"))\n    stdout = d.document(held.pinned(command[\"streams\"][\"stdout\"]))\n    require(terminal[\"success\"] is True and terminal[\"deadline_ns\"] == reference[\"deadline_ns\"]\n            and d.same(terminal[\"report\"],reference[\"report\"])\n            and stdout[\"status\"] == observed[\"status\"] and stdout[\"tests_run\"] == 23\n            and stdout[\"cargo_executions\"] == stdout[\"elf_executions\"] == 0\n            and d.same(stdout[\"report\"],reference[\"report\"]),\n            \"complete actual capture control terminal differs\")\n    require(d.same(d.tree_snapshot(actual_output,held),d.document(held.pinned(reference[\"tree\"]))),\n            \"complete finite capture evidence changed\")\n    d.check_time(runtime_deadline)\n    return reference\n\n\ndef child(args):\n",
+      "before_source_sha256": "234fa0a320628ee1aa755b6a0cd37f22d5570db1d0ddb92fa59d7341ee4ab93c",
+      "after_source_sha256": "e61454a72a08ee92aacd2f010094182060d68924253f7358aac7a807ace55272"
+    },
+    {
+      "before": "        report[\"build_entry_invoked\"] = True\n",
+      "after": "        require(d.digest(held.read(BUNDLE/\"CARGO_EXECUTABLE.py\")) == CAPTURE_SHA\n                and d.digest(held.read(BUNDLE/\"test_hia_cargo_executable_capture_v2.py\")) == CONTROLS_SHA,\n                \"complete capture R2 and23 finite control source required\")\n        d.check_time(deadline,360)\n        controls_deadline = time.monotonic_ns()+180_000_000_000\n        controls_output = output/\"capture-controls\"/\"observations\"\n        controls_command = [str(Path(sys.executable).resolve(strict=True)),\"-I\",\"-B\",\n            str(BUNDLE/\"test_hia_cargo_executable_capture_v2.py\"),\"--capture-module\",\n            str(BUNDLE/\"CARGO_EXECUTABLE.py\"),\"--output\",str(controls_output),\n            \"--deadline-ns\",str(controls_deadline)]\n        w.retained_command(controls_command,BUNDLE,data[\"environment\"],output,\n                           \"capture-controls\",deadline,maximum=180,reserve=180)\n        controls_tree = d.new_file(output/\"CAPTURE_CONTROLS_TREE.json\",\n                                  d.wire(d.tree_snapshot(controls_output,held)))\n        controls_reference = {\n            \"command_report\":d.pin(held.read(output/\"capture-controls\"/\"REPORT.json\"),\n                                  output/\"capture-controls\"/\"REPORT.json\"),\n            \"report\":d.pin(held.read(controls_output/\"REPORT.json\"),controls_output/\"REPORT.json\"),\n            \"tree\":controls_tree,\"deadline_ns\":controls_deadline,\"maximum_seconds\":180}\n        report[\"capture_controls\"] = admit_capture_controls(\n            controls_reference,held,output,data[\"environment\"],deadline)\n        report[\"build_entry_invoked\"] = True\n",
+      "before_source_sha256": "e61454a72a08ee92aacd2f010094182060d68924253f7358aac7a807ace55272",
+      "after_source_sha256": "e2f65c017239c22904d4f92410fa0d817b9c584fd4130346b2249542cbd22931"
+    },
+    {
+      "before": "            try: w.binary_recheck(result[\"binary_transport\"],held)\n",
+      "after": "            try: w.binary_recheck(result[\"binary_transport\"],held,deadline)\n",
+      "before_source_sha256": "e2f65c017239c22904d4f92410fa0d817b9c584fd4130346b2249542cbd22931",
+      "after_source_sha256": "49197f19e38cece0f1ccc8dc1cbecd1dc50c180abb21f734e44999703177866f"
+    },
+    {
+      "before": "        build_raw = held.pinned(observed[\"build\"])\n",
+      "after": "        require(d.digest(held.read(BUNDLE/\"CARGO_EXECUTABLE.py\")) == CAPTURE_SHA\n                and d.digest(held.read(BUNDLE/\"test_hia_cargo_executable_capture_v2.py\")) == CONTROLS_SHA,\n                \"complete capture/control implementation changed\")\n        report[\"capture_controls\"] = admit_capture_controls(\n            observed[\"capture_controls\"],held,child_output,env,request[\"deadline_ns\"])\n        build_raw = held.pinned(observed[\"build\"])\n",
+      "before_source_sha256": "49197f19e38cece0f1ccc8dc1cbecd1dc50c180abb21f734e44999703177866f",
+      "after_source_sha256": "efdf4f256c89c9bc1da81d76afcefde9926c5fe0d94a3488dbb6a0050b8dde5b"
+    },
+    {
+      "before": "        w.binary_recheck(build[\"binary_transport\"],held)\n",
+      "after": "        w.binary_recheck(build[\"binary_transport\"],held,deadline)\n",
+      "before_source_sha256": "efdf4f256c89c9bc1da81d76afcefde9926c5fe0d94a3488dbb6a0050b8dde5b",
+      "after_source_sha256": "d8bc672088046059fbc55742a6bbd907304dff7e79fd55aad03f2edca7be1ca6"
+    }
+  ],
+  "original_four_commands_and2700_unchanged": true,
+  "new_controls": 23,
+  "new_controls_maximum_seconds": 180,
+  "new_controls_inside_original2700": true
+}

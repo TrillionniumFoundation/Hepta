@@ -32,8 +32,9 @@ BUNDLE = Path(__file__).resolve().parent
 SCHEMA = "hepta.audit.current-installed-rust-mcp.v1"
 OWNER_SCHEMA = "hepta.audit.current-installed-rust-mcp-owner.v1"
 OWNER_SHA = "8e8e363935e31bdfcb405da71902d94902f745121e35f053e753daed13d91d40"
-DRIVER_SHA = "4ec0a8b6b33a677158d0d921ea17036488d716839bad057c09b9bfc8b50e31aa"
+DRIVER_SHA = "5d345fb9d993fd0d01ba720c386755a0e1af8e06907bde41ec95e9e2dbd8947b"
 RUST_TRANSPORT_SHA = "6d8487692d4c298243dcc8f68f6c3bb3425f8dad8bd2dfdc05c528957db08275"
+CARGO_CAPTURE_SHA = "7bcaee9f9483c018c3711306c04e8c4d8c3c6b0f8440269d44083f4eb1c84f47"
 SECONDS, OUTER_SECONDS, RUNTIME_SECONDS = 13860, 13920, 2700
 EXPECTED_BUDGETS = {
     "coordination_seconds": 13860, "cleanup_seconds": 3,
@@ -227,28 +228,24 @@ def rust_recheck(state, held, deadline):
             and d.same(d.tree_snapshot(Path(state["prefix"]), held, maximum=512 << 20),
                        state["private_before"]), "complete original/private Rust prefix changed")
 
-def binary_copy(original, output, held):
-    helper = rust_transport_module(held)
-    raw, before = helper.source_file(original)
-    require(raw.startswith(b"\x7fELF") and before["native9"]["st_mode"] & 0o111,
-            "fresh Cargo executable is absent")
-    destination = output / "hepta-runtime"
-    copied = helper.create(destination, raw, 0o500)
-    after_raw, after = helper.source_file(original, before)
-    require(after_raw == raw and before == after
-            and held.read(destination, 512 << 20) == raw, "complete Cargo original/ordinary copy differs")
-    return {"schema": "hepta.audit.cargo-executable-transport.v1",
-            "original_before": before, "original_after": after, "ordinary_copy": copied,
-            "bytes_equal": True, "source_mode_unchanged": True, "original_permission_or_link_changes": 0}
+def cargo_capture_module(held):
+    path = BUNDLE / "CARGO_EXECUTABLE.py"
+    raw = held.read(path)
+    require(d.digest(raw) == CARGO_CAPTURE_SHA, "complete Cargo capture implementation differs")
+    name = "_current_cargo_executable_capture"
+    if name not in sys.modules:
+        return module_bytes(path, raw, name)
+    module = sys.modules[name]
+    require(Path(module.__file__) == path, "Cargo capture helper origin differs")
+    return module
 
-def binary_recheck(relation, held):
-    helper = rust_transport_module(held)
-    raw, actual = helper.source_file(Path(relation["original_before"]["path"]),
-                                     relation["original_before"])
-    require(actual == relation["original_after"] and relation["bytes_equal"] is True
-            and held.pinned(d.raw_pin(relation["ordinary_copy"]), 512 << 20) == raw
-            and held.records[relation["ordinary_copy"]["path"]]["native9"] ==
-                relation["ordinary_copy"]["native9"], "Cargo source/copy changed after observation")
+def binary_copy(original, output, held, deadline):
+    helper = cargo_capture_module(held)
+    return helper.copy_completed_build(original, output / "hepta-runtime", deadline)
+
+def binary_recheck(relation, held, deadline):
+    helper = cargo_capture_module(held)
+    return helper.recheck(relation, deadline)
 
 def provider_profile(config):
     """Exact serde shape of the captured Rust native profile.
@@ -783,7 +780,7 @@ def build_runtime(data, held, output, deadline):
         argv = [tools["cargo"]["path"], "build", "--locked", "--all-features", "--bin", "hepta-runtime"]
         reports.append(retained_command(argv, runtime, env, output, "cargo-build", deadline, reserve=180))
         original_binary = target / "debug" / "hepta-runtime"
-        relation = binary_copy(original_binary, output, held)
+        relation = binary_copy(original_binary, output, held, deadline)
         result = {"kind": "new_actual_all_features_debug_build",
             "source": data["runtime_identity"], "cargo_lock": d.pin(held.read(runtime / "Cargo.lock"),
                                                                  runtime / "Cargo.lock"),
@@ -811,7 +808,7 @@ def build_runtime(data, held, output, deadline):
                 failures.append({"dependency": name, "error": repr(error)})
         if result is not None:
             try:
-                binary_recheck(result["binary_transport"], held)
+                binary_recheck(result["binary_transport"], held, deadline)
             except BaseException as error:
                 failures.append({"original_Cargo_binary_and_copy": repr(error)})
         try:
@@ -1061,7 +1058,7 @@ def admit_current_installation(data, held, deadline):
             raise RuntimeError({"installation_admission_failure_closure": errors})
         raise
 
-def live_runtime_maps(transport, binary, held, output, label):
+def live_runtime_maps(transport, binary, relation, held, output, label, deadline):
     process = transport.process
     require(process.poll() is None, "actual Rust process exited before loader observation")
     raw = Path("/proc/" + str(process.pid) + "/maps").read_bytes()
@@ -1074,7 +1071,15 @@ def live_runtime_maps(transport, binary, held, output, label):
                     "actual Runtime loader path is not an ordinary retained file")
             paths.add(str(Path(name).resolve(strict=True)))
     require(binary["path"] in paths, "actual process did not map the newly built Runtime executable")
-    mapped = {name: d.pin(held.read(name, 512 << 20), name) for name in sorted(paths)}
+    mapped = {}
+    for name in sorted(paths):
+        d.check_time(deadline)
+        if name == binary["path"]:
+            row = binary_recheck(relation, held, deadline)
+            require(d.same(d.raw_pin(row), binary), "mapped Cargo executable differs from actual build")
+            mapped[name] = d.raw_pin(row)
+        else:
+            mapped[name] = d.pin(held.read(name, 512 << 20), name)
     return {"pid": process.pid, "maps": d.new_file(output / (label + ".maps"), raw),
             "mapped_files": mapped, "actual_binary": binary}
 
@@ -1098,8 +1103,8 @@ def runtime_observation(input_path, output, owner_request):
         d.check_time(deadline, 360)
         require(held.pinned(config_ref) == config_raw,
                 "same actual native runtime-config bytes changed")
-        require(held.pinned(build["binary"], 512 << 20) == binary_raw,
-                "actual same-source Rust executable changed")
+        require(d.same(d.raw_pin(binary_recheck(build["binary_transport"], held, deadline)),
+                       build["binary"]), "actual same-source Rust executable changed")
         d.check_snapshot(Path(data["runtime_root"]), held,
             d.document(held.pinned(data["runtime_identity"]["snapshot"])))
         binding.core.recheck()
@@ -1111,7 +1116,8 @@ def runtime_observation(input_path, output, owner_request):
             "--path", data["mcp_workspace"], "--runtime-config", config_ref["path"]],
             cwd=Path(data["runtime_root"]), env=data["environment"], timeout=180)
         report["loader_observations"].append(live_runtime_maps(
-            obj, build["binary"], held, output, "mcp-" + str(transport_index)))
+            obj, build["binary"], build["binary_transport"], held, output,
+            "mcp-" + str(transport_index), deadline))
         return obj
     def checked_call(tool, arguments):
         check_live()
@@ -1154,7 +1160,8 @@ def runtime_observation(input_path, output, owner_request):
         build_output = d.new_directory(output / "build")
         build, rust_state, dependencies = build_runtime(data, held, build_output, deadline)
         report["build"] = d.pin(held.read(build_output / "BUILD.json"), build_output / "BUILD.json")
-        binary_raw = held.pinned(build["binary"], 512 << 20)
+        require(d.same(d.raw_pin(binary_recheck(build["binary_transport"], held, deadline)),
+                       build["binary"]), "complete new Cargo executable capture differs")
         report.update(actual_installation=admitted, actual_runtime_config=config_ref,
                       native_worker_pins=pins, actual_runtime_binary=build["binary"])
         # This exact original native manifest command is an observation of the
@@ -1290,7 +1297,7 @@ def runtime_observation(input_path, output, owner_request):
                     require(d.same(d.tree_snapshot(Path(data["cargo_workspace"]) / "cargo-home" / name,
                         held, maximum=512 << 20), reference), "offline dependency input changed")
                 if build is not None:
-                    binary_recheck(build["binary_transport"], held)
+                    binary_recheck(build["binary_transport"], held, deadline)
             except BaseException as error:
                 report["closure"].append({"Rust_toolchain_dependencies": repr(error)})
         if python_state is not None:

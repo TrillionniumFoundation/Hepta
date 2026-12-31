@@ -2,14 +2,14 @@
   "schema": "hepta.audit.fixed-runtime-private-cargo-source-manifest.v1",
   "files": {
     "sources/CARGO_BUILD_HELPERS.py": {
-      "bytes": 91542,
-      "sha256": "a789e2f98420d1a8a6534498c7c12a1d5e58c530732058ccee59ef28c13410b3",
-      "blob": "3bfb4d2ae14b96fdfc05ba774523ce75e89590dc"
+      "bytes": 91569,
+      "sha256": "6af3aa94a68349455cd6838dec3ff0a8042ca2c49276ddffb6d65b8ec5bd83a8",
+      "blob": "e6289c129f0e85b98f2232b23edf85079270060b"
     },
     "sources/CARGO_COMPONENT.py": {
-      "bytes": 26822,
-      "sha256": "1f39aa0b93db4c1ac33ed9b587645f0fc2a7cccf0628423c2807f604275c5abc",
-      "blob": "4f7531c50018d116bad11ad19f2d4488bac1ff73"
+      "bytes": 33471,
+      "sha256": "d8bc672088046059fbc55742a6bbd907304dff7e79fd55aad03f2edca7be1ca6",
+      "blob": "b41e5b5686af6291bf66cc1fadf30993a092ab7a"
     },
     "sources/CARGO_OWNER.py": {
       "bytes": 21479,
@@ -17,14 +17,14 @@
       "blob": "3ed75463b5843274d180851228dea9f5be033280"
     },
     "sources/SSH_WRAPPER.py": {
-      "bytes": 91583,
-      "sha256": "220b07c440078ed4453a208b1f28c3d02f0817e68af6696435cd4688529fc6b5",
-      "blob": "0e011a41d8ac5eb1e14cf34d9e19e3ff0509742c"
+      "bytes": 91610,
+      "sha256": "f3a62c614ef7fb5c4754c86e358f5a0ebbbc23ce704cc8f9aece35dc0222356a",
+      "blob": "3236933e99d85eacb936d017f261d98bb2e646e4"
     },
     "sources/DRIVER.py": {
-      "bytes": 77055,
-      "sha256": "4ec0a8b6b33a677158d0d921ea17036488d716839bad057c09b9bfc8b50e31aa",
-      "blob": "d1058cc86d60d6754cbe0a1a08cdbd99d8e9d0d2"
+      "bytes": 89408,
+      "sha256": "5d345fb9d993fd0d01ba720c386755a0e1af8e06907bde41ec95e9e2dbd8947b",
+      "blob": "92e0b506520e1e96186435ed5fca8af3d3555c48"
     },
     "sources/TRANSPORT_PYTHON.py": {
       "bytes": 15941,
@@ -43,8 +43,18 @@
     },
     "sources/TRANSPORT_GIT.py": {
       "bytes": 36568,
-      "sha256": "1f476eec7c6fd651f4dcc8e58ace9f5f98093d29062192f32099c50f139b890f",
-      "blob": "eaae99e9a37270c9f6084422fefc815f5cdf76ee"
+      "sha256": "84f50a37d59278c588df5eec720005b516dfb12dc8f32816be505e41ad2030e2",
+      "blob": "2360969e7d00b6f728b940a366fef9f64a4332e5"
+    },
+    "sources/CARGO_EXECUTABLE.py": {
+      "bytes": 13444,
+      "sha256": "7bcaee9f9483c018c3711306c04e8c4d8c3c6b0f8440269d44083f4eb1c84f47",
+      "blob": "0fddff7d7700e095b77bb49c8e28a9d1748fa771"
+    },
+    "sources/test_hia_cargo_executable_capture_v2.py": {
+      "bytes": 37022,
+      "sha256": "55bad369d10ecbf1f145098e1d51c2dc0e64823323a51fafdeb51ecc1766f46d",
+      "blob": "c3e1cecae40f085955907d2a2659a5ee5ac4d0b2"
     }
   },
   "actual_runtime": {
@@ -145,5 +155,91 @@
       "sha256": "4b653c0acf098e8f91572dbc3c3b157789275f42b9bb91268f5e7b12b7435e1c"
     }
   },
-  "r3_actual_result": null
+  "r3_actual_result": {
+    "head": "d92ef0d5514ce0c8ef50d93aa755365378626619",
+    "run_id": 52893725020,
+    "job_id": 163751734416,
+    "status": "FAIL_AFTER_ALL_FOUR_ORIGINAL_CARGO_COMMANDS_SUCCEEDED",
+    "owner_timed_out": false,
+    "closure": [],
+    "original_four_returncodes": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "original_offline_debug_build_seconds": 557.677866595,
+    "unique_failed_physical_predicate_not_inferred": true,
+    "original_binary_native9_and_size_not_retained": true,
+    "review": {
+      "blob": "fea38e6e4f7e828f7ec5352bc012015cee814e2d",
+      "bytes": 11858,
+      "sha256": "99d4cf77becba44c57c82a2e7ff84bc2420aaf6a15e4deb391b8e865c6851d26"
+    },
+    "full56_originals171_inventory_packet": {
+      "blob": "d7b0d32eda968f8419202f35d787ccf792383e97",
+      "bytes": 876150,
+      "sha256": "71a2bccfe786d1089b25a7169c3f2d65b15be8675d1523804f1214fbef203cd8"
+    }
+  },
+  "dedicated_cargo_executable_capture": {
+    "schema": "hepta.audit.cargo-executable-transport.v2",
+    "source": {
+      "bytes": 13444,
+      "sha256": "7bcaee9f9483c018c3711306c04e8c4d8c3c6b0f8440269d44083f4eb1c84f47",
+      "blob": "0fddff7d7700e095b77bb49c8e28a9d1748fa771"
+    },
+    "maximum_bytes": 2147483648,
+    "minimum_bytes": 4,
+    "ordinary_copy_mode": "0500",
+    "ordinary_copy_nlink": 1,
+    "original_permission_or_link_changes": 0,
+    "full_streaming_byte_equality_required": true,
+    "shared_original_absolute_deadline": true,
+    "rust_prefix_limit_unchanged": 536870912,
+    "general_held_and_source_limits_unchanged": true,
+    "only_one_declared_archive_member": true,
+    "archive_member_owner_bound": true,
+    "archive_chunk_deadline": true,
+    "archive_total_limit_unchanged": 17179869184,
+    "actual_result": null
+  },
+  "capture_controls": {
+    "source": {
+      "bytes": 37022,
+      "sha256": "55bad369d10ecbf1f145098e1d51c2dc0e64823323a51fafdeb51ecc1766f46d",
+      "blob": "c3e1cecae40f085955907d2a2659a5ee5ac4d0b2"
+    },
+    "natural_methods": 23,
+    "seconds": 180,
+    "within_original2700": true,
+    "cargo_executions": 0,
+    "elf_executions": 0,
+    "includes_full512MiB_plus_one_stream": true,
+    "includes_2GiB_plus_one_pre_payload_refusal": true,
+    "includes_forged_zero_to_three_byte_relations": true,
+    "actual_result": null
+  },
+  "source_preparation_pins": {
+    "GIT_DRIVER_PIN_EXACT_R3.json": {
+      "blob": "5e2fe9acd99c28fe9e17b2de5bd1f5070523f1e6",
+      "bytes": 674,
+      "sha256": "6a937353c2421a0bb24d23dc22ec9b7b05aa26e34ef822a9622bb49f194a4949"
+    },
+    "SSH_CARGO_CAPTURE_EXACT_R8.json": {
+      "blob": "f47e6da47a97be1dcf37d821054a5407f9ece1bf",
+      "bytes": 9009,
+      "sha256": "c429e705ef12897bb61d911ce5e01490b06545760766b2238c9dbdd9ad2922af"
+    },
+    "CARGO_CAPTURE_COMPONENT_EXACT_R4.json": {
+      "blob": "371a25a33c8b1ddb811bdbb17d90e2d6e8ba762f",
+      "bytes": 10465,
+      "sha256": "93e8d5ad9826fee6ba1b489457a12c9da332037fb07d6839197d72050a59cb8f"
+    },
+    "DRIVER_CARGO_ARCHIVE_EXACT_R6.json": {
+      "blob": "0ac917e31aa3fe94c01fb39e1a2216257dc7225f",
+      "bytes": 21996,
+      "sha256": "e6313fb4b990ba4946a7d207e8ed7d0d40f1a7e4b160a172bf353d010313b661"
+    }
+  }
 }

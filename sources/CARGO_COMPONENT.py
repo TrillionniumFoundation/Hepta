@@ -21,8 +21,10 @@ BUNDLE = Path(__file__).resolve().parent
 SCHEMA = "hepta.audit.fixed-runtime-private-cargo.v1"
 OWNER_SCHEMA = "hepta.audit.private-cargo-build-owner.v1"
 SECONDS, CLEANUP, WHOLE = 2700, 3, 2760
-HELPERS_SHA = "a789e2f98420d1a8a6534498c7c12a1d5e58c530732058ccee59ef28c13410b3"
-GIT_TRANSPORT_SHA = "1f476eec7c6fd651f4dcc8e58ace9f5f98093d29062192f32099c50f139b890f"
+CAPTURE_SHA = "7bcaee9f9483c018c3711306c04e8c4d8c3c6b0f8440269d44083f4eb1c84f47"
+CONTROLS_SHA = "55bad369d10ecbf1f145098e1d51c2dc0e64823323a51fafdeb51ecc1766f46d"
+HELPERS_SHA = "6af3aa94a68349455cd6838dec3ff0a8042ca2c49276ddffb6d65b8ec5bd83a8"
+GIT_TRANSPORT_SHA = "84f50a37d59278c588df5eec720005b516dfb12dc8f32816be505e41ad2030e2"
 OWNER_SHA = "96f895e8c418869750c81a6dc6dc441360f4900494a89274b9b9d558cbce6a24"
 RUNTIME = {"head":"886526016ce68076ec09d2175a6a995387b8bfef",
            "tree":"fa67feb69d0542beee5e6453d88a5aa79ed854c4",
@@ -138,6 +140,73 @@ def terminal(output, report, held, deadline, success):
     print(d.wire({"schema":SCHEMA,"status":report["status"],"report":ref}).decode(),end="",flush=True)
     return 0 if report["status"] == success and time.monotonic_ns() < deadline else 1
 
+def admit_capture_controls(reference, held, output, environment, runtime_deadline):
+    """Recheck the actual finite capture observation before using its profile."""
+    d.exact(reference, {"command_report", "report", "tree", "deadline_ns", "maximum_seconds"},
+            "complete finite capture observation required")
+    folder = output/"capture-controls"
+    actual_output = folder/"observations"
+    require(reference["maximum_seconds"] == 180 and type(reference["deadline_ns"]) is int
+            and reference["deadline_ns"] < runtime_deadline
+            and reference["command_report"]["path"] == str(folder/"REPORT.json")
+            and reference["report"]["path"] == str(actual_output/"REPORT.json")
+            and reference["tree"]["path"] == str(output/"CAPTURE_CONTROLS_TREE.json"),
+            "exact original180 capture observation paths required")
+    command = d.document(held.pinned(reference["command_report"]))
+    expected = [str(Path(sys.executable).resolve(strict=True)), "-I", "-B",
+        str(BUNDLE/"test_hia_cargo_executable_capture_v2.py"), "--capture-module",
+        str(BUNDLE/"CARGO_EXECUTABLE.py"), "--output", str(actual_output),
+        "--deadline-ns", str(reference["deadline_ns"])]
+    require(command["argv"] == expected and command["cwd"] == str(BUNDLE)
+            and d.same(command["environment"],environment)
+            and command["returncode"] == 0 and command["timed_out"] is False
+            and 0 < command["timeout_seconds"] <= 180
+            and command["started_ns"] < command["finished_ns"] < reference["deadline_ns"],
+            "complete actual finite capture command failed or exceeded its original180")
+    for name in ("stdout","stderr"):
+        stream = command["streams"][name]
+        require(stream["path"] == str(folder/(name+".bin")), "actual control stream path differs")
+        held.pinned(stream,64<<20)
+    observed = d.document(held.pinned(reference["report"]))
+    require(observed["schema"] == "hepta.audit.cargo-executable-capture-controls.v1"
+            and observed["status"] == "PASS_CARGO_EXECUTABLE_CAPTURE_CONTROLS"
+            and observed.get("error") is None and observed["closure"] == []
+            and observed["maximum_seconds"] == 180
+            and observed["deadline_ns"] == reference["deadline_ns"]
+            and observed["tests_run"] == 23 and observed["cargo_executions"] == 0
+            and observed["elf_executions"] == 0 and observed["compiled_product_qualified"] is False
+            and observed["rust_tool_prefix_limit_changed"] is False
+            and observed["general_held_limit_changed"] is False
+            and observed["source_module_expected_sha256"] == CAPTURE_SHA
+            and observed["source_module_expected_bytes"] == 13444
+            and observed["module"]["path"] == str(BUNDLE/"CARGO_EXECUTABLE.py")
+            and observed["module"]["sha256"] == CAPTURE_SHA
+            and d.same(observed["module"],held.records[str(BUNDLE/"CARGO_EXECUTABLE.py")]),
+            "complete actual capture profile/control source relation differs")
+    tests = d.document(held.pinned(observed["tests"]))
+    discovery = d.document(held.pinned(observed["discovery"]))
+    ids = discovery["methods"]
+    require(discovery["count"] == 23 and len(ids) == len(set(ids)) == 23
+            and tests["discovered"] == tests["started"] == ids
+            and [item["id"] for item in tests["completed"]] == ids
+            and tests["tests_run"] == 23
+            and all(tests[key] == [] for key in ("failures","errors","skips",
+                                              "expected_failures","unexpected_successes")),
+            "all23 natural capture controls must complete without omission or skip")
+    terminal = d.document(held.read(actual_output/"EXIT.json"))
+    stdout = d.document(held.pinned(command["streams"]["stdout"]))
+    require(terminal["success"] is True and terminal["deadline_ns"] == reference["deadline_ns"]
+            and d.same(terminal["report"],reference["report"])
+            and stdout["status"] == observed["status"] and stdout["tests_run"] == 23
+            and stdout["cargo_executions"] == stdout["elf_executions"] == 0
+            and d.same(stdout["report"],reference["report"]),
+            "complete actual capture control terminal differs")
+    require(d.same(d.tree_snapshot(actual_output,held),d.document(held.pinned(reference["tree"]))),
+            "complete finite capture evidence changed")
+    d.check_time(runtime_deadline)
+    return reference
+
+
 def child(args):
     held = d.Held()
     output, created, deadline = args.output, False, None
@@ -195,6 +264,27 @@ def child(args):
         d.tools_recheck(held,data["aliases"])
         w.preload_standard_extensions()
         state = d.python_admission(data["python_report"],{"dependency_versions":DEPENDENCIES},held)
+        require(d.digest(held.read(BUNDLE/"CARGO_EXECUTABLE.py")) == CAPTURE_SHA
+                and d.digest(held.read(BUNDLE/"test_hia_cargo_executable_capture_v2.py")) == CONTROLS_SHA,
+                "complete capture R2 and23 finite control source required")
+        d.check_time(deadline,360)
+        controls_deadline = time.monotonic_ns()+180_000_000_000
+        controls_output = output/"capture-controls"/"observations"
+        controls_command = [str(Path(sys.executable).resolve(strict=True)),"-I","-B",
+            str(BUNDLE/"test_hia_cargo_executable_capture_v2.py"),"--capture-module",
+            str(BUNDLE/"CARGO_EXECUTABLE.py"),"--output",str(controls_output),
+            "--deadline-ns",str(controls_deadline)]
+        w.retained_command(controls_command,BUNDLE,data["environment"],output,
+                           "capture-controls",deadline,maximum=180,reserve=180)
+        controls_tree = d.new_file(output/"CAPTURE_CONTROLS_TREE.json",
+                                  d.wire(d.tree_snapshot(controls_output,held)))
+        controls_reference = {
+            "command_report":d.pin(held.read(output/"capture-controls"/"REPORT.json"),
+                                  output/"capture-controls"/"REPORT.json"),
+            "report":d.pin(held.read(controls_output/"REPORT.json"),controls_output/"REPORT.json"),
+            "tree":controls_tree,"deadline_ns":controls_deadline,"maximum_seconds":180}
+        report["capture_controls"] = admit_capture_controls(
+            controls_reference,held,output,data["environment"],deadline)
         report["build_entry_invoked"] = True
         build = d.new_directory(output/"build")
         result,rust,dependencies = w.build_runtime(data,held,build,deadline)
@@ -217,7 +307,7 @@ def child(args):
             try: w.rust_recheck(rust,held,deadline)
             except BaseException as error: report["closure"].append({"Rust":repr(error)})
         if result is not None:
-            try: w.binary_recheck(result["binary_transport"],held)
+            try: w.binary_recheck(result["binary_transport"],held,deadline)
             except BaseException as error: report["closure"].append({"binary":repr(error)})
         if state is not None:
             try: d.python_recheck(state,held)
@@ -331,6 +421,11 @@ def outer(args):
                 "complete original child streams differ")
         require(request["deadline_ns"]+CLEANUP*1_000_000_000 < deadline,
                 "original owner did not fit its independent outer boundary")
+        require(d.digest(held.read(BUNDLE/"CARGO_EXECUTABLE.py")) == CAPTURE_SHA
+                and d.digest(held.read(BUNDLE/"test_hia_cargo_executable_capture_v2.py")) == CONTROLS_SHA,
+                "complete capture/control implementation changed")
+        report["capture_controls"] = admit_capture_controls(
+            observed["capture_controls"],held,child_output,env,request["deadline_ns"])
         build_raw = held.pinned(observed["build"])
         build = d.document(build_raw)
         require(observed["build"]["path"] == str(child_output/"build"/"BUILD.json")
@@ -376,7 +471,7 @@ def outer(args):
             require(name in ("registry","git")
                     and d.same(d.tree_snapshot(cargo_workspace/"cargo-home"/name,held,maximum=512<<20),reference),
                     "complete retained dependency input changed")
-        w.binary_recheck(build["binary_transport"],held)
+        w.binary_recheck(build["binary_transport"],held,deadline)
         report["build"] = observed["build"]
         report["binary_transport"] = build["binary_transport"]
         report["dependency_inputs"] = build["dependency_inputs"]
