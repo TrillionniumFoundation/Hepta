@@ -1,0 +1,94 @@
+{
+  "schema": "hepta.audit.private-cargo-r2-workflow-exact.v1",
+  "basis": {
+    "git_blob": "076e590944fc24f70222ecbd08f20f367aa8df1c",
+    "bytes": 7289,
+    "sha256": "5a4756c4d003415673b9b461bd8e71ea55c105463731bd4826675353bfd0fcc7"
+  },
+  "candidate": {
+    "bytes": 12050,
+    "sha256": "594011ac0b51feb3292cc62097fc1aa698af727c9cd64df975d93bb0603ebd3e"
+  },
+  "edits": [
+    {
+      "before": "codex/hia-private-cargo-compatibility-a79e-r1",
+      "after": "codex/hia-private-cargo-compatibility-a79e-r2",
+      "count": 1,
+      "before_sha256": "5a4756c4d003415673b9b461bd8e71ea55c105463731bd4826675353bfd0fcc7",
+      "after_sha256": "2d4325bc6f1fd63835f49a44be73ea18f42233d6d10761a1bd61040ef3b815f0"
+    },
+    {
+      "before": "hia-private-cargo-preparation-r1",
+      "after": "hia-private-cargo-preparation-r2",
+      "count": 8,
+      "before_sha256": "2d4325bc6f1fd63835f49a44be73ea18f42233d6d10761a1bd61040ef3b815f0",
+      "after_sha256": "7829261a92099114ed5726c6d2288c53f3d648ef333919c8b27ed622c1387f82"
+    },
+    {
+      "before": "hia-private-cargo-observation-r1",
+      "after": "hia-private-cargo-observation-r2",
+      "count": 2,
+      "before_sha256": "7829261a92099114ed5726c6d2288c53f3d648ef333919c8b27ed622c1387f82",
+      "after_sha256": "1c68429e515fc308ee96eda2a218b6df7ce73246daf3ae10d754ccee38e5619e"
+    },
+    {
+      "before": "      - name: Observe the unchanged fresh locked offline build and complete closure\n",
+      "after": "      - name: Prepare a bounded representation of the exact new Git checkout\n        env:\n          ACTUAL_RUNTIME: ${{ github.workspace }}/ordinary-runtime\n        run: |\n          set -euo pipefail\n          umask 077\n          env -i HOME=\"$HOME\" PATH=\"/usr/bin:/bin\" TMPDIR=\"$BUILD_BASE/tmp\" \\\n            LANG=C.UTF-8 LC_ALL=C.UTF-8 TZ=UTC GIT_OPTIONAL_LOCKS=0 \\\n            PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1 \\\n            \"$BUILD_BASE/private-python/bin/python3.14\" -I -B \"$AUDIT_ROOT/sources/TRANSPORT_GIT.py\" \\\n            --root \"$ACTUAL_RUNTIME\" --workspace \"$GITHUB_WORKSPACE\" \\\n            --expected-head 886526016ce68076ec09d2175a6a995387b8bfef \\\n            --expected-tree fa67feb69d0542beee5e6453d88a5aa79ed854c4 \\\n            --expected-parent 624c50a1c71eab71d8ed434dbfd32f50579d9092 \\\n            --output \"$BUILD_BASE/git-transport\" --scratch \"$BUILD_BASE/git-object-streams\" \\\n            --tmpdir \"$BUILD_BASE/tmp\" \\\n            > \"$BUILD_BASE/bootstrap/GIT_TRANSPORT.stdout\" 2> \"$BUILD_BASE/bootstrap/GIT_TRANSPORT.stderr\"\n      - name: Observe the unchanged fresh locked offline build and complete closure\n",
+      "count": 1,
+      "before_sha256": "1c68429e515fc308ee96eda2a218b6df7ce73246daf3ae10d754ccee38e5619e",
+      "after_sha256": "cfaeb2dad3a4228b1cb32f60605417e770464de53546c9a8e61fcbeb773a9220"
+    },
+    {
+      "before": "            --rust-toolchain \"$BUILD_BASE/private-rust\" --tmpdir \"$BUILD_BASE/tmp\" \\\n",
+      "after": "            --rust-toolchain \"$BUILD_BASE/private-rust\" --tmpdir \"$BUILD_BASE/tmp\" \\\n            --git-preparation-report \"$BUILD_BASE/git-transport/REPORT.json\" \\\n",
+      "count": 1,
+      "before_sha256": "cfaeb2dad3a4228b1cb32f60605417e770464de53546c9a8e61fcbeb773a9220",
+      "after_sha256": "54e39b0d63751966c84a6aa734c5612214de702661243575c60076d0d3999312"
+    },
+    {
+      "before": "      - name: Preserve complete sources and actual command owner originals\n",
+      "after": "      - name: Preserve controlled original failure diagnostics in the job log\n        if: always()\n        run: |\n          set -euo pipefail\n          env -i HOME=\"$HOME\" PATH=\"/usr/bin:/bin\" RUNNER_TEMP=\"$RUNNER_TEMP\" \\\n            /usr/bin/python3 -I -B - <<'PY'\n          import base64,hashlib,json,os,stat\n          from pathlib import Path\n          os.umask(0o077)\n          root=Path(os.environ[\"RUNNER_TEMP\"])\n          assert root.is_absolute() and root.resolve(strict=True)==root\n          paths=(\n              root/\"hia-private-cargo-observation-r2\"/\"REPORT.json\",\n              root/\"hia-private-cargo-observation-r2\"/\"child\"/\"REPORT.json\",\n              root/\"hia-private-cargo-observation-r2\"/\"owner\"/\"RETURNED.json\",\n              root/\"hia-private-cargo-preparation-r2\"/\"bootstrap\"/\"CARGO_COMPONENT.stderr\",\n              root/\"hia-private-cargo-preparation-r2\"/\"git-transport\"/\"REPORT.json\",\n              root/\"hia-private-cargo-preparation-r2\"/\"git-transport\"/\"child\"/\"REPORT.json\",\n              root/\"hia-private-cargo-preparation-r2\"/\"git-transport\"/\"owner\"/\"RETURNED.json\",\n              root/\"hia-private-cargo-preparation-r2\"/\"bootstrap\"/\"GIT_TRANSPORT.stderr\",\n          )\n          fields=(\"st_dev\",\"st_ino\",\"st_mode\",\"st_nlink\",\"st_uid\",\"st_gid\",\"st_size\",\"st_mtime_ns\",\"st_ctime_ns\")\n          for path in paths:\n              if not path.exists() and not path.is_symlink():\n                  print(\"HIA_CARGO_DIAGNOSTIC_MISSING \"+json.dumps({\"path\":str(path)},sort_keys=True))\n                  continue\n              assert path.resolve(strict=True)==path and root in path.parents\n              before=path.lstat()\n              assert stat.S_ISREG(before.st_mode) and before.st_nlink==1 and before.st_uid==os.geteuid()\n              assert not before.st_mode&0o022 and 0<=before.st_size<=8<<20\n              fd=os.open(path,os.O_RDONLY|os.O_CLOEXEC|os.O_NOFOLLOW)\n              try:\n                  observed=os.fstat(fd)\n                  assert tuple(getattr(before,k) for k in fields)==tuple(getattr(observed,k) for k in fields)\n                  parts=[]\n                  while True:\n                      part=os.read(fd,1<<20)\n                      if not part:break\n                      parts.append(part)\n                      assert sum(map(len,parts))<=8<<20\n                  raw=b\"\".join(parts)\n                  after=os.fstat(fd)\n              finally:\n                  os.close(fd)\n              assert len(raw)==before.st_size\n              assert tuple(getattr(before,k) for k in fields)==tuple(getattr(after,k) for k in fields)\n              assert tuple(getattr(before,k) for k in fields)==tuple(getattr(path.lstat(),k) for k in fields)\n              record={\"path\":str(path),\"bytes\":len(raw),\"sha256\":hashlib.sha256(raw).hexdigest(),\n                      \"native9\":[getattr(before,k) for k in fields]}\n              print(\"HIA_CARGO_DIAGNOSTIC_BEGIN \"+json.dumps(record,sort_keys=True))\n              encoded=base64.b64encode(raw).decode(\"ascii\")\n              for offset in range(0,len(encoded),4096):\n                  print(\"HIA_CARGO_DIAGNOSTIC_CHUNK \"+str(offset)+\" \"+encoded[offset:offset+4096])\n              print(\"HIA_CARGO_DIAGNOSTIC_END\")\n          PY\n      - name: Preserve complete sources and actual command owner originals\n",
+      "count": 1,
+      "before_sha256": "54e39b0d63751966c84a6aa734c5612214de702661243575c60076d0d3999312",
+      "after_sha256": "c4ed310b8add00f98d670006fc3c2b12aa4195bf2a611ed8512866772bb3a74c"
+    },
+    {
+      "before": "            transport-audit/SSH_EXACT_EDITS_R4.json\n",
+      "after": "            transport-audit/SSH_EXACT_EDITS_R4.json\n            transport-audit/SSH_TERMINAL_EXACT_R5.json\n            transport-audit/CARGO_COMPONENT_EXACT_R2.json\n",
+      "count": 1,
+      "before_sha256": "c4ed310b8add00f98d670006fc3c2b12aa4195bf2a611ed8512866772bb3a74c",
+      "after_sha256": "1ffecb8417ec9a0a24c5dd2d3a08224e32eb3e426aa8e216bd536c901b7d7212"
+    },
+    {
+      "before": "            transport-audit/.github/workflows/hia-private-cargo-compatibility.yml\n",
+      "after": "            transport-audit/.github/workflows/hia-private-cargo-compatibility-r2.yml\n",
+      "count": 1,
+      "before_sha256": "1ffecb8417ec9a0a24c5dd2d3a08224e32eb3e426aa8e216bd536c901b7d7212",
+      "after_sha256": "a30471fb6e8678af1457fecbf15bd49a5181c4b6fa0ccaf8024886d929d2003b"
+    },
+    {
+      "before": "            ${{ runner.temp }}/hia-private-cargo-preparation-r2/rust-transport/\n",
+      "after": "            ${{ runner.temp }}/hia-private-cargo-preparation-r2/rust-transport/\n            ${{ runner.temp }}/hia-private-cargo-preparation-r2/git-transport/\n",
+      "count": 1,
+      "before_sha256": "a30471fb6e8678af1457fecbf15bd49a5181c4b6fa0ccaf8024886d929d2003b",
+      "after_sha256": "88ac36158c5c3406e029799b4b0bf534fed807c9785908adc4631fb64dba5570"
+    },
+    {
+      "before": "      - name: Prepare a bounded representation of the exact new Git checkout\n        env:\n          ACTUAL_RUNTIME: ${{ github.workspace }}/ordinary-runtime\n",
+      "after": "      - name: Prepare a bounded representation of the exact new Git checkout\n        shell: bash\n        env:\n          BUILD_BASE: ${{ runner.temp }}/hia-private-cargo-preparation-r2\n          AUDIT_ROOT: ${{ github.workspace }}/transport-audit\n          ACTUAL_RUNTIME: ${{ github.workspace }}/ordinary-runtime\n",
+      "count": 1,
+      "before_sha256": "88ac36158c5c3406e029799b4b0bf534fed807c9785908adc4631fb64dba5570",
+      "after_sha256": "b4e86f961ad68eb3c0ec8a761fd5f1b0017bcea2a7971ca3a2017eea291dee0e"
+    },
+    {
+      "before": "            transport-audit/CARGO_COMPONENT_EXACT_R2.json\n",
+      "after": "            transport-audit/CARGO_COMPONENT_EXACT_R2.json\n            transport-audit/WORKFLOW_EXACT_R2.json\n",
+      "count": 1,
+      "before_sha256": "b4e86f961ad68eb3c0ec8a761fd5f1b0017bcea2a7971ca3a2017eea291dee0e",
+      "after_sha256": "594011ac0b51feb3292cc62097fc1aa698af727c9cd64df975d93bb0603ebd3e"
+    }
+  ],
+  "inverse_exact": true,
+  "original_build_step_and_owner_budget_preserved": true,
+  "original_source_checkout_same": true
+}

@@ -1,0 +1,85 @@
+{
+  "schema": "hepta.audit.private-cargo-r2-component-exact.v1",
+  "basis": {
+    "git_blob": "addb9f8c9c12198147680d3dea3588cd9f38db9e",
+    "bytes": 26027,
+    "sha256": "220110553e3c5fe9c76357079c7567089220df489aa293154c273ddf166e1fe5"
+  },
+  "candidate": {
+    "bytes": 26822,
+    "sha256": "eac2055cab8a89f8cfcf9824a786de4dd6d97d70fe3af8a2c15eae4fd4dcd57d"
+  },
+  "edits": [
+    {
+      "before": "HELPERS_SHA = \"061f8973d3559044301eca8379743fe30e635bbbb41f338ce1fc965bd015863b\"",
+      "after": "HELPERS_SHA = \"a789e2f98420d1a8a6534498c7c12a1d5e58c530732058ccee59ef28c13410b3\"\nGIT_TRANSPORT_SHA = \"b9d59b38d8232bdb114ecebfa0332a3822575249cf829c43658becf2d0e02e16\"",
+      "before_sha256": "220110553e3c5fe9c76357079c7567089220df489aa293154c273ddf166e1fe5",
+      "after_sha256": "053a084281bdb6bdc6b470aa1d6e9749ebce124296cd59d738c08d78820cd499"
+    },
+    {
+      "before": "d = w.d\n",
+      "after": "d = w.d\ng = module(BUNDLE/\"TRANSPORT_GIT.py\",\n           initial(BUNDLE/\"TRANSPORT_GIT.py\",GIT_TRANSPORT_SHA),\"_private_cargo_git_transport\")\n",
+      "before_sha256": "053a084281bdb6bdc6b470aa1d6e9749ebce124296cd59d738c08d78820cd499",
+      "after_sha256": "6bd5114a830500bfb61246d501e0a5111ccfcb8493eff2a303229fea219f74bd"
+    },
+    {
+      "before": "                      \"tools\",\"aliases\",\"outer_pid\",\"implementation\"},\"complete build input required\")",
+      "after": "                      \"tools\",\"aliases\",\"outer_pid\",\"implementation\",\"git_preparation_report\"},\"complete build input required\")",
+      "before_sha256": "6bd5114a830500bfb61246d501e0a5111ccfcb8493eff2a303229fea219f74bd",
+      "after_sha256": "1f7ee2d16676e7f9231b9bc47d8086d6ce5d0041d19ec8cb361a72f8fa0f315f"
+    },
+    {
+      "before": "        sources_close(data,held)\n        report[\"implementation_relations\"] = exact_component_relations(held)",
+      "after": "        sources_close(data,held)\n        held.pinned(data[\"git_preparation_report\"])\n        report[\"git_preparation\"] = g.admit(Path(data[\"git_preparation_report\"][\"path\"]),\n            Path(data[\"runtime_root\"]),RUNTIME,data[\"runtime_identity\"],held)\n        report[\"implementation_relations\"] = exact_component_relations(held)",
+      "before_sha256": "1f7ee2d16676e7f9231b9bc47d8086d6ce5d0041d19ec8cb361a72f8fa0f315f",
+      "after_sha256": "4a820a1b6d87b243ddd7b8227bc08638cb8cae638bc48bf9812d779ea355bdf7"
+    },
+    {
+      "before": "        identity = d.selected_checkout(runtime,RUNTIME,d.new_directory(admission/\"runtime\"),env,held)\n",
+      "after": "        identity = d.selected_checkout(runtime,RUNTIME,d.new_directory(admission/\"runtime\"),env,held)\n        git_report_path = d.canonical(args.git_preparation_report)\n        git_report_ref = d.pin(held.read(git_report_path),git_report_path)\n        report[\"git_preparation\"] = g.admit(git_report_path,runtime,RUNTIME,identity,held)\n",
+      "before_sha256": "4a820a1b6d87b243ddd7b8227bc08638cb8cae638bc48bf9812d779ea355bdf7",
+      "after_sha256": "5ecc0b5c2724dc5cc790afe32b83b6e949761f52a64fe3561fb4bb501ac05618"
+    },
+    {
+      "before": "            \"runtime_identity\":identity,\"transport_identity\":transport_identity,\n",
+      "after": "            \"runtime_identity\":identity,\"transport_identity\":transport_identity,\n            \"git_preparation_report\":git_report_ref,\n",
+      "before_sha256": "5ecc0b5c2724dc5cc790afe32b83b6e949761f52a64fe3561fb4bb501ac05618",
+      "after_sha256": "2ffd148ef7a77d554ea785cfe19673c0cf7fa99fa36fea60de0e1dfc05e6fea1"
+    },
+    {
+      "before": "        if created:\n            return terminal(output,report,held,deadline,\"PASS_FIXED886_PRIVATE_CARGO_BUILD\")\n    return 1",
+      "after": "    if created:\n        return terminal(output,report,held,deadline,\"PASS_FIXED886_PRIVATE_CARGO_BUILD\")\n    return 1",
+      "before_sha256": "2ffd148ef7a77d554ea785cfe19673c0cf7fa99fa36fea60de0e1dfc05e6fea1",
+      "after_sha256": "0243e57fc196ba132a98efefe99645043b5001fc7036988a6ca8d236fdb7c113"
+    },
+    {
+      "before": "        if created:\n            return terminal(output,report,held,deadline,\"PASS_FIXED886_PRIVATE_CARGO_COMPATIBILITY\")\n    return 1",
+      "after": "    if created:\n        return terminal(output,report,held,deadline,\"PASS_FIXED886_PRIVATE_CARGO_COMPATIBILITY\")\n    return 1",
+      "before_sha256": "0243e57fc196ba132a98efefe99645043b5001fc7036988a6ca8d236fdb7c113",
+      "after_sha256": "e396aaa3dc74bad70c14bcbf0102a1fadbca9e83e18bac2c0926760f83f218c4"
+    },
+    {
+      "before": "                 \"python-report\",\"rust-report\",\"rust-toolchain\"):",
+      "after": "                 \"python-report\",\"rust-report\",\"rust-toolchain\",\"git-preparation-report\"):",
+      "before_sha256": "e396aaa3dc74bad70c14bcbf0102a1fadbca9e83e18bac2c0926760f83f218c4",
+      "after_sha256": "7491a6a3d51a9829d04260bbb149961df09dfc907ab31fccc44051d81474978a"
+    },
+    {
+      "before": "        \"runtime_root\",\"transport_root\",\"transport_head\",\"tmpdir\",\"python_report\",\"rust_report\",\"rust_toolchain\")),",
+      "after": "        \"runtime_root\",\"transport_root\",\"transport_head\",\"tmpdir\",\"python_report\",\"rust_report\",\"rust_toolchain\",\n        \"git_preparation_report\")),",
+      "before_sha256": "7491a6a3d51a9829d04260bbb149961df09dfc907ab31fccc44051d81474978a",
+      "after_sha256": "eac2055cab8a89f8cfcf9824a786de4dd6d97d70fe3af8a2c15eae4fd4dcd57d"
+    }
+  ],
+  "inverse_exact": true,
+  "original_driver_Held_unchanged": true,
+  "all_original_build_commands_and_four_REPORT_comparisons_unchanged": true,
+  "all_2700_3_2760_budgets_unchanged": true,
+  "cleanup_and_exception_statements_unchanged": true,
+  "independent_Git_metadata_scope": {
+    "owner_seconds": 180,
+    "cleanup_seconds": 3,
+    "outer_seconds": 240
+  },
+  "scope": "Retain the R1 failure. Bind actual completed Git physical preparation and move two terminal return blocks outside finally; import the otherwise unchanged full-closure helper with three identical terminal dedents."
+}

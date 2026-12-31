@@ -688,9 +688,9 @@ def scenario(input_path, output, owner_request):
             held.close()
         except BaseException as error:
             report["closure"].append({"all_complete_inputs": repr(error)})
-        if created:
-            return terminal_report(output, report, held, deadline, "PASS_INSTALLED_NATIVE_WORKER_SSH")
-        print(d.wire(report).decode(), end="", flush=True)
+    if created:
+        return terminal_report(output, report, held, deadline, "PASS_INSTALLED_NATIVE_WORKER_SSH")
+    print(d.wire(report).decode(), end="", flush=True)
     return 1
 
 def retained_command(argv, cwd, environment, output, label, deadline, *, maximum=None, reserve=0):
@@ -1302,9 +1302,9 @@ def runtime_observation(input_path, output, owner_request):
             held.close()
         except BaseException as error:
             report["closure"].append({"entire_input_and_installed_bytes": repr(error)})
-        if created:
-            return terminal_report(output, report, held, deadline, "PASS_RUNTIME_NATIVE_MCP12_RESTART")
-        print(d.wire(report).decode(), end="", flush=True)
+    if created:
+        return terminal_report(output, report, held, deadline, "PASS_RUNTIME_NATIVE_MCP12_RESTART")
+    print(d.wire(report).decode(), end="", flush=True)
     return 1
 def privileged_fixture_tools():
     """Read the original fixture's two explicit privilege-bearing programs.
@@ -1474,9 +1474,9 @@ def outer(args):
             held.close()
         except BaseException as error:
             report["closure"].append({"complete_captured_inputs": repr(error)})
-        if created:
-            return terminal_report(output, report, held, deadline, "PASS_INSTALLED_NATIVE_WORKER_SSH")
-        print(d.wire(report).decode(), end="", flush=True)
+    if created:
+        return terminal_report(output, report, held, deadline, "PASS_INSTALLED_NATIVE_WORKER_SSH")
+    print(d.wire(report).decode(), end="", flush=True)
     return 1
 
 def main(argv=None):

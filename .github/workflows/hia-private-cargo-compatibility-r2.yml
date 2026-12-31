@@ -1,7 +1,7 @@
 name: Actual fixed Runtime private Cargo compatibility
 on:
   push:
-    branches: [codex/hia-private-cargo-compatibility-a79e-r1]
+    branches: [codex/hia-private-cargo-compatibility-a79e-r2]
 permissions:
   contents: read
 concurrency:
@@ -33,7 +33,7 @@ jobs:
       - name: Prepare explicit build tools before complete admission
         shell: bash
         env:
-          BUILD_BASE: ${{ runner.temp }}/hia-private-cargo-preparation-r1
+          BUILD_BASE: ${{ runner.temp }}/hia-private-cargo-preparation-r2
         run: |
           set -euo pipefail
           umask 077
@@ -51,7 +51,7 @@ jobs:
       - name: Prepare fresh complete private Python for this runner
         shell: bash
         env:
-          BUILD_BASE: ${{ runner.temp }}/hia-private-cargo-preparation-r1
+          BUILD_BASE: ${{ runner.temp }}/hia-private-cargo-preparation-r2
           AUDIT_ROOT: ${{ github.workspace }}/transport-audit
         run: |
           set -euo pipefail
@@ -64,7 +64,7 @@ jobs:
       - name: Parse and pin every complete audit source before execution
         shell: bash
         env:
-          BUILD_BASE: ${{ runner.temp }}/hia-private-cargo-preparation-r1
+          BUILD_BASE: ${{ runner.temp }}/hia-private-cargo-preparation-r2
           AUDIT_ROOT: ${{ github.workspace }}/transport-audit
         run: |
           set -euo pipefail
@@ -85,7 +85,7 @@ jobs:
       - name: Transport the actual Rust prefix in the new runner
         shell: bash
         env:
-          BUILD_BASE: ${{ runner.temp }}/hia-private-cargo-preparation-r1
+          BUILD_BASE: ${{ runner.temp }}/hia-private-cargo-preparation-r2
           AUDIT_ROOT: ${{ github.workspace }}/transport-audit
         run: |
           set -euo pipefail
@@ -96,14 +96,34 @@ jobs:
             --source "$source_prefix" --destination "$BUILD_BASE/private-rust" \
             --output "$BUILD_BASE/rust-transport" \
             > "$BUILD_BASE/bootstrap/RUST.stdout" 2> "$BUILD_BASE/bootstrap/RUST.stderr"
+      - name: Prepare a bounded representation of the exact new Git checkout
+        shell: bash
+        env:
+          BUILD_BASE: ${{ runner.temp }}/hia-private-cargo-preparation-r2
+          AUDIT_ROOT: ${{ github.workspace }}/transport-audit
+          ACTUAL_RUNTIME: ${{ github.workspace }}/ordinary-runtime
+        run: |
+          set -euo pipefail
+          umask 077
+          env -i HOME="$HOME" PATH="/usr/bin:/bin" TMPDIR="$BUILD_BASE/tmp" \
+            LANG=C.UTF-8 LC_ALL=C.UTF-8 TZ=UTC GIT_OPTIONAL_LOCKS=0 \
+            PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1 \
+            "$BUILD_BASE/private-python/bin/python3.14" -I -B "$AUDIT_ROOT/sources/TRANSPORT_GIT.py" \
+            --root "$ACTUAL_RUNTIME" --workspace "$GITHUB_WORKSPACE" \
+            --expected-head 886526016ce68076ec09d2175a6a995387b8bfef \
+            --expected-tree fa67feb69d0542beee5e6453d88a5aa79ed854c4 \
+            --expected-parent 624c50a1c71eab71d8ed434dbfd32f50579d9092 \
+            --output "$BUILD_BASE/git-transport" --scratch "$BUILD_BASE/git-object-streams" \
+            --tmpdir "$BUILD_BASE/tmp" \
+            > "$BUILD_BASE/bootstrap/GIT_TRANSPORT.stdout" 2> "$BUILD_BASE/bootstrap/GIT_TRANSPORT.stderr"
       - name: Observe the unchanged fresh locked offline build and complete closure
         shell: bash
         env:
-          BUILD_BASE: ${{ runner.temp }}/hia-private-cargo-preparation-r1
+          BUILD_BASE: ${{ runner.temp }}/hia-private-cargo-preparation-r2
           AUDIT_ROOT: ${{ github.workspace }}/transport-audit
           ACTUAL_RUNTIME: ${{ github.workspace }}/ordinary-runtime
           AUDIT_HEAD: ${{ github.sha }}
-          OBSERVATION: ${{ runner.temp }}/hia-private-cargo-observation-r1
+          OBSERVATION: ${{ runner.temp }}/hia-private-cargo-observation-r2
         run: |
           set -euo pipefail
           umask 077
@@ -115,8 +135,64 @@ jobs:
             --transport-head "$AUDIT_HEAD" --python-report "$BUILD_BASE/python-transport/REPORT.json" \
             --rust-report "$BUILD_BASE/rust-transport/REPORT.json" \
             --rust-toolchain "$BUILD_BASE/private-rust" --tmpdir "$BUILD_BASE/tmp" \
+            --git-preparation-report "$BUILD_BASE/git-transport/REPORT.json" \
             --output "$OBSERVATION" \
             > "$BUILD_BASE/bootstrap/CARGO_COMPONENT.stdout" 2> "$BUILD_BASE/bootstrap/CARGO_COMPONENT.stderr"
+      - name: Preserve controlled original failure diagnostics in the job log
+        if: always()
+        run: |
+          set -euo pipefail
+          env -i HOME="$HOME" PATH="/usr/bin:/bin" RUNNER_TEMP="$RUNNER_TEMP" \
+            /usr/bin/python3 -I -B - <<'PY'
+          import base64,hashlib,json,os,stat
+          from pathlib import Path
+          os.umask(0o077)
+          root=Path(os.environ["RUNNER_TEMP"])
+          assert root.is_absolute() and root.resolve(strict=True)==root
+          paths=(
+              root/"hia-private-cargo-observation-r2"/"REPORT.json",
+              root/"hia-private-cargo-observation-r2"/"child"/"REPORT.json",
+              root/"hia-private-cargo-observation-r2"/"owner"/"RETURNED.json",
+              root/"hia-private-cargo-preparation-r2"/"bootstrap"/"CARGO_COMPONENT.stderr",
+              root/"hia-private-cargo-preparation-r2"/"git-transport"/"REPORT.json",
+              root/"hia-private-cargo-preparation-r2"/"git-transport"/"child"/"REPORT.json",
+              root/"hia-private-cargo-preparation-r2"/"git-transport"/"owner"/"RETURNED.json",
+              root/"hia-private-cargo-preparation-r2"/"bootstrap"/"GIT_TRANSPORT.stderr",
+          )
+          fields=("st_dev","st_ino","st_mode","st_nlink","st_uid","st_gid","st_size","st_mtime_ns","st_ctime_ns")
+          for path in paths:
+              if not path.exists() and not path.is_symlink():
+                  print("HIA_CARGO_DIAGNOSTIC_MISSING "+json.dumps({"path":str(path)},sort_keys=True))
+                  continue
+              assert path.resolve(strict=True)==path and root in path.parents
+              before=path.lstat()
+              assert stat.S_ISREG(before.st_mode) and before.st_nlink==1 and before.st_uid==os.geteuid()
+              assert not before.st_mode&0o022 and 0<=before.st_size<=8<<20
+              fd=os.open(path,os.O_RDONLY|os.O_CLOEXEC|os.O_NOFOLLOW)
+              try:
+                  observed=os.fstat(fd)
+                  assert tuple(getattr(before,k) for k in fields)==tuple(getattr(observed,k) for k in fields)
+                  parts=[]
+                  while True:
+                      part=os.read(fd,1<<20)
+                      if not part:break
+                      parts.append(part)
+                      assert sum(map(len,parts))<=8<<20
+                  raw=b"".join(parts)
+                  after=os.fstat(fd)
+              finally:
+                  os.close(fd)
+              assert len(raw)==before.st_size
+              assert tuple(getattr(before,k) for k in fields)==tuple(getattr(after,k) for k in fields)
+              assert tuple(getattr(before,k) for k in fields)==tuple(getattr(path.lstat(),k) for k in fields)
+              record={"path":str(path),"bytes":len(raw),"sha256":hashlib.sha256(raw).hexdigest(),
+                      "native9":[getattr(before,k) for k in fields]}
+              print("HIA_CARGO_DIAGNOSTIC_BEGIN "+json.dumps(record,sort_keys=True))
+              encoded=base64.b64encode(raw).decode("ascii")
+              for offset in range(0,len(encoded),4096):
+                  print("HIA_CARGO_DIAGNOSTIC_CHUNK "+str(offset)+" "+encoded[offset:offset+4096])
+              print("HIA_CARGO_DIAGNOSTIC_END")
+          PY
       - name: Preserve complete sources and actual command owner originals
         if: always()
         uses: actions/upload-artifact@v4
@@ -129,12 +205,16 @@ jobs:
             transport-audit/CARGO_HELPERS_EXACT.json
             transport-audit/CARGO_OWNER_EXACT.json
             transport-audit/SSH_EXACT_EDITS_R4.json
+            transport-audit/SSH_TERMINAL_EXACT_R5.json
+            transport-audit/CARGO_COMPONENT_EXACT_R2.json
+            transport-audit/WORKFLOW_EXACT_R2.json
             transport-audit/PYTHON_TRANSPORT_EXACT_EDITS.json
-            transport-audit/.github/workflows/hia-private-cargo-compatibility.yml
-            ${{ runner.temp }}/hia-private-cargo-preparation-r1/bootstrap/
-            ${{ runner.temp }}/hia-private-cargo-preparation-r1/python-transport/
-            ${{ runner.temp }}/hia-private-cargo-preparation-r1/rust-transport/
-            ${{ runner.temp }}/hia-private-cargo-observation-r1/
+            transport-audit/.github/workflows/hia-private-cargo-compatibility-r2.yml
+            ${{ runner.temp }}/hia-private-cargo-preparation-r2/bootstrap/
+            ${{ runner.temp }}/hia-private-cargo-preparation-r2/python-transport/
+            ${{ runner.temp }}/hia-private-cargo-preparation-r2/rust-transport/
+            ${{ runner.temp }}/hia-private-cargo-preparation-r2/git-transport/
+            ${{ runner.temp }}/hia-private-cargo-observation-r2/
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 7

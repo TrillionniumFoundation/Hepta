@@ -21,7 +21,8 @@ BUNDLE = Path(__file__).resolve().parent
 SCHEMA = "hepta.audit.fixed-runtime-private-cargo.v1"
 OWNER_SCHEMA = "hepta.audit.private-cargo-build-owner.v1"
 SECONDS, CLEANUP, WHOLE = 2700, 3, 2760
-HELPERS_SHA = "061f8973d3559044301eca8379743fe30e635bbbb41f338ce1fc965bd015863b"
+HELPERS_SHA = "a789e2f98420d1a8a6534498c7c12a1d5e58c530732058ccee59ef28c13410b3"
+GIT_TRANSPORT_SHA = "b9d59b38d8232bdb114ecebfa0332a3822575249cf829c43658becf2d0e02e16"
 OWNER_SHA = "96f895e8c418869750c81a6dc6dc441360f4900494a89274b9b9d558cbce6a24"
 RUNTIME = {"head":"886526016ce68076ec09d2175a6a995387b8bfef",
            "tree":"fa67feb69d0542beee5e6453d88a5aa79ed854c4",
@@ -67,6 +68,8 @@ def module(path, raw, name):
 w = module(BUNDLE/"CARGO_BUILD_HELPERS.py",
            initial(BUNDLE/"CARGO_BUILD_HELPERS.py",HELPERS_SHA),"_private_cargo_helpers")
 d = w.d
+g = module(BUNDLE/"TRANSPORT_GIT.py",
+           initial(BUNDLE/"TRANSPORT_GIT.py",GIT_TRANSPORT_SHA),"_private_cargo_git_transport")
 
 def exact_component_relations(held):
     result = {}
@@ -148,7 +151,7 @@ def child(args):
         data = d.document(raw); input_ref = d.pin(raw,args.input)
         d.exact(data,{"schema","runtime_root","transport_root","runtime_identity","transport_identity",
                       "python_report","rust_report","rust_toolchain","cargo_workspace","environment",
-                      "tools","aliases","outer_pid","implementation"},"complete build input required")
+                      "tools","aliases","outer_pid","implementation","git_preparation_report"},"complete build input required")
         require(data["schema"] == SCHEMA and data["runtime_identity"]["head"] == RUNTIME["head"]
                 and data["runtime_identity"]["tree"] == RUNTIME["tree"]
                 and data["runtime_identity"]["parents"] == [RUNTIME["parent"]]
@@ -184,6 +187,9 @@ def child(args):
                       started_ns=time.monotonic_ns(),deadline_ns=deadline,
                       runtime_identity=data["runtime_identity"])
         sources_close(data,held)
+        held.pinned(data["git_preparation_report"])
+        report["git_preparation"] = g.admit(Path(data["git_preparation_report"]["path"]),
+            Path(data["runtime_root"]),RUNTIME,data["runtime_identity"],held)
         report["implementation_relations"] = exact_component_relations(held)
         for row in data["tools"].values(): held.pinned(row,512<<20)
         d.tools_recheck(held,data["aliases"])
@@ -218,8 +224,8 @@ def child(args):
             except BaseException as error: report["closure"].append({"Python":repr(error)})
         try: held.close()
         except BaseException as error: report["closure"].append({"held":repr(error)})
-        if created:
-            return terminal(output,report,held,deadline,"PASS_FIXED886_PRIVATE_CARGO_BUILD")
+    if created:
+        return terminal(output,report,held,deadline,"PASS_FIXED886_PRIVATE_CARGO_BUILD")
     return 1
 
 def outer(args):
@@ -248,6 +254,9 @@ def outer(args):
         transport_identity = d.selected_checkout(transport,{"head":args.transport_head},
             d.new_directory(admission/"transport"),env,held)
         identity = d.selected_checkout(runtime,RUNTIME,d.new_directory(admission/"runtime"),env,held)
+        git_report_path = d.canonical(args.git_preparation_report)
+        git_report_ref = d.pin(held.read(git_report_path),git_report_path)
+        report["git_preparation"] = g.admit(git_report_path,runtime,RUNTIME,identity,held)
         rows = d.document(held.pinned(identity["source_rows"]))
         report["actual_runtime_source"] = {"identity":identity,"files":len(rows),
             "bytes":sum(row["bytes"] for row in rows.values()),
@@ -275,6 +284,7 @@ def outer(args):
         cargo_workspace = d.canonical(output.with_name(output.name+".cargo-private"),fresh=True)
         data = {"schema":SCHEMA,"runtime_root":str(runtime),"transport_root":str(transport),
             "runtime_identity":identity,"transport_identity":transport_identity,
+            "git_preparation_report":git_report_ref,
             "python_report":python_ref,"rust_report":rust_ref,"rust_toolchain":str(rust_toolchain),
             "cargo_workspace":str(cargo_workspace),"environment":env,
             "tools":tools,"aliases":aliases,"outer_pid":os.getpid(),"implementation":implementation}
@@ -403,15 +413,15 @@ def outer(args):
             except BaseException as error: report["closure"].append({"Python":repr(error)})
         try: held.close()
         except BaseException as error: report["closure"].append({"held":repr(error)})
-        if created:
-            return terminal(output,report,held,deadline,"PASS_FIXED886_PRIVATE_CARGO_COMPATIBILITY")
+    if created:
+        return terminal(output,report,held,deadline,"PASS_FIXED886_PRIVATE_CARGO_COMPATIBILITY")
     return 1
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--child",action="store_true")
     for name in ("input","owner-request","runtime-root","transport-root","tmpdir",
-                 "python-report","rust-report","rust-toolchain"):
+                 "python-report","rust-report","rust-toolchain","git-preparation-report"):
         parser.add_argument("--"+name,type=Path)
     parser.add_argument("--transport-head")
     parser.add_argument("--output",type=Path,required=True)
@@ -420,7 +430,8 @@ def main():
         require(args.input is not None and args.owner_request is not None,"explicit child input/request required")
         return child(args)
     require(all(getattr(args,name) is not None for name in (
-        "runtime_root","transport_root","transport_head","tmpdir","python_report","rust_report","rust_toolchain")),
+        "runtime_root","transport_root","transport_head","tmpdir","python_report","rust_report","rust_toolchain",
+        "git_preparation_report")),
         "explicit fixed-source and actual private tool inputs required")
     require(d.hex_value(args.transport_head,40),"full actual audit transport commit required")
     return outer(args)

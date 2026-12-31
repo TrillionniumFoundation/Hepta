@@ -1,6 +1,6 @@
-# Fixed Runtime886 private Cargo compatibility
+# Fixed Runtime886 private Cargo compatibility — R2
 
-This is one new independent build observation. It tests the private Rust 1.95.0 prefix and fresh private Cargo home/target used by the prepared installed-Worker SSH coordinator. It starts no Core construction, Worker installation, SSH fixture, MCP request, device or service recovery.
+This is the repaired second attempt at one independent build observation. It tests the private Rust 1.95.0 prefix and fresh private Cargo home/target used by the prepared installed-Worker SSH coordinator. It starts no Core construction, Worker installation, SSH fixture, MCP request, device or service recovery.
 
 ## Exact source
 
@@ -22,7 +22,7 @@ Cargo home, target and temporary files live in one new runner-owned sibling dire
 
 CARGO_OWNER.py derives from the included original180 owner by exactly docstring, schema and maximum constant. Its independent domain is 2700/+3; all process ownership, parent-death, subreaper, PID, ECHILD and cleanup functions remain unchanged. Both outer and child verify the full three-span inverse. A separate2760-second boundary covers complete source admission, dispatch, readback and closure. CI allows60 minutes for tool preparation and evidence upload. No new limit is passed into the original closed180 API.
 
-The workflow installs fixed Python dependencies before the unchanged complete private Python relocation. Actual private Python parses all eight complete audit sources before execution. A fresh runner then receives a fresh Rust prefix through the unchanged helper, including four20-second probes and metadata180. This necessary runner preparation does not repeat the successful R2 record-control qualification.
+The workflow installs fixed Python dependencies before the unchanged complete private Python relocation. Actual private Python parses all nine complete audit sources before execution. A fresh runner then receives a fresh Rust prefix through the unchanged helper, including four20-second probes and metadata180. This necessary runner preparation does not repeat the successful R2 record-control qualification.
 
 Rust metadata R2 was actual SUCCESS in run52882665372/job163714960806. Complete original review: Hepta blob2d5407c859dcb3ac23781032c06461a7cf80d4b4. Thirty-original packet: blob3a60098e767e3cb1e8bd4ca668c7f63f318faa3c. That observation ran zero project builds and does not predict this result.
 
@@ -31,3 +31,15 @@ Rust metadata R2 was actual SUCCESS in run52882665372/job163714960806. Complete 
 Success requires complete raw request/receipt/returned equality, only the two defined returned additions, actual child/supervisor/parent identities, one2700-second deadline, cleanup within3 seconds, ECHILD, exact stdout, and empty stderr. All six owner streams are retained. Source/Git, private Python, original/private Rust, dependency and binary finally checks remain active on failure.
 
 Every started result, including failures, is preserved by the always-upload step. This branch publishes no ordinary source or release and activates no missing Core/Runtime identity.
+
+## R1 evidence and the bounded R2 repair
+
+R1 run52886552531/job163728062488 failed before any project owner or Cargo command. The complete70-member artifact and six selected originals33025bytes are preserved in Hepta blob6ab2cbc928dd5168e4183bdf85a84e560c4212e0. Its unchanged composite ordinary-input guard rejected the Runtime Git pack; the rejected pack's native9 was not retained, so no single field is asserted to be the proven cause. Private Python/Rust preparation and complete source AST parsing had succeeded in that run.
+
+TRANSPORT_GIT.py is a separate metadata preparation for the newly checked-out task-owned Runtime directory. Its before reader preserves all ordinary physical checks. Only a canonical ordinary pack filename may use a bounded512MiB transport limit. A symlink, hardlink, wrong uid, disallowed mode, unsupported Git indirection, or any other failed requirement is rejected. All files outside that narrow pack domain still use64MiB. Only actually oversized packs trigger git repack -a -d --keep-unreachable --max-pack-size=32m --no-write-bitmap-index. No source file, Git ref, commit, tree or logical object may change.
+
+The metadata owner retains the original180/+3 process-owner implementation under an independent240-second outer boundary. Every actual Git object is completely streamed, framed, checked against its Git object identity and SHA256, then streamed again after preparation. The full object inventories, complete stream digests, refs, raw commit, exact source rows and all tracked-source native9 values must agree. Raw object streams live in a private scratch sibling; full per-object metadata and command/owner originals are retained in the evidence. The original unchanged DRIVER then admits the resulting full source/Git tree at64MiB per ordinary file. Both Cargo layers revalidate the completed historical metadata owner and the identical current strict snapshot. This preparation does not inherit source19 or product qualification.
+
+R1's actual bootstrap stderr also contained five Python3.14 SyntaxWarnings for terminal returns inside finally. SSH R5 moves its three terminal blocks after the complete unchanged cleanup blocks; the component moves its two corresponding blocks. Complete forward/inverse spans preserve exception recording and terminal publication, and no affected try has a direct early return. No warning filter or empty-child-stderr relaxation was introduced. The build-only helper remains exactly the two explicit scope-array projections from full SSH R5.
+
+The R2 workflow includes always-run, read-only diagnostics for the top and child reports, returned owner records and bootstrap stderr in both the metadata and Cargo domains. It emits complete bytes with SHA256 and native9 checks, without environment or credential dumps. The complete original artifact is still retained. R2 remains unexecuted until its reviewed candidate branch is created; this README and MANIFEST do not assert a future result.

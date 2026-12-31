@@ -1,0 +1,37 @@
+{
+  "schema": "hepta.audit.current-installed-rust-mcp-terminal-exact.v1",
+  "basis": {
+    "git_blob": "36cff0bbb329446b925ce9312d6cfc6668f17e42",
+    "bytes": 91619,
+    "sha256": "5f126f5473e9539a0e80da0addf5d539c827fe9ef6570e0f7300efcc3bbe79e5"
+  },
+  "candidate": {
+    "bytes": 91583,
+    "sha256": "220b07c440078ed4453a208b1f28c3d02f0817e68af6696435cd4688529fc6b5"
+  },
+  "edits": [
+    {
+      "before": "            report[\"closure\"].append({\"all_complete_inputs\": repr(error)})\n        if created:\n            return terminal_report(output, report, held, deadline, \"PASS_INSTALLED_NATIVE_WORKER_SSH\")\n        print(d.wire(report).decode(), end=\"\", flush=True)\n    return 1",
+      "after": "            report[\"closure\"].append({\"all_complete_inputs\": repr(error)})\n    if created:\n        return terminal_report(output, report, held, deadline, \"PASS_INSTALLED_NATIVE_WORKER_SSH\")\n    print(d.wire(report).decode(), end=\"\", flush=True)\n    return 1",
+      "before_sha256": "5f126f5473e9539a0e80da0addf5d539c827fe9ef6570e0f7300efcc3bbe79e5",
+      "after_sha256": "08232a8d05354dee75168ffe1c377fd9080da9c2d37ebfedb6a997e847e2e0f2"
+    },
+    {
+      "before": "            report[\"closure\"].append({\"entire_input_and_installed_bytes\": repr(error)})\n        if created:\n            return terminal_report(output, report, held, deadline, \"PASS_RUNTIME_NATIVE_MCP12_RESTART\")\n        print(d.wire(report).decode(), end=\"\", flush=True)\n    return 1",
+      "after": "            report[\"closure\"].append({\"entire_input_and_installed_bytes\": repr(error)})\n    if created:\n        return terminal_report(output, report, held, deadline, \"PASS_RUNTIME_NATIVE_MCP12_RESTART\")\n    print(d.wire(report).decode(), end=\"\", flush=True)\n    return 1",
+      "before_sha256": "08232a8d05354dee75168ffe1c377fd9080da9c2d37ebfedb6a997e847e2e0f2",
+      "after_sha256": "ddc8bb4a37d3f8f5fc4e8d1a878d64ea91d7844d871dd18f0adc361a33a180a4"
+    },
+    {
+      "before": "            report[\"closure\"].append({\"complete_captured_inputs\": repr(error)})\n        if created:\n            return terminal_report(output, report, held, deadline, \"PASS_INSTALLED_NATIVE_WORKER_SSH\")\n        print(d.wire(report).decode(), end=\"\", flush=True)\n    return 1",
+      "after": "            report[\"closure\"].append({\"complete_captured_inputs\": repr(error)})\n    if created:\n        return terminal_report(output, report, held, deadline, \"PASS_INSTALLED_NATIVE_WORKER_SSH\")\n    print(d.wire(report).decode(), end=\"\", flush=True)\n    return 1",
+      "before_sha256": "ddc8bb4a37d3f8f5fc4e8d1a878d64ea91d7844d871dd18f0adc361a33a180a4",
+      "after_sha256": "220b07c440078ed4453a208b1f28c3d02f0817e68af6696435cd4688529fc6b5"
+    }
+  ],
+  "scope": "Move only terminal publication/return and the corresponding no-output print after each fully preserved finally. No return exists directly in any of the three try bodies; runtime_observation's two local helper returns remain unchanged. No warning filter or stream guard changes.",
+  "all_cleanup_and_exception_statements_preserved": true,
+  "all_terminal_calls_preserved": true,
+  "all_budgets_preserved": true,
+  "whole_inverse_equal": true
+}
