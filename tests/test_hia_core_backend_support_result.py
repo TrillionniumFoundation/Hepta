@@ -233,6 +233,59 @@ class BackendSupportSelectionSourceTests(unittest.TestCase):
                                  row['expected_position'])
         self.assertEqual(cases.source_pins(),before)
 
+    def test_retained_prefix_uses_complete_original_ast_dump(self):
+        original_dump = cases.ast.dump
+        observed = []
+        def capture_dump(node, *args, **kwargs):
+            text = original_dump(node, *args, **kwargs)
+            observed.append((kwargs, text))
+            return text
+        with patch.object(cases.ast, 'dump', side_effect=capture_dump):
+            retained = cases._prefix()
+        self.assertTrue(callable(retained))
+        self.assertEqual(len(observed), 1)
+        options, text = observed[0]
+        self.assertEqual(sha256(text.encode()).hexdigest(), cases.PREFIX_AST_SHA256)
+        for field in ('keywords=[]', 'orelse=[]', 'ifs=[]', 'type_ignores=[]'):
+            self.assertIn(field, text)
+        if sys.version_info >= (3, 13):
+            self.assertIs(options.get('show_empty'), True)
+        else:
+            self.assertNotIn('show_empty', options)
+
+    def test_retained_prefix_semantic_mutations_still_refuse_before_exec(self):
+        original_parse = cases.ast.parse
+        source = (ROOT/'tools/hia_core_emitter_policy.py').read_text()
+        for mutation in ('schema-code', 'terminator-set', 'opcode-condition',
+                         'delayed-type-order'):
+            with self.subTest(mutation=mutation):
+                tree = original_parse(source)
+                emitter = next(node for node in tree.body
+                               if isinstance(node, cases.ast.ClassDef)
+                               and node.name == '_Emitter')
+                render = next(node for node in emitter.body
+                              if isinstance(node, cases.ast.FunctionDef)
+                              and node.name == 'render')
+                functions = render.body[1]
+                blocks = functions.body[1]
+                if mutation == 'schema-code':
+                    render.body[0].body[0].value.args[1].value = 'E_MUTATED'
+                elif mutation == 'terminator-set':
+                    blocks.body[1].test.comparators[0].elts.pop()
+                elif mutation == 'opcode-condition':
+                    blocks.body[2].body[0].test.ops[0] = cases.ast.In()
+                else:
+                    functions.body.insert(1, functions.body.pop(2))
+                executions = []
+                def forbidden_exec(*args, **kwargs):
+                    executions.append(True)
+                    raise AssertionError('unadmitted prefix was executed')
+                with (patch.object(cases.ast, 'parse', return_value=tree),
+                      patch.dict(cases.__dict__, {'exec': forbidden_exec})):
+                    with self.assertRaisesRegex(ValueError, '^retained prefix AST differs$'):
+                        cases._prefix()
+                self.assertEqual(executions, [])
+
     def test_source_resource_is_anchored_to_own_module(self):
         with patch('hepta.hia_native_admission_io.source_resource_path',return_value=SOURCE) as resolve:
             self.assertEqual(protocol.source_path(),SOURCE)
