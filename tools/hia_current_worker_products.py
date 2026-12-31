@@ -11,6 +11,9 @@ import os
 from pathlib import Path, PurePosixPath
 import stat
 import struct
+import threading
+import weakref
+from dataclasses import dataclass
 
 from .hia_current_worker_owned_abi import verify_current_entry, PROFILE as OWNED_PROFILE
 from tools.build_hia_json_preflight import admit_cold_build
@@ -54,9 +57,81 @@ def physical(value):
         "st_dev", "st_ino", "st_mode", "st_uid", "st_gid", "st_nlink",
         "st_size", "st_mtime_ns", "st_ctime_ns")}
 
+_INPUT_IDENTITY_FIELDS = (
+    "st_dev", "st_ino", "st_mode", "st_uid", "st_gid", "st_nlink",
+    "st_size", "st_mtime_ns", "st_ctime_ns",
+)
+
+
+@dataclass(frozen=True, slots=True, weakref_slot=True)
+class _InputByteWitness:
+    path: str
+    identity: tuple
+    raw: bytes
+
+
+class _InputByteStore:
+    """Share storage only after a complete fresh read or complete IPC transfer."""
+
+    def __init__(self):
+        self._pid = os.getpid()
+        self._lock = threading.RLock()
+        self._values = weakref.WeakValueDictionary()
+
+    def after_fork(self):
+        # A child receives no parent cache authority or possibly held lock.
+        self.__init__()
+
+    def remember(self, name, raw, metadata):
+        require(type(name) is str and type(raw) is bytes
+                and type(metadata) is dict
+                and set(metadata) == set(_INPUT_IDENTITY_FIELDS)
+                and all(type(metadata[key]) is int for key in _INPUT_IDENTITY_FIELDS),
+                "complete immutable input bytes and physical identity required")
+        if self._pid != os.getpid():
+            self.after_fork()
+        identity = tuple(metadata[key] for key in _INPUT_IDENTITY_FIELDS)
+        key = (name, identity)
+        with self._lock:
+            previous = self._values.get(key)
+            if (previous is not None and type(previous) is _InputByteWitness
+                    and previous.path == name and previous.identity == identity
+                    and type(previous.raw) is bytes and previous.raw == raw):
+                return previous
+            value = _InputByteWitness(name, identity, raw)
+            self._values[key] = value
+            return value
+
+
+_INPUT_BYTES = _InputByteStore()
+if hasattr(os, "register_at_fork"):
+    os.register_at_fork(after_in_child=_INPUT_BYTES.after_fork)
+
+
 class Inputs:
     def __init__(self):
         self.held = {}
+        self._byte_witnesses = {}
+
+    def __getstate__(self):
+        # Every original held byte and metadata field still crosses IPC. The
+        # weak storage index is local and carries no admission result.
+        return {name: value for name, value in self.__dict__.items()
+                if name != "_byte_witnesses"}
+
+    def __setstate__(self, state):
+        require(type(state) is dict and "_byte_witnesses" not in state
+                and type(state.get("held")) is dict,
+                "complete original input state required")
+        self.__dict__.update(state)
+        self._byte_witnesses = {}
+        for name, entry in self.held.items():
+            require(type(entry) is tuple and len(entry) == 2,
+                    "complete original held input required")
+            raw, metadata = entry
+            witness = _INPUT_BYTES.remember(name, raw, metadata)
+            self._byte_witnesses[name] = witness
+            self.held[name] = (witness.raw, metadata)
 
     def read(self, path, *, expected=None, limit=MAX_SOURCE):
         path = Path(path)
@@ -85,7 +160,12 @@ class Inputs:
                     "captured input does not match its explicit pin")
         previous = self.held.setdefault(str(path), (raw, physical(before)))
         require(previous == (raw, physical(before)), "held input changed")
-        return raw
+        # The original complete read, explicit pin and held-identity checks
+        # above always run. Only exact immutable storage can now be shared.
+        witness = _INPUT_BYTES.remember(str(path), raw, previous[1])
+        self._byte_witnesses[str(path)] = witness
+        self.held[str(path)] = (witness.raw, previous[1])
+        return witness.raw
 
     def close(self):
         failures = []
