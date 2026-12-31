@@ -208,7 +208,17 @@ def capture_emissions(report, subject, folder, take):
         where = folder / row["directory"]
         owner_raw = take(where / "owner.json", 1 << 20)
         owner = json.loads(owner_raw, object_pairs_hook=pairs)
-        require(wire(owner) == wire(row["owner"]), "original issuer owner file differs")
+        returned = row.get("owner")
+        # run_owned validates the persisted receipt, then adds exactly these
+        # two return-envelope fields without rewriting owner.json.
+        derived = {"supervisor_returncode": 0, "receipt_sha256": digest(owner_raw)}
+        require(type(owner) is dict and type(returned) is dict
+                and not (set(owner) & set(derived))
+                and type(returned.get("supervisor_returncode")) is int
+                and returned["supervisor_returncode"] == 0
+                and returned.get("receipt_sha256") == derived["receipt_sha256"],
+                "original issuer owner return envelope differs")
+        require(wire({**owner, **derived}) == wire(returned), "original issuer owner file differs")
         check_issuer_owner(owner)
         request_raw = take(where / "stdin.bin", 8 << 20)
         require(digest(request_raw) == row["stdin_sha256"], "original issuer request bytes differ")

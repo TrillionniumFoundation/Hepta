@@ -1,13 +1,16 @@
-"""Non-native controls for original issuer selection and the operator CLI.
+"""Issuer selection controls with fixture and real benign process receipts.
 
-All issuer/owner records in this module are explicit fixtures. No real Worker,
-installation, executable mapping or target call is created by these tests.
+Structural controls use explicit fixtures. The owner regression launches two
+short Python processes through the real run_owned protocol with fixture tool
+envelopes; it creates no installed Worker, native mapping or HIA target call.
 """
 from __future__ import annotations
 from contextlib import ExitStack
 from copy import deepcopy
 import importlib.util
 import json
+import os
+import sys
 from pathlib import Path
 import tempfile
 import unittest
@@ -63,7 +66,10 @@ def fixture_report():
                {"name": "hia_emit", "directory": "worker-002", "stdin_sha256": "e" * 64},
                {"name": "hia_emit", "directory": "worker-003"}]
     for index in (1, 3):
-        workers[index].update(stdin_sha256=cli.digest(request_raw), owner=fixture_owner(),
+        persisted = fixture_owner()
+        returned = {**persisted, "supervisor_returncode": 0,
+                    "receipt_sha256": cli.digest(cli.wire(persisted) + b"\n")}
+        workers[index].update(stdin_sha256=cli.digest(request_raw), owner=returned,
                               stdout_sha256=cli.digest(response_raw))
     complete = {"source_sha256": cli.module.SOURCE_SHA, "functions": 126, "blocks": 1520,
         "operations": 8057, "all_original_function_bodies_retained": True,
@@ -236,6 +242,127 @@ class IssuerControls(unittest.TestCase):
     def test_duplicate_issuer_json_fields_are_refused(self):
         with self.assertRaisesRegex(CompilerObjectServiceRejected, "duplicate issuer record field"):
             json.loads('{"complete":false,"complete":true}', object_pairs_hook=cli.pairs)
+
+
+
+class RealIssuerOwnerControls(unittest.TestCase):
+    """Use genuine owner receipts around harmless Python, not a Worker claim."""
+
+    @classmethod
+    def setUpClass(cls):
+        from tools.hia_selfhost_process_owner import run_owned
+        cls.temporary = tempfile.TemporaryDirectory(prefix="hia-real-issuer-owner-")
+        cls.addClassCleanup(cls.temporary.cleanup)
+        cls.folder = Path(cls.temporary.name)
+        cls.report, cls.pin, cls.request_raw, cls.response_raw = fixture_report()
+        cls.requests = []
+        for index in (1, 3):
+            where = cls.folder / ("worker-%03d" % index)
+            where.mkdir(mode=0o700)
+            for name, raw in (("stdin.bin", cls.request_raw), ("fixture-response.bin", cls.response_raw)):
+                path = where / name
+                path.write_bytes(raw); path.chmod(0o600)
+            command = [sys.executable, "-I", "-B", "-c",
+                "import hashlib,pathlib,sys; "
+                "raw=pathlib.Path(sys.argv[1]).read_bytes(); "
+                "assert hashlib.sha256(raw).hexdigest()==sys.argv[2]; "
+                "sys.stdout.buffer.write(pathlib.Path(sys.argv[3]).read_bytes())",
+                str(where / "stdin.bin"), cli.digest(cls.request_raw),
+                str(where / "fixture-response.bin")]
+            explicit_env = {"PATH": os.defpath}
+            returned = run_owned(command, cwd=where, env=explicit_env,
+                stdout_path=where / "stdout.raw", stderr_path=where / "stderr.raw",
+                receipt_path=where / "owner.json", qualification_seconds=45, cleanup_seconds=3)
+            cli.check_issuer_owner(returned)
+            persisted_raw = (where / "owner.json").read_bytes()
+            persisted = json.loads(persisted_raw)
+            request_raw = (where / "owner.json.request.json").read_bytes()
+            request = json.loads(request_raw)
+            assert returned["supervisor_returncode"] == 0
+            assert returned["receipt_sha256"] == cli.digest(persisted_raw)
+            assert set(returned) - set(persisted) == {"supervisor_returncode", "receipt_sha256"}
+            assert persisted["request_sha256"] == cli.digest(request_raw)
+            assert request["command"] == command and request["env"] == explicit_env
+            assert request["cwd"] == str(where)
+            assert request["qualification_seconds"] == 45 and request["cleanup_seconds"] == 3
+            assert request["deadline_ns"] - request["started_ns"] == 45_000_000_000
+            assert (where / "stdout.raw").read_bytes() == cls.response_raw
+            assert (where / "stderr.raw").read_bytes() == b""
+            cls.report["worker_calls"][index]["owner"] = returned
+            cls.requests.append(request)
+        cls.subject = cli.extract_issuer(cls.report, cls.pin)
+
+    def capture(self, report=None):
+        return cli.capture_emissions(
+            self.report if report is None else report, self.subject, self.folder,
+            lambda path, bound: _read(path, bound).raw)
+
+    def test_real_owner_receipts_and_return_envelopes_bind_without_mutation(self):
+        before = deepcopy(self.report)
+        rows = self.capture()
+        self.assertEqual([row["worker_directory"] for row in rows], ["worker-001", "worker-003"])
+        for row in rows:
+            raw = (self.folder / row["worker_directory"] / "owner.json").read_bytes()
+            self.assertEqual(row["owner_sha256"], cli.digest(raw))
+        self.assertEqual(self.report, before)
+
+    def test_real_return_envelope_requires_exact_digest_and_integer_zero(self):
+        changes = [
+            lambda owner: owner.pop("receipt_sha256"),
+            lambda owner: owner.update(receipt_sha256="0" * 64),
+            lambda owner: owner.pop("supervisor_returncode"),
+            lambda owner: owner.update(supervisor_returncode=False),
+            lambda owner: owner.update(supervisor_returncode=0.0),
+            lambda owner: owner.update(supervisor_returncode=1),
+            lambda owner: owner.update(unexpected_owner_field=True),
+            lambda owner: owner.update(request_sha256="0" * 64),
+        ]
+        for mutation in changes:
+            with self.subTest(mutation=mutation):
+                changed = deepcopy(self.report)
+                mutation(changed["worker_calls"][1]["owner"])
+                with self.assertRaises(CompilerObjectServiceRejected):
+                    self.capture(changed)
+
+    def test_persisted_receipt_cannot_shadow_derived_envelope_fields(self):
+        path = self.folder / "worker-001/owner.json"
+        original = path.read_bytes()
+        for key, value in (("supervisor_returncode", 0), ("receipt_sha256", "0" * 64)):
+            with self.subTest(key=key):
+                modified = json.loads(original)
+                modified[key] = value
+                raw = cli.wire(modified)
+                changed = deepcopy(self.report)
+                changed["worker_calls"][1]["owner"] = {
+                    **modified, "supervisor_returncode": 0, "receipt_sha256": cli.digest(raw)}
+                path.write_bytes(raw)
+                try:
+                    with self.assertRaisesRegex(CompilerObjectServiceRejected, "return envelope differs"):
+                        self.capture(changed)
+                finally:
+                    path.write_bytes(original)
+
+    def test_real_receipt_still_requires_original_budget_and_complete_cleanup(self):
+        path = self.folder / "worker-001/owner.json"
+        original = path.read_bytes()
+        changes = [("qualification_seconds", 46), ("cleanup_seconds", 4),
+                   ("timed_out", True), ("returncode", True)]
+        for key, value in changes + [("cleanup", {
+                "complete": False, "observed_echild": False, "leader_reaped": False,
+                "remaining_direct_children": [123], "errors": ["explicit negative control"]})]:
+            with self.subTest(key=key):
+                modified = json.loads(original)
+                modified[key] = value
+                raw = cli.wire(modified)
+                changed = deepcopy(self.report)
+                changed["worker_calls"][1]["owner"] = {
+                    **modified, "supervisor_returncode": 0, "receipt_sha256": cli.digest(raw)}
+                path.write_bytes(raw)
+                try:
+                    with self.assertRaisesRegex(CompilerObjectServiceRejected, "owner or cleanup is incomplete"):
+                        self.capture(changed)
+                finally:
+                    path.write_bytes(original)
 
 
 if __name__ == "__main__":

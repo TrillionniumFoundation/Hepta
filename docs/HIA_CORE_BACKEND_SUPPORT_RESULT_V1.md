@@ -7,8 +7,30 @@ in the first two statements of the retained Python _Emitter.render method.
 It provides an explicit native image Selection and a fixed result frame.
 It does not replace the whole Emitter.
 
-**The numeric correction has passed its complete source/VM batch. Exact-commit
-native qualification remains planned, not passed.**
+**The complete corrected component passed exact-commit native qualification at
+`4a23f7daa43fa18a2d885bab954318b9dbdf77bd`: ten groups and 672 actual image
+entries.**
+
+The [public native record](audit/PUBLIC_BACKEND_SUPPORT_NATIVE_4A23_V1.json)
+binds that exact commit and tree. Original owner 70644 exited zero. The 328
+frozen fixture inputs produced 655 entries, and the protocol group produced
+17 entries and 85 observations. All six large byte/node/depth boundary cases
+executed. The complete 740-observation record preserves exact exception tuples,
+refusal ordering, actual loaded RX bytes and before/after source custody.
+
+All ten groups retained their original 20-second wall, 10-second CPU and
+3-second cleanup limits. Each leader exited zero and direct-child ECHILD was
+observed. B1 and B2 were identical; the HIA-built component image is 202,835
+bytes with SHA256
+`6f7ecf1e438daebb11f29f1dec5752f8060942fd759f6f2a6e5293b192686e65`.
+The complete 6,392-file, 215,232,683-byte source snapshot and build artifacts
+matched after execution. This is the component's finite native qualification;
+it does not transfer to a later source revision or grant whole-Emitter, full
+B3 cold, M3, default-route or all-input proof status.
+
+The earlier strict-fsck preparation failure and the source/VM failures below
+remain recorded separately. The actual qualification used a fresh complete
+checkout and unchanged source/ABI/ownership gates.
 
 A later targeted check found a real semantic blocker in the first candidate:
 valid JSON with ignored root metadata=1.0 or const attrs.value=1.0 was accepted
@@ -380,6 +402,6 @@ process-group signaling and direct leader reap; ECHILD concerns direct
 children, not arbitrary descendant ownership. No timeout is retried with a
 larger budget.
 
-A future native PASS qualifies this finite support-scan component. It does not
+The recorded native PASS qualifies this finite support-scan component. It does not
 retire the Emitter object ABI, prove full compiler self-closure, demonstrate a
 speedup, establish all-platform compatibility, or prove absolute safety.

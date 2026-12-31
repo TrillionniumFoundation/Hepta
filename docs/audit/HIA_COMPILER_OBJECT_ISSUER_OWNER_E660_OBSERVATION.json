@@ -1,0 +1,197 @@
+{
+  "boundaries": {
+    "GitHub_whole_job_pass_claimed": false,
+    "absolute_safety_claimed": false,
+    "full_proc_mapping_audit_claimed": false,
+    "normal_borrowed_f0_export_refusal_retained": true,
+    "whole_Worker_self_hosted_claimed": false
+  },
+  "candidate": {
+    "GREEN": {
+      "diff_check_exit": 0,
+      "errors": 0,
+      "failures": 0,
+      "log_bytes": 7148,
+      "log_sha256": "a7c6f33585288fc97d15db808e17f2c4a5fa646af68f72704066bc5539da4647",
+      "outer_elapsed_seconds": 9.262499698,
+      "skipped": 0,
+      "test_elapsed_seconds": 8.566,
+      "tests": 34
+    },
+    "HIA_native_target_test_calls": 0,
+    "RED": {
+      "errors": 2,
+      "failures": 8,
+      "log_bytes": 16040,
+      "log_sha256": "6e9540c72a32ff460ca32ba4b6ac0ec5dbbc599133f4c2d5029e9f7c9efee012",
+      "meaning": "The genuine positive owner case reproduces the old equality rejection; some negative subtest failures concern the earlier rejection message, not extra vulnerabilities.",
+      "tests": 11
+    },
+    "base_commit": "4a23f7daa43fa18a2d885bab954318b9dbdf77bd",
+    "behavior": [
+      "Reject either derived key in the persisted owner JSON.",
+      "Require returned supervisor_returncode to be exact integer zero, excluding bool and float.",
+      "Require returned receipt_sha256 to match the exact raw owner bytes.",
+      "Compare every persisted field plus exactly those two derived fields to the returned object.",
+      "Retain original owner completion, deadline, cleanup and request/response binding checks."
+    ],
+    "independent_reviews": [
+      {
+        "executed_tests_during_review": false,
+        "reviewer": "root",
+        "status": "APPROVE_STATIC"
+      },
+      {
+        "executed_tests_during_review": false,
+        "reviewer": "backend_selfhost",
+        "status": "APPROVE_STATIC"
+      }
+    ],
+    "new_real_owner_tests": 4,
+    "ordinary_execution_or_adopt_authority_changed": false,
+    "patch_sha256": "a7ab83abfc88d92d2533f8b5527752b7e764b15243a58f5c3f65e62e5be0edf6",
+    "production_preimage_identical_to_e660": true,
+    "production_sha256": "f9df1b781a191afb1f23fb33f8d46a4f6d37dca501d11505fac4ec138b3257af",
+    "real_benign_python_processes_per_RED_or_GREEN": 2,
+    "real_test_argv_env_cwd_request_hash_deadline_verified": true,
+    "real_test_owner_limits_seconds": [
+      45,
+      3
+    ],
+    "tests_sha256": "3cebdb51c4cab05a9d04e6e3df3e45382486503b6714b2593ebeaa1def698772"
+  },
+  "cause": {
+    "actual_emission_owners_compared": 7,
+    "all_receipt_hashes_match_raw": true,
+    "common_fields_all_equal": true,
+    "defined_protocol": "tools/hia_selfhost_process_owner.py:355-379",
+    "persisted_and_returned_receipt_are_distinct": true,
+    "reconciliation_bytes": 38279,
+    "reconciliation_sha256": "ed555c3f325870ead5ee05bacfc01483491448b202ddc7e09eef93cb2d62381a",
+    "returned_only_fields": [
+      "supervisor_returncode",
+      "receipt_sha256"
+    ]
+  },
+  "closure": {
+    "CLI_in_shared_cold_and_M0_membership": true,
+    "cold_export_uses_support_contract_source_identity": true,
+    "definition": "hepta/hia_current_module_sources.py:7-12",
+    "new_exact_commit_requires_new_same_source_qualification": true,
+    "old_results_not_relabelled": true
+  },
+  "environment": {
+    "GitHub_environment_parity": false,
+    "all_declared_RECORD_sha256_values_verified": true,
+    "architecture": "x86_64",
+    "dependency_inventory_bytes": 302325,
+    "dependency_inventory_sha256": "49db66143e6fbc5f73e3da152f7e278c9b7567d8c9890561c5405242c695aba8",
+    "initial_system_site_packages_failure_preserved": true,
+    "interpreter_sha256": "e50d468e8b0adfb05733f5b87b3cff34829c4a8c1aea50c865aa8bdfe4bb150f",
+    "new_private_environment_system_site_packages": false,
+    "os": "Linux",
+    "packages": [
+      {
+        "file_count": 55,
+        "name": "attrs",
+        "version": "26.2.0"
+      },
+      {
+        "file_count": 83,
+        "name": "jsonschema",
+        "version": "4.26.0"
+      },
+      {
+        "file_count": 33,
+        "name": "jsonschema-specifications",
+        "version": "2025.9.1"
+      },
+      {
+        "file_count": 850,
+        "name": "pip",
+        "version": "25.1.1"
+      },
+      {
+        "file_count": 33,
+        "name": "referencing",
+        "version": "0.37.0"
+      },
+      {
+        "file_count": 11,
+        "name": "rpds-py",
+        "version": "2026.12.2"
+      },
+      {
+        "file_count": 7,
+        "name": "typing_extensions",
+        "version": "4.16.0"
+      }
+    ],
+    "python": "3.12.3"
+  },
+  "original_stages": {
+    "M0": {
+      "command_elapsed_seconds": 15.072149938,
+      "manifest_sha256": "a50c3be3e1b72c3cf7a4c88487752b0ca0cb16823fafc1feb0a3da2505b4d61d",
+      "native_calls": 38,
+      "report_sha256": "3920c471fd8987818132786bcd45431714c2581dea6538c5cc3322bec13dbd6e",
+      "status": "CURRENT_V9_MODULE_WORKER_INSTALLATION_PASS"
+    },
+    "cold": {
+      "B1_B2_B3_sha256": "b795b6c7113388d6beb58e0e545164ad1cd03cc30ab07a7786b740efe4b9df96",
+      "checks": 11,
+      "command_elapsed_seconds": 94.707671345,
+      "limits_seconds": [
+        180,
+        3
+      ],
+      "report_sha256": "759269d437eeb4e3d7131f7fddacb982e23b5884c7a3ee50a7f6699e73e37473",
+      "status": "COLD_SELFHOST_REPLAY_PASS"
+    },
+    "consumer": {
+      "basis": "Observed exception in capture_emissions before module scope, compiler-object selection or run_fixed_chain.",
+      "error": "original issuer owner file differs",
+      "location": "tools/qualify_hia_compiler_object_service.py:211",
+      "original_target_limits_seconds": [
+        20,
+        3
+      ],
+      "qualification_bytes": 914,
+      "qualification_sha256": "30a78848d828a1435bf5730a359d2b730ab81845cdd560198d0e4ded11b69fb6",
+      "status": "HOLD",
+      "target_calls_started": 0
+    },
+    "first_full_sequence_pass": false,
+    "source_controls": {
+      "status": "PASS",
+      "tests": 30
+    },
+    "worker": {
+      "checks": 15,
+      "clean_dependency_run_status": "ACTUAL_INSTALLED_CURRENT_V9_MODULE_WORKER_TOOL_PATH_PASS",
+      "command_elapsed_seconds": 98.291262217,
+      "initial_failure": "ModuleNotFoundError: No module named 'rpds.rpds'",
+      "initial_failure_report_sha256": "1d8ad101a64e2fe23d839f416f670ca78f3a2c4c405f5771029d1f506f0c57fa",
+      "owner_limits_seconds": [
+        45,
+        3
+      ],
+      "report_bytes": 1288783,
+      "report_sha256": "7b2339706a8a86fa02e478bf63da9391092d298205f21d603af143e1ec2f4436",
+      "worker_process_observations": 49
+    }
+  },
+  "remaining": "Publish reviewed exact source with regenerated support contract and run the new same-source predecessor and six-call consumer under original limits.",
+  "schema": "hepta.compiler-object.issuer-owner-envelope-fix.v1",
+  "source": {
+    "bytes": 214847551,
+    "files": 6381,
+    "full_source_before_after_sha256": "53968319e22244af1ea3b6f35c98e305e5155ea585cb71246a64562d07f9fd1d",
+    "no_alternates": true,
+    "nonpromisor": true,
+    "original_commit": "e66065090e86ea406850b7b0bbb157406a9a6d62",
+    "original_tree": "0a6deb0b355bf7357a141e917f79c9be70768deb",
+    "strict_fsck": true
+  },
+  "status": "SOURCE_REGRESSION_PASS_TARGET_QUALIFICATION_PENDING"
+}
