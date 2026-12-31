@@ -1,0 +1,234 @@
+{
+  "schema": "hepta.audit.C3-optimization-public-routes-static-review.v1",
+  "source": {
+    "repository": "TrillionniumFoundation/Hepta",
+    "commit": "d311f0179b122c96494b069c2f390804e805a217",
+    "tree": "a78668e68c6d95d1cdaf6e5d2efb58040193a55d",
+    "relationship": "These complete files match the C2 rows; C3 changes only the separately reviewed Mac capability fixture."
+  },
+  "scope": {
+    "mode": "complete-source static review",
+    "execution": false,
+    "tests_run": 0,
+    "ref_mutation": false,
+    "product_modification": false,
+    "model_and_final_implementation_deeper_review_owned_by": "core_optimizer"
+  },
+  "files": [
+    {
+      "path": "hepta/hia_core_api.py",
+      "bytes": 39373,
+      "sha256": "070f7280852ce9c406e85b8d1684f1799f34e3355fc1e1edfaae09b604ad1dd6",
+      "git_blob": "bb50c168be92b783d4db689df6304c2fe7e2a469"
+    },
+    {
+      "path": "hepta/hia_language_registry.py",
+      "bytes": 36318,
+      "sha256": "698ce7be06b821bd2d412c83d3ef85741d7f28d67c5d1b0759c0853b1351f0a2",
+      "git_blob": "1ac41016a98a9eb2923d797a92a4a7c548e26543"
+    },
+    {
+      "path": "hepta/cli.py",
+      "bytes": 27759,
+      "sha256": "c00d7cb3a085997a9e406c60e444545deb21058735661fa11e59f47be33eec3c",
+      "git_blob": "0eb48aa76974a1ebc6bf9d727c14734754cacc57"
+    },
+    {
+      "path": "hepta/hia_agent_service.py",
+      "bytes": 295597,
+      "sha256": "580f6485d391e21c55b56f5a99de007ff0d135d9fb699c482511f31843c01606",
+      "git_blob": "2e96904a344bf910c43e725eedec39be2df0d39a"
+    },
+    {
+      "path": "hepta/hia_optimization.py",
+      "bytes": 69429,
+      "sha256": "4a60ee10f4270bf57257cb074232eb9c9136e4ac3f942c3fc792435bb4510e90",
+      "git_blob": "eff204ee305a416834bb7e5fc20f033d28cba4dd"
+    },
+    {
+      "path": "tests/test_hia_optimization_cli.py",
+      "bytes": 26815,
+      "sha256": "1f70a1e4e95a9501b20ab48d0973fd7a6c6a125e3cfcd4f1ed2cea98ba4c7ff0",
+      "git_blob": "25f20d72c74d4510ef953b5171ef1ecf5562fa76"
+    },
+    {
+      "path": "tests/test_hia_optimization_scalar_cfg.py",
+      "bytes": 74176,
+      "sha256": "c313077f7d88ba24f2988fa6d7834f601c02cb707382420a5bc5192337369d59",
+      "git_blob": "4787022cc0f1bddea41ae2b126efb1c293640d00"
+    }
+  ],
+  "public_routes": [
+    {
+      "path": "hepta/hia_language_registry.py",
+      "anchors": [
+        {
+          "match": "def language_registry",
+          "line": 254
+        },
+        {
+          "match": "\"optimization_profiles\": optimization_profiles()",
+          "line": 292
+        },
+        {
+          "match": "\"optimization_entrypoints\": optimization_entrypoints()",
+          "line": 293
+        },
+        {
+          "match": "\"optimized_direct_build\": optimized_direct_build_profile()",
+          "line": 294
+        }
+      ],
+      "finding": "One detached registry projects all three structural profiles and their actual entrypoint declarations; its authority explicitly says registry/schema do not grant admission, proof or execution."
+    },
+    {
+      "path": "hepta/hia_core_api.py",
+      "anchors": [
+        {
+          "match": "def verify_core_optimization",
+          "line": 594
+        },
+        {
+          "match": "def build_optimized_core_direct",
+          "line": 606
+        }
+      ],
+      "finding": "verify_core_optimization has a required keyword profile, explicitly rejects None, and delegates the fresh subject pair to verify_optimization(required_profile=profile). build_optimized_core_direct delegates the existing explicit direct build; no ARM target or machine proof is inferred."
+    },
+    {
+      "path": "hepta/cli.py",
+      "anchors": [
+        {
+          "match": "def agent_capabilities",
+          "line": 18
+        },
+        {
+          "match": "def _optimization_arguments",
+          "line": 358
+        },
+        {
+          "match": "def _run_hosted_optimization",
+          "line": 367
+        },
+        {
+          "match": "def _optimization_main",
+          "line": 392
+        },
+        {
+          "match": "def hia_main",
+          "line": 456
+        }
+      ],
+      "finding": "Capabilities embed the same registry and optimization_entrypoints. Hosted parser choices come from the full declared profiles. The route checks absence of native helper selection at entry, after each read, after checking and before result publication; verified alone yields exit0. A selected native CLI is dispatched first, so the hosted route is not an implicit fallback."
+    },
+    {
+      "path": "hepta/hia_agent_service.py",
+      "anchors": [
+        {
+          "match": "registry = language_registry()",
+          "line": 834
+        },
+        {
+          "match": "def _behavior_equivalence",
+          "line": 2084
+        },
+        {
+          "match": "report = verify_optimization(original, revised,",
+          "line": 2233
+        }
+      ],
+      "finding": "Agent stores the same whole registry and both modern guides, but hia_verify behavior_equivalence uses the declared existing fallback rather than adding a caller profile field. It first considers exact canonical identity, selected scalar-call semantics, then complete finite pure scalar enumeration, and otherwise the structural checker within the remaining context budget. UNKNOWN/timeout stays unknown; a late report is retained without promotion."
+    },
+    {
+      "path": "hepta/hia_optimization.py",
+      "anchors": [
+        {
+          "match": "def optimization_profiles",
+          "line": 138
+        },
+        {
+          "match": "def optimization_entrypoints",
+          "line": 238
+        },
+        {
+          "match": "def native_optimization_cli_profile",
+          "line": 199
+        },
+        {
+          "match": "def optimized_direct_build_profile",
+          "line": 71
+        }
+      ],
+      "finding": "Hosted routes list all three structural profiles. The separate native-control declaration lists only the two modern v8/v9 profiles, explicitly identifies Python and pinned Z3 as foreign semantic owners, and denies native semantic implementation/refinement/execution authority. This is an explicit different surface, not a native checker claim."
+    }
+  ],
+  "profile_ids": [
+    "hia.optimization.scalar-effects.v1-v7.v1",
+    "hia.optimization.scalar-cfg.v8-v9.v1",
+    "hia.optimization.scalar-resource-relations.v8-v9.v1"
+  ],
+  "final_byte_declaration": {
+    "target": "x86_64-unknown-linux-gnu",
+    "default_machine_validation": "none",
+    "none_scope": "Core structural equivalence plus exact direct object/final artifact and selected backend/linker bindings, not an independent ISA model.",
+    "explicit_machine_selections": [
+      "safe-core",
+      "safe-core-scalar-calls",
+      "safe-core-word64-calls",
+      "safe-core-checked-shifts"
+    ],
+    "unsupported_requested_model_prevents_publication": true,
+    "does_not_imply": [
+      "ARM register-plan refinement",
+      "loaded image identity",
+      "native execution qualification",
+      "backend or whole-language soundness",
+      "termination or VM-budget-stop equivalence",
+      "performance"
+    ]
+  },
+  "test_anchors": {
+    "path": "tests/test_hia_optimization_cli.py",
+    "class": "HostedModernOptimizationTests",
+    "method_count_static": 17,
+    "methods": [
+      {
+        "match": "test_sdk_requires_a_declared_explicit_profile",
+        "line": 190
+      },
+      {
+        "match": "test_installed_cli_proves_actual_v8_and_v9_candidate_bytes",
+        "line": 203
+      },
+      {
+        "match": "test_profile_mismatch_does_not_fallback_or_load_a_solver",
+        "line": 229
+      },
+      {
+        "match": "test_discovery_projects_the_same_closed_declaration",
+        "line": 409
+      },
+      {
+        "match": "test_hosted_cli_rejects_existing_and_late_native_selection",
+        "line": 368
+      },
+      {
+        "match": "test_late_selection_prevents_verified_cli_publication",
+        "line": 394
+      },
+      {
+        "match": "test_sdk_direct_backend_binds_the_requested_profile_and_final_elf",
+        "line": 431
+      },
+      {
+        "match": "test_sdk_backend_mismatch_and_machine_domain_refuse_without_publication",
+        "line": 452
+      }
+    ]
+  },
+  "conclusion": {
+    "concrete_public_route_contradiction_found": false,
+    "production_patch_proposed": false,
+    "limitation": "Common registry discovery does not mean identical SDK/CLI/MCP argument schemas. Agent's structural fallback is explicitly described. No execution or proof result is newly claimed by this review."
+  }
+}

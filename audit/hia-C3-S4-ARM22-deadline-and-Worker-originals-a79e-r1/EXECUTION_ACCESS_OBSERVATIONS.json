@@ -1,0 +1,190 @@
+{
+  "schema": "hepta.audit.execution-access-observation.v1",
+  "cloud": {
+    "kind": "actual tool CreateProcess failure",
+    "status": "EXECUTOR_502_BEFORE_PROCESS_CREATION",
+    "resource_data_observed": false,
+    "project_executions": 0,
+    "reason": "exec-server websocket returned HTTP 502 Bad Gateway",
+    "old_process_137_cause": "unknown"
+  },
+  "remote": {
+    "tool": "h_process_status",
+    "host": "pocket4",
+    "job_id": "1a2ce1c966e-13a23-5eee",
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "McpServerError: Tunnel-client has not been seen for 300 seconds. Ensure tunnel-client is running and connected."
+        }
+      ],
+      "structuredContent": {
+        "error": "McpServerError: Tunnel-client has not been seen for 300 seconds. Ensure tunnel-client is running and connected.",
+        "error_code": "NOT_FOUND",
+        "error_data": {
+          "type": "http_error",
+          "code": 404,
+          "message": "Tunnel-client has not been seen for 300 seconds. Ensure tunnel-client is running and connected.",
+          "payload": {
+            "error": {
+              "message": "Tunnel-client has not been seen for 300 seconds. Ensure tunnel-client is running and connected.",
+              "type": "invalid_request_error",
+              "param": null,
+              "code": "tunnel_client_not_seen"
+            }
+          },
+          "url": "https://tunnel-service.gateway.unified-0.internal.api.openai.org/v1/mcp/tunnel_6b166b7780ac819184255aac0bf47d5c"
+        }
+      },
+      "isError": true
+    },
+    "actual_terminal_observed": false,
+    "original_job_restarted": false
+  },
+  "actions": {
+    "schema": "hepta.audit.current-ci-queue-observation.v1",
+    "read_only": true,
+    "source_runs": [
+      {
+        "run_id": 53050110562,
+        "repository": "hepta-runtime",
+        "head": "8b599f30f4438e64eca3b6c861c149d06e60a07d",
+        "status": "queued",
+        "conclusion": null,
+        "jobs": [
+          {
+            "id": 164270119898,
+            "name": "generate",
+            "status": "queued",
+            "conclusion": null,
+            "runner_name": "",
+            "steps": 0
+          },
+          {
+            "id": 164270121800,
+            "name": "source-pair-identity",
+            "status": "completed",
+            "conclusion": "skipped",
+            "runner_name": null,
+            "steps": 0
+          },
+          {
+            "id": 164270122753,
+            "name": "audited",
+            "status": "completed",
+            "conclusion": "skipped",
+            "runner_name": null,
+            "steps": 0
+          },
+          {
+            "id": 164270122880,
+            "name": "explicit",
+            "status": "completed",
+            "conclusion": "skipped",
+            "runner_name": null,
+            "steps": 0
+          },
+          {
+            "id": 164270122986,
+            "name": "common",
+            "status": "completed",
+            "conclusion": "skipped",
+            "runner_name": null,
+            "steps": 0
+          },
+          {
+            "id": 164270123063,
+            "name": "current-module",
+            "status": "completed",
+            "conclusion": "skipped",
+            "runner_name": null,
+            "steps": 0
+          },
+          {
+            "id": 164270123113,
+            "name": "arm64-retained",
+            "status": "completed",
+            "conclusion": "skipped",
+            "runner_name": null,
+            "steps": 0
+          },
+          {
+            "id": 164270123177,
+            "name": "macos-rust",
+            "status": "completed",
+            "conclusion": "skipped",
+            "runner_name": null,
+            "steps": 0
+          },
+          {
+            "id": 164270123372,
+            "name": "upstream-router",
+            "status": "completed",
+            "conclusion": "skipped",
+            "runner_name": null,
+            "steps": 0
+          }
+        ]
+      },
+      {
+        "run_id": 53049752483,
+        "repository": "Hepta",
+        "head": "d311f0179b122c96494b069c2f390804e805a217",
+        "status": "queued",
+        "conclusion": null,
+        "jobs": [
+          {
+            "id": 164268951700,
+            "name": "source",
+            "status": "queued",
+            "conclusion": null,
+            "runner_name": "",
+            "steps": 0
+          },
+          {
+            "id": 164268951965,
+            "name": "native",
+            "status": "queued",
+            "conclusion": null,
+            "runner_name": "",
+            "steps": 0
+          }
+        ]
+      }
+    ],
+    "repository_statuses": [
+      {
+        "name": "core_running",
+        "total_count": 5,
+        "returned_count": 5,
+        "page_limit": 30
+      },
+      {
+        "name": "runtime_running",
+        "total_count": 1,
+        "returned_count": 1,
+        "page_limit": 30
+      },
+      {
+        "name": "core_queued",
+        "total_count": 177,
+        "returned_count": 30,
+        "page_limit": 30
+      },
+      {
+        "name": "runtime_queued",
+        "total_count": 46,
+        "returned_count": 30,
+        "page_limit": 30
+      }
+    ],
+    "actions": [],
+    "notes": [
+      "Repository queued counts are GitHub API totals, not an inferred account-quota diagnosis.",
+      "Existing R0aa Ubuntu22 seven-runner work has actual running stages and is kept separate from the C3/S4 source-generation seed.",
+      "No workflow was cancelled, restarted or newly dispatched by this observation."
+    ]
+  },
+  "repeated_hourly_tasks_created": 0
+}

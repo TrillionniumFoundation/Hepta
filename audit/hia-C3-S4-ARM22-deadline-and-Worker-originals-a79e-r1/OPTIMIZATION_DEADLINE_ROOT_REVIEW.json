@@ -1,0 +1,64 @@
+{
+  "schema": "hepta.audit.optimization-deadline-root-review.v1",
+  "source": {
+    "repository": "TrillionniumFoundation/Hepta",
+    "commit": "d311f0179b122c96494b069c2f390804e805a217",
+    "tree": "a78668e68c6d95d1cdaf6e5d2efb58040193a55d"
+  },
+  "packet": "1f2bc047e2710bf2bbc68c0948f5e27b666a9c82",
+  "checked": [
+    {
+      "path": "hepta/hia_optimization.py",
+      "before": {
+        "bytes": 69429,
+        "sha256": "4a60ee10f4270bf57257cb074232eb9c9136e4ac3f942c3fc792435bb4510e90",
+        "git_blob": "eff204ee305a416834bb7e5fc20f033d28cba4dd"
+      },
+      "after": {
+        "bytes": 70176,
+        "sha256": "ff9ba60c9445a377dae968065a89fc1dc64b1ee0f477ec26ea71c25bba382919",
+        "git_blob": "09cbba4a64ccd4f2448e47660bc00151b7b11c31"
+      },
+      "source_equals_C3": true,
+      "forward_inverse": true
+    },
+    {
+      "path": "tests/test_hia_optimization.py",
+      "before": {
+        "bytes": 19052,
+        "sha256": "1a0c75aae6adf18e7a1774c5488db8afbf62fcf24493a9fc246317bd022f0ec4",
+        "git_blob": "c87a162ee87ff36d220deee199cbaf32f53b1dd7"
+      },
+      "after": {
+        "bytes": 25674,
+        "sha256": "0bf1769dc7bc0adf48041ebccb2b52b0889961381978c2c47e65dd60658b5bef",
+        "git_blob": "11f0d62019fd2840c323e8216f5d954f911bab40"
+      },
+      "source_equals_C3": true,
+      "forward_inverse": true,
+      "method_counts": {
+        "before": 22,
+        "after": 24
+      }
+    }
+  ],
+  "finding_confirmed_by_root_source_read": true,
+  "source_review": [
+    "Original C3 verified result seals full SMT evidence only after its last deadline check.",
+    "Candidate checks the original started+timeout deadline after complete digest; no timeout policy or semantic profile changes.",
+    "Only verified takes the new late branch; early admission/unknown/timeouts cannot read an uninitialized deadline.",
+    "Before resealing timeout, the old verification digest is deleted, all initial unqualified claims are restored, and positive completed resource relation fields are removed/reset.",
+    "The recursion ends on timeout; the late report retains all original proof-obligation evidence without successful admission.",
+    "Controls preserve 22 original natural methods, add 2, cover five profiles/fixtures and exact/after serialization/hash deadline boundaries, plus SDK/require and both native-build refusal paths.",
+    "elapsed_ns is explicitly pre-digest sampling; no claim that a digest includes its own eventual completion timestamp."
+  ],
+  "python_parse_executed": false,
+  "tests_executed": 0,
+  "qualification_granted": false,
+  "product_ref_updates": 0,
+  "required_followup": [
+    "complete optimization and modern/native consumer gates",
+    "official derived source regeneration/check for changed checker/test source",
+    "exact resulting Runtime pair and final consumer validation"
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "schema": "hepta.audit.C2-import-observer-static-peer-review.v1",
+  "candidate": {
+    "blob": "58198f4c3407c71ea1b2402b1b10711d0089e028",
+    "bytes": 102691,
+    "sha256": "30096d74caadb3aa4aa6481fc0f78d64c02f2290cd82c365bb7de26a2f96e7a0",
+    "git_blob": "58198f4c3407c71ea1b2402b1b10711d0089e028"
+  },
+  "scope": "complete CHILD, complete RUN source/Git/private-prefix/tool closure and original strict gate; no execution or qualification",
+  "pins": {
+    "run": {
+      "bytes": 26648,
+      "sha256": "9025be1ec90dcd25d8b7f80486c65ba6151bad1be9897217afc84237dbe2479b",
+      "git_blob": "cafc9332d62cced1ea86ad02f9c2abd474e2d6da"
+    },
+    "child": {
+      "bytes": 9330,
+      "sha256": "f76e13a4d1fefb9793abc5cfa40e5301736dc5a0169ae842785a9c7eb5cac161",
+      "git_blob": "2ba555912befb98a8659fc7a0b27e05d16b34945"
+    },
+    "owner": {
+      "bytes": 21476,
+      "sha256": "415fc329ce3feae64dc6d3dc10aa1863a992d7b6ac1e83bc0df6a4fbaf72ceea",
+      "git_blob": "2e5329f9dc46665d4481cdbe6eb1cf5408d8dffd"
+    },
+    "strict_gate": {
+      "bytes": 1474,
+      "sha256": "5d90f1c76ba8a3c829bb331c14701124ce7bb54b335217daf9de0302d9468a10",
+      "git_blob": "235603e28602761b7406f7a50dc3b07b9e2bc752"
+    }
+  },
+  "findings": [
+    {
+      "area": "loader",
+      "result": "no specific blocker",
+      "detail": "Only the loadTestsFromName instance override is introduced. Each call delegates once to the captured original name/module method. After full ordered discovery, and again in finally, the original instance key/value is restored when it existed, otherwise the key is removed so the class descriptor binds normally. The observer is absent during selected test execution."
+    },
+    {
+      "area": "strict result",
+      "result": "no specific blocker",
+      "detail": "The saved resultclass is subclassed; start/stop/addError/addFailure each call their original super behavior. The original run_suite and complete_result execute unmodified. Selected original58 ID/order is compared before execution, original213 selectors and 1944 discovery are fixed, and errors/failures/skips remain nonqualification."
+    },
+    {
+      "area": "budgets and identities",
+      "result": "no specific blocker",
+      "detail": "Exact original 21476-byte owner and 180/+3 are checked before loading. Its full request, argv/env/cwd/PID/deadline/implementation and returned/persisted receipt relation are rebound, including ECHILD and actual timed exit. Whole570 includes final archive checks. Child source snapshot time is also inside the external 180 owner even though the child-local elapsed starts after the first snapshot."
+    },
+    {
+      "area": "finally",
+      "result": "no specific blocker",
+      "detail": "Source full rows and physical bytes, Git tree, full private prefix, inputs and selected tools are read back on both success/failure. Complete actual after-map is written before its comparisons. Current code permits newly loaded mappings only inside the already completely captured prefix; it does not describe a strict unchanged-map-set policy. This exact boundary should remain explicit."
+    },
+    {
+      "area": "trace granularity",
+      "result": "nonblocking observation limit",
+      "detail": "addError/addFailure log immediate tracebacks. addSubTest is not overridden, so a failing subTest is retained by the original result and final REPORT rather than guaranteed immediate test-error event. The four reported method ERRORs and strict gate outcome are not converted to success; do not claim every subTest trace is immediate."
+    }
+  ],
+  "python_parse": 0,
+  "tests_executed": 0,
+  "ref_mutations": 0,
+  "qualification_granted": false
+}
