@@ -1,7 +1,7 @@
 name: Actual Rust prefix metadata transport
 on:
   push:
-    branches: [codex/hia-installed-ssh-rust-transport-a79e-r1]
+    branches: [codex/hia-installed-ssh-rust-transport-a79e-r2]
 permissions:
   contents: read
 concurrency:
@@ -23,7 +23,7 @@ jobs:
       - name: Prepare fixed tool prerequisites before transport
         shell: bash
         env:
-          META_BASE: ${{ runner.temp }}/hia-ssh-rust-transport-r1
+          META_BASE: ${{ runner.temp }}/hia-ssh-rust-transport-r2
         run: |
           set -euo pipefail
           umask 077
@@ -38,7 +38,7 @@ jobs:
       - name: Retain complete original and private Python prefixes
         shell: bash
         env:
-          META_BASE: ${{ runner.temp }}/hia-ssh-rust-transport-r1
+          META_BASE: ${{ runner.temp }}/hia-ssh-rust-transport-r2
         run: |
           set -euo pipefail
           selected_python="$(command -v python)"
@@ -50,7 +50,7 @@ jobs:
       - name: Parse complete metadata and transport sources
         shell: bash
         env:
-          META_BASE: ${{ runner.temp }}/hia-ssh-rust-transport-r1
+          META_BASE: ${{ runner.temp }}/hia-ssh-rust-transport-r2
         run: |
           set -euo pipefail
           "$META_BASE/private-python/bin/python3.14" -I -B - <<'PY'
@@ -65,7 +65,7 @@ jobs:
       - name: Execute only new Rust-prefix transport under original 180 plus 3
         shell: bash
         env:
-          META_BASE: ${{ runner.temp }}/hia-ssh-rust-transport-r1
+          META_BASE: ${{ runner.temp }}/hia-ssh-rust-transport-r2
         run: |
           set -euo pipefail
           umask 077
@@ -87,11 +87,13 @@ jobs:
             sources/
             MANIFEST.json
             RUST_METADATA_MANIFEST.json
+            PYTHON_TRANSPORT_EXACT_EDITS.json
+            RUST_METADATA_EXACT_EDITS.json
             README.md
             .github/workflows/rust-prefix-metadata.yml
-            ${{ runner.temp }}/hia-ssh-rust-transport-r1/bootstrap/
-            ${{ runner.temp }}/hia-ssh-rust-transport-r1/python-transport/
-            ${{ runner.temp }}/hia-ssh-rust-transport-r1/observation/
+            ${{ runner.temp }}/hia-ssh-rust-transport-r2/bootstrap/
+            ${{ runner.temp }}/hia-ssh-rust-transport-r2/python-transport/
+            ${{ runner.temp }}/hia-ssh-rust-transport-r2/observation/
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 7

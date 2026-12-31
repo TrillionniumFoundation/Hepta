@@ -12,7 +12,7 @@ import time
 import traceback
 
 BUNDLE=Path(__file__).resolve().parent
-DRIVER_SHA="0bbf256ec30af26ff2437f77ad475901e31d3fff92c99b74162a655070c0b469"
+DRIVER_SHA="4ec0a8b6b33a677158d0d921ea17036488d716839bad057c09b9bfc8b50e31aa"
 OWNER_SHA="415fc329ce3feae64dc6d3dc10aa1863a992d7b6ac1e83bc0df6a4fbaf72ceea"
 RUST_SHA="6d8487692d4c298243dcc8f68f6c3bb3425f8dad8bd2dfdc05c528957db08275"
 
@@ -37,6 +37,43 @@ def module(path,raw,name):
     sys.modules[name]=value
     exec(compile(raw,str(path),"exec",dont_inherit=True),value.__dict__)
     return value
+
+def transport_record_controls(d, held, reference):
+    """Exercise the actual ordinary record reader; change no input file."""
+    baseline = d.document(d.wire(held.records[reference["path"]]))
+    raw = d.transported_record(held, reference)
+    require(raw == held.pinned(d.raw_pin(reference)),
+            "actual four-field positive transport record differs")
+    results = [{"name": "actual-four-field-record", "status": "PASS"}]
+    def clone():
+        return d.document(d.wire(reference))
+    wrong_identity = clone()
+    wrong_identity["native9"]["st_mtime_ns"] += 1
+    wrong_length = clone()
+    wrong_length["bytes"] += 1
+    wrong_sha = clone()
+    wrong_sha["sha256"] = ("0" if reference["sha256"][0] != "0" else "1") + reference["sha256"][1:]
+    extra = clone()
+    extra["unknown"] = True
+    missing = {key: value for key, value in clone().items() if key != "native9"}
+    for name, candidate in (
+        ("physical-identity-mismatch", wrong_identity),
+        ("complete-byte-count-mismatch", wrong_length),
+        ("complete-digest-mismatch", wrong_sha),
+        ("unknown-record-field", extra),
+        ("missing-native9", missing),
+    ):
+        try:
+            d.transported_record(held, candidate)
+        except ValueError as error:
+            results.append({"name": name, "status": "REJECTED_AS_REQUIRED",
+                            "input": candidate, "error": repr(error)})
+        else:
+            raise ValueError("invalid actual transport record accepted: " + name)
+    require(d.same(held.records[reference["path"]], baseline)
+            and d.transported_record(held, reference) == raw,
+            "record controls changed or rebased the original physical input")
+    return results
 
 def run(args):
     began=time.monotonic_ns()
@@ -65,6 +102,8 @@ def run(args):
             "setuptools":"78.1.1","wheel":"0.46.3"}}
         py_ref=d.pin(held.read(args.python_report),args.python_report)
         python_state=d.python_admission(py_ref,plan,held)
+        report["transport_record_controls"]=transport_record_controls(
+            d,held,d.document(held.pinned(py_ref))["executable"])
         source=d.canonical(args.source)
         destination=d.canonical(args.destination,fresh=True)
         require(not source.is_relative_to(output) and not output.is_relative_to(source)

@@ -400,6 +400,18 @@ def mapped_files(held, private_prefix, public_prefix):
                 for name in result), "actual private Z3 library is absent")
     return result
 
+def transported_record(held, reference, maximum=64 << 20):
+    """Read the original transport's complete pin and unchanged native identity."""
+    exact(reference, ("path", "bytes", "sha256", "native9"),
+          "complete transport file record required")
+    exact(reference["native9"], FIELDS, "complete transport native9 required")
+    require(all(type(reference["native9"][key]) is int for key in FIELDS),
+            "integer transport native9 fields required")
+    raw = held.pinned(raw_pin(reference), maximum)
+    require(same(held.records[reference["path"]], reference),
+            "transport file physical identity differs")
+    return raw
+
 def python_admission(reference, plan, held):
     report = document(held.pinned(reference))
     require(report["schema"] == "hepta.audit.public-python-private-transport.v2"
@@ -411,21 +423,18 @@ def python_admission(reference, plan, held):
     require(Path(sys.base_prefix).resolve(strict=True) == prefix
             and Path(sys.executable).resolve(strict=True) == prefix / "bin/python3.14"
             and sys.version_info[:3] == (3, 14, 10), "actual private Python identity differs")
-    copied = document(held.pinned(report["copied_files"]))
+    copied = document(transported_record(held, report["copied_files"]))
     actual = tree_snapshot(prefix, held, maximum=512 << 20)
     require(set(actual["files"]) == set(copied), "complete private prefix file domain differs")
     for name, row in copied.items():
-        raw = held.pinned(raw_pin(row), 512 << 20)
-        require(held.records[row["path"]]["native9"] == row["native9"]
-                and str(prefix / name) == row["path"], "private copied file changed")
-    require(held.pinned(raw_pin(report["executable"])) == held.read(Path(sys.executable).resolve(strict=True)),
+        raw = transported_record(held, row, 512 << 20)
+        require(str(prefix / name) == row["path"], "private copied file changed")
+    require(transported_record(held, report["executable"]) == held.read(Path(sys.executable).resolve(strict=True)),
             "private executable is not the transported derivative")
     for row in report["actual_loader_files"].values():
-        held.pinned(raw_pin(row), 512 << 20)
-        require(held.records[row["path"]]["native9"] == row["native9"],
-                "original transport loader file changed")
-    original = document(held.pinned(report["source_before"]))
-    require(same(original, document(held.pinned(report["source_after"]))),
+        transported_record(held, row, 512 << 20)
+    original = document(transported_record(held, report["source_before"]))
+    require(same(original, document(transported_record(held, report["source_after"]))),
             "original public prefix before/after differ")
     public_prefix_recheck(public, original)
     for name, version in plan["dependency_versions"].items():

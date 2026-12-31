@@ -1,0 +1,70 @@
+{
+  "schema": "hepta.audit.current-installation-python-transport-record-fix.v1",
+  "predecessor": {
+    "blob": "d2eefa39586d2a2e2b6e2f73682741efd5cb625a",
+    "bytes": 76556,
+    "sha256": "0bbf256ec30af26ff2437f77ad475901e31d3fff92c99b74162a655070c0b469"
+  },
+  "candidate": {
+    "bytes": 77055,
+    "sha256": "4ec0a8b6b33a677158d0d921ea17036488d716839bad057c09b9bfc8b50e31aa"
+  },
+  "actual_cause": {
+    "run": 52880941688,
+    "job": 163709228302,
+    "artifact": 18294966637,
+    "report_sha256": "8719a11206c45d1b884bb5a1430ff855d29a6d8107473817a4f7ff7764fa8ad5",
+    "message": "closed input pin required",
+    "rust_child_executions": 0,
+    "owner_executions": 0
+  },
+  "edits": [
+    {
+      "before": "def python_admission(reference, plan, held):\n",
+      "after": "def transported_record(held, reference, maximum=64 << 20):\n    \"\"\"Read the original transport's complete pin and unchanged native identity.\"\"\"\n    exact(reference, (\"path\", \"bytes\", \"sha256\", \"native9\"),\n          \"complete transport file record required\")\n    exact(reference[\"native9\"], FIELDS, \"complete transport native9 required\")\n    require(all(type(reference[\"native9\"][key]) is int for key in FIELDS),\n            \"integer transport native9 fields required\")\n    raw = held.pinned(raw_pin(reference), maximum)\n    require(same(held.records[reference[\"path\"]], reference),\n            \"transport file physical identity differs\")\n    return raw\n\ndef python_admission(reference, plan, held):\n",
+      "before_sha256": "0bbf256ec30af26ff2437f77ad475901e31d3fff92c99b74162a655070c0b469",
+      "after_sha256": "5f5416b9b7d0f9b2b629e5902614f68cc80d27d83eccde920ad4a1b3f8de2c3a"
+    },
+    {
+      "before": "    copied = document(held.pinned(report[\"copied_files\"]))\n",
+      "after": "    copied = document(transported_record(held, report[\"copied_files\"]))\n",
+      "before_sha256": "5f5416b9b7d0f9b2b629e5902614f68cc80d27d83eccde920ad4a1b3f8de2c3a",
+      "after_sha256": "13b7fc788bb1b1a43e1be2e4b123847d04d5f06e8dd0d38598eeba2f14616cf3"
+    },
+    {
+      "before": "        raw = held.pinned(raw_pin(row), 512 << 20)\n        require(held.records[row[\"path\"]][\"native9\"] == row[\"native9\"]\n                and str(prefix / name) == row[\"path\"], \"private copied file changed\")\n",
+      "after": "        raw = transported_record(held, row, 512 << 20)\n        require(str(prefix / name) == row[\"path\"], \"private copied file changed\")\n",
+      "before_sha256": "13b7fc788bb1b1a43e1be2e4b123847d04d5f06e8dd0d38598eeba2f14616cf3",
+      "after_sha256": "f9a08757be514cea09c7b8404f123e5cfae477bf690a435d4dd38f176d1f8fd5"
+    },
+    {
+      "before": "    require(held.pinned(raw_pin(report[\"executable\"])) == held.read(Path(sys.executable).resolve(strict=True)),\n",
+      "after": "    require(transported_record(held, report[\"executable\"]) == held.read(Path(sys.executable).resolve(strict=True)),\n",
+      "before_sha256": "f9a08757be514cea09c7b8404f123e5cfae477bf690a435d4dd38f176d1f8fd5",
+      "after_sha256": "f1482e3a37ad7cccf0262cc696391c3813a5a4b7d80465eb87345f0f8b5e704f"
+    },
+    {
+      "before": "    for row in report[\"actual_loader_files\"].values():\n        held.pinned(raw_pin(row), 512 << 20)\n        require(held.records[row[\"path\"]][\"native9\"] == row[\"native9\"],\n                \"original transport loader file changed\")\n",
+      "after": "    for row in report[\"actual_loader_files\"].values():\n        transported_record(held, row, 512 << 20)\n",
+      "before_sha256": "f1482e3a37ad7cccf0262cc696391c3813a5a4b7d80465eb87345f0f8b5e704f",
+      "after_sha256": "3917964f85481aa68bf0a7435bf701dfaec2d186488eabc2a2315032a9fa7e25"
+    },
+    {
+      "before": "    original = document(held.pinned(report[\"source_before\"]))\n    require(same(original, document(held.pinned(report[\"source_after\"]))),\n",
+      "after": "    original = document(transported_record(held, report[\"source_before\"]))\n    require(same(original, document(transported_record(held, report[\"source_after\"]))),\n",
+      "before_sha256": "3917964f85481aa68bf0a7435bf701dfaec2d186488eabc2a2315032a9fa7e25",
+      "after_sha256": "4ec0a8b6b33a677158d0d921ea17036488d716839bad057c09b9bfc8b50e31aa"
+    }
+  ],
+  "inverse_exact": true,
+  "unchanged": {
+    "held_reader": true,
+    "original_python_transport": true,
+    "all_budgets": true,
+    "all_existing_finally_blocks": true,
+    "ordinary_core_source": true
+  },
+  "ready": false,
+  "project_execution_qualification": false,
+  "final_runtime_tuple": null
+}
