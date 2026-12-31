@@ -1,0 +1,69 @@
+{
+  "schema": "hepta.audit.android-4959-physical-failure.v1",
+  "status": "FAIL",
+  "hepta_commit": "4959d90065628ef211531e7272e74d4f980d11b3",
+  "hepta_tree": "fdff72db1a19bb025a975bceb5e6e7366ddf7549",
+  "profile": "android-arm64-scalar-object-hosted",
+  "original_limits": {
+    "whole_seconds": 240,
+    "cleanup_reserved_seconds": 45,
+    "command_cleanup_seconds": 3,
+    "native_command_seconds": 20,
+    "observer_cpu_seconds": 10,
+    "observer_wall_alarm_seconds": 20
+  },
+  "expected_workload": {
+    "programs": 11,
+    "cases": 868,
+    "mapping_records": 22,
+    "text_records": 22
+  },
+  "actual_original_result": {
+    "exit_code": 1,
+    "terminal_state": "failed",
+    "output_complete": true,
+    "output_durable": true,
+    "timed_out": false,
+    "qualifier_wall_seconds": 2.317559954011813,
+    "native_invocations": 1,
+    "native_command_returncode": 0,
+    "native_stdout_bytes": 212992,
+    "native_stdout_sha256": "d859510c702724aadb608b09a69372c01667780a904c796219cee1136e557886",
+    "native_stderr_bytes": 0,
+    "native_stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "observed_record_prefixes": {
+      "case": 696,
+      "mapping": 11,
+      "text": 11
+    },
+    "splitlines_count": 718,
+    "final_record": "case 695 is incomplete; observed stdout ends within a hexadecimal word",
+    "mapping_after_records": 0,
+    "text_after_records": 0,
+    "error": "ValueError: E_HIA_ANDROID_SCALAR_QUALIFICATION: exact complete observation denominator including mappings",
+    "cleanup_status": "CONFIRMED",
+    "device_cleanup_confirmed": true,
+    "device_execution_terminal_observed": true
+  },
+  "original_summary": {
+    "bytes": 816952,
+    "sha256": "55f38a555326689dc3ca254e3705f27350b37a516fc841e6313880e4f166d253"
+  },
+  "readonly_diagnosis_after_original_failure": {
+    "native_or_device_reexecution": false,
+    "tracked_files": 6341,
+    "source_sha256_mismatches": 0,
+    "git_status_empty": true,
+    "original_gate_source_after_checks_completed": false
+  },
+  "interpretation": {
+    "strict_complete_denominator_rejection_preserved": true,
+    "output_loss_cause": "Not yet established; original device command returned zero but captured output is incomplete. Native execution was not repeated.",
+    "android_qualification_pass": false,
+    "all_cases_verified": false,
+    "loaded_bytes_before_and_after_verified": false,
+    "full_abi_or_safety_proof": false,
+    "benchmark": false,
+    "whole_release_or_all_phone_support": false
+  }
+}

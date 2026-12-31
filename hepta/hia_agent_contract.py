@@ -94,6 +94,7 @@ NATIVE_SOURCE_FILES = (
     'examples/hia_bootstrap/core_workspace_json.hepta',
     'examples/hia_bootstrap/core_workspace_materialize.hepta',
     'examples/hia_bootstrap/function_shape.hepta',
+    'examples/hia_bootstrap/core_admission_result.hepta',
     'examples/hia_bootstrap/instruction_policy.hepta',
     'examples/hia_bootstrap/json_canonical.hepta',
     'examples/hia_bootstrap/json_decode.hepta',
