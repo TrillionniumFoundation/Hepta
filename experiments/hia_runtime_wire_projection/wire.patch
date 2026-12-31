@@ -1,0 +1,38 @@
+--- a/core8.mjs
++++ b/core8.mjs
+@@ -19,10 +19,6 @@
+-    "binary_call_plan",
+-    "binary_read_typed_params",
+-    "runtime_public_hia_slot_gateway_v1",
+-    "runtime_public_hia_worker_gateway_v1",
+-    "runtime_public_hia_worker_result_v1",
+-    "runtime_public_io_gateway",
+-    "runtime_public_read_gateway",
+-    "runtime_public_read_transport_result",
+-    "runtime_public_upload_io_gateway",
+-    "runtime_serde_json"
++    "runtime_public_upload_wire",
++    "runtime_host_processes_capture_wire",
++    "runtime_public_inode_wire",
++    "runtime_public_io_wire",
++    "runtime_public_read_wire",
++    "runtime_service_ssh_wire"
+@@ -170,8 +166,10 @@
+-                     ["f77"].includes(op.callee)) {
+-            const scan = (name,depth) => {
+-              const f=functions.get(name)
+-              return depth<2 && f && f.params[0]?.[1]==="readbuf" &&
+-                f.params.slice(1).every(v=>v[1]==="bool" || numbers.has(v[1])) &&
+-                [...f.blocks.values()].every(b=>b.ops.every(x=>x.code==="call" ?
+-                  scan(x.callee,depth+1) : !(x.code.startsWith("buffer.") &&
+-                    !["buffer.load","buffer.len"].includes(x.code))))
++                     op.callee==="f22") {
++            // f22 only calls f14, f18..f21, f23. f18 in turn uses f14.
++            const scan = (name,depth) => {
++              const f=functions.get(name)
++              return depth<3 && f && /^f(?:14|1[89]|2[0-3])$/.test(name) &&
++                f.result==="u64" && f.params.every(([,t],i)=>
++                  (i===0 && t==="readbuf") || t==="u64") &&
++                [...f.blocks.values()].every(b=>b.ops.every(x=>x.code==="call" ?
++                  scan(x.callee,depth+1) : !["borrow.read","loan.end"].includes(x.code) &&
++                  (!x.code.startsWith("buffer.") || ["buffer.load","buffer.len"].includes(x.code))))
