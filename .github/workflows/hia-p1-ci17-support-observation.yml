@@ -1,0 +1,54 @@
+name: HIA P1 CI17 official support observation
+on:
+  push:
+    branches:
+      - 'codex/hia-p1-ci17-support-observation-a79e-r1'
+permissions:
+  contents: read
+jobs:
+  official-support:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+      - name: Install original hosted source observation prerequisites
+        run: |
+          set -eu
+          python -m pip install setuptools==78.1.1 wheel==0.46.3 z3-solver==4.15.4.0 jsonschema==4.26.0
+          for tool in git as ld readelf nm objcopy gcc; do command -v "$tool"; done
+      - name: Parse and pin complete support observation inputs
+        run: |
+          python - <<'PY'
+          import ast, hashlib, json
+          from pathlib import Path
+          base=Path('.github/hia-ci17-support')
+          raw=(base/'INPUT.json').read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='9dd67e1fbfc920e583e5e124cb553f7a38f89e16febc7df7115f738fa8951c9a'
+          value=json.loads(raw)
+          for key in ('runner','child'):
+              spec=value[key]; data=Path(spec['path']).read_bytes()
+              assert len(data)==spec['bytes'] and hashlib.sha256(data).hexdigest()==spec['sha256']
+              ast.parse(data,filename=spec['path'])
+          PY
+      - name: Actual official support writer and check under original180 owner
+        run: >-
+          python -I -B .github/hia-ci17-support/RUN.py
+          "$GITHUB_WORKSPACE" "$RUNNER_TEMP/hia-p1-ci17-support-r1"
+          "$GITHUB_WORKSPACE/.github/hia-ci17-support/INPUT.json"
+          9dd67e1fbfc920e583e5e124cb553f7a38f89e16febc7df7115f738fa8951c9a
+      - name: Preserve complete source owner command and publication originals
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: p1-ci17-support-originals-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/hia-p1-ci17-support-r1/evidence
+          if-no-files-found: warn
+          retention-days: 30

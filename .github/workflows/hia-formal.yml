@@ -1,5 +1,10 @@
 name: HIA formal and final machine bytes
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+    branches-ignore:
+      - 'codex/hia-p1-ci17-support-observation-a79e-r1'
+  pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

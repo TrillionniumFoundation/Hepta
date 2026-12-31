@@ -1,0 +1,353 @@
+{
+  "schema": "hepta.audit.ci17-support-helper-provenance.v1",
+  "origin": {
+    "git_blob": "434feb6c2c1ea6bb9a09c139f8d41774b2cc65eb",
+    "bytes": 42705,
+    "sha256": "2bc1567a0dfe4d67dfd13c10427cd106a6cb87454950e4ceae1a889efd1bbde9"
+  },
+  "functions": {
+    "require": {
+      "bytes": 81,
+      "sha256": "fba5518dbbe127c5d736b6a2ef99ebbb28b24be84759bc3ce649d93a6815e637",
+      "git_blob": "27250f5932193fb2c0dcd4fce5574404d778442a",
+      "utf8": "def require(value, message):\n    if not value:\n        raise ValueError(message)\n"
+    },
+    "wire": {
+      "bytes": 107,
+      "sha256": "88aee11c4f4a813e3fdf75991c96747b868c5893707efe486c4e3fea311b250a",
+      "git_blob": "67b1b0f39c74ea81d10c8657b209a999211f01e0",
+      "utf8": "def wire(value):\n    return (json.dumps(value, sort_keys=True, indent=2, allow_nan=False) + \"\\n\").encode()\n"
+    },
+    "create": {
+      "bytes": 276,
+      "sha256": "771f152e26c57b9e566e81b051505a186d911eb5107250bde4dac5c4040ea68e",
+      "git_blob": "630adee6e25b75272aafc9335812be82daaefd8e",
+      "utf8": "def create(path, data):\n    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)\n    with os.fdopen(fd, \"wb\") as stream:\n        require(stream.write(data) == len(data), \"incomplete evidence write\")\n        stream.flush(); os.fsync(stream.fileno())\n"
+    },
+    "digest": {
+      "bytes": 62,
+      "sha256": "50b76bfffc27cbd7a792c95d031f6fd8e49777b6241b96ed8c4c4773edc356cb",
+      "git_blob": "2e81ccf6f9990a227db21091c1caf3b21a9aeeaf",
+      "utf8": "def digest(data):\n    return hashlib.sha256(data).hexdigest()\n"
+    },
+    "pin": {
+      "bytes": 150,
+      "sha256": "95df67bde491b8ec68745f3a86ff29efc74ced5ad1119c52a1d5a2cf8c3e6974",
+      "git_blob": "9ca40e2a400361c18b29f4d416484151e2194337",
+      "utf8": "def pin(path, raw=None):\n    raw = path.read_bytes() if raw is None else raw\n    return {\"path\": str(path), \"bytes\": len(raw), \"sha256\": digest(raw)}\n"
+    },
+    "budget": {
+      "bytes": 146,
+      "sha256": "488194790dfbda1d4b0f71c7080d477c35f652ed3aaa7ad380b617d62c95252e",
+      "git_blob": "4185a49af452614f395afeca7bc193df8a7759ba",
+      "utf8": "def budget():\n    remaining = 570 - (time.monotonic_ns() - START) / 1e9\n    require(remaining > 0, \"fixed whole570 elapsed\")\n    return remaining\n"
+    },
+    "git": {
+      "bytes": 415,
+      "sha256": "32a52638d6b774b580cebe8552822a484a93b8f5a3bf7f50c239fd9abf96d8f2",
+      "git_blob": "bedacbd13f8f5ade0a919b6c08adebc257ec2e12",
+      "utf8": "def git(root, *arguments, seconds=30, environment=None, data=None):\n    result = subprocess.run([\"git\", *arguments], cwd=root, input=data,\n        stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=min(seconds, budget()),\n        env=environment, check=False)\n    require(result.returncode == 0, \"Git command failed: \" + repr(arguments) + \" \" + result.stderr.decode(errors=\"replace\"))\n    return result.stdout\n"
+    },
+    "snapshot": {
+      "bytes": 1558,
+      "sha256": "4c912241557d82d1a38825faccd2e8e5a6eaeb541576df144d50873e63da740d",
+      "git_blob": "7536b9e82d85813258ae1effcc73bb7d3d68c6dc",
+      "utf8": "def snapshot(label):\n    tree = git(ROOT, \"ls-tree\", \"-r\", \"-z\", \"HEAD\")\n    rows = []\n    for entry in tree.split(b\"\\0\"):\n        if not entry:\n            continue\n        budget()\n        meta, path_raw = entry.split(b\"\\t\", 1)\n        mode, kind, oid = meta.decode().split()\n        name = path_raw.decode(\"utf-8\")\n        require(kind == \"blob\" and not Path(name).is_absolute() and \"..\" not in Path(name).parts,\n                \"unexpected tracked source domain\")\n        path = ROOT / name\n        a = path.lstat()\n        if mode == \"120000\":\n            require(stat.S_ISLNK(a.st_mode), \"tracked symlink kind differs\")\n            raw = os.fsencode(os.readlink(path))\n        else:\n            require(mode in (\"100644\", \"100755\") and stat.S_ISREG(a.st_mode), \"tracked regular file kind differs\")\n            require(bool(a.st_mode & 0o111) == (mode == \"100755\"), \"tracked source mode differs\")\n            raw = path.read_bytes()\n        b = path.lstat()\n        require((a.st_dev,a.st_ino,a.st_mode,a.st_uid,a.st_gid,a.st_nlink,a.st_size,a.st_mtime_ns,a.st_ctime_ns) ==\n                (b.st_dev,b.st_ino,b.st_mode,b.st_uid,b.st_gid,b.st_nlink,b.st_size,b.st_mtime_ns,b.st_ctime_ns),\n                \"source changed during complete read\")\n        blob = hashlib.sha1(b\"blob \" + str(len(raw)).encode() + b\"\\0\" + raw).hexdigest()\n        rows.append({\"path\":name,\"mode\":mode,\"bytes\":len(raw),\"sha256\":digest(raw),\"git_blob\":blob,\"head_git_blob\":oid})\n    create(E / (label+\".json\"), wire(rows))\n    create(E / (label+\".tree.z\"), tree)\n    return rows\n"
+    },
+    "semantic_rows": {
+      "bytes": 121,
+      "sha256": "191311b7c8a06ee1159334c559556c599a52a057f8f53c9da94aab56a591f912",
+      "git_blob": "f2e76c0ef590b72ef5f37537a216253252a7b27b",
+      "utf8": "def semantic_rows(rows):\n    return [{key:value for key,value in row.items() if key != \"head_git_blob\"} for row in rows]\n"
+    },
+    "tool_snapshot": {
+      "bytes": 583,
+      "sha256": "6578fe4f625b086aea3ed01cf070cf08300727e15233105eaee9553e2c944298",
+      "git_blob": "8dcec7ff761fc58e048db608dedc6550f76efbd8",
+      "utf8": "def tool_snapshot():\n    tools = {}\n    for name in (\"git\",\"as\",\"ld\",\"readelf\",\"nm\",\"objcopy\",\"gcc\"):\n        selected = shutil.which(name)\n        require(selected is not None, \"hosted prerequisite absent: \"+name)\n        tools[name] = pin(Path(selected).resolve(strict=True))\n    tools[\"python\"] = pin(Path(sys.executable).resolve(strict=True))\n    return {\"executables\":tools,\"python_version\":sys.version,\n            \"packages\":{name:importlib.metadata.version(name) for name in (\"jsonschema\",\"z3-solver\",\"setuptools\",\"wheel\")},\n            \"private_H_tool_fence_claimed\":False}\n"
+    },
+    "admit_owner": {
+      "bytes": 3051,
+      "sha256": "aaf79fb841d542b776dd6aba8ff96731fc35d6ecdf0dcac95498f199f3caff06",
+      "git_blob": "fd7f8ea64f2e67ef3f6e079be6f2c789a057ae3f",
+      "utf8": "def admit_owner(folder, returned, command=None, environment=None, qualification=None, parent=None, receipt_name=\"owner.json\", *, implementation=None, owner_schema=\"hepta.hia.selfhost-process-owner.v1\"):\n    receipt_path = folder / receipt_name\n    request_path = folder / (receipt_name + \".request.json\")\n    receipt_raw = receipt_path.read_bytes()\n    request_raw = request_path.read_bytes()\n    receipt = json.loads(receipt_raw)\n    request = json.loads(request_raw)\n    require(set(returned) == set(receipt) | {\"supervisor_returncode\",\"receipt_sha256\"}\n            and all(returned[key] == value for key,value in receipt.items()),\n            \"full owner receipt and exact two returned fields required\")\n    require(returned[\"receipt_sha256\"] == digest(receipt_raw)\n            and receipt[\"request_sha256\"] == digest(request_raw), \"owner complete byte pins differ\")\n    if command is not None:\n        require(request[\"command\"] == command and request[\"cwd\"] == str(ROOT)\n                and request[\"env\"] == environment and request[\"parent_pid\"] == parent,\n                \"actual owner command, HOME, cwd or parent differs\")\n    if qualification is not None:\n        require(request[\"qualification_seconds\"] == qualification and request[\"cleanup_seconds\"] == 3\n                and request[\"deadline_ns\"]-request[\"started_ns\"] == qualification*1_000_000_000,\n                \"original owner deadline or cleanup budget differs\")\n    implementation = ROOT/\"tools/hia_selfhost_process_owner.py\" if implementation is None else implementation\n    require(request[\"schema\"] == receipt[\"schema\"] == owner_schema\n            and request[\"implementation_sha256\"] == receipt[\"implementation_sha256\"]\n            == digest(exact_read(implementation)),\n            \"complete selected owner schema or implementation differs\")\n    require(receipt[\"status\"] == \"OWNED_PROCESS_COMPLETED\"\n            and type(receipt[\"returncode\"]) is int and receipt[\"returncode\"] == 0\n            and type(returned[\"supervisor_returncode\"]) is int and returned[\"supervisor_returncode\"] == 0\n            and receipt[\"timed_out\"] is False and receipt[\"exit_observed_before_deadline\"] is True\n            and receipt[\"interrupted_signals\"] == [] and receipt[\"event_overflow\"] is False,\n            \"original owner did not complete inside its fixed deadline\")\n    cleanup = receipt[\"cleanup\"]\n    require(cleanup[\"complete\"] is True and cleanup[\"observed_echild\"] is True\n            and cleanup[\"leader_reaped\"] is True and cleanup[\"deadline_exceeded\"] is False\n            and cleanup[\"errors\"] == [] and cleanup[\"remaining_direct_children\"] == []\n            and cleanup[\"elapsed_ns\"] <= 3_000_000_000, \"original cleanup/ECHILD incomplete\")\n    return {\"receipt\":pin(receipt_path),\"request\":pin(request_path),\n            \"qualification_seconds\":request[\"qualification_seconds\"],\n            \"cleanup_seconds\":request[\"cleanup_seconds\"],\"status\":receipt[\"status\"],\n            \"returncode\":receipt[\"returncode\"],\"timed_out\":receipt[\"timed_out\"],\n            \"cleanup\":cleanup}\n"
+    },
+    "relative_name": {
+      "bytes": 319,
+      "sha256": "0cd015dafec8669dca7ff2afe1ba0c47aad7c470395723bb5d435fd3bc1d6042",
+      "git_blob": "a16eb29c530999aadfca382c71f24f256fda8b20",
+      "utf8": "def relative_name(value):\n    require(type(value) is str and value and \"\\\\\" not in value\n            and not Path(value).is_absolute() and Path(value).as_posix()==value\n            and all(part not in (\"\",\".\",\"..\") for part in Path(value).parts),\n            \"canonical relative source path required\")\n    return value\n"
+    },
+    "exact_read": {
+      "bytes": 747,
+      "sha256": "eccc85f65bcc95ad55e111cd2501c6863b2bf0f8962778325b73ac8def9b8987",
+      "git_blob": "1a657851c336d3f9c3f84d399be86b25a593d2ad",
+      "utf8": "def exact_read(path):\n    before=path.lstat()\n    require(stat.S_ISREG(before.st_mode) and before.st_nlink==1,\n            \"ordinary single-link input required: \"+str(path))\n    fd=os.open(path,os.O_RDONLY|os.O_NOFOLLOW|os.O_CLOEXEC)\n    def native(st):\n        return (st.st_dev,st.st_ino,st.st_mode,st.st_uid,st.st_gid,\n                st.st_nlink,st.st_size,st.st_mtime_ns,st.st_ctime_ns)\n    try:\n        require(native(os.fstat(fd))==native(before),\"opened input identity differs\")\n        with os.fdopen(fd,\"rb\",closefd=False) as stream: raw=stream.read()\n        require(native(os.fstat(fd))==native(before)\n                and native(path.lstat())==native(before),\"complete input changed\")\n    finally:\n        os.close(fd)\n    return raw\n"
+    },
+    "blob": {
+      "bytes": 94,
+      "sha256": "c5fc499923686235247afa67b3db884566510ace13128168c4bba363f9f86a88",
+      "git_blob": "415bfbd9952315a5cbd83f8f74669d743e24d967",
+      "utf8": "def blob(raw):\n    return hashlib.sha1(b\"blob \"+str(len(raw)).encode()+b\"\\0\"+raw).hexdigest()\n"
+    },
+    "source_row": {
+      "bytes": 187,
+      "sha256": "dbebdfbb3114b4ec2c87fb699f43f781d85ae4b4827b6f2bf3799c4322d2b5ea",
+      "git_blob": "d0661e54e572e1a28d68cc7a79d1d9f033afee94",
+      "utf8": "def source_row(raw,mode):\n    require(mode in (\"100644\",\"100755\"),\"ordinary source Git mode required\")\n    return {\"mode\":mode,\"bytes\":len(raw),\"sha256\":digest(raw),\"git_blob\":blob(raw)}\n"
+    },
+    "canonical_rows": {
+      "bytes": 118,
+      "sha256": "1d1482535108e1f7e79e933cbbea5bd8a2346bfcea95fd6ea3efdcf608518afd",
+      "git_blob": "1d24382637717933dd00532cb70475aa9b0a8bab",
+      "utf8": "def canonical_rows(rows):\n    return {r[\"path\"]:{k:r[k] for k in (\"mode\",\"bytes\",\"sha256\",\"git_blob\")} for r in rows}\n"
+    },
+    "source_physical": {
+      "bytes": 442,
+      "sha256": "12f12e4b710ca6447a68539d2ba5ade50b202343e3a0c3fc12f3ff69441bc4cb",
+      "git_blob": "523771b1e68bc1693838c69cf4ebd8822102cc20",
+      "utf8": "def source_physical(folder, rows):\n    observed={}\n    for row in rows:\n        path=folder/row[\"path\"];raw=exact_read(path);st=path.lstat()\n        require(len(raw)==row[\"bytes\"] and digest(raw)==row[\"sha256\"],\n                \"source physical pin differs: \"+row[\"path\"])\n        observed[row[\"path\"]]=(st.st_dev,st.st_ino,st.st_mode,st.st_uid,st.st_gid,\n            st.st_nlink,st.st_size,st.st_mtime_ns,st.st_ctime_ns)\n    return observed\n"
+    },
+    "commit_current_tree": {
+      "bytes": 740,
+      "sha256": "3e0e8771ceb7b744a96eb113e1c621b7e119456f3a11999217a9801488b95a87",
+      "git_blob": "d80b3966260ae7c3cb1c46c7c9255ec3c405e201",
+      "utf8": "def commit_current_tree(message):\n    git(ROOT,\"add\",\"--all\")\n    tree=git(ROOT,\"write-tree\").decode().strip()\n    env=dict(os.environ)\n    env.update(GIT_AUTHOR_NAME=\"Hepta source observation\",GIT_AUTHOR_EMAIL=\"components@hepta.invalid\",\n        GIT_COMMITTER_NAME=\"Hepta source observation\",GIT_COMMITTER_EMAIL=\"components@hepta.invalid\")\n    commit=git(ROOT,\"commit-tree\",tree,\"-p\",INPUT[\"base_commit\"],\n        environment=env,data=(message+\"\\n\").encode()).decode().strip()\n    git(ROOT,\"checkout\",\"--detach\",commit)\n    require(git(ROOT,\"rev-list\",\"--parents\",\"-n\",\"1\",\"HEAD\").decode().split()==[commit,INPUT[\"base_commit\"]],\n            \"unpublished candidate must have the real published base as sole parent\")\n    return commit,tree\n"
+    }
+  },
+  "ci_exact": {
+    "schema": "hepta.audit.ordinary-cli17-ci-registration.v1",
+    "repository": "TrillionniumFoundation/Hepta",
+    "path": ".github/workflows/hia-core.yml",
+    "before": {
+      "bytes": 130455,
+      "sha256": "6310494563d639062e7e9ec3c55ea01027521e85781ddd52874b56ba478e56af",
+      "git_blob": "e80713d774ba344452dbdda49d4e63c10a70e332"
+    },
+    "after": {
+      "bytes": 130527,
+      "sha256": "a07b4d394b43c048ef55add95dd1dfdfbd849668249e26c5c48ba2115052be1f",
+      "git_blob": "bbcee037dee9680400f282bb96b478350414fe99"
+    },
+    "exact_edits": [
+      {
+        "before": "      - name: Replay scalar and modern resource optimization with actual Agent and native consumers\n        run: >-\n          python -B tools/run_hia_unittest_gate.py\n          tests.test_hia_optimization\n          tests.test_hia_optimization_v89\n          tests.test_hia_optimization_contract\n          tests.test_hia_optimization_resource_agent\n          tests.test_hia_optimization_scalar_agent\n          tests.test_hia_optimization_scalar_cfg\n          tests.test_hia_optimization_scalar_llvm\n          tests.test_hia_returned_loan_interfaces",
+        "after": "      - name: Replay scalar and modern resource optimization with actual Agent and native consumers\n        run: >-\n          python -B tools/run_hia_unittest_gate.py\n          tests.test_hia_optimization\n          tests.test_hia_optimization_v89\n          tests.test_hia_optimization_contract\n          tests.test_hia_optimization_resource_agent\n          tests.test_hia_optimization_scalar_agent\n          tests.test_hia_optimization_scalar_cfg\n          tests.test_hia_optimization_scalar_llvm\n          tests.test_hia_returned_loan_interfaces\n          tests.test_hia_optimization_cli.HostedModernOptimizationTests",
+        "inverse_equal": true
+      }
+    ],
+    "all_other_bytes_equal": true,
+    "methods": [
+      "tests.test_hia_optimization_cli.HostedModernOptimizationTests.test_sdk_requires_a_declared_explicit_profile",
+      "tests.test_hia_optimization_cli.HostedModernOptimizationTests.test_installed_cli_proves_actual_v8_and_v9_candidate_bytes",
+      "tests.test_hia_optimization_cli.HostedModernOptimizationTests.test_profile_mismatch_does_not_fallback_or_load_a_solver",
+      "tests.test_hia_optimization_cli.HostedModernOptimizationTests.test_all_callees_are_checked_and_a_changed_callee_is_refuted",
+      "tests.test_hia_optimization_cli.HostedModernOptimizationTests.test_loop_equivalence_keeps_termination_and_budget_open",
+      "tests.test_hia_optimization_cli.HostedModernOptimizationTests.test_returned_loans_and_word_models_use_the_separate_real_relation",
+      "tests.test_hia_optimization_cli.HostedModernOptimizationTests.test_word_barrier_rewrites_remain_unknown",
+      "tests.test_hia_optimization_cli.HostedModernOptimizationTests.test_cross_schema_and_recursive_scalar_inputs_remain_unknown",
+      "tests.test_hia_optimization_cli.HostedModernOptimizationTests.test_timeout_operation_and_obligation_caps_are_not_promoted",
+      "tests.test_hia_optimization_cli.HostedModernOptimizationTests.test_missing_or_wrong_solver_keeps_nonproof_exit",
+      "tests.test_hia_optimization_cli.HostedModernOptimizationTests.test_legacy_translation_profile_remains_v1_v7",
+      "tests.test_hia_optimization_cli.HostedModernOptimizationTests.test_cli_reader_rejects_symlinks_and_receipts_are_not_inputs",
+      "tests.test_hia_optimization_cli.HostedModernOptimizationTests.test_hosted_cli_rejects_existing_and_late_native_selection",
+      "tests.test_hia_optimization_cli.HostedModernOptimizationTests.test_late_selection_prevents_verified_cli_publication",
+      "tests.test_hia_optimization_cli.HostedModernOptimizationTests.test_discovery_projects_the_same_closed_declaration",
+      "tests.test_hia_optimization_cli.HostedModernOptimizationTests.test_sdk_direct_backend_binds_the_requested_profile_and_final_elf",
+      "tests.test_hia_optimization_cli.HostedModernOptimizationTests.test_sdk_backend_mismatch_and_machine_domain_refuse_without_publication"
+    ],
+    "existing_eight_modules": [
+      {
+        "path": "tests/test_hia_optimization.py",
+        "pin": {
+          "bytes": 19052,
+          "sha256": "1a0c75aae6adf18e7a1774c5488db8afbf62fcf24493a9fc246317bd022f0ec4",
+          "git_blob": "c87a162ee87ff36d220deee199cbaf32f53b1dd7"
+        },
+        "exports_hosted_modern_optimization_class": false
+      },
+      {
+        "path": "tests/test_hia_optimization_v89.py",
+        "pin": {
+          "bytes": 21728,
+          "sha256": "b2e8f65752ea191d1f217ab8deb97da18603a7657750da0269f0f240b486ee2a",
+          "git_blob": "84bcb8255011c62e1a9a97e48f6bd5635fa4a132"
+        },
+        "exports_hosted_modern_optimization_class": false
+      },
+      {
+        "path": "tests/test_hia_optimization_contract.py",
+        "pin": {
+          "bytes": 26405,
+          "sha256": "280824d796c914bc98fb67c9e76dd7dd703889b503a69768f90be9160a6512b1",
+          "git_blob": "50639dfaca985f2b04ab1cdf9ca2f3fcbfc2bb23"
+        },
+        "exports_hosted_modern_optimization_class": false
+      },
+      {
+        "path": "tests/test_hia_optimization_resource_agent.py",
+        "pin": {
+          "bytes": 7859,
+          "sha256": "308caf77276c14866749c9a2eef7a430ad3db202445bd4ca0f29ad6489e4504c",
+          "git_blob": "cc8ae32458d2d021a4a3fe1af40cbeab112a2ae7"
+        },
+        "exports_hosted_modern_optimization_class": false
+      },
+      {
+        "path": "tests/test_hia_optimization_scalar_agent.py",
+        "pin": {
+          "bytes": 3754,
+          "sha256": "e221936a928ba5e15cb8125b7d2fb34c42fc393c2bcd97c6464c3ca92e3f5819",
+          "git_blob": "94ce66ada162391b383a8afeabd5fa655ea3703f"
+        },
+        "exports_hosted_modern_optimization_class": false
+      },
+      {
+        "path": "tests/test_hia_optimization_scalar_cfg.py",
+        "pin": {
+          "bytes": 74176,
+          "sha256": "c313077f7d88ba24f2988fa6d7834f601c02cb707382420a5bc5192337369d59",
+          "git_blob": "4787022cc0f1bddea41ae2b126efb1c293640d00"
+        },
+        "exports_hosted_modern_optimization_class": false
+      },
+      {
+        "path": "tests/test_hia_optimization_scalar_llvm.py",
+        "pin": {
+          "bytes": 6852,
+          "sha256": "017852e2754d70ff2aeb6ead38850d42b3d54eb9edc5dba2dc565c1a3566f7a5",
+          "git_blob": "e3c104c25bd2c59ef6e79d5da39e85ea844935c4"
+        },
+        "exports_hosted_modern_optimization_class": false
+      },
+      {
+        "path": "tests/test_hia_returned_loan_interfaces.py",
+        "pin": {
+          "bytes": 20654,
+          "sha256": "b2e05004c9c5ec78dac4260c4a62c3d313a1d8edd3719589e6ad0f868a20f825",
+          "git_blob": "06c39ceb53aa32bac6d3df65be1e6faab997c725"
+        },
+        "exports_hosted_modern_optimization_class": false
+      }
+    ],
+    "cli_source": {
+      "bytes": 26815,
+      "sha256": "1f70a1e4e95a9501b20ab48d0973fd7a6c6a125e3cfcd4f1ed2cea98ba4c7ff0",
+      "git_blob": "25f20d72c74d4510ef953b5171ef1ecf5562fa76"
+    },
+    "reason": "Six OptimizedDirectBuildTests were selected by the original scalar_cfg module; the 17 HostedModernOptimizationTests were absent and not re-exported by any selected module.",
+    "validation": {
+      "byte_inverse": true,
+      "full_git_readback": true,
+      "python_parse": false,
+      "yaml_parse": false,
+      "tests_executed": 0,
+      "branch_or_ref_changed": false
+    },
+    "derived_input_relation": "PENDING_EXACT_SOURCE_DOMAIN_REVIEW"
+  },
+  "budgets": {
+    "qualification_seconds": 180,
+    "cleanup_seconds": 3,
+    "whole_seconds": 570
+  },
+  "observation_inputs": {
+    "schema": "hepta.audit.current-main-ci17-official-support-input.v1",
+    "ready": true,
+    "base_commit": "ba7f0c44c685afed039ca370c7856aca6488d554",
+    "base_tree": "fe0eaceb618d9c1946dd8c6fb07d40c6cc70e940",
+    "base_parents": [
+      "67bd311e8a30f0a5979d03a438b740931a8f4c10",
+      "7f1074ed48cc3b7b574b9eddf1eb2d3daa2c53ee"
+    ],
+    "budgets": {
+      "qualification_seconds": 180,
+      "cleanup_seconds": 3,
+      "whole_seconds": 570
+    },
+    "required_versions": {
+      "jsonschema": "4.26.0",
+      "z3-solver": "4.15.4.0",
+      "setuptools": "78.1.1",
+      "wheel": "0.46.3"
+    },
+    "runner": {
+      "path": ".github/hia-ci17-support/RUN.py",
+      "bytes": 25754,
+      "sha256": "b47b60e9d92b87f0aa65c1571977f032e416c74ce48e30b0b9506f521112fdce",
+      "git_blob": "bd35fff7cd61ef971aff4893b79c979804e0df0a"
+    },
+    "child": {
+      "path": ".github/hia-ci17-support/CHILD.py",
+      "bytes": 2254,
+      "sha256": "093f5d80a2f4617ef80cf386a0b766534d54d47939f49d3aca174c02ddb6af90",
+      "git_blob": "8f1f099d4b31beb2682037c91729e934db72b1c0"
+    },
+    "source_rows": {
+      "path": ".github/hia-ci17-support/BASE_SOURCE_ROWS.json",
+      "bytes": 1787355,
+      "sha256": "f16eb4ea584fe8aebdd807a562279f8aade7e0720b1de335c9d279e24765224f",
+      "git_blob": "b2bee18e73c126b8085c93a5b25c35c4f5a63fe5"
+    },
+    "workflow": {
+      "path": ".github/hia-ci17-support/WORKFLOW_AFTER.yml",
+      "bytes": 130527,
+      "sha256": "a07b4d394b43c048ef55add95dd1dfdfbd849668249e26c5c48ba2115052be1f",
+      "git_blob": "bbcee037dee9680400f282bb96b478350414fe99"
+    },
+    "workflow_exact_edits": [
+      {
+        "before": "      - name: Replay scalar and modern resource optimization with actual Agent and native consumers\n        run: >-\n          python -B tools/run_hia_unittest_gate.py\n          tests.test_hia_optimization\n          tests.test_hia_optimization_v89\n          tests.test_hia_optimization_contract\n          tests.test_hia_optimization_resource_agent\n          tests.test_hia_optimization_scalar_agent\n          tests.test_hia_optimization_scalar_cfg\n          tests.test_hia_optimization_scalar_llvm\n          tests.test_hia_returned_loan_interfaces",
+        "after": "      - name: Replay scalar and modern resource optimization with actual Agent and native consumers\n        run: >-\n          python -B tools/run_hia_unittest_gate.py\n          tests.test_hia_optimization\n          tests.test_hia_optimization_v89\n          tests.test_hia_optimization_contract\n          tests.test_hia_optimization_resource_agent\n          tests.test_hia_optimization_scalar_agent\n          tests.test_hia_optimization_scalar_cfg\n          tests.test_hia_optimization_scalar_llvm\n          tests.test_hia_returned_loan_interfaces\n          tests.test_hia_optimization_cli.HostedModernOptimizationTests",
+        "inverse_equal": true
+      }
+    ],
+    "owner": {
+      "bytes": 21476,
+      "git_blob": "2e5329f9dc46665d4481cdbe6eb1cf5408d8dffd",
+      "mode": "100644",
+      "sha256": "415fc329ce3feae64dc6d3dc10aa1863a992d7b6ac1e83bc0df6a4fbaf72ceea"
+    },
+    "official_author": {
+      "bytes": 1029,
+      "git_blob": "8697f63b20f2817b3cc6071c60946e5f9bb2fbc3",
+      "mode": "100644",
+      "sha256": "fa752ad75b91575419f6a389049f17a171abbb3647e2a4a0ad0bd334dd7ba980"
+    },
+    "contract": {
+      "bytes": 222749,
+      "git_blob": "89b7c9187650d9f07816f3f9943434a170ffeaf6",
+      "mode": "100644",
+      "sha256": "8d17893e3ef96ab88f2ed63ebcffcc4767ec75a61271cbecad80ea6d848e2033"
+    },
+    "support_before": {
+      "bytes": 459411,
+      "git_blob": "9d504acd3d03a7770932ae929fc154307a9f3bc9",
+      "mode": "100644",
+      "sha256": "7480dde47f463a43c997717ed667575d06d9b5d1ec45bffa6663f843c96b6ff9"
+    },
+    "source_author_observation": {
+      "run": 52917879431,
+      "job": 163830693377,
+      "full_returned_handoff": "4b5e7b91c58c26cc546cbfb55eaa0adbaac92995",
+      "source_rows_git_blob": "b2bee18e73c126b8085c93a5b25c35c4f5a63fe5"
+    },
+    "scope": {
+      "official_commands": [
+        [
+          "tools/generate_hia_selfhost_contract.py"
+        ],
+        [
+          "tools/generate_hia_selfhost_contract.py",
+          "--check"
+        ]
+      ],
+      "allowed_source_delta": [
+        ".github/workflows/hia-core.yml",
+        "docs/HIA_SELFHOST_CORE_SUPPORT.json"
+      ],
+      "ordinary_ci_not_executed_by_this_observation": true
+    }
+  },
+  "scope": "Only the official support writer and check are new executions. No original110, cold, solver, native, or CLI tests are rerun by this observer."
+}
