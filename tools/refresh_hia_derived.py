@@ -42,7 +42,7 @@ CORE_AUTHORS = (
     'json_decode', 'json_source_positions', 'json_canonical', 'core_json_frontend',
     'assembly_v2_frontend', 'assembly_core_frontend', 'assembly_renderer', 'selfhost',
     'selfhost_keyword_modules', 'agent_binary64', 'agent_data_json', 'instruction_policy',
-    'program_shape', 'function_shape', 'artifact_publication', 'core_admission_cli',
+    'program_shape', 'function_shape', 'core_admission_result', 'artifact_publication', 'core_admission_cli',
     'core_admission', 'agent_binary64_format', 'core_patch', 'core_patch_cli',
     'core_patch_result_cli', 'composite_types', 'task_helpers', 'composite_functions',
     'composite_constructor', 'composite_outer', 'worker_request', 'subprocess',
@@ -56,7 +56,7 @@ CORE_AUTHORS = (
     'fd_transfer',
 )
 
-# Keep the original hundred commands intact. This independent current domain
+# Keep the current source-CI commands intact. This independent current domain
 # supplies the three tracked inputs consumed by the installation author.
 INSTALLATION_AUTHORS = ('worker_install_sources',)
 INSTALLATION_OUTPUTS = frozenset((
@@ -66,7 +66,7 @@ INSTALLATION_OUTPUTS = frozenset((
 ))
 
 # Fixed release-owner capture inputs are tracked Core source. The original
-# hundred commands and installed Worker trio keep their own author domains.
+# source-CI commands and installed Worker trio keep their own author domains.
 CONSTRUCTION_AUTHORS = ('direct_load_plan', 'release_build_entry', 'worker_install_entry', 'worker_config_bind')
 PRIMARY_RELEASE_SOURCES = frozenset((
     'examples/hia_bootstrap/source_release_kit.hepta',
@@ -123,6 +123,9 @@ AGENT_SCHEMA_OUTPUTS = frozenset((
     'examples/hia_bootstrap/agent_verify_response_schema.hepta',
     'examples/hia_bootstrap/agent_payload_schema.hepta',
     'examples/hia_bootstrap/agent_plan_schema.hepta',
+))
+CORE_ADMISSION_RESULT_OUTPUTS = frozenset((
+    'examples/hia_bootstrap/core_admission_result.hepta',
 ))
 EXTRA_INPUTS = (SELF, DOC, TEST, 'docs/HIA_AGENT_NATIVE_RUNTIME_CONTRACT.md')
 
@@ -189,7 +192,8 @@ def input_paths(root):
     from tools.hia_selfhost_contract import bootstrap_source_files, CONTRACT_PATH
     paths = (set(bootstrap_source_files(root)) | set(EXTRA_INPUTS)
              | set(DERIVED_DOCUMENTS) | set(DERIVED_CODE)
-             | set(AGENT_SCHEMA_OUTPUTS) | set(INSTALLATION_OUTPUTS)
+             | set(AGENT_SCHEMA_OUTPUTS) | set(CORE_ADMISSION_RESULT_OUTPUTS)
+             | set(INSTALLATION_OUTPUTS)
              | set(CONSTRUCTION_OUTPUTS) | {CONTRACT_PATH})
     paths.update(path.relative_to(root).as_posix() for path in (root / 'hepta').rglob('*.py'))
     for name in ('tools/__init__.py', 'tests/__init__.py'):
@@ -425,6 +429,10 @@ def expected_outputs(stage, rows, staged_stamps):
                     'author changed a non-generated input: ' + name)
     require((DERIVED_DOCUMENTS | DERIVED_CODE) <= set(outputs),
             'original author did not replay a declared derived document or adapter')
+    required_admission_result = CORE_ADMISSION_RESULT_OUTPUTS.intersection(rows)
+    require(required_admission_result <= set(outputs)
+            and all(outputs[name] for name in required_admission_result),
+            'core admission result author did not replay a complete declared source')
     required_installation = INSTALLATION_OUTPUTS.intersection(rows)
     require(required_installation <= set(outputs)
             and all(outputs[name] for name in required_installation),
