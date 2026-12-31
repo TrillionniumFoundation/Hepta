@@ -19,6 +19,8 @@ on:
       - 'experiments/hia_runtime_state_links/**'
       - 'experiments/hia_runtime_archive_profiles/**'
       - 'experiments/hia_runtime_wire_projection/**'
+      - 'experiments/hia_runtime_numeric_projection/**'
+      - 'experiments/hia_runtime_segment_projection/**'
       - 'experiments/hia_v2_examples/**'
       - 'experiments/hia_v2_hints/**'
   pull_request:
@@ -38,6 +40,8 @@ on:
       - 'experiments/hia_runtime_state_links/**'
       - 'experiments/hia_runtime_archive_profiles/**'
       - 'experiments/hia_runtime_wire_projection/**'
+      - 'experiments/hia_runtime_numeric_projection/**'
+      - 'experiments/hia_runtime_segment_projection/**'
       - 'experiments/hia_v2_examples/**'
       - 'experiments/hia_v2_hints/**'
 
@@ -122,6 +126,12 @@ jobs:
           D=experiments/hia_runtime_wire_projection
           patch --batch --fuzz=0 -o "$W/wire.mjs" "$W/public.mjs" < "$D/wire.patch"
           node "$D/check.mjs" "$R" "$W/wire.mjs"
+          D=experiments/hia_runtime_numeric_projection
+          patch --batch --fuzz=0 -o "$W/numeric.mjs" "$W/public.mjs" < "$D/numeric.patch"
+          node "$D/check.mjs" "$R" "$W/numeric.mjs"
+          D=experiments/hia_runtime_segment_projection
+          patch --batch --fuzz=0 -o "$W/segment.mjs" "$W/public.mjs" < "$D/segment.patch"
+          node "$D/check.mjs" "$R" "$W/segment.mjs"
           T="$W/increments"
           bash experiments/hia_runtime_storage_codec/suite.sh "$R" "$W/replay" "$T"
           for batch in pages codec view catalog storage; do
@@ -157,6 +167,12 @@ jobs:
           cmp "$W/archive_profiles/result/remaining.jsonl" experiments/hia_runtime_archive_profiles/remaining.jsonl
           bash experiments/hia_runtime_wire_projection/run.sh "$R" "$W/replay" "$T" "$W/text_calls" "$W/public_read" "$W/state_links" "$W/archive_profiles" "$W/wire"
           save_receipts wire
+          cmp "$W/wire/result/summary.json" experiments/hia_runtime_wire_projection/summary.json
+          cmp "$W/wire/result/remaining.jsonl" experiments/hia_runtime_wire_projection/remaining.jsonl
+          bash experiments/hia_runtime_numeric_projection/run.sh "$R" "$W/replay" "$T" "$W/text_calls" "$W/public_read" "$W/state_links" "$W/archive_profiles" "$W/wire" "$W/numeric"
+          save_receipts numeric
+          bash experiments/hia_runtime_segment_projection/run.sh "$R" "$W/replay" "$T" "$W/text_calls" "$W/public_read" "$W/state_links" "$W/archive_profiles" "$W/wire" "$W/numeric" "$W/segment"
+          save_receipts segment
       - name: Retain only the verified summaries and synthetic receipts
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:

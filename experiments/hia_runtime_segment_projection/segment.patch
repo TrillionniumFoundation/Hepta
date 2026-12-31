@@ -1,0 +1,43 @@
+--- a/core8.mjs
++++ b/core8.mjs
+@@ -19,10 +19,9 @@
+-    "binary_call_plan",
+-    "binary_read_typed_params",
+-    "runtime_public_hia_slot_gateway_v1",
+-    "runtime_public_hia_worker_gateway_v1",
+-    "runtime_public_hia_worker_result_v1",
+-    "runtime_public_io_gateway",
+-    "runtime_public_read_gateway",
+-    "runtime_public_read_transport_result",
+-    "runtime_public_upload_io_gateway",
+-    "runtime_serde_json"
++    "public_process_controller_manifest_error_v1",
++    "runtime_public_process_helper_process_diagnostic_v1",
++    "runtime_public_process_observation_completion_v1",
++    "runtime_public_process_schedule_v1",
++    "runtime_public_process_terminal_v1",
++    "runtime_public_process_wait_completion_v1",
++    "runtime_public_process_wait_params_v1",
++    "runtime_host_processes_result_error",
++    "runtime_weight_profiles_params"
+@@ -170,10 +169,10 @@
+-                     ["f77"].includes(op.callee)) {
+-            const scan = (name,depth) => {
+-              const f=functions.get(name)
+-              return depth<2 && f && f.params[0]?.[1]==="readbuf" &&
+-                f.params.slice(1).every(v=>v[1]==="bool" || numbers.has(v[1])) &&
+-                [...f.blocks.values()].every(b=>b.ops.every(x=>x.code==="call" ?
+-                  scan(x.callee,depth+1) : !(x.code.startsWith("buffer.") &&
+-                    !["buffer.load","buffer.len"].includes(x.code))))
+-            }
+-            invariant(!copied && scan(op.callee,0), "read-only helper")
++                     ["f68","f30","f63"].includes(op.callee)) {
++            const scan = name => {
++              const f=functions.get(name)
++              return f && f.result==="u64" && f.params[0]?.[1]==="readbuf" &&
++                f.params.slice(1).every(v=>v[1]==="u64") &&
++                [...f.blocks.values()].every(b=>b.ops.every(x=>
++                  !["call","borrow.read","loan.end"].includes(x.code) &&
++                  (!x.code.startsWith("buffer.") || x.code==="buffer.load")))
++            }
++            invariant(!copied && scan(op.callee), "read-only helper")
