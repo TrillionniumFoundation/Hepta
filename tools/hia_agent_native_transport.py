@@ -419,7 +419,9 @@ class MCPStdio:
                 self._observe({"event": "response_received", **self._response_metadata(request, response)})
             if time.monotonic() >= deadline:
                 raise TimeoutError("MCP response deadline expired; operation outcome is unknown")
-            if response.get("id") != request["id"]:
+            # JSON Boolean IDs cannot match this client's numeric request IDs.
+            if (type(response.get("id")) not in (int, float)
+                    or response.get("id") != request["id"]):
                 continue
             if "error" in response:
                 raise QualificationFailure(f"MCP {method} error: {response['error']}")

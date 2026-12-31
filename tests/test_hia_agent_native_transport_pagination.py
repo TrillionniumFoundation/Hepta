@@ -101,6 +101,86 @@ for line in sys.stdin:
 '''
 
 
+RESPONSE_ID_SERVER = r'''
+import json,sys
+mode, record = sys.argv[1:]
+for line in sys.stdin:
+    request = json.loads(line)
+    if "id" not in request:
+        continue
+    with open(record, "a") as stream:
+        stream.write(json.dumps(request) + "\n")
+    if mode.startswith("boolean-"):
+        bad = {"jsonrpc":"2.0", "id":True}
+        if mode == "boolean-error":
+            bad["error"] = {"code":-32603,"message":"unmatched boolean error"}
+        else:
+            bad["result"] = {"selected":"boolean"}
+        print(json.dumps(bad), flush=True)
+        if mode == "boolean-only":
+            continue
+    else:
+        for other in (None, "1", False, 0, 1.25):
+            print(json.dumps({"jsonrpc":"2.0", "id":other,
+                              "result":{"selected":"unmatched"}}), flush=True)
+    reply_id = float(request["id"]) if mode == "numeric-float" else request["id"]
+    print(json.dumps({"jsonrpc":"2.0", "id":reply_id,
+                      "result":{"selected":"numeric"}}), flush=True)
+'''
+
+
+class NativeResponseIdentityTests(unittest.TestCase):
+    """Correlate actual wire responses using JSON types, not Python bool equality."""
+
+    @contextmanager
+    def fixture(self, mode):
+        with tempfile.TemporaryDirectory(prefix="hia-response-identity-") as directory:
+            record = Path(directory) / "requests.jsonl"
+            yield [sys.executable, "-I", "-B", "-c", RESPONSE_ID_SERVER, mode, str(record)], record
+
+    def assert_single_original_request(self, record):
+        requests = [json.loads(line) for line in record.read_text().splitlines()]
+        self.assertEqual(len(requests), 1, "response matching must not resend the original request")
+        self.assertEqual(requests[0]["method"], "initialize")
+        self.assertIs(type(requests[0]["id"]), int)
+        self.assertEqual(requests[0]["id"], 1)
+
+    def test_boolean_result_cannot_complete_numeric_request(self):
+        events = []
+        with self.fixture("boolean-result") as (command, record):
+            with transport.MCPStdio(command, timeout=2, observer=events.append) as client:
+                self.assertEqual(client.initialized, {"selected":"numeric"})
+                self.assertEqual(len(client.protocol_records), 2)
+                self.assertIs(client.protocol_records[0]["response"]["id"], True)
+                self.assertIs(type(client.protocol_records[1]["response"]["id"]), int)
+            self.assert_single_original_request(record)
+        received = [event for event in events if event["event"] == "response_received"]
+        self.assertEqual([event["response_id_matches"] for event in received], [False, True])
+
+    def test_boolean_error_cannot_fail_numeric_request(self):
+        with self.fixture("boolean-error") as (command, record):
+            with transport.MCPStdio(command, timeout=2) as client:
+                self.assertEqual(client.initialized, {"selected":"numeric"})
+                self.assertEqual(len(client.protocol_records), 2)
+            self.assert_single_original_request(record)
+
+    def test_boolean_only_response_expires_original_request_without_resend(self):
+        with self.fixture("boolean-only") as (command, record):
+            with self.assertRaisesRegex(TimeoutError, "outcome is unknown"):
+                with transport.MCPStdio(command, timeout=0.25):
+                    pass
+            self.assert_single_original_request(record)
+
+    def test_numeric_float_keeps_json_number_compatibility(self):
+        with self.fixture("numeric-float") as (command, record):
+            with transport.MCPStdio(command, timeout=2) as client:
+                self.assertEqual(client.initialized, {"selected":"numeric"})
+                self.assertEqual(len(client.protocol_records), 6)
+                self.assertIs(type(client.protocol_records[-1]["response"]["id"]), float)
+            self.assert_single_original_request(record)
+
+
+
 class NativeDiscoveryPaginationTests(unittest.TestCase):
     def server(self, mode, timeout=1, record=None):
         command = [sys.executable, "-I", "-B", "-c", SERVER, mode]
