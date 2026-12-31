@@ -267,6 +267,9 @@
       "mcp_producer_available": false,
       "native_execution_qualified": false,
       "native_helper_selection": "rejected",
+      "optional_api_options": [
+        "source_profile"
+      ],
       "output_contract": "new directory containing core.o and workspace.receipt.json",
       "permitted_imports": [
         "calloc",
@@ -287,6 +290,20 @@
       "self_hosted_compiler": true,
       "source_contract": "docs/HIA_COMPLETE_PIPELINE_SOURCE_OBJECT_V1.md",
       "source_export_only": true,
+      "source_profiles": {
+        "hepta.hia.core.complete-pipeline-source-object.v1": {
+          "cli_available": true,
+          "context_schema": "hepta.hia.core.complete-pipeline-source-context.v1",
+          "core_schema": "hepta.hia.program.v8",
+          "default_selected": true
+        },
+        "hepta.hia.core.complete-pipeline-source-object.v2": {
+          "cli_available": false,
+          "context_schema": "hepta.hia.core.complete-pipeline-source-context.v2",
+          "core_schema": "hepta.hia.program.v9",
+          "default_selected": false
+        }
+      },
       "source_root": "the exact source export containing the loaded hepta package",
       "support_contract": "docs/HIA_SELFHOST_CORE_SUPPORT.json",
       "target": "x86_64-unknown-linux-gnu",
@@ -1876,7 +1893,7 @@
       "word_memory": "complete unsigned-u64 bounds, endian byte relation and atomic failed stores replayed"
     }
   ],
-  "registry_sha256": "91b5bff5bda6b27f817fa2cb4345ba1cdbfcffca6804399bae1ec0db16e6feb8",
+  "registry_sha256": "85a693bbb032692e6542c27b778c83a0bafb65a491511f7e02b048b77ef6782f",
   "schema": "hepta.hia.language-registry.v1",
   "versions": {
     "canonical_core_schema": "hepta.hia.program.v6",
