@@ -15,12 +15,13 @@ jobs:
     timeout-minutes: 30
     env:
       PYTHONDONTWRITEBYTECODE: '1'
-      AST_PREFIX_EVIDENCE: ${{ runner.temp }}/hia-ast-prefix-portability-e6a067
     steps:
       - name: Declare source-only scope and new source deadlines
         shell: bash
         run: |
           set -euo pipefail
+          AST_PREFIX_EVIDENCE="$RUNNER_TEMP/hia-ast-prefix-portability-e6a067"
+          printf 'AST_PREFIX_EVIDENCE=%s\n' "$AST_PREFIX_EVIDENCE" >> "$GITHUB_ENV"
           mkdir -m 700 "$AST_PREFIX_EVIDENCE"
           printf '%s\n' '{"schema":"hepta.audit.ast-prefix-source-plan.v1","unique_methods":11,"interpreters":["3.14.10","3.12.16"],"baseline_import_wall_seconds":60,"source_command_wall_seconds":300,"timeout_escalation_after_seconds":5,"job_minutes":30,"native_budgets_modified":false,"VM_or_native_qualification":false,"cleanup_or_ECHILD_observed":false}' > "$AST_PREFIX_EVIDENCE/PLAN.json"
 
