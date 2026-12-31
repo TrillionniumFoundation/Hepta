@@ -233,6 +233,41 @@ class BackendSupportSelectionSourceTests(unittest.TestCase):
                                  row['expected_position'])
         self.assertEqual(cases.source_pins(),before)
 
+    def test_retained_prefix_rejects_real_semantic_and_empty_field_changes(self):
+        import tempfile
+        raw=(ROOT/'tools/hia_core_emitter_policy.py').read_text()
+        replacements=(
+            ('schema membership',
+             'if self.document["schema"] not in CORE_SCHEMAS:',
+             'if self.document["schema"] in CORE_SCHEMAS:'),
+            ('original refusal',
+             '_reject("Core schema lacks a reviewed direct lowering", "E_HIA_PROGRAM_PROFILE")',
+             '_reject("changed refusal", "E_HIA_PROGRAM_PROFILE")'),
+            ('terminator vocabulary',
+             '{"ret", "jump", "branch", "trap"}',
+             '{"ret", "jump", "branch"}'),
+            ('nonempty formerly empty else',
+             '        for fn in self.document["functions"]:',
+             '        else:\n            pass\n        for fn in self.document["functions"]:'),
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory)
+            source=root/'tools/hia_core_emitter_policy.py'
+            source.parent.mkdir()
+            source.write_text(raw)
+            with patch.object(cases,'ROOT',root):
+                retained=cases._prefix()
+                from types import SimpleNamespace
+                self.assertIsNone(retained(SimpleNamespace(document=cases.BASE)))
+                for label,before,after in replacements:
+                    self.assertEqual(raw.count(before),1,label)
+                    source.write_text(raw.replace(before,after))
+                    with self.subTest(change=label),self.assertRaisesRegex(
+                            ValueError,'retained prefix AST differs'):
+                        cases._prefix()
+                source.write_text(raw)
+                self.assertIsNone(cases._prefix()(SimpleNamespace(document=cases.BASE)))
+
     def test_source_resource_is_anchored_to_own_module(self):
         with patch('hepta.hia_native_admission_io.source_resource_path',return_value=SOURCE) as resolve:
             self.assertEqual(protocol.source_path(),SOURCE)
