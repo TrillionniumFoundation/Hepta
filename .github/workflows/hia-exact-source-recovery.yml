@@ -1,0 +1,149 @@
+name: HIA exact source recovery
+on:
+  push:
+    branches: ['audit/source-recovery-e6a067-83f8']
+    paths: ['.github/workflows/hia-exact-source-recovery.yml']
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Read the fixed source and its original parent
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 83f8b04d36a14875a027b8694a0ee1e03d01a175
+          fetch-depth: 2
+          persist-credentials: false
+          submodules: false
+          lfs: false
+      - name: Validate all source bytes and export the complete Git checkout
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -I -B - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path, PurePosixPath
+          import stat
+          import subprocess
+          import sys
+          import tarfile
+          
+          HEAD = "83f8b04d36a14875a027b8694a0ee1e03d01a175"
+          TREE = "813b34000a95922865759eaf5fcbde810213747d"
+          PARENT = "9a26894ff9da20a9da97e616205b28c9f58c65ad"
+          root = Path(os.environ["GITHUB_WORKSPACE"]).resolve()
+          out = Path(os.environ["RUNNER_TEMP"]) / "hia-exact-source-83f8-e6a067"
+          out.mkdir(mode=0o700, exist_ok=False)
+          (out / "started.json").write_text(json.dumps({
+              "source_commit": HEAD, "source_tree": TREE, "status": "STARTED",
+              "project_build_or_test_commands_executed": 0, "hia_native_executions": 0, "hia_vm_executions": 0,
+          }, indent=2) + "\n")
+          env = dict(os.environ, GIT_OPTIONAL_LOCKS="0")
+          
+          def git(*args):
+              return subprocess.check_output(["git", "-C", str(root), *args], env=env)
+          
+          def require(value, message):
+              if not value:
+                  raise RuntimeError(message)
+          
+          require(git("rev-parse", "HEAD").decode().strip() == HEAD, "wrong checkout commit")
+          require(git("rev-parse", "HEAD^{tree}").decode().strip() == TREE, "wrong checkout tree")
+          require(git("rev-parse", "HEAD^").decode().strip() == PARENT, "wrong checkout parent")
+          require(git("status", "--porcelain=v1", "--untracked-files=all") == b"", "checkout is dirty")
+          require((root / ".git").is_dir() and not (root / ".git").is_symlink(), "standalone Git directory required")
+          config = git("config", "--local", "--list").decode().splitlines()
+          for entry in config:
+              key = entry.split("=", 1)[0].lower()
+              require(not any(word in key for word in ("extraheader", "credential", "include", "sshcommand", "promisor", "partialclone")), "unexpected local Git credential or include configuration")
+          remote = git("config", "--local", "--get", "remote.origin.url").decode().strip().removesuffix(".git")
+          require(remote == "https://github.com/TrillionniumFoundation/Hepta", "unexpected remote URL")
+          require(not (root / ".git" / "objects" / "info" / "alternates").exists(), "object alternates are forbidden")
+          require(not (root / ".git" / "info" / "grafts").exists(), "Git grafts are forbidden")
+          require(not any((root / ".git" / "objects" / "pack").glob("*.promisor")), "promisor packs are forbidden")
+          require(git("for-each-ref", "--format=%(refname)", "refs/replace") == b"", "replacement refs are forbidden")
+          fsck = subprocess.run(["git", "-C", str(root), "fsck", "--full", "--strict"], env=env, capture_output=True)
+          (out / "git-fsck.stdout").write_bytes(fsck.stdout)
+          (out / "git-fsck.stderr").write_bytes(fsck.stderr)
+          require(fsck.returncode == 0, "Git object verification failed")
+          tree_raw = git("ls-tree", "-r", "-z", "--full-tree", HEAD)
+          (out / "tracked-tree.z").write_bytes(tree_raw)
+          rows = []
+          for raw in tree_raw.split(b"\0"):
+              if not raw:
+                  continue
+              header, path_raw = raw.split(b"\t", 1)
+              mode, kind, object_id = header.decode().split(" ")
+              path = path_raw.decode("utf-8")
+              parsed = PurePosixPath(path)
+              require(not parsed.is_absolute() and ".." not in parsed.parts and ".git" not in parsed.parts, "unsafe tracked path")
+              require(kind == "blob" and mode in ("100644", "100755"), "unexpected tracked object kind")
+              rows.append((path, mode, object_id))
+          require(len(rows) == 6416, "unexpected tracked file count")
+          
+          def inventory():
+              result = []
+              for path, mode, object_id in rows:
+                  target = root / path
+                  require(target.resolve().is_relative_to(root), "tracked path escapes checkout")
+                  before = target.lstat()
+                  require(stat.S_ISREG(before.st_mode), "tracked source must be regular")
+                  raw = target.read_bytes()
+                  after = target.lstat()
+                  identity = lambda value: (value.st_dev, value.st_ino, value.st_size, value.st_mtime_ns, value.st_ctime_ns)
+                  require(identity(before) == identity(after), "tracked source changed while reading")
+                  actual = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
+                  require(actual == object_id, "tracked source differs from its Git blob: " + path)
+                  require(bool(before.st_mode & 0o100) == (mode == "100755"), "tracked executable mode differs")
+                  result.append({"path": path, "mode": mode, "git_blob": object_id,
+                                 "bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()})
+              return result
+          
+          before = inventory()
+          require(sum(row["bytes"] for row in before) == 215974834, "unexpected tracked source size")
+          for name, commit in (("head.commit", HEAD), ("parent.commit", PARENT)):
+              (out / name).write_bytes(git("cat-file", "commit", commit))
+          archive = out / "Hepta_83f8_Full_Source_And_Git.tar.gz"
+          with tarfile.open(archive, "w:gz", format=tarfile.PAX_FORMAT) as stream:
+              stream.add(root, arcname="source", recursive=True)
+          with tarfile.open(archive, "r:gz") as stream:
+              for row in before:
+                  member = stream.getmember("source/" + row["path"])
+                  require(member.isfile() and member.size == row["bytes"], "archived source size differs")
+                  handle = stream.extractfile(member)
+                  require(handle is not None, "archived source is unreadable")
+                  with handle:
+                      require(hashlib.sha256(handle.read()).hexdigest() == row["sha256"], "archived source bytes differ")
+          after = inventory()
+          require(before == after, "tracked source changed during archive creation")
+          require(git("status", "--porcelain=v1", "--untracked-files=all") == b"", "checkout changed during export")
+          digest = hashlib.sha256()
+          with archive.open("rb") as stream:
+              for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                  digest.update(chunk)
+          manifest = {
+              "schema": "hia.exact-source-export.v1", "status": "COMPLETE",
+              "source_commit": HEAD, "source_tree": TREE, "source_parent": PARENT,
+              "git_shallow": git("rev-parse", "--is-shallow-repository").decode().strip(),
+              "file_count": len(before), "source_bytes": sum(row["bytes"] for row in before),
+              "archive": archive.name, "archive_bytes": archive.stat().st_size,
+              "archive_sha256": digest.hexdigest(), "python": sys.version,
+              "project_build_or_test_commands_executed": 0, "hia_native_executions": 0, "hia_vm_executions": 0,
+              "files_before_and_after_equal": True, "files": before,
+          }
+          (out / "manifest.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
+          print(json.dumps({key: value for key, value in manifest.items() if key != "files"}, sort_keys=True))
+          PY
+      - name: Preserve original export output
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hia-exact-83f8-full-source-e6a067
+          path: ${{ runner.temp }}/hia-exact-source-83f8-e6a067/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
