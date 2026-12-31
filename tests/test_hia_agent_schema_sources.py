@@ -359,6 +359,447 @@ class ToolContract:
 class SchemaAuthorCompactionTests(unittest.TestCase):
     """Finite author transformations, not native compilation qualifications."""
 
+
+    @staticmethod
+    def lower_widen_fixture(source, *, inline):
+        import ast
+        from hepta.hia_program import verify_program
+        from tools import generate_hia_agent_schema as author
+        nodes = ast.parse(source).body
+        total = author.total_scalar_functions(nodes)
+        if inline:
+            nodes = author._response_schema_nodes(nodes)
+        names = {node.name: f"f{index}" for index, node in enumerate(nodes)}
+        signatures = {node.name: ([arg.annotation.id for arg in node.args.args],
+                                  node.returns.id) for node in nodes}
+        functions = []
+        for node in nodes:
+            builder_class = author._ResponseSchemaBuilder if inline else author.LinkerBuilder
+            builder = builder_class(node, names, signatures, total)
+            builder.statements(node.body)
+            functions.append({"name": names[node.name],
+                "params": [builder.param(value) for value in builder.params],
+                "returns": [builder.returns], "effects": ["read", "write", "trap"],
+                "entry": "b0", "blocks": builder.blocks})
+        document = {"schema": "hepta.hia.program.v8", "module": "schema_widen_fixture",
+                    "functions": functions}
+        verify_program(document)
+        return document, names
+
+    def test_response_widen_requires_the_complete_original_identity_and_direct_calls(self):
+        import ast
+        from tools import generate_hia_agent_schema as author
+        identity = "def widen(value:u64) -> u64:\n    return value\n"
+        entry = "def sample(value:u32) -> u64:\n    return widen(value)\n"
+        nodes = ast.parse(entry + identity).body
+        frozen = ast.dump(ast.Module(body=nodes, type_ignores=[]), include_attributes=False)
+        retained = author._response_schema_nodes(nodes)
+        self.assertEqual([node.name for node in retained], ["sample"])
+        self.assertIs(retained[0], nodes[0])
+        self.assertEqual(ast.dump(ast.Module(body=nodes, type_ignores=[]),
+                                  include_attributes=False), frozen)
+        changed = (
+            "", identity + identity,
+            identity.replace("return value", "return value + 0"),
+            identity.replace("return value", "return 0"),
+            identity.replace("value:u64", "value:u32"),
+            identity.replace("-> u64", "-> u32"),
+            identity.replace("value:u64", "value:u64 = 0"),
+            identity.replace("value:u64", "value:u64, other:u64"),
+            "@decorator\n" + identity,
+            identity.replace("return value", "value = value\n    return value"),
+        )
+        for replacement in changed:
+            with self.subTest(identity=replacement), self.assertRaisesRegex(
+                    ValueError, "exact private widen identity"):
+                author._response_schema_nodes(ast.parse(entry + replacement).body)
+        with self.assertRaisesRegex(ValueError, "exact private widen identity"):
+            author._response_schema_nodes(ast.parse(identity + entry).body)
+        for expression in ("widen", "widen()", "widen(value, value)",
+                           "widen(value=value)", "widen(*value)", "widen(**value)"):
+            source = entry.replace("widen(value)", expression) + identity
+            with self.subTest(expression=expression), self.assertRaisesRegex(
+                    ValueError, "one direct positional argument"):
+                author._response_schema_nodes(ast.parse(source).body)
+
+    def test_response_widen_preserves_actual_casts_and_original_type_rejection(self):
+        from hepta.hia_program import execute_program, HIAProgramRejected
+        identity = "def widen(value:u64) -> u64:\n    return value\n"
+        cases = (
+            ("u8", (0, 1, 255)),
+            ("u32", (0, 1, 1 << 31, (1 << 32) - 1)),
+            ("u64", (0, 1 << 32, (1 << 64) - 1)),
+            ("i64", (-(1 << 63), -1, 0, (1 << 63) - 1)),
+        )
+        for typ, values in cases:
+            for expression in ("widen(value)", "widen(widen(value))"):
+                source = f"def sample(value:{typ}) -> u64:\n    return {expression}\n" + identity
+                original, old_names = self.lower_widen_fixture(source, inline=False)
+                candidate, names = self.lower_widen_fixture(source, inline=True)
+                self.assertEqual(len(original["functions"]), len(candidate["functions"]) + 1)
+                operations = [op for function in candidate["functions"]
+                              for block in function["blocks"] for op in block["ops"]]
+                self.assertFalse(any(op["op"] == "call" for op in operations))
+                self.assertEqual(sum(op["op"] == "int.cast" for op in operations),
+                                 0 if typ == "u64" else 1)
+                for value in values:
+                    with self.subTest(typ=typ, value=value, expression=expression):
+                        expected = execute_program(original, old_names["sample"], [value])
+                        actual = execute_program(candidate, names["sample"], [value])
+                        self.assertEqual(actual["status"], "returned")
+                        self.assertEqual(actual["values"], expected["values"])
+                        self.assertEqual(actual["values"], [value % (1 << 64)])
+        for typ in ("bool", "readbuf", "mutbuf"):
+            source = f"def sample(value:{typ}) -> u64:\n    return widen(value)\n" + identity
+            codes = []
+            for inline in (False, True):
+                with self.subTest(rejected_type=typ, inline=inline):
+                    with self.assertRaises(HIAProgramRejected) as failure:
+                        self.lower_widen_fixture(source, inline=inline)
+                    codes.append(failure.exception.code)
+            self.assertEqual(codes[0], codes[1])
+
+    @staticmethod
+    def widen_owned_entry(document, selected, index):
+        from hepta.hia_opcodes import EFFECTS
+        operations = []
+        serial = 0
+        def emit(op, args=(), typ=None, **attrs):
+            nonlocal serial
+            value = "owned_" + str(serial) if typ is not None else None
+            serial += 1
+            operations.append({"op": op, "args": list(args),
+                "out": [] if value is None else [{"name": value, "type": typ}], "attrs": attrs})
+            return value
+        def constant(value, typ="u64"):
+            return emit("const", typ=typ, value=value)
+        owner = emit("buffer.new", [constant(2, "usize")], "buffer")
+        view = emit("borrow.mut", [owner], "mutbuf")
+        emit("buffer.store", [view, constant(0, "usize"), constant(0, "u8")])
+        emit("buffer.store", [view, constant(1, "usize"), constant(255, "u8")])
+        result = emit("call", [view, constant(index)], "u64", function=selected)
+        count = emit("buffer.load", [view, constant(0, "usize")], "u8")
+        emit("loan.end", [view])
+        emit("owner.drop", [owner])
+        document["functions"].append({"name": "owned_entry", "params": [],
+            "returns": ["u64", "u8"], "effects": sorted(EFFECTS), "entry": "entry",
+            "blocks": [{"id": "entry", "params": [], "ops": operations,
+                        "term": {"op": "ret", "values": [result, count]}}]})
+        return document
+
+    def test_response_widen_keeps_one_effectful_argument_and_first_trap(self):
+        from hepta.hia_program import execute_program, verify_program
+        from hepta.hia_program_runtime import HIAProgramTrap
+        identity = "def widen(value:u64) -> u64:\n    return value\n"
+        effect = ("def effect(w:mutbuf, index:u64) -> u32:\n"
+                  "    store(w, 0, byte(w, 0) + 1)\n"
+                  "    return byte(w, index)\n")
+        for index, later_trap, expected in ((1, False, [255, 1]),
+                                            (2, False, "bounds"),
+                                            (1, True, "overflow"),
+                                            (2, True, "bounds")):
+            tail = "value + (1 << 64)" if later_trap else "value"
+            source = ("def sample(w:mutbuf, index:u64) -> u64:\n"
+                      "    value = widen(effect(w, index))\n"
+                      f"    return {tail}\n" + identity + effect)
+            observed = []
+            for inline in (False, True):
+                with self.subTest(index=index, later_trap=later_trap, inline=inline):
+                    document, names = self.lower_widen_fixture(source, inline=inline)
+                    entry = next(fn for fn in document["functions"] if fn["name"] == names["sample"])
+                    effect_calls = [op for block in entry["blocks"] for op in block["ops"]
+                                    if op["op"] == "call"
+                                    and op["attrs"]["function"] == names["effect"]]
+                    self.assertEqual(len(effect_calls), 1)
+                    document = self.widen_owned_entry(document, names["sample"], index)
+                    verify_program(document)
+                    if isinstance(expected, list):
+                        result = execute_program(document, "owned_entry", [])
+                        self.assertEqual(result["status"], "returned")
+                        observed.append(result["values"])
+                    else:
+                        with self.assertRaises(HIAProgramTrap) as failure:
+                            execute_program(document, "owned_entry", [])
+                        observed.append(failure.exception.code)
+            self.assertEqual(observed, [expected, expected])
+
+
+    @staticmethod
+    def original_schema_table(name, entries):
+        # The complete original emitter is the reference, including eager
+        # word loads and its ordered last-match-wins selection.
+        lines = [f'def {name}(w:mutbuf, start:u64, size:u64) -> u64:']
+        for offset in range(0, max(len(text) for _, text in entries), 8):
+            lines += [f'    word_{offset} = 0', f'    if size > {offset}:',
+                      f'        remaining = size - {offset}',
+                      f'        word_{offset} = ascii_word(w, start + {offset}, choose(remaining > 8, 8, remaining))']
+        lines.append('    selected = 0')
+        for value, text in entries:
+            raw = text.encode('ascii')
+            checks = [f'size == {len(raw)}']
+            for offset in range(0, len(raw), 8):
+                word = raw[offset:offset + 8]
+                checks.append(f'word_{offset} == {int.from_bytes(word, "little")}')
+            condition = ' and '.join(checks)
+            lines.append(f'    selected = choose({condition}, {value}, selected)')
+        lines.append('    return selected')
+        return '\n'.join(lines) + '\n'
+
+    def test_response_table_heads_preserve_complete_reads_and_last_match(self):
+        import ast
+        from tools import generate_hia_agent_schema as author
+        entries = [(1, ""), (2, "\0"), (3, "A"), (4, "A\0"),
+                   (5, "ABCDEFGH"), (6, "ABCDEFGH\0"),
+                   (7, "ABCDEFGH\0\0"), (8, "ABCDEFGH12345678"),
+                   (9, "ABCDEFGH123456789"), (0, "A"), (11, "A")]
+        original = self.original_schema_table("lookup", entries)
+        self.assertEqual(author.table("lookup", entries), original)
+        candidate = author.table("lookup", entries, share_heads=True)
+        old_node, new_node = (ast.parse(text).body[0] for text in (original, candidate))
+        stop = next(i for i, statement in enumerate(old_node.body)
+                    if isinstance(statement, ast.Assign)
+                    and statement.targets[0].id == "selected")
+        self.assertEqual([ast.dump(node, include_attributes=False)
+                          for node in old_node.body[:stop]],
+                         [ast.dump(node, include_attributes=False)
+                          for node in new_node.body[:stop]])
+        head_calls = [node for node in ast.walk(new_node)
+                      if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+                      and node.func.id == "_schema_table_head"]
+        expected_heads = {(len(text.encode("ascii")),
+                           int.from_bytes(text.encode("ascii")[:8], "little"))
+                          for _, text in entries if text}
+        self.assertEqual(len(head_calls), len(expected_heads))
+        mask = (1 << 64) - 1
+        payloads = [text.encode("ascii") for _, text in entries] + [
+            b"unknown", b"ABCDEFGH123456780", b"\xff", b"A\x80", bytes(range(32))]
+        for payload in payloads:
+            for start, size in ((0, len(payload)), (0, 0), (0, 1), (0, 8),
+                                (0, 9), (0, 17), (0, mask), (1, len(payload)),
+                                (mask, 1), (mask - 7, 9)):
+                observations = []
+                for shared, text in ((False, original), (True, candidate)):
+                    reads = []
+                    def ascii_word(workspace, offset, count):
+                        value = 0
+                        for index in range(count):
+                            address = (offset + index) & mask
+                            reads.append(address)
+                            if address >= len(workspace):
+                                raise LookupError(("bounds", address))
+                            value |= workspace[address] << (index * 8)
+                        return value
+                    namespace = {"mutbuf": bytes, "u64": int, "bool": bool,
+                                 "choose": lambda c, yes, no: yes if c else no,
+                                 "ascii_word": ascii_word}
+                    exec(compile((author.SCHEMA_TABLE_HEAD if shared else "") + text,
+                                 "<schema-table-head-observation>", "exec"), namespace)
+                    try:
+                        result = ("returned", namespace["lookup"](payload, start, size))
+                    except LookupError as error:
+                        result = ("rejected", error.args)
+                    observations.append((result, tuple(reads)))
+                with self.subTest(payload=payload, start=start, size=size):
+                    self.assertEqual(observations[0], observations[1])
+                    if start == 0 and size == len(payload):
+                        matches = [value for value, text in entries
+                                   if text.encode("ascii") == payload]
+                        self.assertEqual(observations[1][0],
+                                         ("returned", matches[-1] if matches else 0))
+        for invalid in (None, 0, 1, "yes"):
+            with self.subTest(flag=invalid), self.assertRaises(ValueError):
+                author.table("lookup", entries, share_heads=invalid)
+        for shared in (False, True):
+            with self.assertRaises(ValueError):
+                author.table("lookup", [], share_heads=shared)
+            with self.assertRaises(UnicodeEncodeError):
+                author.table("lookup", [(1, "\u0100")], share_heads=shared)
+
+    @staticmethod
+    def table_owned_entry(document, selected, payload, arguments):
+        from hepta.hia_opcodes import EFFECTS
+        operations = []
+        serial = 0
+        def emit(op, args=(), typ=None, **attrs):
+            nonlocal serial
+            value = "table_owned_" + str(serial) if typ is not None else None
+            serial += 1
+            operations.append({"op": op, "args": list(args),
+                "out": [] if value is None else [{"name": value, "type": typ}], "attrs": attrs})
+            return value
+        def constant(value, typ="u64"):
+            return emit("const", typ=typ, value=value)
+        owner = emit("buffer.new", [constant(len(payload), "usize")], "buffer")
+        view = emit("borrow.mut", [owner], "mutbuf")
+        for index, byte in enumerate(payload):
+            emit("buffer.store", [view, constant(index, "usize"), constant(byte, "u8")])
+        result = emit("call", [view, *(constant(value) for value in arguments)],
+                      "u64", function=selected)
+        emit("loan.end", [view])
+        emit("owner.drop", [owner])
+        document["functions"].append({"name": "table_owned_entry", "params": [],
+            "returns": ["u64"], "effects": sorted(EFFECTS), "entry": "entry",
+            "blocks": [{"id": "entry", "params": [], "ops": operations,
+                        "term": {"op": "ret", "values": [result]}}]})
+        return document
+
+    def test_response_table_head_uses_actual_u64_core_and_preserves_first_trap(self):
+        import ast
+        from copy import deepcopy
+        from hepta.hia_program import execute_program, verify_program
+        from hepta.hia_program_runtime import HIAProgramTrap
+        from tools import generate_hia_agent_schema as author
+        pure, names = self.lower_widen_fixture(author.SCHEMA_TABLE_HEAD, inline=False)
+        head = pure["functions"][0]
+        self.assertEqual([operation["op"] for block in head["blocks"]
+                          for operation in block["ops"]],
+                         ["compare.eq", "compare.eq", "bool.and"])
+        edges = (0, 1, 255, (1 << 32) - 1, 1 << 32, 1 << 63, (1 << 64) - 1)
+        for first in edges:
+            for second in edges:
+                arguments = [first, second, second, first]
+                result = execute_program(pure, names["_schema_table_head"], arguments)
+                self.assertEqual(result["values"], [first == second and second == first])
+                arguments = [first, first, second, second]
+                self.assertEqual(execute_program(
+                    pure, names["_schema_table_head"], arguments)["values"], [True])
+        ascii_node = next(node for node in ast.parse(author.HELPERS).body
+                          if node.name == "ascii_word")
+        ascii_source = ast.get_source_segment(author.HELPERS, ascii_node) + "\n"
+        entries = [(1, "A"), (2, "ABCDEFGH"), (3, "ABCDEFGH\0"),
+                   (4, "ABCDEFGH123456789"), (11, "A")]
+        documents = []
+        for shared in (False, True):
+            lookup = (author.table("lookup", entries, share_heads=True) if shared
+                      else self.original_schema_table("lookup", entries))
+            source = ("def sample(w:mutbuf, start:u64, size:u64, shift:u64) -> u64:\n"
+                      "    value = lookup(w, start, size)\n"
+                      "    return value + (1 << shift)\n" + lookup + ascii_source
+                      + (author.SCHEMA_TABLE_HEAD if shared else ""))
+            documents.append(self.lower_widen_fixture(source, inline=False))
+        cases = ((b"A", 0, 1, 0, [12]), (b"ABCDEFGH", 0, 8, 0, [3]),
+                 (b"ABCDEFGH\0", 0, 9, 0, [4]),
+                 (b"ABCDEFGH123456789", 0, 17, 0, [5]),
+                 (b"unknown", 0, 7, 0, [1]),
+                 (b"A", 0, 0, 0, [1]),
+                 (b"A", 0, 2, 64, "bounds"),
+                 (b"A", (1 << 64) - 1, 1, 64, "bounds"),
+                 (b"A", 0, 1, 64, "overflow"))
+        for payload, start, size, shift, expected in cases:
+            observed = []
+            for document, names in documents:
+                current = self.table_owned_entry(deepcopy(document), names["sample"],
+                                                  payload, [start, size, shift])
+                verify_program(current)
+                with self.subTest(payload=payload, start=start, size=size, shift=shift):
+                    if isinstance(expected, list):
+                        observed.append(execute_program(current, "table_owned_entry", [])["values"])
+                    else:
+                        with self.assertRaises(HIAProgramTrap) as failure:
+                            execute_program(current, "table_owned_entry", [])
+                        observed.append(failure.exception.code)
+            self.assertEqual(observed, [expected, expected])
+
+    def test_response_boolean_dispatch_requires_exact_single_get_and_live_references(self):
+        import ast
+        from tools import generate_hia_agent_schema as author
+        catalog = author.Catalog(compact_properties=True)
+        catalog.uses_property_dispatch = True
+        catalog.property_predicates["_schema_boolean(w, node)"] = 1
+        current = catalog.property_dispatch()
+        original = ("def _schema_property_dispatch(s:readbuf, w:mutbuf, node:u64, predicate:u64) -> u64:\n"
+                    "    if predicate == 0:\n        return 1\n"
+                    "    if predicate == 1:\n        return _schema_boolean(w, node)\n"
+                    "    return 0\n")
+        for kind in (0, 1, 2, 3, 4, (1 << 64) - 1):
+            for predicate in (0, 1, 2):
+                observed = []
+                for body in (original, current):
+                    reads = []
+                    def get(workspace, node):
+                        reads.append(node)
+                        return kind
+                    namespace = {"readbuf": dict, "mutbuf": dict, "u64": int,
+                                 "choose": lambda c, yes, no: yes if c else no, "get": get}
+                    exec(compile(author.SCHEMA_LEAF_PREDICATES + body,
+                                 "<schema-boolean-single-read>", "exec"), namespace)
+                    result = namespace["_schema_property_dispatch"]({}, {}, 64, predicate)
+                    observed.append((result, reads))
+                self.assertEqual(observed[0], observed[1])
+                self.assertEqual(observed[1][1], [64] if predicate == 1 else [])
+        for body in (original, current):
+            reads = []
+            def bad_get(workspace, node):
+                reads.append(node)
+                raise LookupError("original get failed")
+            namespace = {"readbuf": dict, "mutbuf": dict, "u64": int,
+                         "choose": lambda c, yes, no: yes if c else no, "get": bad_get}
+            exec(compile(author.SCHEMA_LEAF_PREDICATES + body,
+                         "<schema-boolean-original-trap>", "exec"), namespace)
+            with self.assertRaisesRegex(LookupError, "original get failed"):
+                namespace["_schema_property_dispatch"]({}, {}, 64, 1)
+            self.assertEqual(reads, [64])
+        remaining = author._response_leaf_predicates([current])
+        self.assertNotIn("_schema_boolean", [node.name for node in ast.parse(remaining).body])
+        for reference in ("def probe(w:mutbuf, node:u64) -> u64:\n    return _schema_boolean(w, node)\n",
+                          "def probe(w:mutbuf, node:u64) -> u64:\n    return _schema_boolean\n"):
+            self.assertEqual(author._response_leaf_predicates([reference]),
+                             author.SCHEMA_LEAF_PREDICATES)
+        old = author.SCHEMA_LEAF_PREDICATES
+        for changed in (old.replace("kind = get(w, node)", "kind = get(w, node + 8)"),
+                        old.replace("kind = get(w, node)", "kind = get(w, node)\n    extra = get(w, node)"),
+                        old.replace("kind == 2", "kind == 3"),
+                        old.replace("node:u64", "node:u32", 1),
+                        old + author._response_boolean_source()):
+            with self.subTest(helper=changed), patch.object(author, "SCHEMA_LEAF_PREDICATES", changed):
+                with self.assertRaisesRegex(ValueError, "exact private single-get"):
+                    catalog.property_dispatch()
+                with self.assertRaisesRegex(ValueError, "exact private single-get"):
+                    author._response_leaf_predicates([current])
+
+    def test_response_literal_folding_retains_actual_effects_and_checked_traps(self):
+        from copy import deepcopy
+        from hepta.hia_program import execute_program, verify_program, HIAProgramRejected
+        from hepta.hia_program_runtime import HIAProgramTrap
+        from tools import generate_hia_agent_schema as author
+        source = ("def sample(w:mutbuf, index:u64) -> u64:\n"
+                  "    store(w, 0, byte(w, 0) + 1)\n"
+                  "    value = narrow(257)\n"
+                  "    return value + (1 << index)\n"
+                  "def narrow(value:u8) -> u64:\n    return value\n")
+        original, names = self.lower_widen_fixture(source, inline=False)
+        frozen = deepcopy(original)
+        folded = author.fold_authoring_constants(original)
+        self.assertEqual(original, frozen)
+        old_casts = sum(op["op"] == "int.cast" for fn in original["functions"]
+                        for block in fn["blocks"] for op in block["ops"])
+        new_casts = sum(op["op"] == "int.cast" for fn in folded["functions"]
+                        for block in fn["blocks"] for op in block["ops"])
+        self.assertLess(new_casts, old_casts)
+        retained = lambda value: [(fn["name"], block["id"], op["op"], op["attrs"])
+            for fn in value["functions"] for block in fn["blocks"] for op in block["ops"]
+            if op["op"] not in {"const", "int.cast", "int.add.wrap", "int.sub.wrap", "int.mul.wrap"}]
+        self.assertEqual(retained(original), retained(folded))
+        for index, expected in ((0, [2, 1]), (1, [3, 1]), (64, "overflow")):
+            observed = []
+            for document in (original, folded):
+                current = self.widen_owned_entry(deepcopy(document), names["sample"], index)
+                verify_program(current)
+                if isinstance(expected, list):
+                    observed.append(execute_program(current, "owned_entry", [])["values"])
+                else:
+                    with self.assertRaises(HIAProgramTrap) as failure:
+                        execute_program(current, "owned_entry", [])
+                    observed.append(failure.exception.code)
+            self.assertEqual(observed, [expected, expected])
+        invalid = deepcopy(original)
+        operation = next(op for fn in invalid["functions"] for block in fn["blocks"]
+                         for op in block["ops"] if op["op"] == "const"
+                         and op["attrs"].get("value") == 257)
+        operation["out"][0]["type"] = "u8"
+        with self.assertRaises(HIAProgramRejected):
+            author.fold_authoring_constants(invalid)
+
     @staticmethod
     def literal_ops(prefix, value=7, typ="u64", cast=None):
         name = prefix + "_literal"
