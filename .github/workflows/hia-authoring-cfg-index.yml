@@ -1,0 +1,66 @@
+name: Fixed57 authoring liveness complete output comparison
+on:
+  push:
+    branches: ['codex/hia-authoring-liveness-worklist-a79e-r1']
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONNOUSERSITE: '1'
+      PYTHONHASHSEED: '0'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+      - name: Install the original public Python dependencies into a private site
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir -m 700 "$RUNNER_TEMP/fixed57-cfg-index-tools"
+          mkdir -m 700 "$RUNNER_TEMP/fixed57-cfg-index-tools/tmp"
+          export TMPDIR="$RUNNER_TEMP/fixed57-cfg-index-tools/tmp"
+          python -m pip install --no-compile --only-binary=:all: --target "$RUNNER_TEMP/fixed57-cfg-index-tools/site" --report "$RUNNER_TEMP/fixed57-cfg-index-tools/pip-report.json" jsonschema==4.26.0 z3-solver==4.15.4.0 > "$RUNNER_TEMP/fixed57-cfg-index-tools/pip.stdout" 2> "$RUNNER_TEMP/fixed57-cfg-index-tools/pip.stderr"
+      - name: Reuse the actual private Python relocation metadata entry
+        run: |
+          set -euo pipefail
+          umask 077
+          export TMPDIR="$RUNNER_TEMP/fixed57-cfg-index-tools/tmp"
+          timeout --signal=TERM --kill-after=3s 180s python -I -B .github/hia-cfg-index-controls/transport_python.py "$RUNNER_TEMP/fixed57-cfg-index-tools/python" "$RUNNER_TEMP/fixed57-cfg-index-tools/python-transport"
+      - name: Admit a full fixed57 private clone and explicit dependency route
+        run: |
+          set -euo pipefail
+          umask 077
+          export TMPDIR="$RUNNER_TEMP/fixed57-cfg-index-tools/tmp"
+          timeout --signal=TERM --kill-after=3s 180s env -u LD_LIBRARY_PATH -u PYTHONHOME -u PYTHONPATH -u PKG_CONFIG_PATH "$RUNNER_TEMP/fixed57-cfg-index-tools/python/bin/python3.14" -I -B .github/hia-cfg-index-controls/prepare.py "$RUNNER_TEMP/fixed57-cfg-index" "$RUNNER_TEMP/fixed57-cfg-index-tools/site" "$RUNNER_TEMP/fixed57-cfg-index-tools/python-transport/REPORT.json"
+      - name: Original 180 plus 3 component under whole 570
+        run: |
+          set -euo pipefail
+          umask 077
+          export TMPDIR="$RUNNER_TEMP/fixed57-cfg-index-tools/tmp"
+          timeout --signal=TERM --kill-after=3s 570s env -u LD_LIBRARY_PATH -u PYTHONHOME -u PYTHONPATH -u PKG_CONFIG_PATH "$RUNNER_TEMP/fixed57-cfg-index-tools/python/bin/python3.14" -I -B .github/hia-cfg-index-controls/run.py "$RUNNER_TEMP/fixed57-cfg-index/INPUT.json" > "$RUNNER_TEMP/fixed57-cfg-index/HOST_STDOUT.bin" 2> "$RUNNER_TEMP/fixed57-cfg-index/HOST_STDERR.bin"
+          cat "$RUNNER_TEMP/fixed57-cfg-index/HOST_STDOUT.bin"
+      - name: Preserve all controls, complete documents, outputs and owner evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: authoring-cfg-index-${{ github.run_id }}-${{ github.run_attempt }}
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14
+          path: |
+            ${{ runner.temp }}/fixed57-cfg-index/preparation
+            ${{ runner.temp }}/fixed57-cfg-index/observation
+            ${{ runner.temp }}/fixed57-cfg-index/INPUT.json
+            ${{ runner.temp }}/fixed57-cfg-index/HOST_*.bin
+            ${{ runner.temp }}/fixed57-cfg-index-tools/python-transport
+            ${{ runner.temp }}/fixed57-cfg-index-tools/pip-report.json
+            ${{ runner.temp }}/fixed57-cfg-index-tools/pip.stdout
+            ${{ runner.temp }}/fixed57-cfg-index-tools/pip.stderr
