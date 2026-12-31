@@ -1,0 +1,48 @@
+{
+  "schema": "hepta.audit.android-current-root-review.v1",
+  "status": "PASS_EXACT_ANDROID_SCALAR_ORIGINALS",
+  "core": {
+    "head": "05aea4bc5e81484af7bfc4d7fd2d063151e310ac",
+    "tree": "97bf553b333c4fa4175acfc095266e59714ce2ae",
+    "files": 7265,
+    "bytes": 295184017,
+    "source_rows_git_blob": "e26ac90794afa3797a1fa8e3eadabb61d4cafbf0",
+    "source_rows_sha256": "ca02e66444a97ef451d756f4f09a21c402337806e1a124cb68cad99400ef0dd1"
+  },
+  "actual": {
+    "preparation_job": "1a2cbda34ae-13a23-3f48",
+    "qualification_job": "1a2cbde9f6f-13a23-3fc4",
+    "collector_job": "1a2cbe6a3b1-13a23-40a0",
+    "programs": 11,
+    "cases": 868,
+    "native_invocations": 1,
+    "wall_seconds": 2.5018574849818833,
+    "whole_timeout_seconds": 240,
+    "command_cleanup_seconds": 3,
+    "commands": 22,
+    "mapping_controls": 24
+  },
+  "originals": {
+    "custody_bytes": 103346,
+    "custody_sha256": "2514d2c2cc25798586388c56a724923a9dfabe84452765d322638c35b4d6a02b",
+    "archive_bytes": 1427144,
+    "archive_sha256": "5cfc7c9b1df2a99e11f89064f87862054aae0e72e98f1f8210b38b3675e462c4",
+    "archive_git_blob": "301608c9dfa1fef50ec579f79467a14b79e449d1",
+    "members": 146,
+    "uncompressed_bytes": 4311096,
+    "root_full_archive_sha256_verified": true,
+    "collector_full_member_crc_and_byte_readback_verified": true
+  },
+  "scope": {
+    "whole_release_qualified": false,
+    "bionic_jni_or_app_delivery_qualified": false,
+    "mcp_producer": false,
+    "self_hosted": false,
+    "benchmark": false
+  },
+  "failed_preparation_retained": {
+    "job": "1a2cbd89456-13a23-3f12",
+    "cause": "Original preparation source was initially passed without its SOURCE bootstrap wrapper; failed before project/native execution. Corrected using the byte-exact original wrapper in a fresh r2 namespace.",
+    "original_control_records_in_archive": true
+  }
+}
