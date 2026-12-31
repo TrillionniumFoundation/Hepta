@@ -1,0 +1,805 @@
+diff --git a/docs/HIA_MCP_CURRENT_AUTHOR_SOURCES_V1.json b/docs/HIA_MCP_CURRENT_AUTHOR_SOURCES_V1.json
+index 7113ab5660e916b3d7a1361bc32745772fbc2a08..536a7cae773beb10e7387143eb75fc86492b8371 100644
+--- a/docs/HIA_MCP_CURRENT_AUTHOR_SOURCES_V1.json
++++ b/docs/HIA_MCP_CURRENT_AUTHOR_SOURCES_V1.json
+@@ -429,9 +429,9 @@
+       "sha256": "d139b50d634a1e41afdf0570457395fff743409bb10414ec2077fa697b958c2c"
+     },
+     "hepta/hia_agent_contract.py": {
+-      "bytes": 35812,
++      "bytes": 35870,
+       "mode": 420,
+-      "sha256": "54b44fbc7ac3f31000bbc97092e004f9ffbd5f8c3b008769687465d180493482"
++      "sha256": "f53100d07d6512162c4421baf7ed52eac0e4213a280d670a3fc23fa143070f27"
+     },
+     "hepta/hia_agent_data_json_native.py": {
+       "bytes": 3795,
+diff --git a/docs/HIA_NATIVE_SOURCE_AUTHORITY.json b/docs/HIA_NATIVE_SOURCE_AUTHORITY.json
+index 33dd0bd28e8047ce2bb360a405d6a5c2b0e59277..32210ecbbc833c979aa9752bf1d23aa8cb1d7c8b 100644
+--- a/docs/HIA_NATIVE_SOURCE_AUTHORITY.json
++++ b/docs/HIA_NATIVE_SOURCE_AUTHORITY.json
+@@ -69,6 +69,7 @@
+     "docs/HIA_CORE_ADMISSION_CLI.md",
+     "docs/HIA_CORE_ADMISSION_COST.md",
+     "docs/HIA_CORE_ADMISSION_NATIVE.md",
++    "docs/HIA_CORE_ADMISSION_RESULT_FUNCTION_SHAPE_V1.md",
+     "docs/HIA_CORE_EMITTER_ABI.json",
+     "docs/HIA_CORE_EMITTER_NATIVE.md",
+     "docs/HIA_CORE_JSON_SOURCE_MAP.md",
+@@ -316,6 +317,7 @@
+     "examples/hia_bootstrap/controller_tools_build.hepta",
+     "examples/hia_bootstrap/core_admission.hepta",
+     "examples/hia_bootstrap/core_admission_cli_packer.hepta",
++    "examples/hia_bootstrap/core_admission_result.hepta",
+     "examples/hia_bootstrap/core_chain_workspace.hepta",
+     "examples/hia_bootstrap/core_chain_workspace_json.hepta",
+     "examples/hia_bootstrap/core_chain_workspace_materializer.hepta",
+diff --git a/docs/HIA_SELFHOST_CORE_SUPPORT.json b/docs/HIA_SELFHOST_CORE_SUPPORT.json
+index c7307946d987ad5c9d2310a9bd07d8a42e35d1f5..5dfff85034906476e6668b3261d2bb5f22bf1ddc 100644
+--- a/docs/HIA_SELFHOST_CORE_SUPPORT.json
++++ b/docs/HIA_SELFHOST_CORE_SUPPORT.json
+@@ -851,6 +851,30 @@
+     "selection": "operator HEPTA_HIA_FUNCTION_SHAPE_MANIFEST; default unchanged",
+     "source": "examples/hia_bootstrap/function_shape.hepta"
+   },
++  "function_shape_result_application": {
++    "all_input_refinement_proved": false,
++    "default_changed": false,
++    "diagnostic_owner": "HIA refusal branch selects first reason and actual location/message parameters",
++    "execution_or_adoption_authority": false,
++    "host_boundaries": [
++      "result record validation and rendering",
++      "source/image custody, allocation and execution supervision"
++    ],
++    "host_reference_reverification_for_diagnostics": false,
++    "instruction_body_or_export_admission": false,
++    "manifest_schema": "hepta.hia.core-admission-result-function-shape-native.v1",
++    "maximum_blocks": 4096,
++    "maximum_bytes": 8388608,
++    "maximum_depth": 64,
++    "maximum_nodes": 262144,
++    "production_activated": false,
++    "protocol": "hepta.hia.core-admission-result.v1",
++    "qualification": "tools/qualify_hia_core_admission_result.py",
++    "result_trailer_bytes": 320,
++    "scope": "function-shape",
++    "selection": "explicit FunctionShapeResultSelection(path, expected_sha256)",
++    "source": "examples/hia_bootstrap/core_admission_result.hepta"
++  },
+   "immutable_release_installation": {
+     "activation_worker_migration_and_retirement_implemented": false,
+     "authoring_and_build_custody_are_hosted": true,
+@@ -2475,12 +2499,12 @@
+       "stdin/stdout descriptor contracts"
+     ],
+     "files": {
+-      ".github/workflows/hia-core.yml": "e91efd1906d802235a1be99079aede4f985a47a56e59bbe989c812c21980ae6a",
++      ".github/workflows/hia-core.yml": "1b160c64aa0501baafbb28f0c8242330dee553429d531097f712f35e23696477",
+       ".github/workflows/hia-formal.yml": "eed803773e0a1ec1f52b858388147cc1d7cd1c3602606b9bc4b7c49f15d3db66",
+       ".github/workflows/hia-module-mcp.yml": "e776ce5ec12c13affad52b851f3ca4b1f6720e8c8c5593de667fcd38c570f8cb",
+       ".github/workflows/hia-native-platforms.yml": "c4935510e235db2567e1aa52c4987a956e6619a7307f18c716ff88bb5cdc5f8c",
+       ".github/workflows/hia-ndu-feedback.yml": "97807c4266faf651b7d9e8467521d36e4119a1a3a5dd80a90e8045d3bbe36d94",
+-      "MANIFEST.in": "676d7ed3490069aa70ca968b170881d7589fa19e1f2112e0972393d79f3d33d3",
++      "MANIFEST.in": "9514e08afe430039fd2fd609d2a7c26bee91b6f162e02f4e5b815463079cd009",
+       "Makefile": "b01c9f50fde5981a6f477b9dd853c4d1d359ba2532fc68ba76cca2f9a6ae2e29",
+       "README.md": "3196bec42036326655912e2cc6a94e3770e9da33f6d99460e6f109b1181ff2a7",
+       "benchmarks/hia_agent_repository_maintenance/PROTOCOL.json": "a868c12fb48821aaa3335115253e30c2835ffb22a66a2234ef242af23a6e9a67",
+@@ -2550,6 +2574,7 @@
+       "docs/HIA_CORE_ADMISSION_CLI.md": "ed4333f33bc96c7635dc84573a670e0387694e129ca432b37c4b264082bea55f",
+       "docs/HIA_CORE_ADMISSION_COST.md": "68750163fa2ee3a7f7da69341fa26577f483f47ef931589cacfb3214150d72e8",
+       "docs/HIA_CORE_ADMISSION_NATIVE.md": "68bf79b7b7a611b17eb68f0d559740b62083cd14033bb1f95773dec0c2e4d2ae",
++      "docs/HIA_CORE_ADMISSION_RESULT_FUNCTION_SHAPE_V1.md": "fa7748735bbe636cb7147a4eded9cf645437ce4653ca58678a5caa079dd4bbba",
+       "docs/HIA_CORE_EMITTER_ABI.json": "391e778767ce0e128e1b3d5ea5ba7226400320ed91dbd83f32f0469ce2382fb1",
+       "docs/HIA_CORE_EMITTER_NATIVE.md": "c6b47c4973020e33271f58408da0ccbf842277523912bad6a5f6e604518a83c7",
+       "docs/HIA_CORE_JSON_SOURCE_MAP.md": "79606edc6ed2d70734e8e8ea9cc883845c56b23cc10015ff7cd7b2449e5f4243",
+@@ -2599,8 +2624,8 @@
+       "docs/HIA_MACHINE_OBJECT_NATIVE.md": "799689000ea1f286620b28e8403de27d5bc6beae4744de5f8a979153cd80281b",
+       "docs/HIA_MACHINE_PLAN_NATIVE.md": "5ce6289e56b278545ceb6ce59affcb4c9e23da3408c7895a27b4f4d967636702",
+       "docs/HIA_MACHINE_STATE_NATIVE.md": "af874924686da7f5629fc484d00ef28101b4887d53be40c7056f7d0ea94f402c",
+-      "docs/HIA_MCP_CURRENT_AUTHORS_V1.md": "358aa5d2c892b65c12f40281c00cf7379b08f34584ac3b63cb653230b981597f",
+-      "docs/HIA_MCP_CURRENT_AUTHOR_SOURCES_V1.json": "095fa28b8f0fbcb80b3b6f848ca794b4a943979b7fdd9ee209e1694809eed865",
++      "docs/HIA_MCP_CURRENT_AUTHORS_V1.md": "b24b1a8904bcbe193005c99c08c993b3659b56b12395a965e6c639d463914d08",
++      "docs/HIA_MCP_CURRENT_AUTHOR_SOURCES_V1.json": "5055c71f5f65b05ef081b0447b7bd79ec8d38701f23bc4bc7036168d8b50b2cf",
+       "docs/HIA_MCP_SCHEMA_PROJECTION.json": "7d48d71778468948b5f370be519f5420248f91e1c72c4a6028b9e3037a89a4c9",
+       "docs/HIA_MODULE_INTERFACES.md": "29a4e0a5bc3a34b6b8da8c91136d6ee22fad9810e76d574b380573cd611c132a",
+       "docs/HIA_MODULE_OBJECT_MAP.md": "58be615c5958d1f9231bde142faf12c52c4ac144ffdb038d7d8d3ef7a0ee4b9b",
+@@ -2619,7 +2644,7 @@
+       "docs/HIA_NATIVE_RELEASE_METADATA.md": "d92d7169b07d0b35ad3fe95d5d440e758fda247c52cf0a64b61f367f9de9df26",
+       "docs/HIA_NATIVE_SCALAR_LEAF_IMMEDIATES_V2.md": "225cf79108072901c9568ffd3145878ed201059833ea35943950fa9765c4d5b4",
+       "docs/HIA_NATIVE_SCALAR_LEAF_V1.md": "cfb6cf5a55046eb3467193182d5632e6559b9cb9cda6489303f89da3d37cf269",
+-      "docs/HIA_NATIVE_SOURCE_AUTHORITY.json": "168211d85c7095ab61ae20ff4158c23a764f43a322cfefc0acffae0919f3ca19",
++      "docs/HIA_NATIVE_SOURCE_AUTHORITY.json": "3c52d8796696df367161f02aa0bdd10fe64440115b8ab208140888a6b17c9600",
+       "docs/HIA_NATIVE_SOURCE_BUILD.md": "2595dd5831440dbcfcff9e90f862f91a2aeb59df0915fa3bb871410aa20b45d1",
+       "docs/HIA_NATIVE_STORE_CURRENT.md": "b963e1d8eb8ab24a19c5733bb289d4950aaf030a9a37a5e0215514fb65a1f01d",
+       "docs/HIA_NATIVE_STORE_V95_COMPILER.md": "bc57e28e6998d909a14065a742b12868f4dd7f981f3052256a24c812043a7c3c",
+@@ -2649,7 +2674,7 @@
+       "docs/HIA_SCALAR_RECURSIVE_PREFIX.md": "f4594d498c5731e3c61ca74b6843a422774fdfa7c14b4a4d5a6ce413dfa90187",
+       "docs/HIA_SELFHOST_COLD_FAILURE_EVIDENCE.md": "edf37656eda4c298e0547e5365a42be55e7424121c3d940e7fcb3f3a108cc067",
+       "docs/HIA_SELFHOST_KEYWORD_MODULES_V1.md": "44dad84e58f7b3a83892e3ef9461450cf55ecdfddede8135f4549ccd1c4adb1f",
+-      "docs/HIA_SELFHOST_LANGUAGE_COVERAGE.json": "7ee0c3ebe33ad842af1bab578f9d654890db8bc94f48bdca317eb06ee5ce887c",
++      "docs/HIA_SELFHOST_LANGUAGE_COVERAGE.json": "4177059cb3d4489f7604a222f7613997fcf24708f8c92e14acfc9ffc7a0964c4",
+       "docs/HIA_SELFHOST_OWNED_EXEC.md": "f3d3a4be8a4af2b00f959aeb0d85be3a6bc82d3f58711c5ac7a921c019199be9",
+       "docs/HIA_SELFHOST_SCALAR_SHARED_V1.md": "4642e6e3de881c17f3a400629f11df21ace932d1308dfeb93c8c61a6ac334c65",
+       "docs/HIA_SELF_HOSTING_CORE.md": "58f280c2902aff73773ddd993e5a7069fd5e80920d27b336618b12652acfa1a3",
+@@ -2796,6 +2821,7 @@
+       "examples/hia_bootstrap/controller_tools_build.hepta": "4bf545b4a926d07c94a88b75367296bb2735e684fd97f2889aff2640060a8466",
+       "examples/hia_bootstrap/core_admission.hepta": "8cc5460de17b1f3a56cf2e74952fbc4100f9a499c9d8ed20a296eba4ede75d83",
+       "examples/hia_bootstrap/core_admission_cli_packer.hepta": "ba385bd1beb49c9067a39ab4bd24c247f387ea743d6658a35c676ff81c6cf747",
++      "examples/hia_bootstrap/core_admission_result.hepta": "8c05e0c4b68d0b75e4d02c6cb260786d6c85a79457ee9c7e0e10f9ee156a19df",
+       "examples/hia_bootstrap/core_chain_workspace.hepta": "f1efc899d2e819e2e323a54262f051d50bc30bb5cb522098d708f1f1df96b37e",
+       "examples/hia_bootstrap/core_chain_workspace_json.hepta": "ff824dcc043c7a6f4e3990b6e328d4da336e662e8a715662e93b837017de5ff0",
+       "examples/hia_bootstrap/core_chain_workspace_materializer.hepta": "e26de663d727221e4807769be210e493e91f88cc2b7aa5a796e5e66ebdfda810",
+@@ -3159,10 +3185,10 @@
+       "examples/hia_bootstrap/source_core_codec.hepta": "cc3f89fe6a7b3f94afc107ca7fd512a5a8bf5bcb497fd36456c39f5a003e44da",
+       "examples/hia_bootstrap/source_core_edit_link.hepta": "191b0cc31bd4920f3079828b9541d1ffe2a8203357d5fe2f3fc087c157145963",
+       "examples/hia_bootstrap/source_core_packed_assets.hepta": "810e84c58c5e01071106482cd8fc57ccf5fbda0c64b437f4286bb2a093917a52",
+-      "examples/hia_bootstrap/source_current_release_inventory.hepta": "48c8fa9538fff8e38f14e68e0c3fd4bdc43a7933a549dab45f50c1116c9e229d",
++      "examples/hia_bootstrap/source_current_release_inventory.hepta": "4cd99e997074694a0b0f7ab222cc51bd3854b9948819f3859fe2e69530e5895b",
+       "examples/hia_bootstrap/source_envelope.hepta": "fc6ff6cee0363d683e4eb4e5f32fe89608635bdfcbe5130b31285bb5f4f3b209",
+       "examples/hia_bootstrap/source_filter_member.hepta": "5607a1f4bdbca0732c8c9cca1e401720ad5c48d5c86392949aa0bd54c554ff99",
+-      "examples/hia_bootstrap/source_release_cold_admit.hepta": "8fe5a2723fecf4dbe8941c097aad882b7d88c0d1cbc1c7267fb7f2387aebd792",
++      "examples/hia_bootstrap/source_release_cold_admit.hepta": "c37d8fa3f18713c5e4f9fbc9e0b2ab7cee26cd34cdd6d0d6a52fda2a596ded1b",
+       "examples/hia_bootstrap/source_release_kit.hepta": "72656682a349db8c5fc2a173527e70c9b3599aa7cfa8c0742cc2241d647e7248",
+       "examples/hia_bootstrap/source_release_member_plan.hepta": "2fd8a15b3c3d534bcd9f6d266b550a09c6015f1e50473140795cd8103189cd1e",
+       "examples/hia_bootstrap/source_release_stage_plan.hepta": "5058e60aa55d56da774e5e2c588c23721f8fb2b374ede755e3993d48a34471ac",
+@@ -3552,7 +3578,7 @@
+       "hepta/hia_agent_binary64_native.py": "a753fcd6ecc58cf9517715a41c350d3ef0d1361b56aaf7d74007f914d58adcb1",
+       "hepta/hia_agent_buffers.py": "e71239529e0900c2efed0cbeecfacb308690de2b46bdcef4f7b122d3bf5695b3",
+       "hepta/hia_agent_candidate_native.py": "a61452a75d55b9b155d6fbe91b78b8060b2fd1c44187af2fbb384f6f0daa43e1",
+-      "hepta/hia_agent_contract.py": "54b44fbc7ac3f31000bbc97092e004f9ffbd5f8c3b008769687465d180493482",
++      "hepta/hia_agent_contract.py": "f53100d07d6512162c4421baf7ed52eac0e4213a280d670a3fc23fa143070f27",
+       "hepta/hia_agent_data_json_native.py": "1a1539bd66536aa118ce36ae817d17a716a6a2cde60a05d1524c5b42271bf505",
+       "hepta/hia_agent_exec.py": "05ff21ed82659d6830450e1d000dbbd7f72f5baf65b5d3b0725638fcb864b93b",
+       "hepta/hia_agent_identity_native.py": "3756a7d6e524ac7455746431c22d380921d373981eebf18e3f3657f9794fa1fc",
+@@ -3644,6 +3670,7 @@
+       "hepta/hia_context_source_map.py": "7cab2ad7b41f0f9c8d64cb332c7a79d36f8097606ad2faf748b76f80e8b4cab6",
+       "hepta/hia_continuation.py": "6168a1cd0f828245c01a58a1fa507c24d608d7c2da3f81b17bce102a80ccd7c4",
+       "hepta/hia_core_admission_native.py": "b4811c883a659638fc28a0b6d28512f5d4ceba79875841951c336cb74f3015a1",
++      "hepta/hia_core_admission_result.py": "67a9ac6f00cada90dba5137507ff92405dc6931e8d70f460537574ceef3251b6",
+       "hepta/hia_core_admission_sources.py": "d2eac0cbd525263086c5e7e39c8891cfaef1e1cbe914a0609db10bdd82050391",
+       "hepta/hia_core_api.py": "070f7280852ce9c406e85b8d1684f1799f34e3355fc1e1edfaae09b604ad1dd6",
+       "hepta/hia_core_diagnostic_protocol.py": "fbd59070cf7fe5742e2833067641b8e1fff4e3467cca6635af270c590dd393c9",
+@@ -3747,7 +3774,7 @@
+       "hepta/hia_module_compiler_v9_core_producer.py": "c554952532ea62a86ad372003dd1f8aa4243be5ce0d23f330dbf0b8bc9e88f21",
+       "hepta/hia_module_compiler_v9_generation_core_producer.py": "c5a05723684d13fbbc9df756604735f70c78958723a7fa074f92b8c34bcfd6d5",
+       "hepta/hia_module_compiler_v9_generation_json_producer.py": "daf4c27352ea8cea80458938a8f2213f5892c649c9c7e1aea0c41928285bf3c6",
+-      "hepta/hia_module_compiler_v9_generation_producer.py": "0f68f8d10a2813e0d11a70bdab1d7bb2aa0e778da6041f852f3169522ed563cc",
++      "hepta/hia_module_compiler_v9_generation_producer.py": "b47d02741846cf04484fda180fe7974dfca2f57947d9a8c9b056185b233c4c82",
+       "hepta/hia_module_compiler_v9_producer.py": "da42b40022b325e93db87e4e730e32b4a673988af9b37584227c0d2278e3915e",
+       "hepta/hia_module_core_json_intake.py": "fbf5b6865047763c6b235856b94168008b9103526bc29f228e5ff1c5d59f146a",
+       "hepta/hia_module_import_scope.py": "ba1f192a182fa5c59c300ea3adfa31c38ea5dc79c0372d515c9be437d0711b9b",
+@@ -3811,7 +3838,7 @@
+       "hepta/hia_program_llvm.py": "8ddd1a2fef1760b477c4f461eec0340b6674a7cfc8a5f7fdd9315c37e2f58630",
+       "hepta/hia_program_native.py": "32b2d3462726775686f43380a8c5667dcb67a623f1851b89fa2009135567078e",
+       "hepta/hia_program_runtime.py": "cca465ef3cad591fe1a41d0f51e7671b5b9417593e032273c0b2cbc87e9c94db",
+-      "hepta/hia_program_selfhost.py": "38abedfbe1e76d1decb16753cc277874946783d5367c8ab59998cd84ea4e2dcf",
++      "hepta/hia_program_selfhost.py": "e7bdd15352fa7e8ebae58f99dac4e5af1d168b38e9c83b664e9f87b45c94c641",
+       "hepta/hia_program_shape_native.py": "65931e7865e007a0785be2cfaf009a75f046f794482d14f77b19f017bea77feb",
+       "hepta/hia_program_tools.py": "ab6b1916832b3a2e5b3e32f39cb2255a9e9d7616b9ef7880e767975aad0377fd",
+       "hepta/hia_proof_contract.py": "633fae9973aa998a419527cf68dfe121ba498a50e799b7fb24fb21009272988e",
+@@ -3992,7 +4019,7 @@
+       "tests/test_hia_agent_hosted_scalar_producer.py": "5c6c348b4c5251d68c58b5ae3b29fed939f0bd8a03e1e1c9588aa06cc00f060a",
+       "tests/test_hia_agent_identity_native.py": "c1897d3aa30e86860453a8cd6e145fc1f2ac6e7576e78f53dce659110d5aa6da",
+       "tests/test_hia_agent_identity_source_binding.py": "889a761ff859ea8416960d73d5b2ac3482468a599fdfd30006a24d094b6d9db9",
+-      "tests/test_hia_agent_installed_resources.py": "ea1c521ba6338a5a38a166c1b8aa515e87365a31650caba02bc7bf9a4976ed03",
++      "tests/test_hia_agent_installed_resources.py": "7237d8d4f5ebb7765bda1792e556057377be882adc332fcd60cc5bd284f48c4a",
+       "tests/test_hia_agent_journal_native.py": "ac430ba2cf8ff8a109486236df5eba24b65866c63eb5159d0fdfe8839a1d0935",
+       "tests/test_hia_agent_macro_policy.py": "a110e45d6cae89919d2ac05d69e6d6b6cf1062cfe9f4ea3afddd41f5be9ff38e",
+       "tests/test_hia_agent_module_selfhost.py": "23da59f373299b006255cc78b0defa38aa05a3d5e1f5f63096c91f1bcf550e3c",
+@@ -4012,7 +4039,7 @@
+       "tests/test_hia_agent_selfhost_shared.py": "dec0f5591077e7e63ba76d62c2dbc4fbcca1b553d4dc8919da20b7f90e43986f",
+       "tests/test_hia_agent_slice_native.py": "2498b81f1ec3b7637e4230ddd26b5ff0da397122383c6beaddc0630b5a021f23",
+       "tests/test_hia_agent_slot_observation.py": "875ba3dcf2787fe9f3c5593e674974df71cc069f61b60ef2ccb3d126c1a88987",
+-      "tests/test_hia_agent_slot_status.py": "9f9a1b5bf2acf63cbd34f1883fb183b54a6a12eb9fddfa1278336e6246e350ef",
++      "tests/test_hia_agent_slot_status.py": "dbf87ff97ae9affe9d0c52781c87b9d8d4279098a470d3e79fceb87e4af440af",
+       "tests/test_hia_agent_snapshot_json_native.py": "56d577704ce83edbca224c16de0d44b1e45670ecb0218f4f3f61ff2f591f31d9",
+       "tests/test_hia_agent_snapshot_native.py": "41a047db1c7698a525a3415792bfa66f8b0f813ba0df7c9a057a066cf0422f43",
+       "tests/test_hia_agent_stdio.py": "aa79a178da8d7211f4c32fdb585ae2915ec65ce107ad9aaaae5b17ba2325f640",
+@@ -4103,10 +4130,11 @@
+       "tests/test_hia_controller_tools_build.py": "2c57a1d5272378f0f4789260d421b86b729b322ce6ab41fbc7a2e38f6d7bb741",
+       "tests/test_hia_core_admission_cli.py": "ea934de3762f18b81acb63d1e17a614fef26ee5a18dd0dfe6a67d144354d78d2",
+       "tests/test_hia_core_admission_native.py": "404fc2d0aef9fb348254a6555037cbed7d5200e563bc3f8b18f8daf9a46b561d",
++      "tests/test_hia_core_admission_result.py": "e8b9081b99a91fbbefc5331877a22334e1f0fbf2771f854e715a44a215c61440",
+       "tests/test_hia_core_arm64_composition.py": "bd30fbda7e04d65602568cd77679afc753f20ee4311aae5c3a63636620848ff2",
+       "tests/test_hia_core_arm64_composition_native.py": "420f3ae8146162815d2c33639f835a23f18fdb2b6c455b9be149abf237bea118",
+       "tests/test_hia_core_emitter_native.py": "39e8d93c6bdc7dc32343bdbc514114e7804ca767f81ec61f51bd3e012ba4a0ab",
+-      "tests/test_hia_core_json_arm64_composition.py": "8020cb194921dea8abecfdecac946216f96646f70240db0a0536bbb4e1e25b38",
++      "tests/test_hia_core_json_arm64_composition.py": "e9d34a3b6b73472ddaa3010d5231f9080913e08d3e8bcde8cdfe230ba517fada",
+       "tests/test_hia_core_json_arm64_composition_native.py": "7a33669102abc43c59f05d7e48fe54b5d205a0a0851afec5a0846e548b401361",
+       "tests/test_hia_core_json_build.py": "92798684987280b20001f40eb1d2692335f9c672ebc1b67d98bf96840fdeb928",
+       "tests/test_hia_core_json_cli.py": "cc680452c76c70e2b8a790b5ce2155a4de608d1f175755583532c28ad210f314",
+@@ -4230,13 +4258,13 @@
+       "tests/test_hia_macro_campaign.py": "ad4284a95395def5ba61f7d931cf6d72c8a70471498ae14ab8580819c02202fa",
+       "tests/test_hia_macro_strong_control.py": "32425b5c8f6a9ceba44fbce674178a97b918426cceb15d44aa8ad662dc9400b9",
+       "tests/test_hia_mcp_author_closure.py": "60bb2a99697e647a6073d65091e345c6544507f9e3f19359917c9e3569141f24",
+-      "tests/test_hia_mcp_input_diagnostic.py": "1019c73a4793c3dda3e2454fd159221e1886e801c3e736c88d652ad9f6f57649",
++      "tests/test_hia_mcp_input_diagnostic.py": "ac57914e18b160817fa60e627ca0de205d8ee13fac06f64eb347a06e08a38524",
+       "tests/test_hia_mcp_sdk_request.py": "784670abd25ae5d96c8a3ee404759722330c6795b200744293a96d7cec539187",
+       "tests/test_hia_mcp_service_projection.py": "a3d62837ada48fa2607b752c0da7fe904e2658771b78cb0404a1dd38e6a7a8c3",
+       "tests/test_hia_module_aarch64.py": "7ef5345ab68ba57e67bad19621bea572e0c51d3e92229d7546b432ab68d3e743",
+       "tests/test_hia_module_compiler_v9_core_producer.py": "7c6441caf7cac2cbdfbc1d828bc609015ce9956270c70e8f4acdca49e72e534a",
+       "tests/test_hia_module_compiler_v9_generation_core.py": "918ce5dcd6b3c83d312b3b0ea3651a675dfb2b86f8dbddce1eeed15367d19041",
+-      "tests/test_hia_module_compiler_v9_generation_installation.py": "701ea2704c45093786b7a4380d291c0bd98b97a1752fbf70ae23377be109082a",
++      "tests/test_hia_module_compiler_v9_generation_installation.py": "a1b79dbb06a3339a8dd02ae03bb64805fcead298e74587833a91d180b1f891ce",
+       "tests/test_hia_module_compiler_v9_generation_json.py": "6c61550b76da5f27b61084520deb630eedd828ee0a61fa51d533fdd6a6378bc1",
+       "tests/test_hia_module_compiler_v9_generations.py": "c075e9374ec1dca680f51f6a0ce898b4df28b9161dac61f2de417df20f807930",
+       "tests/test_hia_module_compiler_v9_producer.py": "7d264465b4c389d45a2f9e1ef96d44a97473c935d6ea0a11c97c3f1e0f997119",
+@@ -4296,7 +4324,7 @@
+       "tests/test_hia_partial_record_scenarios.py": "f42fc2d596313cc449d0eab6b084fab445aa0e20a188cfd07b6a66d8c6c289a3",
+       "tests/test_hia_program_llvm.py": "4e9f2c109edd6ad213488c526a160d54b90caf35a6e755bb2bc029bacd1658ac",
+       "tests/test_hia_program_native.py": "581fc5c85819d902f19b496c57f3a337494e927fd6fb2426cde48f43b5cd49be",
+-      "tests/test_hia_program_selfhost.py": "07f59b21c6eed995138944c6976da2d21ec49d33bff9b17677f37f7a8457b697",
++      "tests/test_hia_program_selfhost.py": "455bc9629c3b4740313fa1a3319752723aafa0f9307c180c8fb8cc274dd459b9",
+       "tests/test_hia_program_selfhost_deadline.py": "c1779b8ab185246f73c64baa0ee6dc6529414f636ce7ad7b3b60c45049163ccf",
+       "tests/test_hia_program_shape_native.py": "1edc0b1e6a6b51928a37d9596beae30b15ff749e17bd00eb35d7390b2e965397",
+       "tests/test_hia_proof_checker_download.py": "21f4b6294a428cd5e9e4c7e6aca39ccd8162cebcec9256be62a33aacfeebb8db",
+@@ -4610,6 +4638,7 @@
+       "tools/generate_hia_controller_tools_build.py": "085711b6e26fbf429b31891a05aa25384dff59dd5d5baaf17a145084e411fdb3",
+       "tools/generate_hia_core_admission.py": "19eb6b93ef38d4dc64984cd58f0e5ee72441c023224b0955e1b4817e8434788b",
+       "tools/generate_hia_core_admission_cli.py": "9406a9e69bad513ac574e19c5a36be694a71c48782bbffa03822b46a68dff4db",
++      "tools/generate_hia_core_admission_result.py": "2ec30f77e74e0ca780d67ae80dcd59443a71963520282f40256c4788627a93ab",
+       "tools/generate_hia_core_emitter.py": "0f41fa961ae5a5360ad658695a810b00b5b74b7f11ecac8dc9fab18cfc9985e9",
+       "tools/generate_hia_core_json_build.py": "4ed50569788e7c7fe2ffcb2593020910155b55a7a54048db8cd82e19a9aadf29",
+       "tools/generate_hia_core_json_cli.py": "b03f091d3939d5d58f97f7947806dbefc74830fd50b3a630d5abcc4ed4779e4f",
+@@ -4856,6 +4885,8 @@
+       "tools/hia_controller_policy_sources.py": "3a78caea3165b1a8c4b1b378a7986d98670056eff31c972006c2d1c09ed49402",
+       "tools/hia_controller_source_compat.py": "92a5a99eb32ca0c896c10639c3f0f8b66bf30c8dcee025e8b3ecf1f3ec0a03c8",
+       "tools/hia_controller_tools_native_build.py": "2ba7f432b2be1ed05f0ef86c47c78f73fb3830510018124451504be72db80373",
++      "tools/hia_core_admission_result_cases.py": "61919c496bdab569ace6799cbc2ee1a88ec2487ba5a72d80d6723c84dd27dcae",
++      "tools/hia_core_admission_result_native_child.py": "ab733781b2ca3aa5b24137768318f1cb23a3cdd2be316ac409d7ce16a129800e",
+       "tools/hia_core_edit_build_object.S": "c6830b9d885f0126302dcba90fe333e19d2f864b62a49816cb15ae63370b9d0a",
+       "tools/hia_core_edit_emit_object.S": "e7d4ac8c9c420e38617bb1bb4309c99928bf913a980f7bdbd77804863329f3e4",
+       "tools/hia_core_edit_import_assembly.S": "ddfd54db9dd14f63447a2c568670b13a49294037903c6253a05a64971a27b25e",
+@@ -5027,7 +5058,7 @@
+       "tools/hia_selfhost_cli.py": "b81d8aa2406dde6943ad4ced4743de4f00e90102a830de7b35c6a13411b13730",
+       "tools/hia_selfhost_cli_child.py": "c20b3805d3c3a20a6856c6d3fbd4f7142ca18779e8a6633483d83925bc6440d9",
+       "tools/hia_selfhost_compiler_observation.py": "942a546780e401048511f0da768ac28ff154a5b92413f70cec728899afb1f758",
+-      "tools/hia_selfhost_contract.py": "c231bb09604b7e7c2d9c4b540337221a2e925d6727c472da224d7e7781aee744",
++      "tools/hia_selfhost_contract.py": "1cb5d7faadd8fe6e64051de1d4f480bfef64c581e1329d0fdebfda2340aca3fe",
+       "tools/hia_selfhost_effects.py": "f4b0724bc8aa756e5a2e640bc25e7fd25bd8541512835cef6e161df519bf0a6d",
+       "tools/hia_selfhost_exports.py": "d429d405c30cdfda9c9ed8141591c9803cf2a5670459d7eecf34e85230537382",
+       "tools/hia_selfhost_exports_cases.py": "b69fb8182dae81995f7a532d59a8ff87014bfb0fb08f9f2c8afca1939b85da57",
+@@ -5177,6 +5208,7 @@
+       "tools/qualify_hia_controller_install_refusals.py": "8a77449a99df49669fb035637cfea7107a695ac63552f91bfaf6290c129403c1",
+       "tools/qualify_hia_controller_stateful.py": "5ef616fdc02afd3f10555cf89a5594fd85403aa7a0125eeab214194eed161806",
+       "tools/qualify_hia_controller_stdio.py": "5490ef878911b4cb23a152f6cc1368ca54fb434b453897a12c908099d0bd2485",
++      "tools/qualify_hia_core_admission_result.py": "627c26443e4e192a515f3e75282ac302a012e74a0356bb0b9857b2a0f9ec0adb",
+       "tools/qualify_hia_core_emitter_callers.py": "26e1ba7cd8c05cb3c14c349ec3682afc4a1c42ce734e05f9deecb0b1bc02a2c2",
+       "tools/qualify_hia_core_loan_modules.py": "c961a30e9841e59897978933d9d884bb7ea071c9b70b3d17e88d8bc881ee9699",
+       "tools/qualify_hia_core_lowering_callers.py": "4bbe80b20ac865bd86e657b3412e94d31af8a6f0fc7d8877220701c3d40c53ca",
+diff --git a/docs/HIA_SELFHOST_LANGUAGE_COVERAGE.json b/docs/HIA_SELFHOST_LANGUAGE_COVERAGE.json
+index a1070d329fd1979aebd8b3206f3529c0cd62e9ed..0225a992ebe5da7a9cc9a79c3f22b9e497948021 100644
+--- a/docs/HIA_SELFHOST_LANGUAGE_COVERAGE.json
++++ b/docs/HIA_SELFHOST_LANGUAGE_COVERAGE.json
+@@ -5493,7 +5493,7 @@
+       "path": "examples/hia_bootstrap/selfhost.hepta",
+       "sha256": "30381e13a4a993d78d118169f4d5b91e6a6ac1dee4dc3adacc1d59b43a69da35"
+     },
+-    "semantic_support_sha256": "ba5ce6cd36c33d74667f7c8e2f123e2e90027949e5425e4e47626287bac493bb",
++    "semantic_support_sha256": "9021c68423e293b0464bf3ae81197b7f9fe813d78a80068e6e363bd405cd778e",
+     "support_projection_omits": [
+       "source_identity"
+     ]
+diff --git a/examples/hia_bootstrap/core_admission_result.hepta b/examples/hia_bootstrap/core_admission_result.hepta
+index 87605966f2ad7155f291130353fabd578a3b7de0..40a7aa310e747dcd0963b422f6fa40d27f2148bd 100644
+--- a/examples/hia_bootstrap/core_admission_result.hepta
++++ b/examples/hia_bootstrap/core_admission_result.hepta
+@@ -110,76 +110,83 @@ block b14(v128:readbuf,v129:mutbuf,v130:mutbuf,v132:u64,v133:u64)
+   v141:u64 = const() {"value":40}
+   v142:u64 = int.mul.wrap(v140,v141)
+   v143:u64 = int.add.wrap(v139,v142)
+-  v144:u64 = const() {"value":320}
++  v144:u64 = const() {"value":8192}
+   v145:u64 = int.add.wrap(v143,v144)
+-  v146:u64 = const() {"value":64}
+-  v147:u64 = const() {"value":56}
+-  v148:u64 = int.mul.wrap(v132,v147)
+-  v149:u64 = int.add.wrap(v146,v148)
+-  v150:usize = buffer.len(v128)
+-  v151:u64 = int.cast(v150) {"mode":"wrap"}
+-  v152:u64 = int.add.wrap(v149,v151)
+-  v153:u64 = const() {"value":65}
+-  v154:u64 = const() {"value":32}
+-  v155:u64 = int.mul.wrap(v153,v154)
+-  v156:u64 = int.add.wrap(v136,v155)
+-  v157:bool = compare.lt(v152,v156)
+-  v158:u64 = select(v157,v156,v152)
+-  v159:usize = buffer.len(v129)
+-  v160:u64 = int.cast(v159) {"mode":"wrap"}
+-  v161:bool = compare.lt(v160,v145)
+-  branch v161 b16(v128,v129,v130,v161) b15(v128,v129,v130,v158)
+-block b15(v162:readbuf,v163:mutbuf,v164:mutbuf,v169:u64)
+-  v180:usize = buffer.len(v164)
+-  v181:u64 = int.cast(v180) {"mode":"wrap"}
+-  v182:bool = compare.lt(v181,v169)
+-  jump b16(v162,v163,v164,v182)
+-block b16(v171:readbuf,v172:mutbuf,v173:mutbuf,v179:bool)
+-  branch v179 b17(v171,v172,v173) b18(v171,v172,v173)
+-block b17(v183:readbuf,v184:mutbuf,v185:mutbuf)
+-  v199:u64 = const() {"value":4294967293}
+-  v200:u32 = int.cast(v199) {"mode":"wrap"}
+-  ret(v200)
+-block b18(v191:readbuf,v192:mutbuf,v193:mutbuf)
+-  v201:u32 = call(v191,v192,v193) {"function":"f1"}
+-  v202:u64 = int.cast(v201) {"mode":"wrap"}
+-  v203:u64 = call(v202) {"function":"f27"}
+-  v204:u64 = const() {"value":4294967295}
+-  v205:bool = compare.eq(v203,v204)
+-  branch v205 b19(v191,v192,v193,v203) b21(v191,v192,v193,v203)
+-block b19(v206:readbuf,v207:mutbuf,v208:mutbuf,v214:u64)
+-  v224:u64 = const() {"value":4}
+-  v225:u64 = const() {"value":0}
+-  v226:u64 = const() {"value":18446744073709551615}
+-  v227:u64 = const() {"value":32}
+-  v228:u64 = call(v208,v227) {"function":"f39"}
+-  v229:u64 = call(v208,v207,v214,v224,v225,v225,v226,v228) {"function":"f44"}
+-  jump b21(v206,v207,v208,v214)
+-block b21(v230:readbuf,v231:mutbuf,v232:mutbuf,v238:u64)
+-  v239:u64 = const() {"value":4294967294}
+-  v240:bool = compare.eq(v238,v239)
+-  branch v240 b22(v230,v231,v232,v238) b24(v230,v231,v232,v238)
+-block b22(v241:readbuf,v242:mutbuf,v243:mutbuf,v249:u64)
+-  v259:u64 = const() {"value":3}
+-  v260:u64 = const() {"value":0}
+-  v261:u64 = const() {"value":18446744073709551615}
+-  v262:u64 = call(v243,v242,v249,v259,v260,v260,v261,v260) {"function":"f44"}
+-  jump b24(v241,v242,v243,v249)
+-block b24(v263:readbuf,v264:mutbuf,v265:mutbuf,v271:u64)
+-  v272:u64 = const() {"value":4294967292}
+-  v273:bool = compare.eq(v271,v272)
+-  branch v273 b25(v263,v264,v265,v271) b27(v263,v264,v265,v271)
+-block b25(v274:readbuf,v275:mutbuf,v276:mutbuf,v282:u64)
+-  v292:u64 = const() {"value":5}
+-  v293:u64 = const() {"value":0}
+-  v294:u64 = const() {"value":18446744073709551615}
+-  v295:u64 = call(v276,v275,v282,v292,v293,v293,v294,v293) {"function":"f44"}
+-  jump b27(v274,v275,v276,v282)
+-block b27(v296:readbuf,v297:mutbuf,v298:mutbuf,v304:u64)
+-  v305:u64 = const() {"value":40}
+-  v306:u64 = call(v297,v305,v304) {"function":"f42"}
+-  v307:u32 = int.cast(v304) {"mode":"wrap"}
+-  ret(v307)
++  v146:u64 = const() {"value":8}
++  v147:u64 = int.mul.wrap(v132,v146)
++  v148:u64 = int.add.wrap(v145,v147)
++  v149:u64 = const() {"value":160}
++  v150:u64 = int.add.wrap(v148,v149)
++  v151:u64 = const() {"value":320}
++  v152:u64 = int.add.wrap(v150,v151)
++  v153:u64 = const() {"value":64}
++  v154:u64 = const() {"value":56}
++  v155:u64 = int.mul.wrap(v132,v154)
++  v156:u64 = int.add.wrap(v153,v155)
++  v157:usize = buffer.len(v128)
++  v158:u64 = int.cast(v157) {"mode":"wrap"}
++  v159:u64 = int.add.wrap(v156,v158)
++  v160:u64 = const() {"value":65}
++  v161:u64 = const() {"value":32}
++  v162:u64 = int.mul.wrap(v160,v161)
++  v163:u64 = int.add.wrap(v136,v162)
++  v164:bool = compare.lt(v159,v163)
++  v165:u64 = select(v164,v163,v159)
++  v166:usize = buffer.len(v129)
++  v167:u64 = int.cast(v166) {"mode":"wrap"}
++  v168:bool = compare.lt(v167,v152)
++  branch v168 b16(v128,v129,v130,v168) b15(v128,v129,v130,v165)
++block b15(v169:readbuf,v170:mutbuf,v171:mutbuf,v176:u64)
++  v187:usize = buffer.len(v171)
++  v188:u64 = int.cast(v187) {"mode":"wrap"}
++  v189:bool = compare.lt(v188,v176)
++  jump b16(v169,v170,v171,v189)
++block b16(v178:readbuf,v179:mutbuf,v180:mutbuf,v186:bool)
++  branch v186 b17(v178,v179,v180) b18(v178,v179,v180)
++block b17(v190:readbuf,v191:mutbuf,v192:mutbuf)
++  v206:u64 = const() {"value":4294967293}
++  v207:u32 = int.cast(v206) {"mode":"wrap"}
++  ret(v207)
++block b18(v198:readbuf,v199:mutbuf,v200:mutbuf)
++  v208:u32 = call(v198,v199,v200) {"function":"f1"}
++  v209:u64 = int.cast(v208) {"mode":"wrap"}
++  v210:u64 = call(v209) {"function":"f27"}
++  v211:u64 = const() {"value":4294967295}
++  v212:bool = compare.eq(v210,v211)
++  branch v212 b19(v198,v199,v200,v210) b21(v198,v199,v200,v210)
++block b19(v213:readbuf,v214:mutbuf,v215:mutbuf,v221:u64)
++  v231:u64 = const() {"value":4}
++  v232:u64 = const() {"value":0}
++  v233:u64 = const() {"value":18446744073709551615}
++  v234:u64 = const() {"value":32}
++  v235:u64 = call(v215,v234) {"function":"f39"}
++  v236:u64 = call(v215,v214,v221,v231,v232,v232,v233,v235) {"function":"f44"}
++  jump b21(v213,v214,v215,v221)
++block b21(v237:readbuf,v238:mutbuf,v239:mutbuf,v245:u64)
++  v246:u64 = const() {"value":4294967294}
++  v247:bool = compare.eq(v245,v246)
++  branch v247 b22(v237,v238,v239,v245) b24(v237,v238,v239,v245)
++block b22(v248:readbuf,v249:mutbuf,v250:mutbuf,v256:u64)
++  v266:u64 = const() {"value":3}
++  v267:u64 = const() {"value":0}
++  v268:u64 = const() {"value":18446744073709551615}
++  v269:u64 = call(v250,v249,v256,v266,v267,v267,v268,v267) {"function":"f44"}
++  jump b24(v248,v249,v250,v256)
++block b24(v270:readbuf,v271:mutbuf,v272:mutbuf,v278:u64)
++  v279:u64 = const() {"value":4294967292}
++  v280:bool = compare.eq(v278,v279)
++  branch v280 b25(v270,v271,v272,v278) b27(v270,v271,v272,v278)
++block b25(v281:readbuf,v282:mutbuf,v283:mutbuf,v289:u64)
++  v299:u64 = const() {"value":5}
++  v300:u64 = const() {"value":0}
++  v301:u64 = const() {"value":18446744073709551615}
++  v302:u64 = call(v283,v282,v289,v299,v300,v300,v301,v300) {"function":"f44"}
++  jump b27(v281,v282,v283,v289)
++block b27(v303:readbuf,v304:mutbuf,v305:mutbuf,v311:u64)
++  v312:u64 = const() {"value":40}
++  v313:u64 = call(v304,v312,v311) {"function":"f42"}
++  v314:u32 = int.cast(v311) {"mode":"wrap"}
++  ret(v314)
+ end
+ fn f1(v0:readbuf,v1:mutbuf,v2:mutbuf) -> (u32) effects(read,write,trap) entry(b0)
+ block b0(v0:readbuf,v1:mutbuf,v2:mutbuf)
+diff --git a/examples/hia_bootstrap/source_current_release_inventory.hepta b/examples/hia_bootstrap/source_current_release_inventory.hepta
+index b1dbfaa4a92c98f6f828a73ecbfca1a67310db1e..be29dc95196290e53c3424f9014b473f732b5ebb 100644
+--- a/examples/hia_bootstrap/source_current_release_inventory.hepta
++++ b/examples/hia_bootstrap/source_current_release_inventory.hepta
+@@ -244,7 +244,7 @@ block b24(v268:readbuf,v269:mutbuf,v270:mutbuf,v272:u64,v273:u64,v274:u64,v275:u
+   v303:bool = bool.or(v300,v302)
+   branch v303 b26(v268,v269,v270) b27(v268,v269,v270,v272,v273,v274,v275,v276,v279,v280,v281,v298)
+ block b25(v282:readbuf,v283:mutbuf,v284:mutbuf,v286:u64,v287:u64,v288:u64,v289:u64,v290:u64,v295:u64)
+-  v541:u64 = const() {"value":2830}
++  v541:u64 = const() {"value":2838}
+   v542:bool = compare.ne(v295,v541)
+   branch v542 b38(v282,v283,v284) b39(v282,v283,v284,v286,v287,v288,v289,v290)
+ block b26(v304:readbuf,v305:mutbuf,v306:mutbuf)
+@@ -297,7 +297,7 @@ block b35(v478:readbuf,v479:mutbuf,v480:mutbuf,v482:u64,v483:u64,v484:u64,v485:u
+   v498:u64 = const() {"value":1}
+   v499:u64 = call(v480,v497,v498) {"function":"f31"}
+   v500:u64 = int.add.wrap(v491,v498)
+-  v501:u64 = const() {"value":2830}
++  v501:u64 = const() {"value":2838}
+   v502:bool = compare.gt(v500,v501)
+   branch v502 b36(v478,v479,v480) b37(v478,v479,v480,v482,v483,v484,v485,v486,v489,v490,v500)
+ block b36(v503:readbuf,v504:mutbuf,v505:mutbuf)
+@@ -403,7 +403,7 @@ block b51(v821:readbuf,v822:mutbuf,v823:mutbuf,v825:u64,v827:u64,v828:u64,v829:u
+   v847:u64 = call(v822,v828,v846) {"function":"f31"}
+   v848:u64 = const() {"value":8}
+   v849:u64 = int.add.wrap(v828,v848)
+-  v850:u64 = const() {"value":2830}
++  v850:u64 = const() {"value":2838}
+   v851:u64 = call(v822,v849,v850) {"function":"f31"}
+   v852:u64 = int.add.wrap(v828,v844)
+   jump b52(v821,v822,v823,v827,v829,v840,v838,v852)
+@@ -457,7 +457,7 @@ block b2(v12:readbuf,v13:mutbuf,v14:u64,v15:u64)
+   v17:u64 = const() {"value":8}
+   v18:u64 = int.add.wrap(v14,v17)
+   v19:u64 = call(v12,v18,v17) {"function":"f29"}
+-  v20:u64 = const() {"value":2830}
++  v20:u64 = const() {"value":2838}
+   v21:bool = compare.lt(v19,v20)
+   v22:u64 = const() {"value":4096}
+   v23:bool = compare.gt(v19,v22)
+@@ -3214,161 +3214,163 @@ block b0(v0:mutbuf)
+   v170:usize = int.cast(v169) {"mode":"wrap"}
+   _ = buffer.store(v0,v170,v42)
+   v171:u64 = const() {"value":1008192}
+-  v172:u64 = const() {"value":163}
++  v172:u64 = const() {"value":19}
+   v173:usize = int.cast(v171) {"mode":"wrap"}
+   v174:u8 = int.cast(v172) {"mode":"wrap"}
+   _ = buffer.store(v0,v173,v174)
+   v175:u64 = const() {"value":1008193}
+-  v176:usize = int.cast(v175) {"mode":"wrap"}
+-  _ = buffer.store(v0,v176,v64)
+-  v177:u64 = const() {"value":1008194}
+-  v178:u64 = const() {"value":49}
+-  v179:usize = int.cast(v177) {"mode":"wrap"}
+-  v180:u8 = int.cast(v178) {"mode":"wrap"}
+-  _ = buffer.store(v0,v179,v180)
+-  v181:u64 = const() {"value":1008195}
+-  v182:u64 = const() {"value":175}
+-  v183:usize = int.cast(v181) {"mode":"wrap"}
+-  v184:u8 = int.cast(v182) {"mode":"wrap"}
+-  _ = buffer.store(v0,v183,v184)
+-  v185:u64 = const() {"value":1008196}
+-  v186:u64 = const() {"value":113}
+-  v187:usize = int.cast(v185) {"mode":"wrap"}
+-  v188:u8 = int.cast(v186) {"mode":"wrap"}
+-  _ = buffer.store(v0,v187,v188)
+-  v189:u64 = const() {"value":1008197}
+-  v190:u64 = const() {"value":148}
+-  v191:usize = int.cast(v189) {"mode":"wrap"}
+-  v192:u8 = int.cast(v190) {"mode":"wrap"}
+-  _ = buffer.store(v0,v191,v192)
+-  v193:u64 = const() {"value":1008198}
+-  v194:u64 = const() {"value":253}
+-  v195:usize = int.cast(v193) {"mode":"wrap"}
+-  v196:u8 = int.cast(v194) {"mode":"wrap"}
+-  _ = buffer.store(v0,v195,v196)
+-  v197:u64 = const() {"value":1008199}
+-  v198:u64 = const() {"value":219}
+-  v199:usize = int.cast(v197) {"mode":"wrap"}
+-  v200:u8 = int.cast(v198) {"mode":"wrap"}
+-  _ = buffer.store(v0,v199,v200)
+-  v201:u64 = const() {"value":1008200}
+-  v202:u64 = const() {"value":93}
+-  v203:usize = int.cast(v201) {"mode":"wrap"}
+-  v204:u8 = int.cast(v202) {"mode":"wrap"}
+-  _ = buffer.store(v0,v203,v204)
+-  v205:u64 = const() {"value":1008201}
+-  v206:u64 = const() {"value":170}
+-  v207:usize = int.cast(v205) {"mode":"wrap"}
+-  v208:u8 = int.cast(v206) {"mode":"wrap"}
+-  _ = buffer.store(v0,v207,v208)
+-  v209:u64 = const() {"value":1008202}
+-  v210:u64 = const() {"value":243}
+-  v211:usize = int.cast(v209) {"mode":"wrap"}
+-  v212:u8 = int.cast(v210) {"mode":"wrap"}
+-  _ = buffer.store(v0,v211,v212)
+-  v213:u64 = const() {"value":1008203}
+-  v214:u64 = const() {"value":246}
+-  v215:usize = int.cast(v213) {"mode":"wrap"}
+-  v216:u8 = int.cast(v214) {"mode":"wrap"}
+-  _ = buffer.store(v0,v215,v216)
+-  v217:u64 = const() {"value":1008204}
+-  v218:u64 = const() {"value":171}
+-  v219:usize = int.cast(v217) {"mode":"wrap"}
+-  v220:u8 = int.cast(v218) {"mode":"wrap"}
+-  _ = buffer.store(v0,v219,v220)
+-  v221:u64 = const() {"value":1008205}
+-  v222:usize = int.cast(v221) {"mode":"wrap"}
+-  _ = buffer.store(v0,v222,v148)
+-  v223:u64 = const() {"value":1008206}
+-  v224:u64 = const() {"value":136}
++  v176:u64 = const() {"value":139}
++  v177:usize = int.cast(v175) {"mode":"wrap"}
++  v178:u8 = int.cast(v176) {"mode":"wrap"}
++  _ = buffer.store(v0,v177,v178)
++  v179:u64 = const() {"value":1008194}
++  v180:u64 = const() {"value":183}
++  v181:usize = int.cast(v179) {"mode":"wrap"}
++  v182:u8 = int.cast(v180) {"mode":"wrap"}
++  _ = buffer.store(v0,v181,v182)
++  v183:u64 = const() {"value":1008195}
++  v184:u64 = const() {"value":225}
++  v185:usize = int.cast(v183) {"mode":"wrap"}
++  v186:u8 = int.cast(v184) {"mode":"wrap"}
++  _ = buffer.store(v0,v185,v186)
++  v187:u64 = const() {"value":1008196}
++  v188:u64 = const() {"value":62}
++  v189:usize = int.cast(v187) {"mode":"wrap"}
++  v190:u8 = int.cast(v188) {"mode":"wrap"}
++  _ = buffer.store(v0,v189,v190)
++  v191:u64 = const() {"value":1008197}
++  v192:u64 = const() {"value":87}
++  v193:usize = int.cast(v191) {"mode":"wrap"}
++  v194:u8 = int.cast(v192) {"mode":"wrap"}
++  _ = buffer.store(v0,v193,v194)
++  v195:u64 = const() {"value":1008198}
++  v196:u64 = const() {"value":237}
++  v197:usize = int.cast(v195) {"mode":"wrap"}
++  v198:u8 = int.cast(v196) {"mode":"wrap"}
++  _ = buffer.store(v0,v197,v198)
++  v199:u64 = const() {"value":1008199}
++  v200:u64 = const() {"value":187}
++  v201:usize = int.cast(v199) {"mode":"wrap"}
++  v202:u8 = int.cast(v200) {"mode":"wrap"}
++  _ = buffer.store(v0,v201,v202)
++  v203:u64 = const() {"value":1008200}
++  v204:u64 = const() {"value":2}
++  v205:usize = int.cast(v203) {"mode":"wrap"}
++  v206:u8 = int.cast(v204) {"mode":"wrap"}
++  _ = buffer.store(v0,v205,v206)
++  v207:u64 = const() {"value":1008201}
++  v208:u64 = const() {"value":43}
++  v209:usize = int.cast(v207) {"mode":"wrap"}
++  v210:u8 = int.cast(v208) {"mode":"wrap"}
++  _ = buffer.store(v0,v209,v210)
++  v211:u64 = const() {"value":1008202}
++  v212:u64 = const() {"value":188}
++  v213:usize = int.cast(v211) {"mode":"wrap"}
++  v214:u8 = int.cast(v212) {"mode":"wrap"}
++  _ = buffer.store(v0,v213,v214)
++  v215:u64 = const() {"value":1008203}
++  v216:u64 = const() {"value":195}
++  v217:usize = int.cast(v215) {"mode":"wrap"}
++  v218:u8 = int.cast(v216) {"mode":"wrap"}
++  _ = buffer.store(v0,v217,v218)
++  v219:u64 = const() {"value":1008204}
++  v220:u64 = const() {"value":214}
++  v221:usize = int.cast(v219) {"mode":"wrap"}
++  v222:u8 = int.cast(v220) {"mode":"wrap"}
++  _ = buffer.store(v0,v221,v222)
++  v223:u64 = const() {"value":1008205}
++  v224:u64 = const() {"value":96}
+   v225:usize = int.cast(v223) {"mode":"wrap"}
+   v226:u8 = int.cast(v224) {"mode":"wrap"}
+   _ = buffer.store(v0,v225,v226)
+-  v227:u64 = const() {"value":1008207}
+-  v228:u64 = const() {"value":77}
++  v227:u64 = const() {"value":1008206}
++  v228:u64 = const() {"value":199}
+   v229:usize = int.cast(v227) {"mode":"wrap"}
+   v230:u8 = int.cast(v228) {"mode":"wrap"}
+   _ = buffer.store(v0,v229,v230)
+-  v231:u64 = const() {"value":1008208}
+-  v232:u64 = const() {"value":128}
+-  v233:usize = int.cast(v231) {"mode":"wrap"}
+-  v234:u8 = int.cast(v232) {"mode":"wrap"}
+-  _ = buffer.store(v0,v233,v234)
+-  v235:u64 = const() {"value":1008209}
+-  v236:u64 = const() {"value":154}
+-  v237:usize = int.cast(v235) {"mode":"wrap"}
+-  v238:u8 = int.cast(v236) {"mode":"wrap"}
+-  _ = buffer.store(v0,v237,v238)
+-  v239:u64 = const() {"value":1008210}
+-  v240:u64 = const() {"value":187}
+-  v241:usize = int.cast(v239) {"mode":"wrap"}
+-  v242:u8 = int.cast(v240) {"mode":"wrap"}
+-  _ = buffer.store(v0,v241,v242)
+-  v243:u64 = const() {"value":1008211}
+-  v244:u64 = const() {"value":159}
+-  v245:usize = int.cast(v243) {"mode":"wrap"}
+-  v246:u8 = int.cast(v244) {"mode":"wrap"}
+-  _ = buffer.store(v0,v245,v246)
+-  v247:u64 = const() {"value":1008212}
+-  v248:u64 = const() {"value":141}
+-  v249:usize = int.cast(v247) {"mode":"wrap"}
+-  v250:u8 = int.cast(v248) {"mode":"wrap"}
+-  _ = buffer.store(v0,v249,v250)
+-  v251:u64 = const() {"value":1008213}
+-  v252:u64 = const() {"value":168}
+-  v253:usize = int.cast(v251) {"mode":"wrap"}
+-  v254:u8 = int.cast(v252) {"mode":"wrap"}
+-  _ = buffer.store(v0,v253,v254)
++  v231:u64 = const() {"value":1008207}
++  v232:usize = int.cast(v231) {"mode":"wrap"}
++  _ = buffer.store(v0,v232,v160)
++  v233:u64 = const() {"value":1008208}
++  v234:u64 = const() {"value":133}
++  v235:usize = int.cast(v233) {"mode":"wrap"}
++  v236:u8 = int.cast(v234) {"mode":"wrap"}
++  _ = buffer.store(v0,v235,v236)
++  v237:u64 = const() {"value":1008209}
++  v238:u64 = const() {"value":186}
++  v239:usize = int.cast(v237) {"mode":"wrap"}
++  v240:u8 = int.cast(v238) {"mode":"wrap"}
++  _ = buffer.store(v0,v239,v240)
++  v241:u64 = const() {"value":1008210}
++  v242:u64 = const() {"value":171}
++  v243:usize = int.cast(v241) {"mode":"wrap"}
++  v244:u8 = int.cast(v242) {"mode":"wrap"}
++  _ = buffer.store(v0,v243,v244)
++  v245:u64 = const() {"value":1008211}
++  v246:u64 = const() {"value":13}
++  v247:usize = int.cast(v245) {"mode":"wrap"}
++  v248:u8 = int.cast(v246) {"mode":"wrap"}
++  _ = buffer.store(v0,v247,v248)
++  v249:u64 = const() {"value":1008212}
++  v250:u64 = const() {"value":24}
++  v251:usize = int.cast(v249) {"mode":"wrap"}
++  v252:u8 = int.cast(v250) {"mode":"wrap"}
++  _ = buffer.store(v0,v251,v252)
++  v253:u64 = const() {"value":1008213}
++  v254:usize = int.cast(v253) {"mode":"wrap"}
++  _ = buffer.store(v0,v254,v24)
+   v255:u64 = const() {"value":1008214}
+-  v256:u64 = const() {"value":42}
++  v256:u64 = const() {"value":161}
+   v257:usize = int.cast(v255) {"mode":"wrap"}
+   v258:u8 = int.cast(v256) {"mode":"wrap"}
+   _ = buffer.store(v0,v257,v258)
+   v259:u64 = const() {"value":1008215}
+-  v260:u64 = const() {"value":198}
++  v260:u64 = const() {"value":1}
+   v261:usize = int.cast(v259) {"mode":"wrap"}
+   v262:u8 = int.cast(v260) {"mode":"wrap"}
+   _ = buffer.store(v0,v261,v262)
+   v263:u64 = const() {"value":1008216}
+-  v264:u64 = const() {"value":251}
++  v264:u64 = const() {"value":16}
+   v265:usize = int.cast(v263) {"mode":"wrap"}
+   v266:u8 = int.cast(v264) {"mode":"wrap"}
+   _ = buffer.store(v0,v265,v266)
+   v267:u64 = const() {"value":1008217}
+-  v268:u64 = const() {"value":89}
++  v268:u64 = const() {"value":182}
+   v269:usize = int.cast(v267) {"mode":"wrap"}
+   v270:u8 = int.cast(v268) {"mode":"wrap"}
+   _ = buffer.store(v0,v269,v270)
+   v271:u64 = const() {"value":1008218}
+-  v272:u64 = const() {"value":164}
++  v272:u64 = const() {"value":213}
+   v273:usize = int.cast(v271) {"mode":"wrap"}
+   v274:u8 = int.cast(v272) {"mode":"wrap"}
+   _ = buffer.store(v0,v273,v274)
+   v275:u64 = const() {"value":1008219}
+-  v276:u64 = const() {"value":132}
++  v276:u64 = const() {"value":217}
+   v277:usize = int.cast(v275) {"mode":"wrap"}
+   v278:u8 = int.cast(v276) {"mode":"wrap"}
+   _ = buffer.store(v0,v277,v278)
+   v279:u64 = const() {"value":1008220}
+-  v280:u64 = const() {"value":200}
++  v280:u64 = const() {"value":126}
+   v281:usize = int.cast(v279) {"mode":"wrap"}
+   v282:u8 = int.cast(v280) {"mode":"wrap"}
+   _ = buffer.store(v0,v281,v282)
+   v283:u64 = const() {"value":1008221}
+-  v284:u64 = const() {"value":239}
++  v284:u64 = const() {"value":60}
+   v285:usize = int.cast(v283) {"mode":"wrap"}
+   v286:u8 = int.cast(v284) {"mode":"wrap"}
+   _ = buffer.store(v0,v285,v286)
+   v287:u64 = const() {"value":1008222}
+-  v288:usize = int.cast(v287) {"mode":"wrap"}
+-  _ = buffer.store(v0,v288,v32)
+-  v289:u64 = const() {"value":1008223}
+-  v290:u64 = const() {"value":211}
+-  v291:usize = int.cast(v289) {"mode":"wrap"}
+-  v292:u8 = int.cast(v290) {"mode":"wrap"}
+-  _ = buffer.store(v0,v291,v292)
+-  v293:u64 = const() {"value":0}
+-  ret(v293)
++  v288:u64 = const() {"value":245}
++  v289:usize = int.cast(v287) {"mode":"wrap"}
++  v290:u8 = int.cast(v288) {"mode":"wrap"}
++  _ = buffer.store(v0,v289,v290)
++  v291:u64 = const() {"value":1008223}
++  v292:u64 = const() {"value":135}
++  v293:usize = int.cast(v291) {"mode":"wrap"}
++  v294:u8 = int.cast(v292) {"mode":"wrap"}
++  _ = buffer.store(v0,v293,v294)
++  v295:u64 = const() {"value":0}
++  ret(v295)
+ end
+ fn f39(v0:u64) -> (u64) effects(read,write,trap) entry(b0)
+ block b0(v0:u64)
+diff --git a/examples/hia_bootstrap/source_release_cold_admit.hepta b/examples/hia_bootstrap/source_release_cold_admit.hepta
+index 2530324e76d0e3ab933d243feb7d680dab9e433f..eebbba35ed39ffec8a21fa98a94454f9c9a3ada5 100644
+--- a/examples/hia_bootstrap/source_release_cold_admit.hepta
++++ b/examples/hia_bootstrap/source_release_cold_admit.hepta
+@@ -226,7 +226,7 @@ block b21(v174:readbuf,v175:mutbuf,v176:mutbuf)
+ block b22(v180:readbuf,v181:mutbuf,v182:mutbuf)
+   v187:u64 = const() {"value":152}
+   v188:u64 = call(v182,v187) {"function":"f43"}
+-  v189:u64 = const() {"value":2830}
++  v189:u64 = const() {"value":2838}
+   v190:bool = compare.ne(v188,v189)
+   branch v190 b23(v180,v181,v182) b24(v180,v181,v182)
+ block b23(v191:readbuf,v192:mutbuf,v193:mutbuf)
+@@ -3732,28 +3732,28 @@ block b0(v0:mutbuf)
+   v420:usize = int.cast(v419) {"mode":"wrap"}
+   _ = buffer.store(v0,v420,v73)
+   v421:u64 = const() {"value":1008192}
+-  v422:u64 = const() {"value":12039314310038885554}
++  v422:u64 = const() {"value":20154550218737502}
+   v423:u64 = call(v0,v421,v422) {"function":"f44"}
+   v424:u64 = const() {"value":1008200}
+-  v425:u64 = const() {"value":11532727805632266066}
++  v425:u64 = const() {"value":2763977083975171406}
+   v426:u64 = call(v0,v424,v425) {"function":"f44"}
+   v427:u64 = const() {"value":1008208}
+-  v428:u64 = const() {"value":6932357792522313926}
++  v428:u64 = const() {"value":2345430510738366891}
+   v429:u64 = call(v0,v427,v428) {"function":"f44"}
+   v430:u64 = const() {"value":1008216}
+-  v431:u64 = const() {"value":2085271125991176464}
++  v431:u64 = const() {"value":13699609227728461402}
+   v432:u64 = call(v0,v430,v431) {"function":"f44"}
+   v433:u64 = const() {"value":1008224}
+-  v434:u64 = const() {"value":15851989479405481123}
++  v434:u64 = const() {"value":13541575582159440659}
+   v435:u64 = call(v0,v433,v434) {"function":"f44"}
+   v436:u64 = const() {"value":1008232}
+-  v437:u64 = const() {"value":5586804037265893981}
++  v437:u64 = const() {"value":3370769321633262338}
+   v438:u64 = call(v0,v436,v437) {"function":"f44"}
+   v439:u64 = const() {"value":1008240}
+-  v440:u64 = const() {"value":14279410894755306112}
++  v440:u64 = const() {"value":117486219271322245}
+   v441:u64 = call(v0,v439,v440) {"function":"f44"}
+   v442:u64 = const() {"value":1008248}
+-  v443:u64 = const() {"value":15233970859055274491}
++  v443:u64 = const() {"value":9796803079932589584}
+   v444:u64 = call(v0,v442,v443) {"function":"f44"}
+   v445:u64 = const() {"value":0}
+   ret(v445)
