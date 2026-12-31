@@ -1,0 +1,128 @@
+{
+  "audit_date": "2026-12-30",
+  "baseline_cold": {
+    "claims": {
+      "HIA_parser_used_after_seed": true,
+      "HIA_successor_ELF_writer_used": true,
+      "HIA_validator_used_after_seed": true,
+      "HIA_x86_generator_used_after_seed": true,
+      "Python_successor_ELF_writer_used": false,
+      "compiler_correctness_formally_proved": false,
+      "external_assembler_after_B0": true,
+      "external_assembler_in_successor_compilation": false,
+      "external_assembler_scope": "host allocator qualification witness C object only; no successor compilation",
+      "external_linker_after_B0": true,
+      "external_linker_in_flat_bootstrap_chain": false,
+      "external_linker_scope": "explicit successor ELF qualification, host allocator witness and independent host direct-backend references",
+      "host_native_fixture_compilation_after_B0": true,
+      "host_reference_codegen_after_B0": true,
+      "modified_own_source_rebuilt": true,
+      "own_source_compiled": true,
+      "precompiled_successor_blob_used": false,
+      "python_parser_or_codegen_after_B0": true,
+      "python_parser_or_codegen_in_successor_compilation": false,
+      "source_hash_dispatch_used": false,
+      "whole_HIA_language_self_hosted": false
+    },
+    "cleanup_complete": true,
+    "cleanup_wall_limit_seconds": 3,
+    "generation_sha256": [
+      "b795b6c7113388d6beb58e0e545164ad1cd03cc30ab07a7786b740efe4b9df96",
+      "b795b6c7113388d6beb58e0e545164ad1cd03cc30ab07a7786b740efe4b9df96",
+      "b795b6c7113388d6beb58e0e545164ad1cd03cc30ab07a7786b740efe4b9df96"
+    ],
+    "modified_generation_sha256": [
+      "9dd1c61dd12aac2d36680839a70b4d9847de9db8eea87b68f0dc833acebe660a",
+      "3a4d38c179862df59622fe05f3a0ace6ed10be037e8a61798ea67b835d11fb83",
+      "3a4d38c179862df59622fe05f3a0ace6ed10be037e8a61798ea67b835d11fb83"
+    ],
+    "nested_checks_passed": 5157,
+    "nested_checks_total": 5157,
+    "nested_elapsed_ns": 63524495694,
+    "nested_original_sha256": "d62a8b8d543e5050ecc5a07feb817c72cd60bc6affeea74f4f870f7d9b283f52",
+    "nested_status": "SELF_HOSTED_FIXED_CORE_PASS",
+    "outer_checks_passed": 11,
+    "outer_checks_total": 11,
+    "outer_original_sha256": "54a6ea6636a4e0bcce4af1633817d6248d0157ecb9dbcb10620c1a513c295055",
+    "outer_wall_elapsed_ns": 64097253330,
+    "qualification_wall_limit_seconds": 180,
+    "retained_complete_nested_sanitized_gzip_sha256": "62b41448f3635fda219fb4e5d31ab854d30f9c13e41ec08b186b0147f6d734b7",
+    "source_bytes": 468872,
+    "source_sha256": "30381e13a4a993d78d118169f4d5b91e6a6ac1dee4dc3adacc1d59b43a69da35",
+    "status": "COLD_SELFHOST_REPLAY_PASS",
+    "trusted_dependencies": [
+      "B0 Python HIA assembler, Core verifier, direct x86 emitter and ELF writer",
+      "B0 GNU ld, libc and dynamic loader",
+      "fresh HIA-emitted static ELF observer and operating system for phase flat ABI calls",
+      "stdlib ctypes/mmap retained for generation controls and shared ELF",
+      "owned ELF qualification uses GNU ld, the system dynamic loader and libc calloc/free",
+      "host C compiler and assembler compile the separate allocator qualification witness only",
+      "Linux x86-64 hardware, caller-owned exclusive buffers and resource limits"
+    ]
+  },
+  "baseline_commit": "809f3523b585a33f2229db941de052cce9b35be8",
+  "baseline_tree": "8ac4010707b78713693f9113081e0cbeb27464ac",
+  "emitter_repair": {
+    "abi_sha256": "391e778767ce0e128e1b3d5ea5ba7226400320ed91dbd83f32f0469ce2382fb1",
+    "bundle_sha256": "5d143d0da36744839620a25851031a09b1aa4e9e14e36604423e6c864f6c82c4",
+    "complete_local_caller_campaign": {
+      "cleanup_complete": true,
+      "cleanup_elapsed_ns": 41568815,
+      "cleanup_seconds": 3,
+      "full_caller_report_published": false,
+      "qualification_seconds": 180,
+      "status": "QUALIFICATION_TIMEOUT"
+    },
+    "complete_methods": 7,
+    "continuation_units": 9,
+    "controlled_hook_extraction_only": true,
+    "development_component": {
+      "strict_completed": true,
+      "tests": 11,
+      "unittest_log_sha256": "d1f22c228b57faccc3b46614c7883de33a268f0709556767203ad3704e5697dc"
+    },
+    "development_only": true,
+    "development_original_machine": {
+      "strict_completed": true,
+      "tests": 56,
+      "unittest_log_sha256": "506cca009e71c08872739522f75b196f85842cf56c65d9b8ada8eb2d2a517c9c"
+    },
+    "final_exact_source_cold_and_complete_caller_qualification": "pending integration",
+    "historical_ast_fixture_modified": false,
+    "legacy_six_mode_abi_rejected": true,
+    "local_patch_commit": "35dfb5081c62041634ca10bfd383a574663941d0",
+    "native_compiler_sha256": "b795b6c7113388d6beb58e0e545164ad1cd03cc30ab07a7786b740efe4b9df96",
+    "native_images": {
+      "backend_build": "aeacd9ae9a34b3ce8a5d151ae7b2d4e0f721459ee5cf014d5b784c18c2af421d",
+      "continuation_inprocess_packer": "50a21b032ae186dd70eb0e74c5fee04ca991b46052df8fb6f58ae96d5cadb6a9",
+      "continuation_policy": "049446a1a2ed9942fcec7722d5c8bed2d98123ce903c0028fab5daf58b590da8",
+      "core_emitter_000": "2a79f61c265d093e9ec4b4200de963d645dab7f6077c9f444fa89c7461fe8793",
+      "core_emitter_001": "61a785f937d45f3949a5a7a5d7fd6a4979dd65a29425b979545c1dfeb9ebfadf",
+      "core_emitter_002": "d543bd9f1b5b26819be96aacc627c15fce02a99ecca8bc496176bfef4b21442c",
+      "core_emitter_003": "6806e04d8959b9499784611a8d494d40ead882b6d589b6e54904375f699dfd6a",
+      "core_emitter_004": "bf0c4eed680c446227fcf89c0818ec16656c3cc7eb86f9225f33dce4d4f01f9e",
+      "core_emitter_005": "aa95adcdb0c0a6c052e906df6e67b67dee4253c0f98b1f4b685cfccd13eca3bf",
+      "core_emitter_006": "be82822198a2f7ac4570abfb2bc7a55943083ee3b40b5b7dfe4717674ceb551c",
+      "core_emitter_007": "97427e5a54b24839903f7af84fb63f2fd9be8d52c7949ee6bdef5381219f8801",
+      "core_emitter_008": "f4cf802fb0dd4e280920750b4f88c4e3172ab0761879c27242cfefc2e149f1bb",
+      "core_emitter_pool": "083b05d52d6b9cd956e0b669605e8f8de183ec368057a4d8332405b4a305fb46"
+    },
+    "packed_inprocess_sha256": "6210a21230c7b079321db0f0fa0e0d32399766109a75baac4f0d4d9d19d7ea18",
+    "pool_units": 1,
+    "separate_original_core_attempt": "interrupted by exec-server key change; no owner/report; not a pass",
+    "source_files_changed": 28,
+    "total_policy_ir_instructions": 513,
+    "unit_ir_instruction_cap": 64,
+    "whole_native_delivery_qualified": false
+  },
+  "local_cold": {
+    "cleanup_complete": true,
+    "cleanup_elapsed_ns": 136949523,
+    "process_owner_status": "QUALIFICATION_TIMEOUT",
+    "qualification_extended": false,
+    "status": "FAIL",
+    "wall_elapsed_ns": 181401152391
+  },
+  "privacy": "No operator home paths or raw process environments are included. Full original and sanitized evidence is retained separately.",
+  "schema": "hepta.audit.backend-bootstrap-summary.v1"
+}

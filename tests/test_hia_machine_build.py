@@ -34,7 +34,7 @@ class MachineBuildTests(unittest.TestCase):
 
     def test_core_backend_manifests_and_no_partial_outputs(self):
         self.assertEqual(generate(backend=True), BACKEND_OUTPUT.read_bytes())
-        self.assertEqual(len(BACKEND_TAGS), 54)
+        self.assertEqual(len(BACKEND_TAGS), 55)
         self.assertFalse(set(TAGS.values()) & set(BACKEND_TAGS.values()))
         self.program = assemble_program(BACKEND_OUTPUT.read_bytes())
         self.check_cases(BACKEND_OWNERS, BACKEND_TAGS, 'core_lowering_pool', 'core_lowering')

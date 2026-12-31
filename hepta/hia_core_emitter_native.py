@@ -68,6 +68,9 @@ class NativeCoreEmitter(NativeCoreLowering):
             def wrapper(self, fn):
                 return owner.invoke('_Emitter.wrapper', (self, fn))
 
+            def emit_function(self, fn):
+                return owner.invoke('_Emitter.emit_function', (self, fn))
+
             def render(self):
                 return owner.invoke('_Emitter.render', (self,))
 

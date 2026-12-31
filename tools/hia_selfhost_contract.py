@@ -341,6 +341,7 @@ SOURCE_FILES = (
     'examples/hia_bootstrap/core_emitter_005.hepta',
     'examples/hia_bootstrap/core_emitter_006.hepta',
     'examples/hia_bootstrap/core_emitter_007.hepta',
+    'examples/hia_bootstrap/core_emitter_008.hepta',
     'docs/HIA_CORE_LOWERING_NATIVE.md',
     'examples/hia_bootstrap/core_lowering_000.hepta',
     'examples/hia_bootstrap/core_lowering_001.hepta',

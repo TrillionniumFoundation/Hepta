@@ -1,13 +1,21 @@
 # HIA-owned program Emitter candidate
 
-The complete original six-method `_Emitter` policy is compiled to nine `.hepta`
-units: one typed literal owner and eight 64-instruction continuation units.
+The complete current seven-method `_Emitter` policy is compiled to ten `.hepta`
+units: one typed literal owner and nine 64-instruction continuation units.
 `HEPTA_HIA_CORE_EMITTER_MANIFEST` is explicit opt-in, with a distinct bundle,
 unit and ABI schema. Every package source, ABI, manifest and image is bound.
 The ordinary emitter captures one selection for the complete operation.
 Subclasses and unselected calls retain their original behavior.
 
-The original policy AST is retained independently in the pinned `608` fixture.
+The original six-method policy AST is retained independently in the pinned `608`
+fixture. The current source adds the explicit `emit_function` profile hook by
+extracting the original function-body call without changing it. The source gate
+checks that single extraction against the immutable fixture and compares the
+entire seven-method class with both the hosted implementation and the HIA author.
+The selected native class dispatches the hook to its own admitted HIA mode;
+the old hosted hook is not a fallback. The ABI inventory and source pins require
+a rebuilt seven-mode bundle. Historical six-mode observations below remain
+scoped to their original source and do not qualify this successor.
 The authoring adapter transports the five constructor arguments in one exact
 tuple, preserving the four-bound-argument packet limit. Sole keyword mapping
 calls, four-value unpacking, relative import lookup and lazy item projection
@@ -31,7 +39,7 @@ replays remain required before integrating this candidate.
 
 ## Development observations (not formal acceptance)
 
-The nine current HIA units were actually compiled with explicit reuse of the
+The historical nine HIA units were actually compiled with explicit reuse of the
 v80 source compiler. The complete Emitter development gate executed all 110
 planned tests (9 component, 51 original machine and 50 original Core), zero
 anomalies, in 109.44 seconds under the original 180-second owner. All six Emitter

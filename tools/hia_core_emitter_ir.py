@@ -96,7 +96,8 @@ def compile_policy(source):
     if len(declarations) != 1 or not isinstance(declarations[0], ast.ClassDef):
         raise ValueError('Emitter policy must contain exactly one class')
     cls = declarations[0]
-    expected = ('__init__', 'ordered_blocks', 'label', 'function_symbol', 'wrapper', 'render')
+    expected = ('__init__', 'ordered_blocks', 'label', 'function_symbol', 'wrapper',
+                'emit_function', 'render')
     if cls.name != '_Emitter' or tuple(getattr(n, 'name', None) for n in cls.body) != expected:
         raise ValueError('Emitter complete method inventory differs')
     literals, functions = Literals(), []
