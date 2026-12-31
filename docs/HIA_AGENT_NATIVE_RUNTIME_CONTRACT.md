@@ -58,6 +58,16 @@ Schema validation resolves local references but does not fetch remote schemas.
 Changed artifact bytes, malformed bootstrap responses and incomplete discovery
 fail before candidate submission. The retained-catalog mode remains the default.
 
+Before the MCP qualification client makes business calls, it also compares every
+HIA request schema in the actual `tools/list` response with the complete retained
+or discovered contract. Additional unrelated tools and object-member ordering
+are allowed. The match preserves schema-array order and decoded number types.
+Missing, repeated or unadvertised HIA tools, dropped conditional constraints, changed
+numeric bounds and boolean-versus-number substitutions are refused. The report
+records this observed input-contract comparison separately from the current
+ChatGPT client's projected inventory and from Worker execution qualification.
+Local domain runs leave that MCP observation unset.
+
 The same original qualification scenario and budgets can then run with
 `--source-format hia-asm.v2`; its fixed synthetic arithmetic workload checks
 discovery, direct emission, native observations, conditional adoption and rollback.

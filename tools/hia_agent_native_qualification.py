@@ -277,6 +277,37 @@ class ToolClient:
     def result(self, tool, arguments):
         return self.call(tool, arguments)["result"]
 
+    def verify_tool_listing(self, listing):
+        """Compare the actual MCP request contracts before business calls."""
+        if type(listing) is not list:
+            raise QualificationFailure("runtime tools/list is not a complete tool array")
+        observed = {}
+        for row in listing:
+            if (type(row) is not dict or type(row.get("name")) is not str
+                    or not row["name"] or row["name"] in observed):
+                raise QualificationFailure("runtime tools/list has an invalid or repeated tool")
+            observed[row["name"]] = row
+        extra = sorted(name for name in observed if name.startswith("hia_") and name not in self.tools)
+        if extra:
+            raise QualificationFailure("runtime tools/list exposes unadvertised HIA tools: " + ", ".join(extra))
+        for name, expected in self.tools.items():
+            if name not in observed:
+                raise QualificationFailure("runtime tools/list is missing HIA tool: " + name)
+            actual = observed[name].get("inputSchema")
+            # JSON bytes preserve distinctions such as false versus 0 that
+            # Python dictionary equality would otherwise conflate. Object
+            # member order is immaterial; every schema constraint remains.
+            try:
+                matches = (type(actual) is dict
+                           and json_bytes(actual) == json_bytes(expected["inputSchema"]))
+            except (TypeError, ValueError, RecursionError) as exc:
+                raise QualificationFailure("runtime tools/list request schema is not valid JSON: " + name) from exc
+            if not matches:
+                raise QualificationFailure("runtime tools/list request schema differs: " + name)
+        return {"scope": "observed_tools_list_inputs", "hia_tools": sorted(self.tools),
+                "total_tools": len(observed), "request_schemas_exact": True}
+
+
 
 
 
@@ -514,6 +545,7 @@ def main(argv=None):
               "contract_source": args.contract_source,
               "client_source_sha256": sha256(Path(__file__).read_bytes()).hexdigest(),
               "calls": [], "formal_endpoint_qualified": False,
+              "tools_list_contract": None,
               "current_agent_tool_discovery_established": False}
 
     def save_report():
@@ -547,12 +579,12 @@ def main(argv=None):
                 parser.error("--mcp-command-json must be a nonempty JSON array of argv strings")
             transport = MCPStdio(command, cwd=args.cwd)
             listing = transport.list_tools()
+            mode = "actual_hepta_runtime_stdio_mcp"
+            report["mode"] = mode
+            report["tools_list"] = listing
             client = ToolClient(transport.call, journal=journal,
                 catalog_path=None if args.contract_source == "compact-discovery" else CATALOG_PATH)
-            mode = "actual_hepta_runtime_stdio_mcp"
-            names = {tool["name"] for tool in listing}
-            if not set(client.tools) <= names:
-                raise QualificationFailure("runtime tools/list is missing HIA tools")
+            report["tools_list_contract"] = client.verify_tool_listing(listing)
         else:
             from hepta.hia_agent_service import HIAAgentService
             if args.state_root is None:
