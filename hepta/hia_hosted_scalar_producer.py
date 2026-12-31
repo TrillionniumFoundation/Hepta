@@ -414,9 +414,12 @@ class HostedScalarObjectProducer:
                 "llvm_ir_used": False, "external_assembler_used": False,
                 "external_linker_used": False, "fallback_used": False, "self_hosted": False,
                 "backend_refinement_proved": False, "native_execution_established": False,
-                "loaded_python_correspondence_proved": False}.items():
+                "loaded_python_correspondence_proved": False,
+                "whole_native_delivery_qualified": False}.items():
             if receipt.get(key) is not value:
                 _reject("hosted scalar receipt claims differ from the finite producer scope")
+        if not macos and receipt.get("bionic_jni_or_app_delivery_qualified") is not False:
+            _reject("hosted scalar receipt claims differ from the finite producer scope")
         if (type(receipt.get("text_sha256")) is not str or
                 re.fullmatch("[0-9a-f]{64}", receipt["text_sha256"]) is None or
                 type(receipt.get("text_bytes")) is not int or

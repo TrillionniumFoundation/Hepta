@@ -6,6 +6,8 @@ evidence, compiler admission, default Store activation, or release promotion.
 from __future__ import annotations
 
 import ast
+import copy
+import inspect
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -73,6 +75,7 @@ SOURCE_FILES = (
     "tools/hia_store_cost_native_build.py",
     "tests/test_hia_agent_store_runtime.py",
     "tests/test_hia_native_store_source.py",
+    "tests/test_hia_native_store_ast_contract.py",
     "tools/build_hia_agent_batch_commit.py",
     "tools/build_hia_agent_store.py",
     "tools/build_hia_agent_store_cost_sequence.py",
@@ -107,6 +110,23 @@ def original_plan(root=ROOT):
     return plan
 
 
+
+def _original_helper_ast_dump(node):
+    """Keep the historical 3.14 representation without changing parsed input.
+
+    Older ast.dump includes empty AST sequence fields. Remove only those
+    actual empty lists from a deep copy used solely for serialization.
+    None, False, zero and every nonempty field remain untouched.
+    """
+    if "show_empty" in inspect.signature(ast.dump).parameters:
+        return ast.dump(node, include_attributes=False, show_empty=False)
+    copied = copy.deepcopy(node)
+    for child in ast.walk(copied):
+        for name, value in ast.iter_fields(child):
+            if isinstance(value, list) and not value:
+                delattr(child, name)
+    return ast.dump(copied, include_attributes=False)
+
 def validate_original_sources(root=ROOT):
     root = Path(root)
     identity = json.loads((root / IDENTITY).read_bytes())
@@ -114,6 +134,8 @@ def validate_original_sources(root=ROOT):
             or identity.get("historical_commit") != HISTORICAL_COMMIT
             or len(identity.get("originals", {})) != 46):
         raise ValueError("original Store source inventory differs")
+    if identity.get("helper_ast_runtime") != "CPython 3.14.10":
+        raise ValueError("original Store helper AST serialization profile differs")
     for name, expected in identity["originals"].items():
         path = root / name
         if path.is_symlink() or not path.is_file():
@@ -126,7 +148,7 @@ def validate_original_sources(root=ROOT):
                  if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))}
         for function, wanted in expected["functions"].items():
             if (function not in nodes
-                    or digest(ast.dump(nodes[function], include_attributes=False).encode()) != wanted):
+                    or digest(_original_helper_ast_dump(nodes[function]).encode()) != wanted):
                 raise ValueError("original Store build helper body changed: " + name + ":" + function)
     original_plan(root)
     return identity
