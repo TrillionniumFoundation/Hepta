@@ -10,6 +10,7 @@ import base64
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from hashlib import sha256
+import errno
 import itertools
 import json
 import os
@@ -777,9 +778,10 @@ class HIAAgentService:
         self.resources["examples"] = self.store.json(examples, "discovery")
         self.resources["verification_examples"] = self.store.json(self._verification_examples(), "discovery")
         self.resources["diagnostics"] = self.store.json({"schema": "hepta.hia.agent.diagnostics.v1",
-            "phases": ["admission", "context", "verification", "codegen", "execution", "adoption"],
+            "phases": ["admission", "context", "verification", "codegen", "execution", "adoption", "storage"],
             "codes": {"E_HIA_SCHEMA": "repair the named input field", "E_HIA_CONTEXT_STALE": "rediscover installed source and create a new context",
                 "E_HIA_REQUEST_CONFLICT": "same key belongs to different arguments", "E_HIA_REQUEST_UNKNOWN": "observe the original runtime job; never relaunch",
+                "E_HIA_STORAGE_EXHAUSTED": "observe the original request; operator storage recovery is required; do not repair source or relaunch an unknown operation",
                 "E_HIA_ARTIFACT_IDENTITY": "use the complete issued reference", "E_HIA_MACHINE_PLAN": "read plan_schema and supply only checked Core-bound machine choices",
                 "E_HIA_CLAIM_REQUIRED": "requested acceptance proof has no exact qualifying retained receipt",
                 "E_HIA_COMPLETE_PIPELINE_PROFILE": "read issued backend and examples; only primitive-v8 Core, Core admission and complete-pipeline object delivery are available",
@@ -1055,7 +1057,17 @@ class HIAAgentService:
             "examples": examples}
 
     def _error(self, request_id, exc):
-        code = getattr(exc, "code", "E_HIA_REJECTED")
+        # Resource exhaustion is an infrastructure observation, not evidence
+        # against the submitted HIA program. Preserve the original request
+        # identity: effects or terminal journal persistence may be incomplete.
+        sqlite_code = getattr(exc, "sqlite_errorcode", None) if isinstance(exc, sqlite3.Error) else None
+        storage_exhausted = (
+            isinstance(exc, sqlite3.Error) and type(sqlite_code) is int
+            and sqlite_code >= 0 and sqlite_code & 0xff == sqlite3.SQLITE_FULL
+        ) or (isinstance(exc, OSError) and (
+            exc.errno == errno.ENOSPC
+            or (hasattr(errno, "EDQUOT") and exc.errno == errno.EDQUOT)))
+        code = "E_HIA_STORAGE_EXHAUSTED" if storage_exhausted else getattr(exc, "code", "E_HIA_REJECTED")
         if type(code) is not str:
             code = "E_HIA_REJECTED"
         details = getattr(exc, "details_artifact", None)
@@ -1069,9 +1081,10 @@ class HIAAgentService:
             from .hia_diagnostics import publish_assembly_rejection
             details = publish_assembly_rejection(self.store, exc.pending_assembly_diagnostic)
         return {"contract_version": VERSION, "request_id": request_id, "status": "rejected",
-            "error": {"code": code[:128], "phase": getattr(exc, "phase", "admission"),
+            "error": {"code": code[:128],
+                "phase": "storage" if storage_exhausted else getattr(exc, "phase", "admission"),
                 "message": str(exc)[:4096] or type(exc).__name__,
-                "retry_action": getattr(exc, "retry_action", "correct_input"),
+                "retry_action": "observe_original" if storage_exhausted else getattr(exc, "retry_action", "correct_input"),
                 "details_artifact": details}}
 
     def call(self, tool, arguments):
