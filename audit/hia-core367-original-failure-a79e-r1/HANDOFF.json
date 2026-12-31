@@ -1,0 +1,926 @@
+{
+  "schema": "hepta.hia.main4fd-catalog367.actual-handoff.v1",
+  "repository": "TrillionniumFoundation/Hepta",
+  "run": 52994175848,
+  "job": 164084015166,
+  "head": "bd1e55e0e65bcf7bb9e55b30c9074e6e1a9ffc0f",
+  "result": "FAIL",
+  "source": {
+    "commit": "1b1037d0f0ddfaa5361a980dde4fae865e05358d",
+    "tree": "9115ab8f36962b3b942ae0fae360efb5b804f0dd",
+    "parents": [
+      "eb1391dfa97a615712a25b22fa21ab1f80c9c115",
+      "4fd4ea8cb57663b5e5b43c10bc6ed4767c3fcb05"
+    ],
+    "rows": {
+      "bytes": 1894410,
+      "sha256": "cf4af9d7402a9cafd151fda3b3197c521a8e5fabba9cacee121fadc016f8fecb",
+      "git_blob": "ecad1836ab3ede813aedc4896d449939b41f783f"
+    },
+    "raw_commit": {
+      "bytes": 807,
+      "sha256": "1f10e0801816dcca88e71b9ec06cc3a2273858e46ec56498df4f1d178a1d86a0",
+      "git_blob": "631d9a2a4e795b8c943499679648fc52500795bf"
+    },
+    "files": 7303,
+    "bytes": 296131622
+  },
+  "actual_phases": {
+    "metadata": {
+      "status": "PASS_METADATA_PREPARATION",
+      "elapsed_ns": 167426581867,
+      "budget_seconds": 180,
+      "closure": []
+    },
+    "writers": {
+      "status": "PASS",
+      "elapsed_ns": 7181371789,
+      "commands": [
+        {
+          "ordinal": 1,
+          "declared": [
+            "tools/generate_hia_core_admission_result.py"
+          ],
+          "returncode": 0,
+          "elapsed_ns": 762245518
+        },
+        {
+          "ordinal": 2,
+          "declared": [
+            "@SLOTS",
+            "--mode",
+            "write"
+          ],
+          "returncode": 0,
+          "elapsed_ns": 1657397251
+        },
+        {
+          "ordinal": 3,
+          "declared": [
+            "tools/qualify_hia_mcp_author_closure.py",
+            "--update-contract"
+          ],
+          "returncode": 0,
+          "elapsed_ns": 67971362
+        },
+        {
+          "ordinal": 4,
+          "declared": [
+            "tests/test_hia_selfhost_language_coverage.py",
+            "--generate-inventory"
+          ],
+          "returncode": 0,
+          "elapsed_ns": 2460518319
+        },
+        {
+          "ordinal": 5,
+          "declared": [
+            "tools/generate_hia_selfhost_contract.py"
+          ],
+          "returncode": 0,
+          "elapsed_ns": 255509257
+        },
+        {
+          "ordinal": 6,
+          "declared": [
+            "tools/qualify_hia_mcp_author_closure.py",
+            "--check-contract"
+          ],
+          "returncode": 0,
+          "elapsed_ns": 65069277
+        },
+        {
+          "ordinal": 7,
+          "declared": [
+            "tools/generate_hia_selfhost_contract.py",
+            "--check"
+          ],
+          "returncode": 0,
+          "elapsed_ns": 264926760
+        },
+        {
+          "ordinal": 8,
+          "declared": [
+            "@SLOTS",
+            "--mode",
+            "check"
+          ],
+          "returncode": 0,
+          "elapsed_ns": 1642520287
+        }
+      ]
+    },
+    "source116": {
+      "status": "FAIL",
+      "child_elapsed_ns": 146527069078,
+      "original_gate_text": "Ran 116 tests in 145.420s; FAILED (failures=1)",
+      "discovered": 116,
+      "completed": 116,
+      "passed": 115,
+      "failed": 1,
+      "skipped": 0,
+      "outcomes": [
+        {
+          "id": "tests.test_hia_core_admission_result.FunctionShapeResultSourceTests.test_declaration_acceptance_does_not_admit_body_or_exports",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_core_admission_result.FunctionShapeResultSourceTests.test_generated_source_and_complete_classic_budget_counts",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_core_admission_result.FunctionShapeResultSourceTests.test_json_reason_first_refusal_and_original_decode_exception",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_core_admission_result.FunctionShapeResultSourceTests.test_public_vm_owner_witness",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_core_admission_result.FunctionShapeResultSourceTests.test_schema_feature_combinations_and_multi_fault_order",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_core_admission_result.FunctionShapeResultSourceTests.test_vm_full_exception_tuple_and_original_status_for_fixed_refusals",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_core_admission_result.FunctionShapeResultProtocolTests.test_arena_tampering_or_short_scratch_is_protocol_failure",
+          "outcome": "FAIL"
+        },
+        {
+          "id": "tests.test_hia_core_admission_result.FunctionShapeResultProtocolTests.test_exact_location_None_fields_and_related_values",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_core_admission_result.FunctionShapeResultProtocolTests.test_explicit_selection_rechecks_actual_files_after_the_call",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_core_admission_result.FunctionShapeResultProtocolTests.test_malformed_packet_or_cross_invocation_never_falls_back",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_program_selfhost.SelfhostBuildSourceTests.test_actual_kernel_seals_prevent_executable_mutation",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_program_selfhost.SelfhostBuildSourceTests.test_actual_output_limit_is_not_a_successful_truncated_object",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_program_selfhost.SelfhostBuildSourceTests.test_backend_import_and_public_refusal_without_fcntl",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_program_selfhost.SelfhostBuildSourceTests.test_bounded_read_does_not_reserve_the_limit_for_a_small_real_file",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_program_selfhost.SelfhostBuildSourceTests.test_bounded_read_preserves_actual_size_limits_and_complete_binary_bytes",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_program_selfhost.SelfhostBuildSourceTests.test_bounded_read_refuses_actual_post_read_bytes_size_or_inode_changes",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_program_selfhost.SelfhostBuildSourceTests.test_cli_rejects_unpaired_and_meaningless_selection_before_input_read",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_program_selfhost.SelfhostBuildSourceTests.test_core_api_preserves_selfhost_profile_and_budget_refusals",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_program_selfhost.SelfhostBuildSourceTests.test_core_api_requires_paired_explicit_pins_before_reading_input",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_program_selfhost.SelfhostBuildSourceTests.test_iteration_failure_keeps_cause_and_stops_at_the_original_field",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_program_selfhost.SelfhostBuildSourceTests.test_original_deadline_kills_and_reaps_actual_looping_child",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_program_selfhost.SelfhostBuildSourceTests.test_other_metadata_failures_propagate_without_wrapping_or_later_reads",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_program_selfhost.SelfhostBuildSourceTests.test_profiles_and_nonfinite_budgets_refuse_without_execution",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_program_selfhost.SelfhostBuildSourceTests.test_unsupported_hosts_refuse_before_input_output_or_child_effects",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_installed_resources.AgentInstalledResourceSourceTests.test_actual_build_hook_uses_distinct_discovery_and_native_resource_paths",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_installed_resources.AgentInstalledResourceSourceTests.test_complete_source_binding_map_matches_each_actual_runtime_bridge",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_installed_resources.AgentInstalledResourceSourceTests.test_every_actual_worker_asset_is_in_source_release_and_shared_identity",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_installed_resources.AgentInstalledResourceSourceTests.test_sdist_manifest_explicitly_preserves_every_agent_resource",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_installed_resources.AgentInstalledResourceSourceTests.test_source_builder_roles_remain_closed_and_compiler_data_remains_packaged",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_schema_sources.AgentSchemaSourceTests.test_catalog_byte_change_and_same_byte_replacement_are_refused",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_schema_sources.AgentSchemaSourceTests.test_complete_current_sources_reproduce_without_native_execution",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_schema_sources.AgentSchemaSourceTests.test_missing_shared_and_symlink_sources_refuse_before_author_entry",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_schema_sources.AgentSchemaSourceTests.test_native_selections_refuse_before_source_read_or_author_entry",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_schema_sources.AgentSchemaSourceTests.test_schema_byte_change_and_same_byte_replacement_are_refused",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_schema_sources.AgentSchemaSourceTests.test_stale_input_and_verify_are_both_reported_without_overwrite",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_schema_sources.AgentSchemaSourceTests.test_unknown_author_failure_cannot_publish_a_pass",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_schema_sources.ExternalRuntimeCatalogReplayTests.test_check_mode_replays_external_checks_without_modifying_canonical_outputs",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_schema_sources.ExternalRuntimeCatalogReplayTests.test_external_refusal_and_each_missing_negative_check_cannot_publish_a_pass",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_schema_sources.ExternalRuntimeCatalogReplayTests.test_optional_replay_keeps_complete_canonical_bytes_and_all_three_checks",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_schema_sources.ExternalRuntimeCatalogReplayTests.test_original_checkout_option_preserves_external_results_on_stdout",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_schema_sources.ExternalRuntimeCatalogReplayTests.test_report_requires_explicit_runtime_and_new_external_destination",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_schema_sources.ExternalRuntimeCatalogReplayTests.test_stale_canonical_check_refuses_before_external_replay_without_overwriting",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_schema_sources.SchemaAuthorCompactionTests.test_all_five_profiles_fit_the_original_structural_limits",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_schema_sources.SchemaAuthorCompactionTests.test_checked_memory_and_parameter_derived_tails_are_not_shared",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_schema_sources.SchemaAuthorCompactionTests.test_constant_return_tail_sharing_preserves_resources_arguments_and_input",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_schema_sources.SchemaAuthorCompactionTests.test_constrained_mixed_numeric_and_unknown_rules_use_original_path",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_schema_sources.SchemaAuthorCompactionTests.test_inline_choice_accumulation_keeps_values_local_after_each_short_circuit",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_schema_sources.SchemaAuthorCompactionTests.test_inline_contains_accumulation_keeps_the_previous_value_and_closed_resources",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_schema_sources.SchemaAuthorCompactionTests.test_inline_leaf_predicates_match_original_rules_and_short_circuit_payload_reads",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_schema_sources.SchemaAuthorCompactionTests.test_inline_symbol_order_and_bitmap_boundary_keep_original_contract",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_schema_sources.SchemaAuthorCompactionTests.test_invalid_literals_and_foreign_values_refuse_before_transformation",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_schema_sources.SchemaAuthorCompactionTests.test_literal_values_types_and_return_positions_remain_distinct",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_schema_sources.SchemaAuthorCompactionTests.test_literal_wrap_return_tails_preserve_core_execution",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_schema_sources.SchemaAuthorCompactionTests.test_numeric_const_inlining_keeps_the_original_checker_and_refusal",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_schema_sources.SchemaAuthorCompactionTests.test_parameter_signatures_and_function_boundaries_are_not_coalesced",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_schema_sources.SchemaAuthorCompactionTests.test_property_dispatch_keeps_encounter_order_first_refusal_and_all_reads",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_schema_sources.SchemaAuthorCompactionTests.test_property_dispatch_retains_owned_buffer_validation_and_cleanup",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_schema_sources.SchemaAuthorCompactionTests.test_required_only_keeps_nonobjects_full_scan_unknown_keys_and_padding",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_schema_sources.SchemaAuthorCompactionTests.test_response_boolean_dispatch_requires_exact_single_get_and_live_references",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_schema_sources.SchemaAuthorCompactionTests.test_response_literal_folding_retains_actual_effects_and_checked_traps",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_schema_sources.SchemaAuthorCompactionTests.test_response_table_head_uses_actual_u64_core_and_preserves_first_trap",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_schema_sources.SchemaAuthorCompactionTests.test_response_table_heads_preserve_complete_reads_and_last_match",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_schema_sources.SchemaAuthorCompactionTests.test_response_widen_keeps_one_effectful_argument_and_first_trap",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_schema_sources.SchemaAuthorCompactionTests.test_response_widen_preserves_actual_casts_and_original_type_rejection",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_schema_sources.SchemaAuthorCompactionTests.test_response_widen_requires_the_complete_original_identity_and_direct_calls",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_schema_sources.SchemaAuthorCompactionTests.test_schema_value_renaming_is_local_bijective_and_preserves_resource_arguments",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_schema_sources.SchemaAuthorCompactionTests.test_shared_leaf_lowering_retains_finite_masks_and_guarded_payload_access",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_core_arm64_composition.CoreArm64CompositionSourceTests.test_catalog_keeps_all_eleven_caller_inputs_and_versioned_owner_marker",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_core_arm64_composition.CoreArm64CompositionSourceTests.test_compiler_pairing_and_duplicate_paths_fail_before_mapping",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_core_arm64_composition.CoreArm64CompositionSourceTests.test_core_selection_refuses_bad_manifest_pin_without_general_loader",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_core_arm64_composition.CoreArm64CompositionSourceTests.test_failed_entry_erases_previous_success_before_returning",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_core_arm64_composition.CoreArm64CompositionSourceTests.test_malformed_scope_and_ambient_selectors_refuse_before_loading",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_core_arm64_composition.CoreArm64CompositionSourceTests.test_migration_inverse_preserves_the_complete_prior_catalog",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_core_arm64_composition.CoreArm64CompositionSourceTests.test_migration_inverse_refuses_new_and_preexisting_schema_drift",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_core_arm64_composition.CoreArm64CompositionSourceTests.test_module_selfhost_inverse_preserves_complete_history_and_refuses_typed_drift",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_core_arm64_composition.CoreArm64CompositionSourceTests.test_observation_rejects_stale_other_input_and_intervening_entry",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_core_arm64_composition.CoreArm64CompositionSourceTests.test_operator_composition_remains_exclusive_with_old_modes",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_core_arm64_composition.CoreArm64CompositionSourceTests.test_profile_describes_ownership_without_mapping_or_entry",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_core_arm64_composition.CoreArm64CompositionSourceTests.test_resource_migration_inverse_refuses_inexact_extension_and_prior_contract_drift",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_core_arm64_composition.CoreArm64CompositionSourceTests.test_retained_observation_binds_typed_input_and_all_three_owners",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_core_arm64_composition.CoreArm64CompositionSourceTests.test_unselected_lookup_preserves_default_core_and_identity",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_core_arm64_composition.CoreArm64CompositionSourceTests.test_v1_public_guard_refuses_v2_before_core_or_publication",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_core_arm64_composition.CoreArm64CompositionSourceTests.test_v2_requires_all_seven_fields_and_v1_refuses_core_fields",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_core_arm64_composition.CoreArm64CompositionSourceTests.test_word64_inverse_preserves_the_complete_pre_word64_catalog",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_core_arm64_composition.CoreArm64CompositionSourceTests.test_word64_inverse_refuses_missing_duplicate_or_misplaced_declarations",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_slot_status.SlotStatusSourceTests.test_aba_keeps_generation_and_epoch_distinct",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_slot_status.SlotStatusSourceTests.test_changed_catalog_under_same_key_conflicts",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_slot_status.SlotStatusSourceTests.test_changed_target_under_same_key_conflicts_without_observation",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_slot_status.SlotStatusSourceTests.test_completed_snapshot_replays_after_service_restart",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_slot_status.SlotStatusSourceTests.test_current_u64_bounds_and_canonical_spelling",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_slot_status.SlotStatusSourceTests.test_direct_loader_records_the_exact_original_manifest",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_slot_status.SlotStatusSourceTests.test_existing_slot_with_missing_version_is_rejected",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_slot_status.SlotStatusSourceTests.test_existing_slot_with_null_artifact_is_rejected",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_slot_status.SlotStatusSourceTests.test_failed_observation_cleans_its_owned_read_transaction",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_slot_status.SlotStatusSourceTests.test_generation_zero_is_present",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_slot_status.SlotStatusSourceTests.test_invalid_observed_lease_count_cannot_complete",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_slot_status.SlotStatusSourceTests.test_missing_slot_is_observed_without_domain_effects",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_slot_status.SlotStatusSourceTests.test_native_fixture_requires_explicit_cold_before_build_or_files",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_slot_status.SlotStatusSourceTests.test_original_tool_objects_and_private_ordinal_are_preserved",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_slot_status.SlotStatusSourceTests.test_pinned_bundle_uses_the_same_captured_loader_identity",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_slot_status.SlotStatusSourceTests.test_public_journal_refuses_nested_transaction_without_rolling_it_back",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_slot_status.SlotStatusSourceTests.test_public_snapshot_uses_one_real_wal_view",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_slot_status.SlotStatusSourceTests.test_request_requires_all_three_fields_and_no_extra_authority",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_slot_status.SlotStatusSourceTests.test_same_key_replays_original_and_fresh_key_observes_change",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_slot_status.SlotStatusSourceTests.test_shared_reader_preserves_callers_transaction_on_failure",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_slot_status.SlotStatusSourceTests.test_typed_workspace_still_refuses_before_any_store_read",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_slot_status.SlotStatusSourceTests.test_unadmitted_image_cannot_supply_observation_identity",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_slot_status.SlotStatusSourceTests.test_unconfirmed_original_request_is_not_reissued",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_core_json_arm64_composition.CoreJsonArm64SourceTests.test_all_six_compiler_pairing_precedes_any_mapping",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_core_json_arm64_composition.CoreJsonArm64SourceTests.test_catalog_is_same_eleven_caller_inputs_and_explicit_version_only",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_core_json_arm64_composition.CoreJsonArm64SourceTests.test_complete_thirteen_fields_and_old_version_exclusion",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_core_json_arm64_composition.CoreJsonArm64SourceTests.test_failed_scope_clears_prior_success_without_fallback",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_core_json_arm64_composition.CoreJsonArm64SourceTests.test_original_json_gate_types_precede_selected_dispatch",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_core_json_arm64_composition.CoreJsonArm64SourceTests.test_public_builder_refuses_active_raw_intake_before_verifying_or_writing",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_core_json_arm64_composition.CoreJsonArm64SourceTests.test_retained_intake_validates_typed_chain_not_a_prior_success",
+          "outcome": "ok"
+        },
+        {
+          "id": "tests.test_hia_core_json_arm64_composition.CoreJsonArm64SourceTests.test_unselected_two_caller_gate_is_unchanged",
+          "outcome": "ok"
+        }
+      ]
+    },
+    "generation251": {
+      "status": "NOT_EXECUTED",
+      "methods_executed": 0,
+      "reason": "source116 original child failed before the third phase"
+    },
+    "final": {
+      "status": "FAIL",
+      "whole_ns": 175586118898,
+      "budget_seconds": 570,
+      "closure": [],
+      "error": {
+        "message": "original source116 owner failed",
+        "type": "ValueError"
+      }
+    }
+  },
+  "complete_originals": {
+    "job_log": {
+      "bytes": 2078808,
+      "sha256": "c8d633d9a1fb5a4f537a82b0302772134d73c50e62c242ed659ac7b8c1804fe8",
+      "git_blob": "7bd0d8c4ccca9579fdd470095ceef1e0cbd10677"
+    },
+    "small_originals_packet": {
+      "bytes": 179174,
+      "sha256": "c0b9cf37a5e7fd307a0cf97c4b9297f2f96b829f54ba16d9e9027152d56409dd",
+      "git_blob": "1b2d4ef97a9c22faa9dd1ccefbf99e323c57925b"
+    },
+    "small_originals_count": 73,
+    "small_originals_bytes": 133926,
+    "selected_zip_transport": {
+      "bytes": 1717664,
+      "sha256": "e50ff8849d8cffd1d65d19108fe8d465500380662f1d269f9a158a7c2990e565",
+      "git_blob": "516d1371eb951af10427a0e77e1f0212a89e023b"
+    },
+    "selected_zip": {
+      "bytes": 1279041,
+      "sha256": "4ef28d747e7adfd6bd7b0034820e82069df41f49d91c75260ba1c60a4cd667b6",
+      "git_blob": "4484b9325f3411357ceaebf466e05c6a74ea1574"
+    },
+    "selected_originals_count": 77,
+    "selected_originals_bytes": 2981167,
+    "crc_members_including_index": 78,
+    "all_original_member_sha_verified": true,
+    "full_github_artifact": {
+      "id": 18344818443,
+      "name": "main4fd-catalog-original-writers-and-367-controls",
+      "size_in_bytes": 18156900,
+      "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/actions/artifacts/18344818443",
+      "archive_download_url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/actions/artifacts/18344818443/zip",
+      "expired": false,
+      "created_at": "2026-12-31T16:42:54Z",
+      "expires_at": "2027-01-14T16:42:52Z",
+      "updated_at": "2026-12-31T16:42:54Z",
+      "digest": "sha256:2f6f6c2ee1e0dec50c91c73b23167b8f37ca747cb4be3ad5ec69a17d700621ba",
+      "workflow_run": {
+        "id": 52994175848,
+        "repository_id": 1432132756,
+        "head_repository_id": 1432132756,
+        "head_branch": "audit/hia-main4fd-catalog-controls367-a79e-r1",
+        "head_sha": "bd1e55e0e65bcf7bb9e55b30c9074e6e1a9ffc0f"
+      }
+    },
+    "full_github_artifact_body_read": false
+  },
+  "generated_source": {
+    "tree": "8f8ee4ff1ac545d0ae6f9bef3ec9979c99928803",
+    "files": 7303,
+    "bytes": 296133865,
+    "full_recursive": true,
+    "truncated": false,
+    "no_ref": true,
+    "no_commit": true,
+    "qualification": "FAIL",
+    "actual_uncommitted_result": {
+      "bytes": 296133865,
+      "changed": [
+        "docs/HIA_MCP_CURRENT_AUTHOR_SOURCES_V1.json",
+        "docs/HIA_NATIVE_SOURCE_AUTHORITY.json",
+        "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+        "docs/HIA_SELFHOST_LANGUAGE_COVERAGE.json",
+        "examples/hia_bootstrap/source_current_release_inventory.hepta",
+        "examples/hia_bootstrap/source_release_cold_admit.hepta"
+      ],
+      "delta": {
+        "bytes": 2831,
+        "git_blob": "0f87ed110e94da10516918a0d1276f7ecf5f6801",
+        "sha256": "190f20e2a4c894b4dee0d750d5767767a8a792e4c20754c4e0f205b25410cb0d"
+      },
+      "files": 7303,
+      "ordinary_commit": null,
+      "payload": {
+        "bytes": 625353,
+        "git_blob": "6966cf03c312746f826313f09ca3648182b8af7f",
+        "sha256": "232d466bb893c7f3436ef5db64226b70923875ea06f225fa2011218edb068e6c"
+      },
+      "rows": {
+        "bytes": 1894410,
+        "git_blob": "cbc9615218fde88ff0224d1a81d6b8a47d8b2a7e",
+        "sha256": "765b8f4e3ec1fae6a7e8aafe64c5eff8da864cc27d948f8cb689097a13f1511f"
+      },
+      "tree": "8f8ee4ff1ac545d0ae6f9bef3ec9979c99928803"
+    },
+    "complete_seven_outputs": [
+      {
+        "path": "examples/hia_bootstrap/core_admission_result.hepta",
+        "changed": false,
+        "mode": "100644",
+        "bytes": 210573,
+        "sha256": "d8151e90b0a1c5b28ca4a18c68883e83040a3683d0b27527d8858fc3d91a6ce3",
+        "git_blob": "87605966f2ad7155f291130353fabd578a3b7de0"
+      },
+      {
+        "path": "docs/HIA_NATIVE_SOURCE_AUTHORITY.json",
+        "changed": true,
+        "mode": "100644",
+        "bytes": 57341,
+        "sha256": "3c52d8796696df367161f02aa0bdd10fe64440115b8ab208140888a6b17c9600",
+        "git_blob": "32210ecbbc833c979aa9752bf1d23aa8cb1d7c8b"
+      },
+      {
+        "path": "examples/hia_bootstrap/source_current_release_inventory.hepta",
+        "changed": true,
+        "mode": "100644",
+        "bytes": 149675,
+        "sha256": "4cd99e997074694a0b0f7ab222cc51bd3854b9948819f3859fe2e69530e5895b",
+        "git_blob": "be29dc95196290e53c3424f9014b473f732b5ebb"
+      },
+      {
+        "path": "examples/hia_bootstrap/source_release_cold_admit.hepta",
+        "changed": true,
+        "mode": "100644",
+        "bytes": 275370,
+        "sha256": "c37d8fa3f18713c5e4f9fbc9e0b2ab7cee26cd34cdd6d0d6a52fda2a596ded1b",
+        "git_blob": "eebbba35ed39ffec8a21fa98a94454f9c9a3ada5"
+      },
+      {
+        "path": "docs/HIA_MCP_CURRENT_AUTHOR_SOURCES_V1.json",
+        "changed": true,
+        "mode": "100644",
+        "bytes": 46382,
+        "sha256": "5055c71f5f65b05ef081b0447b7bd79ec8d38701f23bc4bc7036168d8b50b2cf",
+        "git_blob": "536a7cae773beb10e7387143eb75fc86492b8371"
+      },
+      {
+        "path": "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+        "changed": true,
+        "mode": "100644",
+        "bytes": 462261,
+        "sha256": "2f408a5598bb971b34c649f6aeb8f533898cc5c8d5a96a8fe64cce7b5107fd99",
+        "git_blob": "faa877a0e1e6fa7cf99fa1b9d5cededbe03a599b"
+      },
+      {
+        "path": "docs/HIA_SELFHOST_LANGUAGE_COVERAGE.json",
+        "changed": true,
+        "mode": "100644",
+        "bytes": 187892,
+        "sha256": "4177059cb3d4489f7604a222f7613997fcf24708f8c92e14acfc9ffc7a0964c4",
+        "git_blob": "0225a992ebe5da7a9cc9a79c3f22b9e497948021"
+      }
+    ],
+    "full_utf8_blob_readbacks": [
+      {
+        "path": "docs/HIA_MCP_CURRENT_AUTHOR_SOURCES_V1.json",
+        "bytes": 46382,
+        "sha256": "5055c71f5f65b05ef081b0447b7bd79ec8d38701f23bc4bc7036168d8b50b2cf",
+        "git_blob": "536a7cae773beb10e7387143eb75fc86492b8371",
+        "full_readback": true
+      },
+      {
+        "path": "docs/HIA_NATIVE_SOURCE_AUTHORITY.json",
+        "bytes": 57341,
+        "sha256": "3c52d8796696df367161f02aa0bdd10fe64440115b8ab208140888a6b17c9600",
+        "git_blob": "32210ecbbc833c979aa9752bf1d23aa8cb1d7c8b",
+        "full_readback": true
+      },
+      {
+        "path": "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+        "bytes": 462261,
+        "sha256": "2f408a5598bb971b34c649f6aeb8f533898cc5c8d5a96a8fe64cce7b5107fd99",
+        "git_blob": "faa877a0e1e6fa7cf99fa1b9d5cededbe03a599b",
+        "full_readback": true
+      },
+      {
+        "path": "docs/HIA_SELFHOST_LANGUAGE_COVERAGE.json",
+        "bytes": 187892,
+        "sha256": "4177059cb3d4489f7604a222f7613997fcf24708f8c92e14acfc9ffc7a0964c4",
+        "git_blob": "0225a992ebe5da7a9cc9a79c3f22b9e497948021",
+        "full_readback": true
+      },
+      {
+        "path": "examples/hia_bootstrap/source_current_release_inventory.hepta",
+        "bytes": 149675,
+        "sha256": "4cd99e997074694a0b0f7ab222cc51bd3854b9948819f3859fe2e69530e5895b",
+        "git_blob": "be29dc95196290e53c3424f9014b473f732b5ebb",
+        "full_readback": true
+      },
+      {
+        "path": "examples/hia_bootstrap/source_release_cold_admit.hepta",
+        "bytes": 275370,
+        "sha256": "c37d8fa3f18713c5e4f9fbc9e0b2ab7cee26cd34cdd6d0d6a52fda2a596ded1b",
+        "git_blob": "eebbba35ed39ffec8a21fa98a94454f9c9a3ada5",
+        "full_readback": true
+      },
+      {
+        "path": "FINAL_SOURCE_ROWS.json",
+        "bytes": 1894410,
+        "sha256": "765b8f4e3ec1fae6a7e8aafe64c5eff8da864cc27d948f8cb689097a13f1511f",
+        "git_blob": "cbc9615218fde88ff0224d1a81d6b8a47d8b2a7e",
+        "full_readback": true
+      },
+      {
+        "path": "PUBLICATION_FILES.json",
+        "bytes": 2831,
+        "sha256": "190f20e2a4c894b4dee0d750d5767767a8a792e4c20754c4e0f205b25410cb0d",
+        "git_blob": "0f87ed110e94da10516918a0d1276f7ecf5f6801",
+        "full_readback": true
+      },
+      {
+        "path": "SLOTS_write.json",
+        "bytes": 163739,
+        "sha256": "7b28341d2b288afabf3571ca65615e8664ce272b23ee7e4145a94aaad3ee01cf",
+        "git_blob": "eb84eacba68647673badb7cdfd2b3c4832d5460f",
+        "full_readback": true
+      },
+      {
+        "path": "SLOTS_check.json",
+        "bytes": 163739,
+        "sha256": "f97ae2b23245280c538338106c42a133b3b5fb0f9b8aeeee5b2df4bf8be72ad9",
+        "git_blob": "5a485ceb9565e510ff812e639fbcb86f52629d91",
+        "full_readback": true
+      }
+    ],
+    "full_before_after_pairs": [
+      {
+        "after": {
+          "bytes": 46382,
+          "git_blob": "536a7cae773beb10e7387143eb75fc86492b8371",
+          "sha256": "5055c71f5f65b05ef081b0447b7bd79ec8d38701f23bc4bc7036168d8b50b2cf"
+        },
+        "before": {
+          "bytes": 46382,
+          "git_blob": "7113ab5660e916b3d7a1361bc32745772fbc2a08",
+          "sha256": "095fa28b8f0fbcb80b3b6f848ca794b4a943979b7fdd9ee209e1694809eed865"
+        },
+        "mode": "100644",
+        "path": "docs/HIA_MCP_CURRENT_AUTHOR_SOURCES_V1.json"
+      },
+      {
+        "after": {
+          "bytes": 57341,
+          "git_blob": "32210ecbbc833c979aa9752bf1d23aa8cb1d7c8b",
+          "sha256": "3c52d8796696df367161f02aa0bdd10fe64440115b8ab208140888a6b17c9600"
+        },
+        "before": {
+          "bytes": 57224,
+          "git_blob": "33dd0bd28e8047ce2bb360a405d6a5c2b0e59277",
+          "sha256": "168211d85c7095ab61ae20ff4158c23a764f43a322cfefc0acffae0919f3ca19"
+        },
+        "mode": "100644",
+        "path": "docs/HIA_NATIVE_SOURCE_AUTHORITY.json"
+      },
+      {
+        "after": {
+          "bytes": 462261,
+          "git_blob": "faa877a0e1e6fa7cf99fa1b9d5cededbe03a599b",
+          "sha256": "2f408a5598bb971b34c649f6aeb8f533898cc5c8d5a96a8fe64cce7b5107fd99"
+        },
+        "before": {
+          "bytes": 460200,
+          "git_blob": "c7307946d987ad5c9d2310a9bd07d8a42e35d1f5",
+          "sha256": "3dc88d8b74e12fdffd1f7f79cc3c6d2596f3915d675744e2fa233684bfc2b5bf"
+        },
+        "mode": "100644",
+        "path": "docs/HIA_SELFHOST_CORE_SUPPORT.json"
+      },
+      {
+        "after": {
+          "bytes": 187892,
+          "git_blob": "0225a992ebe5da7a9cc9a79c3f22b9e497948021",
+          "sha256": "4177059cb3d4489f7604a222f7613997fcf24708f8c92e14acfc9ffc7a0964c4"
+        },
+        "before": {
+          "bytes": 187892,
+          "git_blob": "a1070d329fd1979aebd8b3206f3529c0cd62e9ed",
+          "sha256": "7ee0c3ebe33ad842af1bab578f9d654890db8bc94f48bdca317eb06ee5ce887c"
+        },
+        "mode": "100644",
+        "path": "docs/HIA_SELFHOST_LANGUAGE_COVERAGE.json"
+      },
+      {
+        "after": {
+          "bytes": 149675,
+          "git_blob": "be29dc95196290e53c3424f9014b473f732b5ebb",
+          "sha256": "4cd99e997074694a0b0f7ab222cc51bd3854b9948819f3859fe2e69530e5895b"
+        },
+        "before": {
+          "bytes": 149604,
+          "git_blob": "b1dbfaa4a92c98f6f828a73ecbfca1a67310db1e",
+          "sha256": "48c8fa9538fff8e38f14e68e0c3fd4bdc43a7933a549dab45f50c1116c9e229d"
+        },
+        "mode": "100644",
+        "path": "examples/hia_bootstrap/source_current_release_inventory.hepta"
+      },
+      {
+        "after": {
+          "bytes": 275370,
+          "git_blob": "eebbba35ed39ffec8a21fa98a94454f9c9a3ada5",
+          "sha256": "c37d8fa3f18713c5e4f9fbc9e0b2ab7cee26cd34cdd6d0d6a52fda2a596ded1b"
+        },
+        "before": {
+          "bytes": 275376,
+          "git_blob": "2530324e76d0e3ab933d243feb7d680dab9e433f",
+          "sha256": "8fe5a2723fecf4dbe8941c097aad882b7d88c0d1cbc1c7267fb7f2387aebd792"
+        },
+        "mode": "100644",
+        "path": "examples/hia_bootstrap/source_release_cold_admit.hepta"
+      }
+    ],
+    "all_7303_rows_preserved_except_six_allowed_changes": true,
+    "actual_ordinary_commit": null
+  },
+  "qualification_boundaries": {
+    "original_367_gate": "FAIL",
+    "original_budget_unchanged": true,
+    "no_timeout": true,
+    "source_and_tools_finally_reported_closure_empty": true,
+    "source_whole_logical_rows_independently_verified": true,
+    "source_and_tools_full_native9_snapshot_bodies_not_read_from_outer_artifact": true,
+    "no_product_rerun": true,
+    "no_ref_moved": true,
+    "generated_outputs_do_not_transfer_source116_or_generation251_qualification": true
+  },
+  "repair_assignment": "core_optimizer independently investigates the sole admission protocol fixture/production boundary; no repair is applied here",
+  "transport_helpers": {
+    "zip_typed_packet": "b8afa306ad9b0815158df16c2a0eca9687dbe8fd",
+    "raw_helpers_runtime": "d811f0aa71adcb752d31ba799a6c03df3153728f"
+  }
+}
