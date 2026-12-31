@@ -164,6 +164,61 @@ class ArtifactContractTests(AgentToolCase):
             ToolClient(corrupted_read, catalog_path=None)
         self.assertTrue(set(called) <= {"hia_describe", "hia_read"})
 
+    def test_tools_listing_matches_complete_schemas_in_both_discovery_modes(self):
+        listing = [{"name": name, "inputSchema": deepcopy(row["inputSchema"])}
+                   for name, row in self.client.tools.items()]
+        listing.append({"name": "unrelated_tool", "inputSchema": {"type": "object"}})
+        listing.reverse()
+        for row in listing:
+            row["inputSchema"] = dict(reversed(list(row["inputSchema"].items())))
+        compact = ToolClient(self.service.call, catalog_path=None)
+        for client in (self.client, compact):
+            with self.subTest(compact=client.catalog is None):
+                before = deepcopy(client.records)
+                result = client.verify_tool_listing(listing)
+                self.assertEqual(result["hia_tools"], sorted(client.tools))
+                self.assertEqual(result["total_tools"], len(client.tools) + 1)
+                self.assertIs(result["request_schemas_exact"], True)
+                self.assertEqual(client.records, before)
+
+    def test_tools_listing_refuses_missing_duplicate_and_malformed_members(self):
+        from tools.hia_agent_native_transport import QualificationFailure
+        listing = [{"name": name, "inputSchema": deepcopy(row["inputSchema"])}
+                   for name, row in self.client.tools.items()]
+        before = deepcopy(self.client.records)
+        malformed = (None, {}, listing + [deepcopy(listing[0])], listing + [None],
+                     listing + [{"name": ""}],
+                     listing + [{"name": "hia_unadvertised", "inputSchema": {}}],
+                     [row for row in listing if row["name"] != "hia_slot_status"])
+        for index, changed in enumerate(malformed):
+            with self.subTest(case=index), self.assertRaises(QualificationFailure):
+                self.client.verify_tool_listing(changed)
+        self.assertEqual(self.client.records, before)
+
+    def test_tools_listing_refuses_conditional_numeric_and_unknown_field_drift(self):
+        from tools.hia_agent_native_transport import QualificationFailure
+        listing = [{"name": name, "inputSchema": deepcopy(row["inputSchema"])}
+                   for name, row in self.client.tools.items()]
+        before = deepcopy(self.client.records)
+        for change in ("conditional", "byte-bound", "unknown-field", "boolean-as-number", "nonfinite"):
+            altered = deepcopy(listing)
+            rows = {row["name"]: row["inputSchema"] for row in altered}
+            if change == "conditional":
+                del rows["hia_verify"]["allOf"]
+            elif change == "byte-bound":
+                rows["hia_read"]["properties"]["max_bytes"]["maximum"] -= 1
+            elif change == "unknown-field":
+                rows["hia_read"]["additionalProperties"] = True
+            elif change == "nonfinite":
+                rows["hia_read"]["properties"]["max_bytes"]["maximum"] = float("nan")
+            else:
+                rows["hia_read"]["additionalProperties"] = 0
+                self.assertEqual(rows["hia_read"], self.client.tools["hia_read"]["inputSchema"])
+            with self.subTest(change=change), self.assertRaisesRegex(
+                    QualificationFailure, "request schema"):
+                self.client.verify_tool_listing(altered)
+        self.assertEqual(self.client.records, before)
+
     def test_discovery_is_readable_and_source_bound(self):
         session = self.session
         self.assertEqual(session.catalog_sha256, sha256(CATALOG_PATH.read_bytes()).hexdigest())
