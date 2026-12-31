@@ -1,0 +1,117 @@
+{
+  "all_input_refinement_proved": false,
+  "base_functional_commit": "028773c4bfa2cd9adba0a954570dd51f4513ac48",
+  "current_author_replay": {
+    "all_current_sources_rechecked": true,
+    "all_materialized_inputs_rechecked": true,
+    "all_outputs_complete_core_round_trip": true,
+    "canonical_role_count": 64,
+    "canonical_unique_source_count": 62,
+    "elapsed_seconds_not_benchmark": 237.31197672100097,
+    "native_target_entries": 0,
+    "public_tool_count": 12,
+    "report_bytes": 58350,
+    "report_sha256": "ae792f57f6c788ad3385fac37b4653d7612c484a8dc6a2666f581aca41090fcd",
+    "source_members": 220,
+    "status": "CURRENT_AUTHORS_REPRODUCED",
+    "supplemental_source_count": 1
+  },
+  "default_activation": false,
+  "implementation": [
+    {
+      "bytes": 228736,
+      "path": "examples/hia_bootstrap/program_admission_result.hepta",
+      "sha256": "32d105cdf0d74f3391c3a69c94d7d76d67e0b1d246cc3361750144af1838fca2"
+    },
+    {
+      "bytes": 17386,
+      "path": "hepta/hia_program_admission_result.py",
+      "sha256": "15738ece3357c62234537449dfef0af230d26eb44aab48f2ec3cf5720e0c9d07"
+    },
+    {
+      "bytes": 28345,
+      "path": "tests/test_hia_program_admission_result.py",
+      "sha256": "fe2f2685952d10d14cf3146add9bd50ccb408e2ac5425962361cdf7c973ad503"
+    },
+    {
+      "bytes": 10627,
+      "path": "tools/generate_hia_program_admission_result.py",
+      "sha256": "a782c00aa0db2a02beff6a74902128fc917f0b887a43c2cfa63177086390730c"
+    }
+  ],
+  "independent_reviewers": [
+    "root",
+    "runtime_tools"
+  ],
+  "integrated_source_gate": {
+    "elapsed_seconds_not_benchmark": 49.555621808998694,
+    "log_bytes": 11920,
+    "log_sha256": "8ad74aef22de976989fa9591d9b8a6a8bf720973b05cae022fd9e04c14bf5ec4",
+    "native_program_diagnostic_qualification": false,
+    "returncode": 0,
+    "selectors": [
+      "tests.test_hia_selfhost_language_coverage.SelfhostLanguageSourceTests",
+      "tests.test_hia_selfhost_contract.SelfhostContractTests",
+      "tests.test_hia_mcp_author_closure",
+      "tests.test_hia_agent_installed_resources.AgentInstalledResourceSourceTests"
+    ],
+    "skips": 0,
+    "source_before_after_equal": true,
+    "source_members": 2692,
+    "tests": 61
+  },
+  "native_executions": 0,
+  "native_plan": {
+    "fixtures": 1131,
+    "functional_native_entries": 2262,
+    "groups": 17,
+    "protocol_native_entries": 12,
+    "protocol_observations": 106
+  },
+  "native_qualification_sources": [
+    {
+      "bytes": 17470,
+      "path": "tools/hia_program_admission_result_cases.py",
+      "sha256": "e5af0f52ea671b650d05937dec034f14f72ce406b6736f3a0ceefa201a90897f"
+    },
+    {
+      "bytes": 22886,
+      "path": "tools/hia_program_admission_result_native_child.py",
+      "sha256": "ef1f616b483a1931ee2b7541137d433a4aaf35ebd89e0955d9c2e66c924f79f5"
+    },
+    {
+      "bytes": 30072,
+      "path": "tools/qualify_hia_program_admission_result.py",
+      "sha256": "60a60eb08436063eed1475aec2133b81523b9ca79fddd6619d52f4736d5fd608"
+    }
+  ],
+  "original_group_limits": {
+    "cleanup_seconds": 3,
+    "cpu_seconds": 10,
+    "wall_seconds_per_group": 20
+  },
+  "record_interpretation": [
+    "The fixture source/VM records use a four-file overlay at the recorded base; the integrated exact commit needs its own native run.",
+    "Failed-group entry summaries can omit calls for which no successful group result was retained.",
+    "A final result PASS alone is insufficient: the original owner must exit 0 and archive validation must complete.",
+    "Direct-child ECHILD does not establish an MCP owner lifecycle."
+  ],
+  "schema": "hepta.audit.program-structure-diagnostics-source.v1",
+  "scope": "Raw primitive program structure, including complete function diagnostics and explicit scalar exports. Ordinary _decode integer materialization, instruction-body/resource semantics, composite/module admission and execute/adopt remain separate.",
+  "source_archive": {
+    "bytes": 329319,
+    "sha256": "69a0ba9f778e12c33689acc68516cbfa98d1bc4e36ed143307f0f86f0a01495f"
+  },
+  "source_vm": {
+    "candidate_vm_invocations": 240,
+    "native_executions": 0,
+    "original_status_vm_invocations": 92,
+    "result_bytes": 1291,
+    "result_sha256": "97fb31b0e011495c271b4fcaa0c701cced07e27238ecc236e57850bbc5a58ab7",
+    "skips": 0,
+    "tests": 17,
+    "vm_invocations": 332
+  },
+  "status": "SOURCE_VM_PASS_NATIVE_PENDING",
+  "whole_Core_closed": false
+}
