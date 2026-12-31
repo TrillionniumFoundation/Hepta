@@ -72,6 +72,52 @@ class AgentToolCase(unittest.TestCase):
 
 
 class ArtifactContractTests(AgentToolCase):
+    def test_compact_discovery_preserves_every_request_and_response_schema(self):
+        session = self.session
+        resource = session.manifest["resources"]["tool_input_catalog"]
+        discovery = self.client.result("hia_describe", {"section": "manifest"})
+        self.assertIn(resource, discovery["resources"])
+        original = session.read(session.manifest["resources"]["tool_catalog"])
+        compact = session.read(resource)
+        self.assertLessEqual(len(compact), 65536)
+        self.assertLess(len(compact), len(original) // 4)
+        index = json.loads(compact)
+        self.assertEqual(index["schema"], "hepta.hia.agent.tool-input-catalog.v1")
+        self.assertEqual(index["catalog_sha256"], sha256(original).hexdigest())
+        self.assertEqual(index["source_catalog"],
+                         session.manifest["resources"]["tool_catalog"])
+        catalog_tools = json.loads(original)["tools"]
+        self.assertEqual([row["name"] for row in index["tools"]],
+                         [row["name"] for row in catalog_tools])
+        with patch.object(subprocess, "Popen", side_effect=AssertionError("discovery executed a child")):
+            for row, original_tool in zip(index["tools"], catalog_tools):
+                with self.subTest(tool=row["name"]):
+                    self.assertEqual(set(row), {"name", "description", "inputSchema",
+                                                "annotations", "output_schema"})
+                    for name in ("name", "description", "inputSchema", "annotations"):
+                        self.assertEqual(row[name], original_tool[name])
+                    self.assertEqual(session.read_json(row["output_schema"]),
+                                     original_tool["outputSchema"])
+        self.assertFalse(session.manifest["cold_start_learning_or_net_benefit_proved"])
+        self.assertIn("tool_input_catalog", session.manifest["cold_start"][0])
+
+    def test_compact_verifier_schema_keeps_conditional_subject_and_base_requirements(self):
+        index = self.session.read_json(self.session.manifest["resources"]["tool_input_catalog"])
+        schema = next(row["inputSchema"] for row in index["tools"] if row["name"] == "hia_verify")
+        validator = Draft202012Validator(schema)
+        examples = self.session.read_json(self.service.resources["verification_examples"])
+        request = deepcopy(examples["examples"]["core_equivalence"]["arguments"])
+        validator.validate(request)
+        request["base_program"] = None
+        self.assertFalse(validator.is_valid(request))
+        request = deepcopy(examples["examples"]["emitted_native"]["arguments"])
+        validator.validate(request)
+        request["subject"] = {"kind": "core"}
+        self.assertFalse(validator.is_valid(request))
+        request = deepcopy(examples["examples"]["core_equivalence"]["arguments"])
+        request["verified"] = True
+        self.assertFalse(validator.is_valid(request))
+
     def test_discovery_is_readable_and_source_bound(self):
         session = self.session
         self.assertEqual(session.catalog_sha256, sha256(CATALOG_PATH.read_bytes()).hexdigest())

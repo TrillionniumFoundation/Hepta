@@ -693,6 +693,19 @@ class HIAAgentService:
                 SCALAR_LEAF_PLAN_SCHEMA if self._selfhost_leaf() else PLAN_SCHEMA, "discovery"),
             "proof_contract": self.store.json(proof_contract_description(), "discovery"),
         }
+        # Keep every request constraint, including conditional and union schemas.
+        # Large response schemas remain independently readable immutable objects;
+        # callers do not need all twelve responses before authoring one request.
+        self.resources["tool_input_catalog"] = self.store.json({
+            "schema": "hepta.hia.agent.tool-input-catalog.v1",
+            "catalog_sha256": self.catalog_sha256,
+            "source_catalog": self.resources["tool_catalog"],
+            "tools": [{
+                **{name: tool[name] for name in (
+                    "name", "description", "inputSchema", "annotations")},
+                "output_schema": self.store.json(tool["outputSchema"], "discovery"),
+            } for tool in self.catalog["tools"]],
+        }, "discovery")
         from .hia_assurance_profile import PROFILE as RELEASE_PROFILE, release_description, release_objective
         release = release_description(installation=self.identities,
             backend_profile=self.profiles["backend"], execution_profile=self._execution_profile(),
@@ -900,6 +913,10 @@ class HIAAgentService:
             cold_start += ["read checked_release and use checked_release_objective as hia_context.objective for the bounded release gate; its context manifest records acceptance_profile",
                 "retain separate Core admission, exact baseline equivalence (including reflexivity), and exact native refinement receipts; a machine-plan preservation receipt cannot replace native refinement in this profile"]
         selfhost_delivery_only = self.producer is not None and not self._selfhost_execution()
+        cold_start.insert(0,
+            "tool_input_catalog contains every exact inputSchema and immutable output_schema references; "
+            "read only needed output schemas, or use the unchanged complete tool_catalog; "
+            "its source_catalog and catalog_sha256 bind the same original contract")
         self.manifest = self.store.json({"schema": "hepta.hia.agent.manifest.v1",
             "status": "implemented_bounded_profiles", "catalog_sha256": self.catalog_sha256,
             "installation": self.identities, "profiles": self.profiles,
@@ -1416,7 +1433,8 @@ class HIAAgentService:
         profile, language_ref = self.store.profile(language_schema, language)
         section = args["section"]
         resources = {
-            "manifest": [self.manifest, self.resources["tool_catalog"]],
+            "manifest": [self.manifest, self.resources["tool_catalog"],
+                         self.resources["tool_input_catalog"]],
             "language": [self.resources["schema_registry"], self.resources["assembly_grammar"],
                          self.resources["core_language"], language_ref, self.resources["language_registry"],
                          self.resources["language_registry_guide"], self.resources["module_interfaces_guide"],

@@ -29,6 +29,24 @@ tool-use ability, supplied with version-accurate language contracts and feedback
 is the proposed onboarding route. Its effectiveness is an experimental claim
 requiring a cold-start evaluation, not a consequence of exposing a JSON schema.
 
+### Bounded request-schema discovery
+
+Current service manifests also expose `resources.tool_input_catalog`, an immutable
+`hepta.hia.agent.tool-input-catalog.v1` document. It contains all tool names,
+descriptions, annotations and complete `inputSchema` values. Every `oneOf`,
+`allOf`, conditional requirement and unknown-field refusal is preserved. Each
+entry provides an immutable `output_schema` reference for the complete response
+schema; clients can read the responses they need with ordinary `hia_read`.
+
+The compact document binds `catalog_sha256` and the exact `source_catalog`
+reference. The original complete catalog remains available and unchanged.
+Clients validate requests against the original constraints and responses against
+the selected complete response schema. This resource does not repair an older
+client's projected tool list, select a producer, prove cold-start learning or
+grant execution authority. Older installations without this resource continue
+to use the complete catalog. The current compact resource fits one 65,536-byte
+read; this is a measured size bound for this catalog, not a new schema limit.
+
 ## 2. Responsibility boundary
 
 | Owner | Responsibility |

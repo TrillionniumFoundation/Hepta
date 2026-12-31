@@ -1,0 +1,82 @@
+{
+  "schema": "hepta.audit.current-mcp-independent-entrypoints-source.v3",
+  "status": "SOURCE_CONTROLS_PASS_NATIVE_QUALIFICATION_PENDING",
+  "reference_product_head": "9a26894ff9da20a9da97e616205b28c9f58c65ad",
+  "reference_product_tree": "fd95168f8d9979f8351ce9b220301357ecd8e237",
+  "qualifier_is_separate_from_reference_product": true,
+  "files": {
+    "experiments/hia_mcp_native_rebuild/current_contract.py": {
+      "bytes": 15440,
+      "sha256": "2cb9905ddc0b3a21f3aaa0e08cdd47260e486b776cdc3fa6c81013b2940316d6"
+    },
+    "experiments/hia_mcp_native_rebuild/readmit_current.py": {
+      "bytes": 15509,
+      "sha256": "a9930381730c951f5ac093bfe88edbc5ad7274a35d92e07f777dbfa9217348b1"
+    },
+    "experiments/hia_mcp_native_rebuild/discovery_current.py": {
+      "bytes": 15426,
+      "sha256": "bd2cc09503762bf4d59e3afb84a42dd4eb6ffbca3c3998908c2add0461192693"
+    },
+    "tests/test_hia_mcp_native_current.py": {
+      "bytes": 27962,
+      "sha256": "58db0ee3ca0a148c0b70011cbb64d53f82272b455eb0902de7e45a0b40eee1e2"
+    }
+  },
+  "source_controls": {
+    "distinct_test_methods": 24,
+    "separate_runner_executions": 2,
+    "direct_unittest": {
+      "tests": 24,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "returncode": 0,
+      "log_bytes": 4906,
+      "log_sha256": "8634b0388a31a670c3217017282b04f43857682f61f718cf0e17e9dd0bd1733d"
+    },
+    "original_hia_unittest_gate": {
+      "tests": 24,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "returncode": 0,
+      "log_bytes": 4514,
+      "log_sha256": "acf4abb81d3b562ea2859fa250b055d8d2dc9bea2c19cd4de362c533cd700447"
+    },
+    "original_execution_result": {
+      "bytes": 2175,
+      "sha256": "42e8fbd1401f41689991e9a51bf70998355e281458346a4bb1cfbae88f1687ac"
+    },
+    "all_candidate_and_actual_reference_inputs_after_equal": true,
+    "private_dependency_closure_files": 8
+  },
+  "qualification": {
+    "HIA_native_entries": 0,
+    "VM_entries": 0,
+    "actual_original_package_readmission": false,
+    "actual_discovery_service_execution": false,
+    "all_language_proof": false,
+    "ordinary_runtime_default_changed": false
+  },
+  "preserved_boundaries": {
+    "historical_readmit_and_discovery_unchanged": true,
+    "original_complete_CurrentG3_and_package_admission_required": true,
+    "original_62_consumers_and_bridges_required": true,
+    "original_35_package_calls_required": true,
+    "original_seven_discovery_rounds_unchanged": true,
+    "per_discovery_round_timeout_seconds": 55,
+    "only_three_local_readonly_tools": true
+  },
+  "source_test_doubles": "The package header and discovery transport fixtures are unit test doubles. Their success is not execution of the three native products.",
+  "changes": [
+    "Capture readmission and contract source identity before preflight and recheck through the final receipt.",
+    "Capture discovery, readmission and contract identity before admission, before executing the discovery samples, and before PASS.",
+    "Keep the expected product Git head/tree distinct from the actual qualifier source identities.",
+    "Reject content drift and same-byte inode replacement for all five qualifier roles in four added tests."
+  ],
+  "prior_v2": {
+    "distinct_source_test_methods": 20,
+    "result_preserved": true,
+    "review_found_missing_discovery_self_identity": true
+  }
+}
