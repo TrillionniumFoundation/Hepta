@@ -1,0 +1,48 @@
+{
+  "schema": "hepta.audit.bounded-js-zip-readback-toolkit.v1",
+  "scope": "Controller-only bounded ZIP decoding; no project/artifact execution.",
+  "companion": {
+    "repository": "TrillionniumFoundation/hepta-runtime",
+    "git_blob": "d811f0aa71adcb752d31ba799a6c03df3153728f",
+    "functions": [
+      "text8",
+      "sha256",
+      "b64decode"
+    ]
+  },
+  "source": "function inflateRawBounded(input, expected) {\n if(!Number.isSafeInteger(expected)||expected<0||expected>16777216||input.length>16777216)throw Error(\"bounded deflate input/output required\");\n const src=new Uint8Array(input),out=new Uint8Array(expected);let bit=0,used=0;\n function need(ok,s){if(!ok)throw Error(s);}\n function bits(n){need(bit+n<=src.length*8,\"truncated deflate\");let x=0;for(let i=0;i<n;i++,bit++)x|=((src[bit>>>3]>>>(bit&7))&1)<<i;return x;}\n function table(lengths){const counts=new Array(16).fill(0),next=new Array(16).fill(0),maps=Array.from({length:16},()=>new Map());let max=0,left=1,code=0;\n  for(const n of lengths){need(Number.isInteger(n)&&n>=0&&n<=15,\"bad code length\");if(n){counts[n]++;max=Math.max(max,n);}}\n  for(let n=1;n<=15;n++){left=(left<<1)-counts[n];need(left>=0,\"oversubscribed Huffman tree\");code=(code+(counts[n-1]||0))<<1;next[n]=code;}\n  for(let s=0;s<lengths.length;s++)if(lengths[s])maps[lengths[s]].set(next[lengths[s]]++,s);return {maps,max};}\n function symbol(t){let code=0;for(let n=1;n<=t.max;n++){code=(code<<1)|bits(1);if(t.maps[n].has(code))return t.maps[n].get(code);}throw Error(\"invalid Huffman code\");}\n const lb=[3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258];\n const le=[0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0];\n const db=[1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577];\n const de=[0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13];\n let final=0;while(!final){final=bits(1);const kind=bits(2);if(kind===0){bit=(bit+7)&~7;const n=bits(16),inverse=bits(16);need((n^inverse)===65535&&used+n<=expected,\"stored block bound\");for(let i=0;i<n;i++)out[used++]=bits(8);continue;}\n  need(kind===1||kind===2,\"reserved deflate block\");let literal,distance;\n  if(kind===1){literal=table(Array.from({length:288},(_,i)=>i<144?8:i<256?9:i<280?7:8));distance=table(new Array(32).fill(5));}\n  else{const nl=bits(5)+257,nd=bits(5)+1,nc=bits(4)+4,order=[16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15],codeLengths=new Array(19).fill(0);\n   need(nl<=286&&nd<=32,\"dynamic alphabet bound\");for(let i=0;i<nc;i++)codeLengths[order[i]]=bits(3);const lengths=[],ct=table(codeLengths);\n   while(lengths.length<nl+nd){const s=symbol(ct);if(s<16)lengths.push(s);else{let count,value;if(s===16){need(lengths.length>0,\"repeat without prior length\");count=bits(2)+3;value=lengths.at(-1);}else if(s===17){count=bits(3)+3;value=0;}else if(s===18){count=bits(7)+11;value=0;}else throw Error(\"invalid code-length symbol\");need(lengths.length+count<=nl+nd,\"code-length repeat overflow\");for(let i=0;i<count;i++)lengths.push(value);}}\n   need(lengths[256]>0,\"missing end marker\");literal=table(lengths.slice(0,nl));distance=table(lengths.slice(nl));}\n  while(true){const s=symbol(literal);if(s<256){need(used<expected,\"literal output overflow\");out[used++]=s;}else if(s===256)break;else{need(s>=257&&s<=285,\"reserved length\");const length=lb[s-257]+bits(le[s-257]),ds=symbol(distance);need(ds<30,\"reserved distance\");const dist=db[ds]+bits(de[ds]);need(dist<=used&&used+length<=expected,\"copy range overflow\");for(let i=0;i<length;i++){out[used]=out[used-dist];used++;}}}\n }\n need(used===expected&&Math.ceil(bit/8)===src.length,\"complete deflate extent differs\");return out;\n}\n\nfunction crc32Bytes(bytes){let value=0xffffffff;for(const b of bytes){value^=b;for(let n=0;n<8;n++)value=(value>>>1)^((value&1)?0xedb88320:0);}return (value^0xffffffff)>>>0;}\n\nfunction readZipBounded(input,text8,inflate,hash) {\n const bytes=new Uint8Array(input);function need(x,s){if(!x)throw Error(s);}function u16(p){need(p>=0&&p+2<=bytes.length,\"ZIP u16 range\");return bytes[p]|(bytes[p+1]<<8);}function u32(p){need(p>=0&&p+4<=bytes.length,\"ZIP u32 range\");return (bytes[p]|(bytes[p+1]<<8)|(bytes[p+2]<<16)|(bytes[p+3]<<24))>>>0;}\n need(bytes.length>=22&&bytes.length<=16777216,\"bounded ZIP required\");const end=bytes.length-22;need(u32(end)===0x06054b50&&u16(end+20)===0,\"complete ZIP footer required\");\n const n=u16(end+10),size=u32(end+12),start=u32(end+16);need(n<=512&&u16(end+4)===0&&u16(end+6)===0&&u16(end+8)===n&&start+size===end,\"single-disk ZIP required\");\n let p=start,totalPlain=0;const output={},ranges=[];for(let k=0;k<n;k++){need(p+46<=end&&u32(p)===0x02014b50,\"central entry required\");\n  const flags=u16(p+8),method=u16(p+10),crc=u32(p+16),packedSize=u32(p+20),plain=u32(p+24),nl=u16(p+28),el=u16(p+30),cl=u16(p+32),local=u32(p+42);\n  need((flags&~0x800)===0&&(method===0||method===8)&&u16(p+34)===0&&plain<=16777216&&p+46+nl+el+cl<=end,\"unsupported ZIP metadata\");\n  totalPlain+=plain;need(totalPlain<=33554432,\"complete ZIP expansion bound\");\n  const nameBytes=bytes.slice(p+46,p+46+nl),name=text8(nameBytes);need(name&&!name.startsWith(\"/\")&&!name.endsWith(\"/\")&&!name.includes(\"\\0\")&&!name.includes(\"\\\\\")&&!name.split(\"/\").some(x=>!x||x===\".\"||x===\"..\")&&!Object.hasOwn(output,name),\"unsafe ZIP path\");\n  need(local+30<=start&&u32(local)===0x04034b50&&u16(local+6)===flags&&u16(local+8)===method&&u32(local+14)===crc&&u32(local+18)===packedSize&&u32(local+22)===plain,\"local metadata differs\");\n  const lnl=u16(local+26),lel=u16(local+28),body=local+30+lnl+lel;need(lnl===nl&&body+packedSize<=start&&hash(bytes.slice(local+30,local+30+lnl))===hash(nameBytes),\"local name or extent differs\");\n  const packed=bytes.slice(body,body+packedSize),raw=method===0?packed:inflate(packed,plain);need(raw.length===plain&&crc32Bytes(raw)===crc,\"ZIP complete CRC differs\");output[name]=Array.from(raw);ranges.push([local,body+packedSize]);p+=46+nl+el+cl;}\n need(p===end,\"complete central directory differs\");ranges.sort((a,b)=>a[0]-b[0]);let pos=0;for(const [a,b]of ranges){need(a===pos,\"ZIP gap/overlap\");pos=b;}need(pos===start,\"ZIP data boundary differs\");return output;\n}\n\nreturn {inflateRawBounded,crc32Bytes,readZipBounded};",
+  "source_pin": {
+    "bytes": 5885,
+    "sha256": "8fb0ed69f8e6daa9eb1d414df3b7d4f187dfee130133f31f7ba4862a4f711e90",
+    "git_blob": "789b7cb740342e1dcc4c17cf2caf830e5f31dd2a"
+  },
+  "bounds": {
+    "archive_bytes": 16777216,
+    "member_bytes": 16777216,
+    "total_plain_bytes": 33554432,
+    "members": 512,
+    "zero_comment": true,
+    "zip64": false,
+    "data_descriptors": false
+  },
+  "actual_validation": {
+    "source_packet": {
+      "repository": "TrillionniumFoundation/Hepta",
+      "git_blob": "435fc15dd8e191368a9503e62cc1e1f8d66176fe",
+      "bytes": 19036,
+      "sha256": "e5175e2e739f6f320dbb0e81afa055c0f35eb2affc6871aa40e315b966eaf825"
+    },
+    "archive": {
+      "bytes": 4140,
+      "parts": 2,
+      "path": "SELECTED_ORIGINALS.zip",
+      "sha256": "c484a7fbab3ccf466067a1da9a5dca753ba7ad649df285f7ab6f5675dc13e739"
+    },
+    "all14_crc": true,
+    "all13_original_sha": true,
+    "original_bytes": 6073
+  },
+  "provenance": "Fresh controller-side reconstruction after store loss, checked against the complete actual 215 failure archive and its emitted INDEX. No claim of prior lost-helper validation or future archive readback.",
+  "usage": "const kit = new Function(packet.source)(); const members = kit.readZipBounded(zipBytes, companion.text8, kit.inflateRawBounded, companion.sha256); validate the complete archive SHA first, then every returned member against the original INDEX.",
+  "project_executions": 0
+}
