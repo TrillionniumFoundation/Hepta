@@ -181,7 +181,8 @@ def main():
     args = parser.parse_args()
     require(sys.flags.isolated and not sys.flags.no_site and sys.dont_write_bytecode and not sys.flags.optimize,
             "use isolated normal-site python -I -B")
-    require(not any(k.startswith(("HEPTA_", "HIA_", "GIT_")) for k in os.environ), "ambient selector")
+    require(not any(k.startswith(("HEPTA_", "HIA_", "GIT_")) and k != "HEPTA_RUNTIME_JOB_ID"
+                    for k in os.environ), "ambient selector")
     from jsonschema import Draft202012Validator
     require(callable(Draft202012Validator), "missing Worker schema support")
     check_checkout(args.root, args.expected_head)

@@ -34,7 +34,7 @@ def source_identity(expected_head):
 def native_case(args):
     policy.require(sys.flags.isolated and sys.flags.no_site and sys.dont_write_bytecode,
         'native control requires the original isolated owned interpreter')
-    policy.require(not any(key.startswith(('HEPTA_', 'HIA_')) for key in os.environ),
+    policy.require(not generation.ambient_selectors_present(),
         'ambient native owner refused')
     before, source_raw, _ = source_identity(args.expected_head)
     report = {'schema':'hepta.audit.current-v9-generation-native-core-functional-case.v1',
@@ -297,7 +297,7 @@ def main():
     parser.add_argument("--native-case", choices=("words", "complete", "borrowed-export"))
     args = parser.parse_args()
     policy.require(sys.flags.isolated and sys.flags.no_site and sys.dont_write_bytecode and
-        not any(key.startswith(("HEPTA_", "HIA_")) for key in os.environ),
+        not generation.ambient_selectors_present(),
         "isolated no-site no-bytecode controls without ambient selectors required")
     require_paths(args, native=bool(args.native_case))
     if args.native_case:

@@ -14,11 +14,12 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from experiments.hia_compiler_modules_v9_worker.run_worker_qualification import run
 from hepta import hia_module_compiler_v9_generation_producer as policy
+from experiments.hia_compiler_modules_v9_generations import run as generation
 
 
 def require_observer_environment():
     policy.require(sys.flags.isolated and not sys.flags.no_site and sys.dont_write_bytecode and
-                   not any(key.startswith(("HEPTA_", "HIA_")) for key in os.environ),
+                   not generation.ambient_selectors_present(),
                    "isolated normal-site no-bytecode observer without ambient selection required")
     try:
         from jsonschema import Draft202012Validator

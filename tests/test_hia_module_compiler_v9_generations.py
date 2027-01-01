@@ -2,6 +2,8 @@
 from copy import deepcopy
 import importlib.util
 import os
+import subprocess
+import sys
 from pathlib import Path
 import unittest
 from tempfile import TemporaryDirectory
@@ -12,6 +14,112 @@ SPEC = importlib.util.spec_from_file_location(
     ROOT / "experiments/hia_compiler_modules_v9_generations/run.py")
 run = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(run)
+
+
+class SupervisorEnvironmentTests(unittest.TestCase):
+    """Real entry-point refusals keep custody checks before any native dispatch."""
+
+    def test_only_exact_supervisor_metadata_is_not_hia_selection(self):
+        environment = {"PATH": "/usr/bin:/bin", "HEPTA_RUNTIME_JOB_ID": "audit-fixture"}
+        original = dict(environment)
+        self.assertFalse(run.ambient_selectors_present(environment))
+        self.assertEqual(environment, original)
+        for name in ("HEPTA_HIA_ASSEMBLY_V2_DEVELOPMENT_COMPILER",
+                     "HIA_UNKNOWN_SELECTOR", "HEPTA_UNKNOWN_SELECTOR",
+                     "HEPTA_RUNTIME_JOB_ID_EXTRA", "HIA_RUNTIME_JOB_ID"):
+            with self.subTest(name=name):
+                selected = {**environment, name: ""}
+                self.assertTrue(run.ambient_selectors_present(selected))
+                self.assertEqual(selected["HEPTA_RUNTIME_JOB_ID"], "audit-fixture")
+
+    def entry_points(self):
+        native = ["-I", "-S", "-B"]
+        observer = ["-I", "-B"]
+        manifest = ["--manifest", "relative.json", "--manifest-sha256", "b" * 64]
+        folder = "experiments/hia_compiler_modules_v9_generations/"
+        rows = (
+            ("run.py", native, ["--baseline-root", "relative"],
+             "absolute original baseline source root required"),
+            ("build_installation.py", native, [],
+             "exact frozen expected-head required"),
+            ("build_core_profile.py", native, [],
+             "exact frozen expected-head and actual M3 manifest pin required"),
+            ("build_json_core_profile.py", native, [],
+             "exact frozen HEAD and original M3 Core pin required"),
+            ("run_core_controls.py", native, manifest + ["--expected-head", "a" * 40],
+             "canonical original Core control manifest required"),
+            ("run_json_core_controls.py", native, manifest + ["--expected-head", "a" * 40],
+             "canonical original JSON/Core manifest required"),
+            ("run_worker_qualification.py", observer, manifest,
+             "canonical selected manifest and fresh external observer output required"),
+            ("run_core_worker_qualification.py", observer, manifest,
+             "canonical selected M3 Core manifest and fresh external observer output required"),
+            ("run_json_core_worker_qualification.py", observer, manifest,
+             "canonical selected M3 JSON/Core manifest and fresh external observer output required"),
+        )
+        return tuple((folder + name, flags, args, refusal)
+                     for name, flags, args, refusal in rows) + (
+            ("tools/qualify_hia_m3_chain.py", observer,
+             ["--root", "relative", "--expected-head", "a" * 40],
+             "canonical source root required"),
+            ("tools/qualify_hia_compiler_object_service.py", observer,
+             ["--expected-commit", "invalid", "--operator-profile",
+              "hepta.hia.operator.fixed-current-compiler-object-service.v1",
+              "--module-manifest", "relative.json", "--module-manifest-sha256", "b" * 64,
+              "--issuer-report", "relative.json", "--issuer-report-sha256", "b" * 64],
+             "exact source and original pins required"),
+        )
+
+    def fixture_environment(self):
+        # Isolate selector inputs while retaining the actual supervisor ownership label.
+        environment = {key: value for key, value in os.environ.items()
+                       if not key.startswith(("HEPTA_", "HIA_"))
+                       or key == "HEPTA_RUNTIME_JOB_ID"}
+        environment.setdefault("HEPTA_RUNTIME_JOB_ID", "audit-fixture")
+        return environment
+
+    def invoke_entry(self, folder, name, flags, arguments, environment):
+        output = folder / Path(name).stem
+        result = subprocess.run(
+            [sys.executable, *flags, str(ROOT / name),
+             *arguments, "--output", str(output)],
+            env=environment, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            timeout=20)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse(output.exists(), result.stderr.decode())
+        return result.stderr.decode()
+
+    def test_all_entry_points_retain_argument_refusals_with_supervisor_metadata(self):
+        with TemporaryDirectory() as directory:
+            folder = Path(directory).resolve()
+            environment = self.fixture_environment()
+            for name, flags, arguments, refusal in self.entry_points():
+                with self.subTest(entry=name):
+                    stderr = self.invoke_entry(folder, name, flags, arguments, environment)
+                    self.assertIn(refusal, stderr)
+                    self.assertNotIn("ambient", stderr)
+
+    def test_real_and_unknown_selectors_are_refused_at_every_entry_point(self):
+        with TemporaryDirectory() as directory:
+            folder = Path(directory).resolve()
+            environment = self.fixture_environment()
+            for selector in ("HEPTA_HIA_ASSEMBLY_V2_DEVELOPMENT_COMPILER",
+                             "HIA_UNKNOWN_SELECTOR", "HEPTA_RUNTIME_JOB_ID_EXTRA"):
+                for name, flags, arguments, refusal in self.entry_points():
+                    with self.subTest(selector=selector, entry=name):
+                        stderr = self.invoke_entry(
+                            folder, name, flags, arguments, {**environment, selector: ""})
+                        self.assertIn("ambient", stderr)
+                        self.assertNotIn(refusal, stderr)
+
+    def test_chain_keeps_its_original_unknown_git_selector_refusal(self):
+        with TemporaryDirectory() as directory:
+            environment = {**self.fixture_environment(), "GIT_UNKNOWN_SELECTION": ""}
+            stderr = self.invoke_entry(
+                Path(directory).resolve(), "tools/qualify_hia_m3_chain.py", ["-I", "-B"],
+                ["--root", "relative", "--expected-head", "a" * 40], environment)
+            self.assertIn("ambient selector", stderr)
+            self.assertNotIn("canonical source root required", stderr)
 
 
 class GenerationProtocolTests(unittest.TestCase):
