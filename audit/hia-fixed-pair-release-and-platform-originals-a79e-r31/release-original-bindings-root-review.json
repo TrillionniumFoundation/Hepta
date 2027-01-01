@@ -1,0 +1,351 @@
+{
+  "cold": {
+    "all_checks": 11,
+    "bound_source_subset_files": 2914,
+    "elapsed_ns": 158292992951,
+    "generations": 3,
+    "modified_generations": 3,
+    "original_cleanup_seconds": 3,
+    "original_wall_seconds": 180,
+    "status": "COLD_SELFHOST_REPLAY_PASS"
+  },
+  "complete_package_byte_review": {
+    "bytes": 2203,
+    "sha256": "94eba1def25ff0d97d376bead2ac686050546c8614794a02b24b6b3797411bb7"
+  },
+  "formal_profiles": {
+    "branch-callee-observed-calls": {
+      "elapsed_seconds": 279.74278110099993,
+      "files": 391,
+      "original_timeout_minutes": 15,
+      "receipt": {
+        "bytes": 91152,
+        "sha256": "88d962f9177ede1e2b437868158ffa8401223f057c934081b5807ebdaf494e18"
+      },
+      "source_before_after_identical": true,
+      "status": "PASS",
+      "steps": 3
+    },
+    "counted-observed-calls": {
+      "elapsed_seconds": 503.64165343400003,
+      "files": 571,
+      "original_timeout_minutes": 20,
+      "receipt": {
+        "bytes": 132534,
+        "sha256": "ef5283bf0bc2c76d17a6bb7d46cf914f2d8286240e68ce14182e66c89afe804f"
+      },
+      "source_before_after_identical": true,
+      "status": "PASS",
+      "steps": 2
+    },
+    "formal": {
+      "elapsed_seconds": 364.721269895,
+      "files": 4611,
+      "original_timeout_minutes": 15,
+      "receipt": {
+        "bytes": 1331152,
+        "sha256": "4b90c8462b9786eda6efab2c9df5019656499f9b87ac4ec59f76a4e10b22368a"
+      },
+      "source_before_after_identical": true,
+      "status": "PASS",
+      "steps": 22
+    },
+    "linear-callee-observed-calls": {
+      "elapsed_seconds": 192.63887613100002,
+      "files": 374,
+      "original_timeout_minutes": 15,
+      "receipt": {
+        "bytes": 87171,
+        "sha256": "7767906220e93f116ad7d09bc3a261801b6cba73d84b9845b74e3e4912477a45"
+      },
+      "source_before_after_identical": true,
+      "status": "PASS",
+      "steps": 3
+    },
+    "nested-observed-calls": {
+      "elapsed_seconds": 329.763459728,
+      "files": 370,
+      "original_timeout_minutes": 15,
+      "receipt": {
+        "bytes": 83723,
+        "sha256": "78ba7868856d0bdd48cd25b6fe0f10ac0413764139a021b59f04e8c9f6f14522"
+      },
+      "source_before_after_identical": true,
+      "status": "PASS",
+      "steps": 3
+    },
+    "selected-heap-models": {
+      "elapsed_seconds": 41.147131664,
+      "files": 37,
+      "original_timeout_minutes": 15,
+      "receipt": {
+        "bytes": 11343,
+        "sha256": "ca7199fb5a1a4082688301041cd2f6b48c927a7b5c3d755b5775ddfa17f1d00e"
+      },
+      "source_before_after_identical": true,
+      "status": "PASS",
+      "steps": 3
+    }
+  },
+  "full_language_formally_proved": false,
+  "language": {
+    "assertion_tests": 10,
+    "original_checks": 1330,
+    "status": "SELFHOST_LANGUAGE_COVERAGE_PASS"
+  },
+  "mcp": {
+    "actual_native_execution": {
+      "selfhost_scalar_leaf_execution": {
+        "input_cases": 256,
+        "net_optimization_benefit_proved": false,
+        "oracle": "(input + 7) mod 256",
+        "runs": {
+          "baseline": {
+            "actual_cases": 256,
+            "artifact_sha256": "aa5799edf7a4b02f191fa7da91da3437d6d033cc35791cb539ce36c6e6aaa7d4",
+            "child_wall_ns": "994253807",
+            "declared_validation_profile": "hia.safe-core.pure-u8-scalar-leaf.supplied-elf.x86_64.v1",
+            "full_rax_probe_calls": 1024,
+            "native_call_ns": "192206",
+            "original_assumptions": [
+              "The caller obeys SysV AMD64, provides a live nonwrapping stack with 16 KiB available below RSP, and uses a conforming return address.",
+              "The conforming loader maps the checked closed zero-import ELF with the inspected permissions; no external call semantics are assumed.",
+              "The independent Python Core/x86/ELF models, canonical Core verifier and the identified Z3 implementation are trusted; their refinement to the complete hardware ISA is not kernel-proved.",
+              "No concurrency, signals, hardware faults, stack exhaustion, timing, side-channel or arbitrary native-caller safety claim is made."
+            ],
+            "original_unproved_obligations": [
+              {
+                "property": "complete_x86_hardware_refinement",
+                "reason": "The independent instruction semantics and ELF/loader model are trusted Python implementations.",
+                "status": "unproved"
+              },
+              {
+                "property": "whole_HIA_language_refinement",
+                "reason": "Only the declared finite Safe Core profile is admitted.",
+                "status": "unproved"
+              },
+              {
+                "property": "foreign_pointer_provenance_and_liveness",
+                "reason": "The synchronous caller supplies the live private allocation and stack.",
+                "status": "assumed"
+              },
+              {
+                "property": "concurrency_signals_faults_and_side_channels",
+                "reason": "These observations lie outside the sequential return/abort/byte model.",
+                "status": "unproved"
+              },
+              {
+                "property": "execution_authorization",
+                "reason": "A mathematical validation receipt does not authorize loading, execution or adoption.",
+                "status": "not_granted"
+              }
+            ],
+            "pid": 92968,
+            "stdout_sha256": "b1dbf1a798b99d23500e6f7d811146bb8ff9dd4add1241c165909398806edcdd"
+          },
+          "candidate": {
+            "actual_cases": 256,
+            "artifact_sha256": "6b78fe52b6959f3123d98ebc0767b577dab9b43ab59fb6ce29ee8dd2764b527e",
+            "child_wall_ns": "998370197",
+            "declared_validation_profile": "hia.safe-core.pure-u8-scalar-leaf.supplied-elf.x86_64.v1",
+            "full_rax_probe_calls": 1024,
+            "native_call_ns": "191712",
+            "original_assumptions": [
+              "The caller obeys SysV AMD64, provides a live nonwrapping stack with 16 KiB available below RSP, and uses a conforming return address.",
+              "The conforming loader maps the checked closed zero-import ELF with the inspected permissions; no external call semantics are assumed.",
+              "The independent Python Core/x86/ELF models, canonical Core verifier and the identified Z3 implementation are trusted; their refinement to the complete hardware ISA is not kernel-proved.",
+              "No concurrency, signals, hardware faults, stack exhaustion, timing, side-channel or arbitrary native-caller safety claim is made."
+            ],
+            "original_unproved_obligations": [
+              {
+                "property": "complete_x86_hardware_refinement",
+                "reason": "The independent instruction semantics and ELF/loader model are trusted Python implementations.",
+                "status": "unproved"
+              },
+              {
+                "property": "whole_HIA_language_refinement",
+                "reason": "Only the declared finite Safe Core profile is admitted.",
+                "status": "unproved"
+              },
+              {
+                "property": "foreign_pointer_provenance_and_liveness",
+                "reason": "The synchronous caller supplies the live private allocation and stack.",
+                "status": "assumed"
+              },
+              {
+                "property": "concurrency_signals_faults_and_side_channels",
+                "reason": "These observations lie outside the sequential return/abort/byte model.",
+                "status": "unproved"
+              },
+              {
+                "property": "execution_authorization",
+                "reason": "A mathematical validation receipt does not authorize loading, execution or adoption.",
+                "status": "not_granted"
+              }
+            ],
+            "pid": 93108,
+            "stdout_sha256": "bdbe07907405911fd53c5b55d064bc6d44b0a4ab739b381d4145de44765a15cd"
+          }
+        },
+        "status": "PASS_ORIGINAL_VALUES_AND_BINDINGS"
+      },
+      "selfhost_scalar_shared_execution": {
+        "input_cases": 256,
+        "net_optimization_benefit_proved": false,
+        "oracle": "(input + 7) mod 256",
+        "runs": {
+          "baseline": {
+            "actual_cases": 256,
+            "artifact_sha256": "1c46cf77da415cef150d52bf446c6aa0322818061275e56ee4325ca0ffd10f7c",
+            "child_wall_ns": "987340408",
+            "declared_validation_profile": "hia.safe-core.pure-u8-selfhost-scalar.supplied-elf.x86_64.v1",
+            "full_rax_probe_calls": 1024,
+            "native_call_ns": "193004",
+            "original_assumptions": [
+              "The caller obeys SysV AMD64, provides a live nonwrapping stack with 16 KiB available below RSP, and uses a conforming return address.",
+              "The conforming loader maps the checked closed zero-import ELF with the inspected permissions; no external call semantics are assumed.",
+              "The independent Python Core/x86/ELF models, canonical Core verifier and the identified Z3 implementation are trusted; their refinement to the complete hardware ISA is not kernel-proved.",
+              "No concurrency, signals, hardware faults, stack exhaustion, timing, side-channel or arbitrary native-caller safety claim is made."
+            ],
+            "original_unproved_obligations": [
+              {
+                "property": "complete_x86_hardware_refinement",
+                "reason": "The independent instruction semantics and ELF/loader model are trusted Python implementations.",
+                "status": "unproved"
+              },
+              {
+                "property": "whole_HIA_language_refinement",
+                "reason": "Only the declared finite Safe Core profile is admitted.",
+                "status": "unproved"
+              },
+              {
+                "property": "foreign_pointer_provenance_and_liveness",
+                "reason": "The synchronous caller supplies the live private allocation and stack.",
+                "status": "assumed"
+              },
+              {
+                "property": "concurrency_signals_faults_and_side_channels",
+                "reason": "These observations lie outside the sequential return/abort/byte model.",
+                "status": "unproved"
+              },
+              {
+                "property": "execution_authorization",
+                "reason": "A mathematical validation receipt does not authorize loading, execution or adoption.",
+                "status": "not_granted"
+              }
+            ],
+            "pid": 55639,
+            "stdout_sha256": "56fa9a6cc518782276bb62f4528a10f36104f94e975547c1d07257937fceef9f"
+          },
+          "candidate": {
+            "actual_cases": 256,
+            "artifact_sha256": "f16e05c66e7445c9c4595d811f1c5261065b75aab8780933fa108aef5b2e3813",
+            "child_wall_ns": "977693066",
+            "declared_validation_profile": "hia.safe-core.pure-u8-selfhost-scalar.supplied-elf.x86_64.v1",
+            "full_rax_probe_calls": 1024,
+            "native_call_ns": "184567",
+            "original_assumptions": [
+              "The caller obeys SysV AMD64, provides a live nonwrapping stack with 16 KiB available below RSP, and uses a conforming return address.",
+              "The conforming loader maps the checked closed zero-import ELF with the inspected permissions; no external call semantics are assumed.",
+              "The independent Python Core/x86/ELF models, canonical Core verifier and the identified Z3 implementation are trusted; their refinement to the complete hardware ISA is not kernel-proved.",
+              "No concurrency, signals, hardware faults, stack exhaustion, timing, side-channel or arbitrary native-caller safety claim is made."
+            ],
+            "original_unproved_obligations": [
+              {
+                "property": "complete_x86_hardware_refinement",
+                "reason": "The independent instruction semantics and ELF/loader model are trusted Python implementations.",
+                "status": "unproved"
+              },
+              {
+                "property": "whole_HIA_language_refinement",
+                "reason": "Only the declared finite Safe Core profile is admitted.",
+                "status": "unproved"
+              },
+              {
+                "property": "foreign_pointer_provenance_and_liveness",
+                "reason": "The synchronous caller supplies the live private allocation and stack.",
+                "status": "assumed"
+              },
+              {
+                "property": "concurrency_signals_faults_and_side_channels",
+                "reason": "These observations lie outside the sequential return/abort/byte model.",
+                "status": "unproved"
+              },
+              {
+                "property": "execution_authorization",
+                "reason": "A mathematical validation receipt does not authorize loading, execution or adoption.",
+                "status": "not_granted"
+              }
+            ],
+            "pid": 55763,
+            "stdout_sha256": "7d36416fde117afa94afb818c21cf30cca5bc226d476a789a7aa43749c357ec6"
+          }
+        },
+        "status": "PASS_ORIGINAL_VALUES_AND_BINDINGS"
+      }
+    },
+    "all_checks": 37,
+    "elapsed_ns": "809531611411",
+    "exact_original_replay_without_new_owner": true,
+    "object_identity_actual_u8_cases": 256,
+    "original_environment": "github-disposable-ssh-v1",
+    "runtime_binary_sha256": "4b2846058b9989d4b4076750d2af2655c4999bc7ce5a2da8e3341fabc25a4d5c",
+    "scope": {
+      "fresh_model_learning_test": false,
+      "native_helpers": [
+        "HEPTA_HIA_AGENT_IDENTITY_MANIFEST"
+      ],
+      "net_optimization_benefit_proved": false,
+      "production_deployed": false,
+      "transport": "actual_stdio_mcp_to_existing_owner_over_loopback_openssh",
+      "whole_worker_native": false,
+      "worker_json_and_journal": "hosted_python"
+    },
+    "status": "PASS",
+    "tools": 127,
+    "top_level_calls": 39,
+    "transport_sessions": 9
+  },
+  "net_optimization_benefit_proved": false,
+  "new_product_execution": false,
+  "new_service_installation": false,
+  "run_attempt": 1,
+  "run_id": 53147431744,
+  "schema": "hepta.audit.b931-db57-original-release-binding-review.v1",
+  "scope": {
+    "actual_release_binary_qualified": true,
+    "cross_boot_recovery_qualified": false,
+    "full_language_formally_proved": false,
+    "mac_or_android_release_qualified": false,
+    "native_hia_scalar_consumers_qualified": true,
+    "platform": "linux-x86_64-lp64",
+    "service_installed": false,
+    "whole_worker_native": false,
+    "worker_json_and_journal": "hosted_python"
+  },
+  "source_inventories": {
+    "hepta": {
+      "all_source_bytes_independently_read_from_package": true,
+      "bytes": 301410124,
+      "files": 7452,
+      "metadata_tree": "a12e52ce85da0ad483b8fc8b68351335323bb7b7"
+    },
+    "runtime": {
+      "all_source_bytes_independently_read_from_package": false,
+      "bytes": 496270502,
+      "files": 12526,
+      "metadata_tree": "824f47f15aaee9ebba5dbaea51cb1bfe33318734"
+    }
+  },
+  "source_pair": {
+    "hepta": {
+      "commit": "b9319740f37d115735655490a5f3a89a5132cd19",
+      "tree": "a12e52ce85da0ad483b8fc8b68351335323bb7b7"
+    },
+    "runtime": {
+      "commit": "db57d18fba2ea3b3cee3cc5a97ab5467a6d32d2f",
+      "tree": "824f47f15aaee9ebba5dbaea51cb1bfe33318734"
+    }
+  },
+  "status": "PASS_ORIGINAL_RELEASE_SOURCE_FORMAL_COLD_MCP_BINDINGS"
+}

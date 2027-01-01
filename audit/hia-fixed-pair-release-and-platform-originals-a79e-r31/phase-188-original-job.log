@@ -1,0 +1,626 @@
+﻿2027-01-01T15:31:23.6599325Z Current runner version: '2.338.2'
+2027-01-01T15:31:23.6614853Z ##[group]Runner Image Provisioner
+2027-01-01T15:31:23.6615436Z Hosted Compute Agent
+2027-01-01T15:31:23.6615780Z Version: 20261111.635
+2027-01-01T15:31:23.6616175Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2027-01-01T15:31:23.6616624Z Build Date: 2026-11-11T01:49:01Z
+2027-01-01T15:31:23.6617008Z Worker ID: {fdebeefc-c8dc-4275-b7e9-34a748c5c5e4}
+2027-01-01T15:31:23.6617576Z Region: centralus
+2027-01-01T15:31:23.6617900Z Cloud: Azure
+2027-01-01T15:31:23.6618232Z ##[endgroup]
+2027-01-01T15:31:23.6619115Z ##[group]Operating System
+2027-01-01T15:31:23.6619465Z Ubuntu
+2027-01-01T15:31:23.6619842Z 24.04.5
+2027-01-01T15:31:23.6620147Z LTS
+2027-01-01T15:31:23.6620468Z ##[endgroup]
+2027-01-01T15:31:23.6620830Z ##[group]Runner Image
+2027-01-01T15:31:23.6621179Z Image: ubuntu-24.04
+2027-01-01T15:31:23.6621540Z Version: 20261129.29.1
+2027-01-01T15:31:23.6622248Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2027-01-01T15:31:23.6623132Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2027-01-01T15:31:23.6623668Z ##[endgroup]
+2027-01-01T15:31:23.6624341Z ##[group]GITHUB_TOKEN Permissions
+2027-01-01T15:31:23.6625579Z Contents: read
+2027-01-01T15:31:23.6625991Z Metadata: read
+2027-01-01T15:31:23.6626315Z ##[endgroup]
+2027-01-01T15:31:23.6627779Z Secret source: Actions
+2027-01-01T15:31:23.6628387Z Cache mode: write
+2027-01-01T15:31:23.6628988Z Prepare workflow directory
+2027-01-01T15:31:23.6882764Z Prepare all required actions
+2027-01-01T15:31:23.6924272Z Getting action download info
+2027-01-01T15:31:24.0240797Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2027-01-01T15:31:24.1642618Z Download action repository 'actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+2027-01-01T15:31:24.2557696Z Download action repository 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2027-01-01T15:31:24.4460729Z Complete job name: Original 172 and phase 16 source controls
+2027-01-01T15:31:24.4985648Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2027-01-01T15:31:24.4986197Z with:
+2027-01-01T15:31:24.4986487Z   ref: 3befa882ddebc073920c183618e24e3dcc415e97
+2027-01-01T15:31:24.4986836Z   fetch-depth: 1
+2027-01-01T15:31:24.4987241Z   persist-credentials: false
+2027-01-01T15:31:24.4987586Z   repository: TrillionniumFoundation/hepta-runtime
+2027-01-01T15:31:24.4989942Z   token: ***
+2027-01-01T15:31:24.4990199Z   ssh-strict: true
+2027-01-01T15:31:24.4990470Z   ssh-user: git
+2027-01-01T15:31:24.4990727Z   clean: true
+2027-01-01T15:31:24.4991000Z   sparse-checkout-cone-mode: true
+2027-01-01T15:31:24.4991319Z   fetch-tags: false
+2027-01-01T15:31:24.4991589Z   show-progress: true
+2027-01-01T15:31:24.4991857Z   lfs: false
+2027-01-01T15:31:24.4992124Z   submodules: false
+2027-01-01T15:31:24.4992399Z   set-safe-directory: true
+2027-01-01T15:31:24.4992703Z   allow-unsafe-pr-checkout: false
+2027-01-01T15:31:24.4993083Z env:
+2027-01-01T15:31:24.4993359Z   PYTHONDONTWRITEBYTECODE: 1
+2027-01-01T15:31:24.4993655Z ##[endgroup]
+2027-01-01T15:31:24.7363068Z Syncing repository: TrillionniumFoundation/hepta-runtime
+2027-01-01T15:31:24.7364316Z ##[group]Getting Git version info
+2027-01-01T15:31:24.7364762Z Working directory is '/home/runner/work/hepta-runtime/hepta-runtime'
+2027-01-01T15:31:24.7365391Z [command]/usr/bin/git version
+2027-01-01T15:31:24.7460813Z git version 2.56.1
+2027-01-01T15:31:24.7474260Z ##[endgroup]
+2027-01-01T15:31:24.7482744Z Temporarily overriding HOME='/home/runner/work/_temp/9996b4d4-d47f-444f-9cf3-466f0d6e5829' before making global git config changes
+2027-01-01T15:31:24.7483609Z Adding repository directory to the temporary git global config as a safe directory
+2027-01-01T15:31:24.7486545Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/hepta-runtime/hepta-runtime
+2027-01-01T15:31:24.7538854Z Deleting the contents of '/home/runner/work/hepta-runtime/hepta-runtime'
+2027-01-01T15:31:24.7545826Z ##[group]Determining repository object format
+2027-01-01T15:31:24.7546721Z ##[endgroup]
+2027-01-01T15:31:24.7547603Z ##[group]Initializing the repository
+2027-01-01T15:31:24.7548294Z [command]/usr/bin/git init /home/runner/work/hepta-runtime/hepta-runtime
+2027-01-01T15:31:24.7664131Z hint: Using 'master' as the name for the initial branch. This default branch name
+2027-01-01T15:31:24.7664969Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2027-01-01T15:31:24.7672874Z hint: to use in all of your new repositories, which will suppress this warning,
+2027-01-01T15:31:24.7673639Z hint: call:
+2027-01-01T15:31:24.7674021Z hint:
+2027-01-01T15:31:24.7674539Z hint: 	git config --global init.defaultBranch <name>
+2027-01-01T15:31:24.7675138Z hint:
+2027-01-01T15:31:24.7675688Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2027-01-01T15:31:24.7676631Z hint: 'development'. The just-created branch can be renamed via this command:
+2027-01-01T15:31:24.7677512Z hint:
+2027-01-01T15:31:24.7677919Z hint: 	git branch -m <name>
+2027-01-01T15:31:24.7678359Z hint:
+2027-01-01T15:31:24.7678959Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2027-01-01T15:31:24.7679987Z Initialized empty Git repository in /home/runner/work/hepta-runtime/hepta-runtime/.git/
+2027-01-01T15:31:24.7684691Z [command]/usr/bin/git remote add origin https://github.com/TrillionniumFoundation/hepta-runtime
+2027-01-01T15:31:24.7734171Z ##[endgroup]
+2027-01-01T15:31:24.7734643Z ##[group]Disabling automatic garbage collection
+2027-01-01T15:31:24.7738205Z [command]/usr/bin/git config --local gc.auto 0
+2027-01-01T15:31:24.7784813Z ##[endgroup]
+2027-01-01T15:31:24.7785647Z ##[group]Setting up auth
+2027-01-01T15:31:24.7786145Z Removing SSH command configuration
+2027-01-01T15:31:24.7786872Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2027-01-01T15:31:24.7816100Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2027-01-01T15:31:24.8145309Z Removing HTTP extra header
+2027-01-01T15:31:24.8151078Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2027-01-01T15:31:24.8190046Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2027-01-01T15:31:24.8378787Z Removing includeIf entries pointing to credentials config files
+2027-01-01T15:31:24.8382704Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2027-01-01T15:31:24.8420958Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2027-01-01T15:31:24.8616437Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-0f2128b3-bad6-4a6a-ab62-384b5d6f864f.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2027-01-01T15:31:24.8655067Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/hepta-runtime/hepta-runtime/.git.path /home/runner/work/_temp/git-credentials-0f2128b3-bad6-4a6a-ab62-384b5d6f864f.config
+2027-01-01T15:31:24.8690966Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/hepta-runtime/hepta-runtime/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-0f2128b3-bad6-4a6a-ab62-384b5d6f864f.config
+2027-01-01T15:31:24.8728265Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-0f2128b3-bad6-4a6a-ab62-384b5d6f864f.config
+2027-01-01T15:31:24.8764321Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-0f2128b3-bad6-4a6a-ab62-384b5d6f864f.config
+2027-01-01T15:31:24.8798717Z ##[endgroup]
+2027-01-01T15:31:24.8799156Z ##[group]Fetching the repository
+2027-01-01T15:31:24.8802698Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 3befa882ddebc073920c183618e24e3dcc415e97
+2027-01-01T15:31:34.0773874Z From https://github.com/TrillionniumFoundation/hepta-runtime
+2027-01-01T15:31:34.0775401Z  * branch            3befa882ddebc073920c183618e24e3dcc415e97 -> FETCH_HEAD
+2027-01-01T15:31:34.0780273Z [command]/usr/bin/git rev-parse --verify --quiet 3befa882ddebc073920c183618e24e3dcc415e97^{object}
+2027-01-01T15:31:34.0812482Z 3befa882ddebc073920c183618e24e3dcc415e97
+2027-01-01T15:31:34.0816595Z ##[endgroup]
+2027-01-01T15:31:34.0817735Z ##[group]Determining the checkout info
+2027-01-01T15:31:34.0818724Z ##[endgroup]
+2027-01-01T15:31:34.0819409Z [command]/usr/bin/git sparse-checkout disable
+2027-01-01T15:31:34.0874681Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2027-01-01T15:31:34.0911255Z ##[group]Checking out the ref
+2027-01-01T15:31:34.0913822Z [command]/usr/bin/git checkout --progress --force 3befa882ddebc073920c183618e24e3dcc415e97
+2027-01-01T15:31:35.1047306Z Updating files:  77% (9757/12530)
+2027-01-01T15:31:35.1142344Z Updating files:  78% (9774/12530)
+2027-01-01T15:31:35.1252139Z Updating files:  79% (9899/12530)
+2027-01-01T15:31:35.1350093Z Updating files:  80% (10024/12530)
+2027-01-01T15:31:35.1501145Z Updating files:  81% (10150/12530)
+2027-01-01T15:31:35.1584320Z Updating files:  82% (10275/12530)
+2027-01-01T15:31:35.1657345Z Updating files:  83% (10400/12530)
+2027-01-01T15:31:35.1714183Z Updating files:  84% (10526/12530)
+2027-01-01T15:31:35.1817451Z Updating files:  85% (10651/12530)
+2027-01-01T15:31:35.1941278Z Updating files:  86% (10776/12530)
+2027-01-01T15:31:35.2034559Z Updating files:  87% (10902/12530)
+2027-01-01T15:31:35.2130467Z Updating files:  88% (11027/12530)
+2027-01-01T15:31:35.2233560Z Updating files:  89% (11152/12530)
+2027-01-01T15:31:35.2330808Z Updating files:  90% (11277/12530)
+2027-01-01T15:31:35.2410351Z Updating files:  91% (11403/12530)
+2027-01-01T15:31:35.2494437Z Updating files:  92% (11528/12530)
+2027-01-01T15:31:35.2591924Z Updating files:  93% (11653/12530)
+2027-01-01T15:31:35.2702183Z Updating files:  94% (11779/12530)
+2027-01-01T15:31:35.2795551Z Updating files:  95% (11904/12530)
+2027-01-01T15:31:35.2852874Z Updating files:  96% (12029/12530)
+2027-01-01T15:31:35.2897811Z Updating files:  97% (12155/12530)
+2027-01-01T15:31:35.2959766Z Updating files:  98% (12280/12530)
+2027-01-01T15:31:35.3028330Z Updating files:  99% (12405/12530)
+2027-01-01T15:31:35.3028571Z Updating files: 100% (12530/12530)
+2027-01-01T15:31:35.3028819Z Updating files: 100% (12530/12530), done.
+2027-01-01T15:31:35.3107497Z Note: switching to '3befa882ddebc073920c183618e24e3dcc415e97'.
+2027-01-01T15:31:35.3107742Z 
+2027-01-01T15:31:35.3107861Z You are in 'detached HEAD' state. You can look around, make experimental
+2027-01-01T15:31:35.3108174Z changes and commit them, and you can discard any commits you make in this
+2027-01-01T15:31:35.3108439Z state without impacting any branches by switching back to a branch.
+2027-01-01T15:31:35.3108588Z 
+2027-01-01T15:31:35.3108690Z If you want to create a new branch to retain commits you create, you may
+2027-01-01T15:31:35.3108935Z do so (now or later) by using -c with the switch command. Example:
+2027-01-01T15:31:35.3109071Z 
+2027-01-01T15:31:35.3109139Z   git switch -c <new-branch-name>
+2027-01-01T15:31:35.3109235Z 
+2027-01-01T15:31:35.3109301Z Or undo this operation with:
+2027-01-01T15:31:35.3109389Z 
+2027-01-01T15:31:35.3109443Z   git switch -
+2027-01-01T15:31:35.3109514Z 
+2027-01-01T15:31:35.3109656Z Turn off this advice by setting config variable advice.detachedHead to false
+2027-01-01T15:31:35.3109868Z 
+2027-01-01T15:31:35.3110049Z HEAD is now at 3befa88 ci: run original phase controls on the integrated candidate
+2027-01-01T15:31:35.3199642Z ##[endgroup]
+2027-01-01T15:31:35.3248160Z [command]/usr/bin/git log -1 --format=%H
+2027-01-01T15:31:35.3279630Z 3befa882ddebc073920c183618e24e3dcc415e97
+2027-01-01T15:31:35.3286836Z ##[group]Removing auth
+2027-01-01T15:31:35.3287020Z Removing SSH command configuration
+2027-01-01T15:31:35.3289312Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2027-01-01T15:31:35.3324618Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2027-01-01T15:31:35.3520795Z Removing HTTP extra header
+2027-01-01T15:31:35.3523183Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2027-01-01T15:31:35.3558325Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2027-01-01T15:31:35.3752712Z Removing includeIf entries pointing to credentials config files
+2027-01-01T15:31:35.3754676Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2027-01-01T15:31:35.3787187Z includeif.gitdir:/home/runner/work/hepta-runtime/hepta-runtime/.git.path
+2027-01-01T15:31:35.3787682Z includeif.gitdir:/home/runner/work/hepta-runtime/hepta-runtime/.git/worktrees/*.path
+2027-01-01T15:31:35.3788034Z includeif.gitdir:/github/workspace/.git.path
+2027-01-01T15:31:35.3788351Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2027-01-01T15:31:35.3794328Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/hepta-runtime/hepta-runtime/.git.path
+2027-01-01T15:31:35.3823414Z /home/runner/work/_temp/git-credentials-0f2128b3-bad6-4a6a-ab62-384b5d6f864f.config
+2027-01-01T15:31:35.3830399Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/hepta-runtime/hepta-runtime/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-0f2128b3\-bad6\-4a6a\-ab62\-384b5d6f864f\.config
+2027-01-01T15:31:35.3868160Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/hepta-runtime/hepta-runtime/.git/worktrees/*.path
+2027-01-01T15:31:35.3895614Z /home/runner/work/_temp/git-credentials-0f2128b3-bad6-4a6a-ab62-384b5d6f864f.config
+2027-01-01T15:31:35.3901861Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/hepta-runtime/hepta-runtime/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-0f2128b3\-bad6\-4a6a\-ab62\-384b5d6f864f\.config
+2027-01-01T15:31:35.3969432Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2027-01-01T15:31:35.3982046Z /github/runner_temp/git-credentials-0f2128b3-bad6-4a6a-ab62-384b5d6f864f.config
+2027-01-01T15:31:35.3986219Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-0f2128b3\-bad6\-4a6a\-ab62\-384b5d6f864f\.config
+2027-01-01T15:31:35.4029226Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2027-01-01T15:31:35.4057642Z /github/runner_temp/git-credentials-0f2128b3-bad6-4a6a-ab62-384b5d6f864f.config
+2027-01-01T15:31:35.4063063Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-0f2128b3\-bad6\-4a6a\-ab62\-384b5d6f864f\.config
+2027-01-01T15:31:35.4099359Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2027-01-01T15:31:35.4293846Z Removing credentials config '/home/runner/work/_temp/git-credentials-0f2128b3-bad6-4a6a-ab62-384b5d6f864f.config'
+2027-01-01T15:31:35.4302432Z ##[endgroup]
+2027-01-01T15:31:35.4488128Z ##[group]Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+2027-01-01T15:31:35.4488356Z with:
+2027-01-01T15:31:35.4488488Z   python-version: 3.14
+2027-01-01T15:31:35.4488770Z   check-latest: false
+2027-01-01T15:31:35.4490155Z   token: ***
+2027-01-01T15:31:35.4490279Z   update-environment: true
+2027-01-01T15:31:35.4490421Z   allow-prereleases: false
+2027-01-01T15:31:35.4490563Z   freethreaded: false
+2027-01-01T15:31:35.4490684Z env:
+2027-01-01T15:31:35.4490801Z   PYTHONDONTWRITEBYTECODE: 1
+2027-01-01T15:31:35.4490939Z ##[endgroup]
+2027-01-01T15:31:35.5302881Z ##[group]Installed versions
+2027-01-01T15:31:35.5400642Z (node:2156) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2027-01-01T15:31:35.5401230Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2027-01-01T15:31:35.5401526Z Successfully set up CPython (3.14.10)
+2027-01-01T15:31:35.5401863Z ##[endgroup]
+2027-01-01T15:31:35.5535342Z ##[group]Run set -euo pipefail
+2027-01-01T15:31:35.5535563Z [36;1mset -euo pipefail[0m
+2027-01-01T15:31:35.5535833Z [36;1mpython -m pip install setuptools==78.1.1 wheel==0.46.3 z3-solver==4.15.4.0 jsonschema==4.26.0[0m
+2027-01-01T15:31:35.5637569Z shell: /usr/bin/bash -e {0}
+2027-01-01T15:31:35.5637746Z env:
+2027-01-01T15:31:35.5637883Z   PYTHONDONTWRITEBYTECODE: 1
+2027-01-01T15:31:35.5638071Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2027-01-01T15:31:35.5638323Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2027-01-01T15:31:35.5638562Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2027-01-01T15:31:35.5638773Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2027-01-01T15:31:35.5638989Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2027-01-01T15:31:35.5639206Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2027-01-01T15:31:35.5639388Z ##[endgroup]
+2027-01-01T15:31:38.2069362Z Collecting setuptools==78.1.1
+2027-01-01T15:31:38.2860072Z   Downloading setuptools-78.1.1-py3-none-any.whl.metadata (6.5 kB)
+2027-01-01T15:31:38.3120688Z Collecting wheel==0.46.3
+2027-01-01T15:31:38.3245985Z   Downloading wheel-0.46.3-py3-none-any.whl.metadata (2.4 kB)
+2027-01-01T15:31:38.3524470Z Collecting z3-solver==4.15.4.0
+2027-01-01T15:31:38.3649845Z   Downloading z3_solver-4.15.4.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (602 bytes)
+2027-01-01T15:31:38.3876240Z Collecting jsonschema==4.26.0
+2027-01-01T15:31:38.4001334Z   Downloading jsonschema-4.26.0-py3-none-any.whl.metadata (7.6 kB)
+2027-01-01T15:31:38.4243060Z Collecting packaging>=24.0 (from wheel==0.46.3)
+2027-01-01T15:31:38.4369394Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2027-01-01T15:31:38.4587550Z Collecting attrs>=22.2.0 (from jsonschema==4.26.0)
+2027-01-01T15:31:38.4713032Z   Downloading attrs-26.2.0-py3-none-any.whl.metadata (10 kB)
+2027-01-01T15:31:38.4931209Z Collecting jsonschema-specifications>=2023.03.6 (from jsonschema==4.26.0)
+2027-01-01T15:31:38.5054972Z   Downloading jsonschema_specifications-2025.9.1-py3-none-any.whl.metadata (2.9 kB)
+2027-01-01T15:31:38.5290538Z Collecting referencing>=0.28.4 (from jsonschema==4.26.0)
+2027-01-01T15:31:38.5415317Z   Downloading referencing-0.37.0-py3-none-any.whl.metadata (2.8 kB)
+2027-01-01T15:31:38.6884406Z Collecting rpds-py>=0.25.0 (from jsonschema==4.26.0)
+2027-01-01T15:31:38.7015577Z   Downloading rpds_py-2026.12.2-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (4.1 kB)
+2027-01-01T15:31:38.7202305Z Downloading setuptools-78.1.1-py3-none-any.whl (1.3 MB)
+2027-01-01T15:31:38.7791321Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 40.3 MB/s  0:00:00
+2027-01-01T15:31:38.7916050Z Downloading wheel-0.46.3-py3-none-any.whl (30 kB)
+2027-01-01T15:31:38.8056662Z Downloading z3_solver-4.15.4.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (29.3 MB)
+2027-01-01T15:31:39.0308531Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 29.3/29.3 MB 129.9 MB/s  0:00:00
+2027-01-01T15:31:39.0436548Z Downloading jsonschema-4.26.0-py3-none-any.whl (90 kB)
+2027-01-01T15:31:39.0579183Z Downloading attrs-26.2.0-py3-none-any.whl (70 kB)
+2027-01-01T15:31:39.0720475Z Downloading jsonschema_specifications-2025.9.1-py3-none-any.whl (18 kB)
+2027-01-01T15:31:39.0860231Z Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2027-01-01T15:31:39.1001822Z Downloading referencing-0.37.0-py3-none-any.whl (26 kB)
+2027-01-01T15:31:39.1144885Z Downloading rpds_py-2026.12.2-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (371 kB)
+2027-01-01T15:31:39.2859907Z Installing collected packages: z3-solver, setuptools, rpds-py, packaging, attrs, wheel, referencing, jsonschema-specifications, jsonschema
+2027-01-01T15:31:40.4298312Z 
+2027-01-01T15:31:40.4308402Z Successfully installed attrs-26.2.0 jsonschema-4.26.0 jsonschema-specifications-2025.9.1 packaging-26.4 referencing-0.37.0 rpds-py-2026.12.2 setuptools-78.1.1 wheel-0.46.3 z3-solver-4.15.4.0
+2027-01-01T15:31:40.4314455Z 
+2027-01-01T15:31:40.4314672Z [notice] A new release of pip is available: 26.3 -> 26.3.1
+2027-01-01T15:31:40.4315004Z [notice] To update, run: pip install --upgrade pip
+2027-01-01T15:31:40.4945056Z ##[group]Run set -euo pipefail
+2027-01-01T15:31:40.4945325Z [36;1mset -euo pipefail[0m
+2027-01-01T15:31:40.4945493Z [36;1mtest "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE"[0m
+2027-01-01T15:31:40.4945703Z [36;1mmkdir "$RUNNER_TEMP/hia-runtime-phase-controls"[0m
+2027-01-01T15:31:40.4945960Z [36;1mpython --version > "$RUNNER_TEMP/hia-runtime-phase-controls/python-version.txt"[0m
+2027-01-01T15:31:40.4946293Z [36;1mpython -m pip freeze --all > "$RUNNER_TEMP/hia-runtime-phase-controls/python-packages.txt"[0m
+2027-01-01T15:31:40.4946620Z [36;1mtimeout --version > "$RUNNER_TEMP/hia-runtime-phase-controls/timeout-version.txt"[0m
+2027-01-01T15:31:40.4946937Z [36;1mgit cat-file commit HEAD > "$RUNNER_TEMP/hia-runtime-phase-controls/SOURCE_COMMIT.raw"[0m
+2027-01-01T15:31:40.4947538Z [36;1mgit rev-parse HEAD HEAD^{tree} > "$RUNNER_TEMP/hia-runtime-phase-controls/SOURCE_IDENTITY.txt"[0m
+2027-01-01T15:31:40.4947876Z [36;1mcat > "$RUNNER_TEMP/hia-runtime-phase-controls/capture_source.py" <<'PY'[0m
+2027-01-01T15:31:40.4948119Z [36;1mimport hashlib, json, os, stat, subprocess, sys[0m
+2027-01-01T15:31:40.4948301Z [36;1mfrom pathlib import Path[0m
+2027-01-01T15:31:40.4948443Z [36;1mrows = [][0m
+2027-01-01T15:31:40.4948658Z [36;1mfor record in subprocess.check_output(['git', 'ls-files', '--stage', '-z']).split(b'\0'):[0m
+2027-01-01T15:31:40.4948895Z [36;1m    if not record:[0m
+2027-01-01T15:31:40.4949028Z [36;1m        continue[0m
+2027-01-01T15:31:40.4949179Z [36;1m    header, name = record.split(b'\t', 1)[0m
+2027-01-01T15:31:40.4949378Z [36;1m    mode, expected, stage = header.decode('ascii').split()[0m
+2027-01-01T15:31:40.4949588Z [36;1m    if stage != '0' or mode not in ('100644', '100755'):[0m
+2027-01-01T15:31:40.4949795Z [36;1m        raise SystemExit('unsupported source index entry')[0m
+2027-01-01T15:31:40.4949987Z [36;1m    path = Path(os.fsdecode(name))[0m
+2027-01-01T15:31:40.4950151Z [36;1m    before = path.lstat()[0m
+2027-01-01T15:31:40.4950341Z [36;1m    if not stat.S_ISREG(before.st_mode) or before.st_nlink != 1:[0m
+2027-01-01T15:31:40.4950590Z [36;1m        raise SystemExit('source must be a single-link regular file')[0m
+2027-01-01T15:31:40.4950796Z [36;1m    raw = path.read_bytes()[0m
+2027-01-01T15:31:40.4950946Z [36;1m    after = path.lstat()[0m
+2027-01-01T15:31:40.4951183Z [36;1m    fields = ('st_dev','st_ino','st_mode','st_nlink','st_uid','st_gid','st_size','st_mtime_ns','st_ctime_ns')[0m
+2027-01-01T15:31:40.4951576Z [36;1m    if any(getattr(before,k) != getattr(after,k) for k in fields) or stat.S_IMODE(after.st_mode) != (0o755 if mode == '100755' else 0o644):[0m
+2027-01-01T15:31:40.4951906Z [36;1m        raise SystemExit('source physical identity changed')[0m
+2027-01-01T15:31:40.4952170Z [36;1m    blob = hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest()[0m
+2027-01-01T15:31:40.4952395Z [36;1m    if blob != expected:[0m
+2027-01-01T15:31:40.4952589Z [36;1m        raise SystemExit('source bytes differ from exact Git index')[0m
+2027-01-01T15:31:40.4953056Z [36;1m    rows.append({'path':path.as_posix(),'mode':mode,'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest(),'git_blob':blob})[0m
+2027-01-01T15:31:40.4953430Z [36;1mraw = (json.dumps(sorted(rows,key=lambda r:r['path']),sort_keys=True,indent=2)+'\n').encode()[0m
+2027-01-01T15:31:40.4953677Z [36;1mPath(sys.argv[1]).write_bytes(raw)[0m
+2027-01-01T15:31:40.4953829Z [36;1mPY[0m
+2027-01-01T15:31:40.4954011Z [36;1mcat > "$RUNNER_TEMP/hia-runtime-phase-controls/run_commands.py" <<'PY'[0m
+2027-01-01T15:31:40.4954256Z [36;1mimport hashlib, json, os, re, subprocess, sys, time[0m
+2027-01-01T15:31:40.4954442Z [36;1mfrom pathlib import Path[0m
+2027-01-01T15:31:40.4954591Z [36;1moutput = Path(sys.argv[1])[0m
+2027-01-01T15:31:40.4954736Z [36;1mstart = time.monotonic()[0m
+2027-01-01T15:31:40.4954879Z [36;1mselections = [[0m
+2027-01-01T15:31:40.4955072Z [36;1m    ('original-export', 'tests/test_hia_arm64_subject_export.py', 117),[0m
+2027-01-01T15:31:40.4955462Z [36;1m    ('original-transfer', 'tests/test_hia_arm64_github_qualification.py', 55),[0m
+2027-01-01T15:31:40.4955728Z [36;1m    ('phase', 'tests/test_hia_runtime_phase_diagnostics.py', 16),[0m
+2027-01-01T15:31:40.4955914Z [36;1m][0m
+2027-01-01T15:31:40.4956032Z [36;1mresults, closure = [], [][0m
+2027-01-01T15:31:40.4956178Z [36;1mdef capture(name):[0m
+2027-01-01T15:31:40.4956429Z [36;1m    subprocess.run([sys.executable,'-I','-B',str(output/'capture_source.py'),str(output/name)],check=True)[0m
+2027-01-01T15:31:40.4956686Z [36;1mtry:[0m
+2027-01-01T15:31:40.4956812Z [36;1m    capture('SOURCE_BEFORE.json')[0m
+2027-01-01T15:31:40.4956989Z [36;1m    for label, path, expected in selections:[0m
+2027-01-01T15:31:40.4957368Z [36;1m        command = [sys.executable, '-I', '-B', path, '-v'][0m
+2027-01-01T15:31:40.4957610Z [36;1m        owner = ['timeout', '--signal=TERM', '--kill-after=3s', '180s', *command][0m
+2027-01-01T15:31:40.4957937Z [36;1m        request = {'argv':command,'owner_argv':owner,'seconds':180,'cleanup_seconds':3,'expected_tests':expected}[0m
+2027-01-01T15:31:40.4958301Z [36;1m        (output/(label+'.REQUEST.json')).write_text(json.dumps(request,sort_keys=True,indent=2)+'\n')[0m
+2027-01-01T15:31:40.4958552Z [36;1m        at = time.monotonic()[0m
+2027-01-01T15:31:40.4958802Z [36;1m        with (output/(label+'.stdout')).open('xb') as stdout, (output/(label+'.stderr')).open('xb') as stderr:[0m
+2027-01-01T15:31:40.4959117Z [36;1m            child = subprocess.run(owner,stdout=stdout,stderr=stderr,check=False)[0m
+2027-01-01T15:31:40.4959355Z [36;1m        raw = (output/(label+'.stderr')).read_bytes()[0m
+2027-01-01T15:31:40.4959553Z [36;1m        text = raw.decode('utf-8',errors='strict')[0m
+2027-01-01T15:31:40.4959762Z [36;1m        counts = re.findall(r'^Ran (\d+) tests? in ',text,re.M)[0m
+2027-01-01T15:31:40.4960095Z [36;1m        success = child.returncode == 0 and counts == [str(expected)] and re.search(r'^OK\s*$',text,re.M) is not None[0m
+2027-01-01T15:31:40.4960914Z [36;1m        result = {'label':label,'returncode':child.returncode,'elapsed_seconds':time.monotonic()-at,'expected_tests':expected,'observed_counts':counts,'status':'PASS' if success else 'FAIL','stderr_bytes':len(raw),'stderr_sha256':hashlib.sha256(raw).hexdigest(),'cleanup_scope':'GNU timeout owner and original test cleanup; no additional descendant-empty claim'}[0m
+2027-01-01T15:31:40.4961585Z [36;1m        results.append(result)[0m
+2027-01-01T15:31:40.4961836Z [36;1m        (output/(label+'.RESULT.json')).write_text(json.dumps(result,sort_keys=True,indent=2)+'\n')[0m
+2027-01-01T15:31:40.4962085Z [36;1m        sys.stdout.write(text)[0m
+2027-01-01T15:31:40.4962236Z [36;1m        sys.stdout.flush()[0m
+2027-01-01T15:31:40.4962383Z [36;1mexcept Exception as exc:[0m
+2027-01-01T15:31:40.4962558Z [36;1m    closure.append(type(exc).__name__+': '+str(exc))[0m
+2027-01-01T15:31:40.4962734Z [36;1mfinally:[0m
+2027-01-01T15:31:40.4962848Z [36;1m    try:[0m
+2027-01-01T15:31:40.4962983Z [36;1m        capture('SOURCE_AFTER.json')[0m
+2027-01-01T15:31:40.4963334Z [36;1m        if (output/'SOURCE_BEFORE.json').read_bytes() != (output/'SOURCE_AFTER.json').read_bytes():[0m
+2027-01-01T15:31:40.4963602Z [36;1m            raise RuntimeError('complete source changed')[0m
+2027-01-01T15:31:40.4963908Z [36;1m        if subprocess.check_output(['git','rev-parse','HEAD','HEAD^{tree}']) != (output/'SOURCE_IDENTITY.txt').read_bytes():[0m
+2027-01-01T15:31:40.4964208Z [36;1m            raise RuntimeError('Git identity changed')[0m
+2027-01-01T15:31:40.4964474Z [36;1m        if subprocess.check_output(['git','status','--porcelain','--untracked-files=all']):[0m
+2027-01-01T15:31:40.4964735Z [36;1m            raise RuntimeError('Git source became dirty')[0m
+2027-01-01T15:31:40.4964914Z [36;1m    except Exception as exc:[0m
+2027-01-01T15:31:40.4965090Z [36;1m        closure.append(type(exc).__name__+': '+str(exc))[0m
+2027-01-01T15:31:40.4965790Z [36;1mreport = {'schema':'hepta.runtime.phase-controls-ci.v1','results':results,'closure':closure,'original_expected':172,'new_expected':16,'elapsed_seconds':time.monotonic()-start,'status':'PASS' if len(results)==3 and all(r['status']=='PASS' for r in results) and not closure else 'FAIL','product_execution':False}[0m
+2027-01-01T15:31:40.4966448Z [36;1m(output/'REPORT.json').write_text(json.dumps(report,sort_keys=True,indent=2)+'\n')[0m
+2027-01-01T15:31:40.4966714Z [36;1mprint(json.dumps(report,sort_keys=True),flush=True)[0m
+2027-01-01T15:31:40.4966907Z [36;1mif time.monotonic()-start > 570:[0m
+2027-01-01T15:31:40.4967452Z [36;1m    (output/'LATE_RETURN.json').write_text(json.dumps({'status':'FAIL','reason':'publication crossed original 570-second deadline','elapsed_seconds':time.monotonic()-start},sort_keys=True,indent=2)+'\n')[0m
+2027-01-01T15:31:40.4967867Z [36;1m    raise SystemExit(1)[0m
+2027-01-01T15:31:40.4968049Z [36;1mraise SystemExit(0 if report['status']=='PASS' else 1)[0m
+2027-01-01T15:31:40.4968229Z [36;1mPY[0m
+2027-01-01T15:31:40.5002257Z shell: /usr/bin/bash -e {0}
+2027-01-01T15:31:40.5002399Z env:
+2027-01-01T15:31:40.5002524Z   PYTHONDONTWRITEBYTECODE: 1
+2027-01-01T15:31:40.5002705Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2027-01-01T15:31:40.5002936Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2027-01-01T15:31:40.5003163Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2027-01-01T15:31:40.5003372Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2027-01-01T15:31:40.5003580Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2027-01-01T15:31:40.5003789Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2027-01-01T15:31:40.5004000Z   EXPECTED_SOURCE: 3befa882ddebc073920c183618e24e3dcc415e97
+2027-01-01T15:31:40.5004177Z ##[endgroup]
+2027-01-01T15:31:40.6791114Z ##[group]Run set -euo pipefail
+2027-01-01T15:31:40.6791370Z [36;1mset -euo pipefail[0m
+2027-01-01T15:31:40.6791511Z [36;1mumask 022[0m
+2027-01-01T15:31:40.6791674Z [36;1mtimeout --signal=TERM --kill-after=3s 570s \[0m
+2027-01-01T15:31:40.6791947Z [36;1m  python -I -B "$RUNNER_TEMP/hia-runtime-phase-controls/run_commands.py" \[0m
+2027-01-01T15:31:40.6792204Z [36;1m  "$RUNNER_TEMP/hia-runtime-phase-controls"[0m
+2027-01-01T15:31:40.6827352Z shell: /usr/bin/bash -e {0}
+2027-01-01T15:31:40.6827498Z env:
+2027-01-01T15:31:40.6827627Z   PYTHONDONTWRITEBYTECODE: 1
+2027-01-01T15:31:40.6827812Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2027-01-01T15:31:40.6828056Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2027-01-01T15:31:40.6828296Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2027-01-01T15:31:40.6828513Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2027-01-01T15:31:40.6828755Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2027-01-01T15:31:40.6828977Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2027-01-01T15:31:40.6829162Z ##[endgroup]
+2027-01-01T15:31:42.6885162Z test_failed_first_session_prevents_every_replacement_attempt (__main__.DiscoverySchedulingControls.test_failed_first_session_prevents_every_replacement_attempt) ... ok
+2027-01-01T15:31:42.6886490Z test_first_session_finishes_before_independent_followers_overlap (__main__.DiscoverySchedulingControls.test_first_session_finishes_before_independent_followers_overlap) ... ok
+2027-01-01T15:31:42.6887594Z test_absent_option_keeps_the_original_observer_and_command (__main__.ExplicitExistingSSHConfigControls.test_absent_option_keeps_the_original_observer_and_command) ... ok
+2027-01-01T15:31:42.6888599Z test_close_reports_changed_inputs_without_repair_or_deletion (__main__.ExplicitExistingSSHConfigControls.test_close_reports_changed_inputs_without_repair_or_deletion) ... ok
+2027-01-01T15:31:42.6889591Z test_credential_paths_cannot_escape_or_alias_each_other (__main__.ExplicitExistingSSHConfigControls.test_credential_paths_cannot_escape_or_alias_each_other) ... ok
+2027-01-01T15:31:42.6890584Z test_dynamic_duplicate_and_extra_directives_refuse_before_a_probe (__main__.ExplicitExistingSSHConfigControls.test_dynamic_duplicate_and_extra_directives_refuse_before_a_probe) ... ok
+2027-01-01T15:31:42.6891635Z test_each_selected_file_remains_rejected_after_restoring_its_bytes (__main__.ExplicitExistingSSHConfigControls.test_each_selected_file_remains_rejected_after_restoring_its_bytes) ... ok
+2027-01-01T15:31:42.6892679Z test_fixed_existing_inputs_are_read_only_and_do_not_expose_key_bytes (__main__.ExplicitExistingSSHConfigControls.test_fixed_existing_inputs_are_read_only_and_do_not_expose_key_bytes) ... ok
+2027-01-01T15:31:42.6893629Z test_only_one_exact_ed25519_known_host_is_admitted (__main__.ExplicitExistingSSHConfigControls.test_only_one_exact_ed25519_known_host_is_admitted) ... ok
+2027-01-01T15:31:42.6894546Z test_option_requires_explicit_existing_dev_direct_selection (__main__.ExplicitExistingSSHConfigControls.test_option_requires_explicit_existing_dev_direct_selection) ... ok
+2027-01-01T15:31:42.6895547Z test_original_probe_argv_and_runtime_select_the_same_explicit_file (__main__.ExplicitExistingSSHConfigControls.test_original_probe_argv_and_runtime_select_the_same_explicit_file) ... ok
+2027-01-01T15:31:42.6896382Z test_policy_recheck_cannot_hide_a_changed_original_known_host (__main__.ExplicitExistingSSHConfigControls.test_policy_recheck_cannot_hide_a_changed_original_known_host) ... ok
+2027-01-01T15:31:42.6896949Z test_private_directory_and_original_inode_are_retained (__main__.ExplicitExistingSSHConfigControls.test_private_directory_and_original_inode_are_retained) ... ok
+2027-01-01T15:31:42.6897637Z test_private_input_modes_aliases_and_bounds_are_enforced (__main__.ExplicitExistingSSHConfigControls.test_private_input_modes_aliases_and_bounds_are_enforced) ... ok
+2027-01-01T15:31:42.6898361Z test_rebound_identity_or_weakened_policy_is_rejected (__main__.ExplicitExistingSSHConfigControls.test_rebound_identity_or_weakened_policy_is_rejected) ... ok
+2027-01-01T15:31:42.6898909Z test_agent_path_environment_and_identity_remain_original (__main__.ExplicitObservationTransportControls.test_agent_path_environment_and_identity_remain_original) ... ok
+2027-01-01T15:31:42.6899464Z test_changed_input_mode_is_not_hidden_by_equal_bytes (__main__.ExplicitObservationTransportControls.test_changed_input_mode_is_not_hidden_by_equal_bytes) ... ok
+2027-01-01T15:31:42.6900020Z test_closed_mode_and_owned_disposable_fixture_are_required (__main__.ExplicitObservationTransportControls.test_closed_mode_and_owned_disposable_fixture_are_required) ... ok
+2027-01-01T15:31:42.6900602Z test_default_direct_keeps_original_command_and_environment (__main__.ExplicitObservationTransportControls.test_default_direct_keeps_original_command_and_environment) ... ok
+2027-01-01T15:31:42.6901216Z test_nonempty_socket_parent_is_retained_without_recursive_cleanup (__main__.ExplicitObservationTransportControls.test_nonempty_socket_parent_is_retained_without_recursive_cleanup) ... ok
+2027-01-01T15:31:42.6901778Z test_profile_drift_refuses_open_and_recovery (__main__.ExplicitObservationTransportControls.test_profile_drift_refuses_open_and_recovery) ... ok
+2027-01-01T15:31:42.6902410Z test_rehashed_alias_cannot_change_original_loopback_identity (__main__.ExplicitObservationTransportControls.test_rehashed_alias_cannot_change_original_loopback_identity) ... ok
+2027-01-01T15:31:42.6902993Z test_rehashed_known_host_cannot_replace_original_host_key (__main__.ExplicitObservationTransportControls.test_rehashed_known_host_cannot_replace_original_host_key) ... ok
+2027-01-01T15:31:42.6903592Z test_rehashed_wrapper_cannot_add_commands_or_fallback (__main__.ExplicitObservationTransportControls.test_rehashed_wrapper_cannot_add_commands_or_fallback) ... ok
+2027-01-01T15:31:42.6904122Z test_replaced_socket_parent_is_never_removed (__main__.ExplicitObservationTransportControls.test_replaced_socket_parent_is_never_removed) ... ok
+2027-01-01T15:31:42.6904689Z test_three_original_lanes_explicitly_select_only_job_observations (__main__.ExplicitObservationTransportControls.test_three_original_lanes_explicitly_select_only_job_observations) ... ok
+2027-01-01T15:31:42.6905322Z test_all_three_fresh_groups_run_concurrently_after_terminal_confirmation (__main__.FinalSourceRecheckControls.test_all_three_fresh_groups_run_concurrently_after_terminal_confirmation) ... ok
+2027-01-01T15:31:42.6905943Z test_changed_runtime_identity_or_either_import_inventory_is_refused (__main__.FinalSourceRecheckControls.test_changed_runtime_identity_or_either_import_inventory_is_refused) ... ok
+2027-01-01T15:31:42.6906518Z test_every_original_byte_and_preparation_check_remains_fresh (__main__.FinalSourceRecheckControls.test_every_original_byte_and_preparation_check_remains_fresh) ... ok
+2027-01-01T15:31:42.6910570Z test_failure_still_joins_other_original_readers_before_returning (__main__.FinalSourceRecheckControls.test_failure_still_joins_other_original_readers_before_returning) ... ok
+2027-01-01T15:31:42.6911161Z test_later_core_byte_change_cannot_reuse_the_previous_manifest (__main__.FinalSourceRecheckControls.test_later_core_byte_change_cannot_reuse_the_previous_manifest) ... ok
+2027-01-01T15:31:42.6911672Z test_unknown_terminal_starts_no_final_reader (__main__.FinalSourceRecheckControls.test_unknown_terminal_starts_no_final_reader) ... ok
+2027-01-01T15:31:42.6912154Z test_current_c553_cannot_consume_another_reviewed_checkout (__main__.FullSourceControls.test_current_c553_cannot_consume_another_reviewed_checkout) ... ok
+2027-01-01T15:31:42.6912904Z test_current_c553_requires_its_complete_canonical_identity (__main__.FullSourceControls.test_current_c553_requires_its_complete_canonical_identity) ... ok
+2027-01-01T15:31:42.6913422Z test_current_runtime_manifest_selects_an_explicit_reviewed_core (__main__.FullSourceControls.test_current_runtime_manifest_selects_an_explicit_reviewed_core) ... ok
+2027-01-01T15:31:42.6914085Z test_empty_tracked_sources_are_included_in_full_manifest (__main__.FullSourceControls.test_empty_tracked_sources_are_included_in_full_manifest) ... ok
+2027-01-01T15:31:42.6914583Z test_full_source_records_actual_file_denominator_and_bytes (__main__.FullSourceControls.test_full_source_records_actual_file_denominator_and_bytes) ... ok
+2027-01-01T15:31:42.6915067Z test_one_reviewed_pair_cannot_use_another_checkout (__main__.FullSourceControls.test_one_reviewed_pair_cannot_use_another_checkout) ... ok
+2027-01-01T15:31:42.6915541Z test_source_pair_selection_preserves_each_exact_revision (__main__.FullSourceControls.test_source_pair_selection_preserves_each_exact_revision) ... ok
+2027-01-01T15:31:42.6916019Z test_unchanged_bytes_do_not_hide_source_mode_changes (__main__.FullSourceControls.test_unchanged_bytes_do_not_hide_source_mode_changes) ... ok
+2027-01-01T15:31:42.6916508Z test_unchanged_git_metadata_does_not_hide_actual_source_edits (__main__.FullSourceControls.test_unchanged_git_metadata_does_not_hide_actual_source_edits) ... ok
+2027-01-01T15:31:42.6917016Z test_unreviewed_or_implicit_source_cannot_select_a_pair (__main__.FullSourceControls.test_unreviewed_or_implicit_source_cannot_select_a_pair) ... ok
+2027-01-01T15:31:42.6917828Z test_changed_worker_profile_is_rejected_before_any_recovery (__main__.OriginalControllerLaneControls.test_changed_worker_profile_is_rejected_before_any_recovery) ... ok
+2027-01-01T15:31:42.6918531Z test_dynamic_claims_preserve_each_chain_and_complete_original_owner_inventory (__main__.OriginalControllerLaneControls.test_dynamic_claims_preserve_each_chain_and_complete_original_owner_inventory) ... ok
+2027-01-01T15:31:42.6919187Z test_each_original_controller_is_reopened_for_its_own_complete_inventory (__main__.OriginalControllerLaneControls.test_each_original_controller_is_reopened_for_its_own_complete_inventory) ... ok
+2027-01-01T15:31:42.6919758Z test_invalid_lane_never_selects_a_different_owner (__main__.OriginalControllerLaneControls.test_invalid_lane_never_selects_a_different_owner) ... ok
+2027-01-01T15:31:42.6920269Z test_one_missing_original_terminal_prevents_success (__main__.OriginalControllerLaneControls.test_one_missing_original_terminal_prevents_success) ... ok
+2027-01-01T15:31:42.6920790Z test_only_controller_namespace_changes_across_lanes (__main__.OriginalControllerLaneControls.test_only_controller_namespace_changes_across_lanes) ... ok
+2027-01-01T15:31:42.6921338Z test_owner_records_cannot_be_moved_between_controller_states (__main__.OriginalControllerLaneControls.test_owner_records_cannot_be_moved_between_controller_states) ... ok
+2027-01-01T15:31:42.6921885Z test_shared_controller_is_rejected_before_any_recovery (__main__.OriginalControllerLaneControls.test_shared_controller_is_rejected_before_any_recovery) ... ok
+2027-01-01T15:31:42.6922421Z test_a_late_observer_response_cannot_become_success (__main__.OriginalOperationObservationControls.test_a_late_observer_response_cannot_become_success) ... ok
+2027-01-01T15:31:42.6923005Z test_changed_original_request_and_operation_refuse_before_lookup (__main__.OriginalOperationObservationControls.test_changed_original_request_and_operation_refuse_before_lookup) ... ok
+2027-01-01T15:31:42.6923654Z test_context_age_is_subtracted_before_both_original_call_and_observation (__main__.OriginalOperationObservationControls.test_context_age_is_subtracted_before_both_original_call_and_observation) ... ok
+2027-01-01T15:31:42.6924319Z test_d94_preserves_complete_identity_and_rejects_cross_source_checkout (__main__.OriginalOperationObservationControls.test_d94_preserves_complete_identity_and_rejects_cross_source_checkout) ... ok
+2027-01-01T15:31:42.6924959Z test_expired_and_unbound_contexts_refuse_before_original_dispatch (__main__.OriginalOperationObservationControls.test_expired_and_unbound_contexts_refuse_before_original_dispatch) ... ok
+2027-01-01T15:31:42.6925588Z test_explicit_parent_deadline_is_canonical_bounded_and_not_renewed (__main__.OriginalOperationObservationControls.test_explicit_parent_deadline_is_canonical_bounded_and_not_renewed) ... ok
+2027-01-01T15:31:42.6926295Z test_incomplete_or_failed_original_terminal_never_reaches_observer (__main__.OriginalOperationObservationControls.test_incomplete_or_failed_original_terminal_never_reaches_observer) ... ok
+2027-01-01T15:31:42.6926917Z test_insufficient_remaining_time_never_launches_an_observation (__main__.OriginalOperationObservationControls.test_insufficient_remaining_time_never_launches_an_observation) ... ok
+2027-01-01T15:31:42.6927728Z test_last_journal_cannot_return_success_after_original_deadline (__main__.OriginalOperationObservationControls.test_last_journal_cannot_return_success_after_original_deadline) ... ok
+2027-01-01T15:31:42.6928284Z test_observed_domain_rejection_stays_rejected (__main__.OriginalOperationObservationControls.test_observed_domain_rejection_stays_rejected) ... ok
+2027-01-01T15:31:42.6928849Z test_original_exception_is_retained_and_transport_budget_restored (__main__.OriginalOperationObservationControls.test_original_exception_is_retained_and_transport_budget_restored) ... ok
+2027-01-01T15:31:42.6929496Z test_original_success_and_domain_rejection_do_not_trigger_observation (__main__.OriginalOperationObservationControls.test_original_success_and_domain_rejection_do_not_trigger_observation) ... ok
+2027-01-01T15:31:42.6930097Z test_owner_rpc_rejects_tool_errors_and_ambiguous_json (__main__.OriginalOperationObservationControls.test_owner_rpc_rejects_tool_errors_and_ambiguous_json) ... ok
+2027-01-01T15:31:42.6930738Z test_readonly_transport_exception_does_not_replay_effect (__main__.OriginalOperationObservationControls.test_readonly_transport_exception_does_not_replay_effect) ... ok
+2027-01-01T15:31:42.6931288Z test_rebinding_same_context_cannot_renew_its_clock (__main__.OriginalOperationObservationControls.test_rebinding_same_context_cannot_renew_its_clock) ... ok
+2027-01-01T15:31:42.6931847Z test_rebound_or_inconsistent_observation_is_not_completion (__main__.OriginalOperationObservationControls.test_rebound_or_inconsistent_observation_is_not_completion) ... ok
+2027-01-01T15:31:42.6932431Z test_recovery_uses_one_original_call_and_two_readonly_tools (__main__.OriginalOperationObservationControls.test_recovery_uses_one_original_call_and_two_readonly_tools) ... ok
+2027-01-01T15:31:42.6932993Z test_status_cost_is_subtracted_from_the_same_deadline (__main__.OriginalOperationObservationControls.test_status_cost_is_subtracted_from_the_same_deadline) ... ok
+2027-01-01T15:31:42.6933629Z test_timing_preserves_original_recovery_and_late_refusal_without_extra_dispatch (__main__.OriginalOperationObservationControls.test_timing_preserves_original_recovery_and_late_refusal_without_extra_dispatch) ... ok
+2027-01-01T15:31:42.6934311Z test_unrelated_unknown_and_keyless_read_are_not_automatically_retried (__main__.OriginalOperationObservationControls.test_unrelated_unknown_and_keyless_read_are_not_automatically_retried) ... ok
+2027-01-01T15:31:42.6934891Z test_changed_metadata_with_equal_bytes_is_rejected (__main__.OriginalReadAllocationControls.test_changed_metadata_with_equal_bytes_is_rejected) ... ok
+2027-01-01T15:31:42.6935454Z test_default_limit_reads_the_complete_admitted_size_and_one_extra_byte (__main__.OriginalReadAllocationControls.test_default_limit_reads_the_complete_admitted_size_and_one_extra_byte) ... ok
+2027-01-01T15:31:42.6936036Z test_empty_file_still_requires_explicit_empty_admission (__main__.OriginalReadAllocationControls.test_empty_file_still_requires_explicit_empty_admission) ... ok
+2027-01-01T15:31:42.6936541Z test_equal_byte_path_replacement_is_rejected (__main__.OriginalReadAllocationControls.test_equal_byte_path_replacement_is_rejected) ... ok
+2027-01-01T15:31:42.6937016Z test_growth_after_descriptor_open_is_rejected (__main__.OriginalReadAllocationControls.test_growth_after_descriptor_open_is_rejected) ... ok
+2027-01-01T15:31:42.6937712Z test_inclusive_size_limit_and_oversize_rejection_remain_exact (__main__.OriginalReadAllocationControls.test_inclusive_size_limit_and_oversize_rejection_remain_exact) ... ok
+2027-01-01T15:31:42.6938355Z test_large_build_limit_keeps_the_original_hardlink_custody (__main__.OriginalReadAllocationControls.test_large_build_limit_keeps_the_original_hardlink_custody) ... ok
+2027-01-01T15:31:42.6939062Z test_new_build_alias_after_open_is_rejected (__main__.OriginalReadAllocationControls.test_new_build_alias_after_open_is_rejected) ... ok
+2027-01-01T15:31:42.6939644Z test_read_exception_still_closes_the_original_descriptor (__main__.OriginalReadAllocationControls.test_read_exception_still_closes_the_original_descriptor) ... ok
+2027-01-01T15:31:42.6954368Z test_same_size_changed_bytes_after_read_are_rejected (__main__.OriginalReadAllocationControls.test_same_size_changed_bytes_after_read_are_rejected) ... ok
+2027-01-01T15:31:42.6955070Z test_shrink_after_descriptor_open_is_rejected (__main__.OriginalReadAllocationControls.test_shrink_after_descriptor_open_is_rejected) ... ok
+2027-01-01T15:31:42.6955833Z test_actual_supervisor_exit_is_mandatory (__main__.OriginalSupervisorMetadataControls.test_actual_supervisor_exit_is_mandatory) ... ok
+2027-01-01T15:31:42.6956567Z test_original_180_3_terminal_and_echild_are_mandatory (__main__.OriginalSupervisorMetadataControls.test_original_180_3_terminal_and_echild_are_mandatory) ... ok
+2027-01-01T15:31:42.6957330Z test_rehashed_other_command_or_deadline_cannot_supply_an_anchor (__main__.OriginalSupervisorMetadataControls.test_rehashed_other_command_or_deadline_cannot_supply_an_anchor) ... ok
+2027-01-01T15:31:42.6958482Z test_return_object_and_original_receipt_must_agree (__main__.OriginalSupervisorMetadataControls.test_return_object_and_original_receipt_must_agree) ... ok
+2027-01-01T15:31:42.6959237Z test_absent_parent_deadline_keeps_existing_flat_discovery_contract (__main__.OriginalToolDiscoveryShapeControls.test_absent_parent_deadline_keeps_existing_flat_discovery_contract) ... ok
+2027-01-01T15:31:42.6959847Z test_complete_flat_list_without_original_observer_is_refused (__main__.OriginalToolDiscoveryShapeControls.test_complete_flat_list_without_original_observer_is_refused) ... ok
+2027-01-01T15:31:42.6960463Z test_complete_flat_tool_list_reaches_original_observer_and_discovery (__main__.OriginalToolDiscoveryShapeControls.test_complete_flat_tool_list_reaches_original_observer_and_discovery) ... ok
+2027-01-01T15:31:42.6961097Z test_native_catalog_drift_remains_refused_before_original_observer (__main__.OriginalToolDiscoveryShapeControls.test_native_catalog_drift_remains_refused_before_original_observer) ... ok
+2027-01-01T15:31:42.6961692Z test_alternate_report_installation_or_helper_is_rejected (__main__.OriginalWorkerMetadataControls.test_alternate_report_installation_or_helper_is_rejected) ... ok
+2027-01-01T15:31:42.6962221Z test_cli_substitution_is_not_ordinary_mcp_worker (__main__.OriginalWorkerMetadataControls.test_cli_substitution_is_not_ordinary_mcp_worker) ... ok
+2027-01-01T15:31:42.6962702Z test_different_original_owner_is_rejected (__main__.OriginalWorkerMetadataControls.test_different_original_owner_is_rejected) ... ok
+2027-01-01T15:31:42.6963175Z test_different_selected_manifest_is_rejected (__main__.OriginalWorkerMetadataControls.test_different_selected_manifest_is_rejected) ... ok
+2027-01-01T15:31:42.6963702Z test_matching_forged_process_hashes_do_not_bind_actual_stdin (__main__.OriginalWorkerMetadataControls.test_matching_forged_process_hashes_do_not_bind_actual_stdin) ... ok
+2027-01-01T15:31:42.6964220Z test_original_byte_and_process_bindings (__main__.OriginalWorkerMetadataControls.test_original_byte_and_process_bindings) ... ok
+2027-01-01T15:31:42.6964689Z test_rehashed_larger_worker_limits_are_rejected (__main__.OriginalWorkerMetadataControls.test_rehashed_larger_worker_limits_are_rejected) ... ok
+2027-01-01T15:31:42.6965219Z test_rehashed_request_cannot_replace_original_mcp_arguments (__main__.OriginalWorkerMetadataControls.test_rehashed_request_cannot_replace_original_mcp_arguments) ... ok
+2027-01-01T15:31:42.6965760Z test_reserialized_stdin_is_not_an_original_request (__main__.OriginalWorkerMetadataControls.test_reserialized_stdin_is_not_an_original_request) ... ok
+2027-01-01T15:31:42.6966532Z test_stdin_must_be_the_actual_owner_file (__main__.OriginalWorkerMetadataControls.test_stdin_must_be_the_actual_owner_file) ... ok
+2027-01-01T15:31:42.6967225Z test_all_original_fixture_events_and_final_reader_events_fit_original_bound (__main__.ProducerProgressControls.test_all_original_fixture_events_and_final_reader_events_fit_original_bound) ... ok
+2027-01-01T15:31:42.6967864Z test_changed_progress_is_not_appended_or_replaced (__main__.ProducerProgressControls.test_changed_progress_is_not_appended_or_replaced) ... ok
+2027-01-01T15:31:42.6968359Z test_event_bound_preserves_the_existing_observations (__main__.ProducerProgressControls.test_event_bound_preserves_the_existing_observations) ... ok
+2027-01-01T15:31:42.6968879Z test_free_form_data_and_other_lanes_are_refused_before_write (__main__.ProducerProgressControls.test_free_form_data_and_other_lanes_are_refused_before_write) ... ok
+2027-01-01T15:31:42.6969414Z test_parallel_lanes_keep_complete_ordered_observations (__main__.ProducerProgressControls.test_parallel_lanes_keep_complete_ordered_observations) ... ok
+2027-01-01T15:31:42.6970000Z test_exact_parameters_results_deadlines_and_original_exception_are_preserved (__main__.ProducerTimingControls.test_exact_parameters_results_deadlines_and_original_exception_are_preserved) ... ok
+2027-01-01T15:31:42.6970748Z test_incomplete_write_is_not_retried_and_never_changes_original_exception (__main__.ProducerTimingControls.test_incomplete_write_is_not_retried_and_never_changes_original_exception) ... ok
+2027-01-01T15:31:42.6971347Z test_observed_deadline_is_not_renewed_or_used_as_an_alternate_gate (__main__.ProducerTimingControls.test_observed_deadline_is_not_renewed_or_used_as_an_alternate_gate) ... ok
+2027-01-01T15:31:42.6971943Z test_saturation_records_a_fixed_stop_without_suppressing_original_calls (__main__.ProducerTimingControls.test_saturation_records_a_fixed_stop_without_suppressing_original_calls) ... ok
+2027-01-01T15:31:42.6972571Z test_three_lanes_and_original_172_call_shape_fit_without_an_observation_limit (__main__.ProducerTimingControls.test_three_lanes_and_original_172_call_shape_fit_without_an_observation_limit) ... ok
+2027-01-01T15:31:42.6973220Z test_unrecognized_tool_and_response_fields_are_unknown_without_serializing_them (__main__.ProducerTimingControls.test_unrecognized_tool_and_response_fields_are_unknown_without_serializing_them) ... ok
+2027-01-01T15:31:42.6973830Z test_unsafe_output_and_clock_failures_disable_only_the_observer (__main__.ProducerTimingControls.test_unsafe_output_and_clock_failures_disable_only_the_observer) ... ok
+2027-01-01T15:31:42.6974349Z test_actual_equal_canonical_readbacks_share_one_file (__main__.RetainedByteControls.test_actual_equal_canonical_readbacks_share_one_file) ... ok
+2027-01-01T15:31:42.6974825Z test_bundle_paths_and_original_size_bound_are_fixed (__main__.RetainedByteControls.test_bundle_paths_and_original_size_bound_are_fixed) ... ok
+2027-01-01T15:31:42.6975286Z test_changed_original_canonical_cannot_be_reused (__main__.RetainedByteControls.test_changed_original_canonical_cannot_be_reused) ... ok
+2027-01-01T15:31:42.6975759Z test_duplicate_json_never_disappears_during_parsing (__main__.RetainedByteControls.test_duplicate_json_never_disappears_during_parsing) ... ok
+2027-01-01T15:31:42.6976271Z test_runtime_build_alias_keeps_complete_original_byte_binding (__main__.RetainedByteControls.test_runtime_build_alias_keeps_complete_original_byte_binding) ... ok
+2027-01-01T15:31:42.6976792Z test_symlink_and_hardlink_cannot_be_retained_originals (__main__.RetainedByteControls.test_symlink_and_hardlink_cannot_be_retained_originals) ... ok
+2027-01-01T15:31:42.6977199Z 
+2027-01-01T15:31:42.6977302Z ----------------------------------------------------------------------
+2027-01-01T15:31:42.6977522Z Ran 117 tests in 0.618s
+2027-01-01T15:31:42.6977610Z 
+2027-01-01T15:31:42.6977664Z OK
+2027-01-01T15:31:43.2313162Z test_actual_current_pair_workflow_and_route_select_one_core (__main__.CurrentSourcePairControls.test_actual_current_pair_workflow_and_route_select_one_core) ... ok
+2027-01-01T15:31:43.2314182Z test_changed_declaration_refuses_before_any_checkout_capture (__main__.CurrentSourcePairControls.test_changed_declaration_refuses_before_any_checkout_capture) ... ok
+2027-01-01T15:31:43.2314766Z test_declared_pair_cannot_silently_reload_a_different_core (__main__.CurrentSourcePairControls.test_declared_pair_cannot_silently_reload_a_different_core) ... ok
+2027-01-01T15:31:43.2315364Z test_explicit_workflow_source_must_match_the_current_declaration (__main__.CurrentSourcePairControls.test_explicit_workflow_source_must_match_the_current_declaration) ... ok
+2027-01-01T15:31:43.2316014Z test_reviewed_new_sources_preserve_closed_export_selection_and_checkout_identity (__main__.CurrentSourcePairControls.test_reviewed_new_sources_preserve_closed_export_selection_and_checkout_identity) ... ok
+2027-01-01T15:31:43.2316696Z test_source_selection_requires_exact_pair_identity_and_original_scope (__main__.CurrentSourcePairControls.test_source_selection_requires_exact_pair_identity_and_original_scope) ... ok
+2027-01-01T15:31:43.2317400Z test_capture_failure_preserves_bytes_without_relaunch (__main__.OriginalGateControls.test_capture_failure_preserves_bytes_without_relaunch) ... ok
+2027-01-01T15:31:43.2317879Z test_external_original_deadline_and_return (__main__.OriginalGateControls.test_external_original_deadline_and_return) ... ok
+2027-01-01T15:31:43.2318453Z test_full_producer_workload_limits_and_terminal (__main__.OriginalGateControls.test_full_producer_workload_limits_and_terminal) ... ok
+2027-01-01T15:31:43.2318937Z test_late_success_and_nonzero_terminal_are_not_retried (__main__.OriginalGateControls.test_late_success_and_nonzero_terminal_are_not_retried) ... ok
+2027-01-01T15:31:43.2319458Z test_native_workload_and_loaded_observations_are_mandatory (__main__.OriginalGateControls.test_native_workload_and_loaded_observations_are_mandatory) ... ok
+2027-01-01T15:31:43.2320026Z test_changed_read_is_unavailable_without_retry_or_partial_copy (__main__.ProducerDiagnosticControls.test_changed_read_is_unavailable_without_retry_or_partial_copy) ... ok
+2027-01-01T15:31:43.2320619Z test_closed_names_exclude_private_state_requests_and_other_targets (__main__.ProducerDiagnosticControls.test_closed_names_exclude_private_state_requests_and_other_targets) ... ok
+2027-01-01T15:31:43.2321246Z test_empty_original_stream_is_retained_but_oversized_file_is_unavailable (__main__.ProducerDiagnosticControls.test_empty_original_stream_is_retained_but_oversized_file_is_unavailable) ... ok
+2027-01-01T15:31:43.2321851Z test_existing_overlapping_or_symlinked_roots_are_refused (__main__.ProducerDiagnosticControls.test_existing_overlapping_or_symlinked_roots_are_refused) ... ok
+2027-01-01T15:31:43.2322431Z test_failed_owner_raw_bytes_and_missing_target_remain_observations (__main__.ProducerDiagnosticControls.test_failed_owner_raw_bytes_and_missing_target_remain_observations) ... ok
+2027-01-01T15:31:43.2323019Z test_foreign_source_identity_is_refused_before_publication (__main__.ProducerDiagnosticControls.test_foreign_source_identity_is_refused_before_publication) ... ok
+2027-01-01T15:31:43.2323571Z test_progress_projection_uses_the_single_retained_read (__main__.ProducerDiagnosticControls.test_progress_projection_uses_the_single_retained_read) ... ok
+2027-01-01T15:31:43.2324111Z test_symlink_and_hardlink_cannot_supply_diagnostic_bytes (__main__.ProducerDiagnosticControls.test_symlink_and_hardlink_cannot_supply_diagnostic_bytes) ... ok
+2027-01-01T15:31:43.2324748Z test_complete_record_tampering_invalidates_projection_but_not_original_bytes (__main__.ProducerTimingProjectionControls.test_complete_record_tampering_invalidates_projection_but_not_original_bytes) ... ok
+2027-01-01T15:31:43.2325380Z test_cross_lane_parent_and_early_parent_end_are_refused (__main__.ProducerTimingProjectionControls.test_cross_lane_parent_and_early_parent_end_are_refused) ... ok
+2027-01-01T15:31:43.2325974Z test_exception_and_late_return_are_observations_not_qualification (__main__.ProducerTimingProjectionControls.test_exception_and_late_return_are_observations_not_qualification) ... ok
+2027-01-01T15:31:43.2326714Z test_failed_artifact_keeps_one_complete_raw_read_and_unknown_missing_target (__main__.ProducerTimingProjectionControls.test_failed_artifact_keeps_one_complete_raw_read_and_unknown_missing_target) ... ok
+2027-01-01T15:31:43.2327496Z test_killed_call_and_truncated_last_record_remain_unknown (__main__.ProducerTimingProjectionControls.test_killed_call_and_truncated_last_record_remain_unknown) ... ok
+2027-01-01T15:31:43.2328113Z test_saturation_and_raw_bounds_do_not_create_missing_end_observations (__main__.ProducerTimingProjectionControls.test_saturation_and_raw_bounds_do_not_create_missing_end_observations) ... ok
+2027-01-01T15:31:43.2328776Z test_writer_and_reader_closed_domains_match_and_nested_counts_are_distinct (__main__.ProducerTimingProjectionControls.test_writer_and_reader_closed_domains_match_and_nested_counts_are_distinct) ... ok
+2027-01-01T15:31:43.2329414Z test_actual_writer_records_remain_ordered_per_lane_observations (__main__.ProgressObservationControls.test_actual_writer_records_remain_ordered_per_lane_observations) ... ok
+2027-01-01T15:31:43.2330019Z test_all_actual_writer_fixtures_and_final_checks_fit_original_bounds (__main__.ProgressObservationControls.test_all_actual_writer_fixtures_and_final_checks_fit_original_bounds) ... ok
+2027-01-01T15:31:43.2330726Z test_byte_and_event_bounds_leave_original_identity_without_projection (__main__.ProgressObservationControls.test_byte_and_event_bounds_leave_original_identity_without_projection) ... ok
+2027-01-01T15:31:43.2331348Z test_clock_regression_and_missing_or_duplicate_sequence_are_invalid (__main__.ProgressObservationControls.test_clock_regression_and_missing_or_duplicate_sequence_are_invalid) ... ok
+2027-01-01T15:31:43.2331978Z test_empty_and_target_complete_do_not_grant_original_terminal (__main__.ProgressObservationControls.test_empty_and_target_complete_do_not_grant_original_terminal) ... ok
+2027-01-01T15:31:43.2332592Z test_final_check_phases_do_not_accept_lane_fixture_or_unknown_extensions (__main__.ProgressObservationControls.test_final_check_phases_do_not_accept_lane_fixture_or_unknown_extensions) ... ok
+2027-01-01T15:31:43.2333211Z test_interrupted_last_append_retains_explicit_prefix_boundary (__main__.ProgressObservationControls.test_interrupted_last_append_retains_explicit_prefix_boundary) ... ok
+2027-01-01T15:31:43.2333793Z test_malformed_complete_record_does_not_promote_valid_prefix (__main__.ProgressObservationControls.test_malformed_complete_record_does_not_promote_valid_prefix) ... ok
+2027-01-01T15:31:43.2334411Z test_wrong_schema_target_fields_and_clock_types_are_not_observations (__main__.ProgressObservationControls.test_wrong_schema_target_fields_and_clock_types_are_not_observations) ... ok
+2027-01-01T15:31:43.2334986Z test_runtime_contract_pins_match_actual_checkout_bytes (__main__.RuntimeSourcePinControls.test_runtime_contract_pins_match_actual_checkout_bytes) ... ok
+2027-01-01T15:31:43.2335476Z test_assume_unchanged_does_not_hide_modified_bytes (__main__.SourceControls.test_assume_unchanged_does_not_hide_modified_bytes) ... ok
+2027-01-01T15:31:43.2335890Z test_complete_actual_bytes_and_modes (__main__.SourceControls.test_complete_actual_bytes_and_modes) ... ok
+2027-01-01T15:31:43.2336224Z test_executable_mode_drift (__main__.SourceControls.test_executable_mode_drift) ... ok
+2027-01-01T15:31:43.2336588Z test_only_runtime_build_directory_excluded (__main__.SourceControls.test_only_runtime_build_directory_excluded) ... ok
+2027-01-01T15:31:43.2336968Z test_symlink_and_hardlink_refused (__main__.SourceControls.test_symlink_and_hardlink_refused) ... ok
+2027-01-01T15:31:43.2337503Z test_untracked_source_and_import_cache (__main__.SourceControls.test_untracked_source_and_import_cache) ... ok
+2027-01-01T15:31:43.2337870Z test_wrong_commit_and_implicit_head (__main__.SourceControls.test_wrong_commit_and_implicit_head) ... ok
+2027-01-01T15:31:43.2338230Z test_added_missing_or_changed_bytes (__main__.TransferControls.test_added_missing_or_changed_bytes) ... ok
+2027-01-01T15:31:43.2338756Z test_another_attempt_run_or_source_is_rejected (__main__.TransferControls.test_another_attempt_run_or_source_is_rejected) ... ok
+2027-01-01T15:31:43.2339245Z test_consumer_retry_reads_the_exact_original_producer_artifact (__main__.TransferControls.test_consumer_retry_reads_the_exact_original_producer_artifact) ... ok
+2027-01-01T15:31:43.2339728Z test_duplicate_and_nonfinite_manifest_keys (__main__.TransferControls.test_duplicate_and_nonfinite_manifest_keys) ... ok
+2027-01-01T15:31:43.2340140Z test_exact_metadata_transport_is_byte_bound (__main__.TransferControls.test_exact_metadata_transport_is_byte_bound) ... ok
+2027-01-01T15:31:43.2340619Z test_explicit_producer_attempt_must_match_the_original_artifact (__main__.TransferControls.test_explicit_producer_attempt_must_match_the_original_artifact) ... ok
+2027-01-01T15:31:43.2341148Z test_future_producer_attempt_is_refused_with_decimal_order (__main__.TransferControls.test_future_producer_attempt_is_refused_with_decimal_order) ... ok
+2027-01-01T15:31:43.2341579Z test_github_identity_is_observed (__main__.TransferControls.test_github_identity_is_observed) ... ok
+2027-01-01T15:31:43.2342005Z test_missing_or_noncanonical_producer_attempt_is_refused (__main__.TransferControls.test_missing_or_noncanonical_producer_attempt_is_refused) ... ok
+2027-01-01T15:31:43.2342509Z test_retry_keeps_hash_inventory_and_original_gate_refusals (__main__.TransferControls.test_retry_keeps_hash_inventory_and_original_gate_refusals) ... ok
+2027-01-01T15:31:43.2343120Z test_retry_preserves_complete_repository_run_and_source_binding (__main__.TransferControls.test_retry_preserves_complete_repository_run_and_source_binding) ... ok
+2027-01-01T15:31:43.2343565Z test_transport_hash_is_required (__main__.TransferControls.test_transport_hash_is_required) ... ok
+2027-01-01T15:31:43.2343770Z 
+2027-01-01T15:31:43.2343863Z ----------------------------------------------------------------------
+2027-01-01T15:31:43.2344060Z Ran 55 tests in 0.357s
+2027-01-01T15:31:43.2344147Z 
+2027-01-01T15:31:43.2344201Z OK
+2027-01-01T15:31:43.4607030Z test_default_command_and_explicit_diagnostic_command (__main__.ExplicitDiagnosticSelectionControls.test_default_command_and_explicit_diagnostic_command) ... ok
+2027-01-01T15:31:43.4608016Z test_direct_arbitrary_and_changed_output_paths_are_refused (__main__.ExplicitDiagnosticSelectionControls.test_direct_arbitrary_and_changed_output_paths_are_refused) ... ok
+2027-01-01T15:31:43.4608691Z test_failed_or_truncated_diagnostics_are_copied_without_granting_qualification (__main__.ExplicitDiagnosticSelectionControls.test_failed_or_truncated_diagnostics_are_copied_without_granting_qualification) ... ok
+2027-01-01T15:31:43.4609389Z test_optional_source_request_flag_is_typed_and_only_two_original_opens (__main__.ExplicitDiagnosticSelectionControls.test_optional_source_request_flag_is_typed_and_only_two_original_opens) ... ok
+2027-01-01T15:31:43.4610001Z test_original_budgets_lanes_and_progress_are_unmodified (__main__.ExplicitDiagnosticSelectionControls.test_original_budgets_lanes_and_progress_are_unmodified) ... ok
+2027-01-01T15:31:43.4610530Z test_abandonment_and_unclosed_intervals_stay_unknown (__main__.PhaseSummaryControls.test_abandonment_and_unclosed_intervals_stay_unknown) ... ok
+2027-01-01T15:31:43.4610987Z test_bounded_limits_and_empty_observations (__main__.PhaseSummaryControls.test_bounded_limits_and_empty_observations) ... ok
+2027-01-01T15:31:43.4611463Z test_closed_field_type_order_identity_and_duration_refusals (__main__.PhaseSummaryControls.test_closed_field_type_order_identity_and_duration_refusals) ... ok
+2027-01-01T15:31:43.4611965Z test_complete_intervals_never_grant_business_success (__main__.PhaseSummaryControls.test_complete_intervals_never_grant_business_success) ... ok
+2027-01-01T15:31:43.4612437Z test_dropped_sequence_and_contention_are_explicit (__main__.PhaseSummaryControls.test_dropped_sequence_and_contention_are_explicit) ... ok
+2027-01-01T15:31:43.4613335Z test_every_truncated_final_record_preserves_earlier_closed_intervals (__main__.PhaseSummaryControls.test_every_truncated_final_record_preserves_earlier_closed_intervals) ... ok
+2027-01-01T15:31:43.4613853Z test_invalid_json_and_duplicate_keys_stay_invalid (__main__.PhaseSummaryControls.test_invalid_json_and_duplicate_keys_stay_invalid) ... ok
+2027-01-01T15:31:43.4614332Z test_lost_start_does_not_turn_end_into_measured_success (__main__.PhaseSummaryControls.test_lost_start_does_not_turn_end_into_measured_success) ... ok
+2027-01-01T15:31:43.4614811Z test_nested_intervals_may_outlive_abandoned_parent (__main__.PhaseSummaryControls.test_nested_intervals_may_outlive_abandoned_parent) ... ok
+2027-01-01T15:31:43.4615283Z test_original_clock_fields_cannot_be_boolean_or_float (__main__.PhaseSummaryControls.test_original_clock_fields_cannot_be_boolean_or_float) ... ok
+2027-01-01T15:31:43.4615758Z test_unknown_parent_replay_and_post_stop_are_refused (__main__.PhaseSummaryControls.test_unknown_parent_replay_and_post_stop_are_refused) ... ok
+2027-01-01T15:31:43.4616024Z 
+2027-01-01T15:31:43.4616119Z ----------------------------------------------------------------------
+2027-01-01T15:31:43.4616313Z Ran 16 tests in 0.031s
+2027-01-01T15:31:43.4616397Z 
+2027-01-01T15:31:43.4616446Z OK
+2027-01-01T15:31:44.4260253Z {"closure": [], "elapsed_seconds": 3.7148227280000015, "new_expected": 16, "original_expected": 172, "product_execution": false, "results": [{"cleanup_scope": "GNU timeout owner and original test cleanup; no additional descendant-empty claim", "elapsed_seconds": 1.1684641370000008, "expected_tests": 117, "label": "original-export", "observed_counts": ["117"], "returncode": 0, "status": "PASS", "stderr_bytes": 19610, "stderr_sha256": "ed738afa3773746cb80819d7f9ee3d04759675fbb3e501e72c4949966113af45"}, {"cleanup_scope": "GNU timeout owner and original test cleanup; no additional descendant-empty claim", "elapsed_seconds": 0.5425769659999844, "expected_tests": 55, "label": "original-transfer", "observed_counts": ["55"], "returncode": 0, "status": "PASS", "stderr_bytes": 8687, "stderr_sha256": "41e9494fa2c9c1150d1a7f2c049c84e2445c1731af1751cfb9e2018a4b638df8"}, {"cleanup_scope": "GNU timeout owner and original test cleanup; no additional descendant-empty claim", "elapsed_seconds": 0.22923278100000744, "expected_tests": 16, "label": "phase", "observed_counts": ["16"], "returncode": 0, "status": "PASS", "stderr_bytes": 2618, "stderr_sha256": "eb0917514b7a39fc8d02905feb9558af1939d83e726f796b045ccd0780b4eb2f"}], "schema": "hepta.runtime.phase-controls-ci.v1", "status": "PASS"}
+2027-01-01T15:31:44.4378026Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2027-01-01T15:31:44.4378263Z with:
+2027-01-01T15:31:44.4378445Z   name: runtime-phase-controls-3befa882ddebc073920c183618e24e3dcc415e97-1
+2027-01-01T15:31:44.4378698Z   path: /home/runner/work/_temp/hia-runtime-phase-controls
+2027-01-01T15:31:44.4378883Z   if-no-files-found: error
+2027-01-01T15:31:44.4379016Z   retention-days: 14
+2027-01-01T15:31:44.4379139Z   compression-level: 6
+2027-01-01T15:31:44.4379264Z   overwrite: false
+2027-01-01T15:31:44.4379386Z   include-hidden-files: false
+2027-01-01T15:31:44.4379518Z env:
+2027-01-01T15:31:44.4379634Z   PYTHONDONTWRITEBYTECODE: 1
+2027-01-01T15:31:44.4379808Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2027-01-01T15:31:44.4380036Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2027-01-01T15:31:44.4380275Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2027-01-01T15:31:44.4380496Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2027-01-01T15:31:44.4380713Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2027-01-01T15:31:44.4380926Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2027-01-01T15:31:44.4381102Z ##[endgroup]
+2027-01-01T15:31:44.5462450Z (node:2368) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2027-01-01T15:31:44.5462949Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2027-01-01T15:31:44.5526790Z With the provided path, there will be 22 files uploaded
+2027-01-01T15:31:44.5530264Z Artifact name is valid!
+2027-01-01T15:31:44.5530644Z Root directory input is valid!
+2027-01-01T15:31:44.8150585Z Beginning upload of artifact content to blob storage
+2027-01-01T15:31:44.9324368Z (node:2368) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2027-01-01T15:31:45.4209327Z Uploaded bytes 1844993
+2027-01-01T15:31:45.4714381Z Finished uploading artifact content to blob storage!
+2027-01-01T15:31:45.4715039Z SHA256 digest of uploaded artifact zip is 36909f22dd227b6167d08b6c4264161b23e0135108c8e6e63efc26df359fd65f
+2027-01-01T15:31:45.4716280Z Finalizing artifact upload
+2027-01-01T15:31:45.8789452Z Artifact runtime-phase-controls-3befa882ddebc073920c183618e24e3dcc415e97-1.zip successfully finalized. Artifact ID 18410225286
+2027-01-01T15:31:45.8790251Z Artifact runtime-phase-controls-3befa882ddebc073920c183618e24e3dcc415e97-1 has been successfully uploaded! Final size is 1844993 bytes. Artifact ID is 18410225286
+2027-01-01T15:31:45.8793718Z Artifact download URL: https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/53154902936/artifacts/18410225286
+2027-01-01T15:31:45.8950246Z Post job cleanup.
+2027-01-01T15:31:45.9670554Z (node:2380) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2027-01-01T15:31:45.9670980Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2027-01-01T15:31:45.9803761Z Post job cleanup.
+2027-01-01T15:31:46.0382969Z [command]/usr/bin/git version
+2027-01-01T15:31:46.0419987Z git version 2.56.1
+2027-01-01T15:31:46.0441923Z Temporarily overriding HOME='/home/runner/work/_temp/3b9d0081-8b67-4a37-a03c-88b708741d6e' before making global git config changes
+2027-01-01T15:31:46.0442583Z Adding repository directory to the temporary git global config as a safe directory
+2027-01-01T15:31:46.0445357Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/hepta-runtime/hepta-runtime
+2027-01-01T15:31:46.0474372Z Removing SSH command configuration
+2027-01-01T15:31:46.0478429Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2027-01-01T15:31:46.0507420Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2027-01-01T15:31:46.0726580Z Removing HTTP extra header
+2027-01-01T15:31:46.0727208Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2027-01-01T15:31:46.0758244Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2027-01-01T15:31:46.0973397Z Removing includeIf entries pointing to credentials config files
+2027-01-01T15:31:46.0981301Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2027-01-01T15:31:46.1024051Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2027-01-01T15:31:46.1336396Z Cleaning up orphan processes
+2027-01-01T15:31:46.1586783Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065, actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
