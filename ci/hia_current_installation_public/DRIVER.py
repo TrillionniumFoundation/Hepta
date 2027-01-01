@@ -140,15 +140,81 @@ def system_tool_bytes(reference):
          'explicit AI395 complete system-tool bytes differ: ' + reference['path'])
     return expected
 
+# This independent execution-tool source is selected only by tool_admission.
+# It does not extend the Python-origin map or ordinary private-input admission.
+EXECUTION_SYSTEM_TOOL_PROFILE = 'hepta.audit.ai395-root-owned-execution-tool-pins.v1'
+EXECUTION_SYSTEM_TOOL_PINS = {
+    '/usr/bin/strace': {'bytes': 2370264,
+        'sha256': 'f47342683309e807bca57d6d89b82f94a9b39aa614e9c28c2b67cefbc35eee58',
+        'mode': 0o755, 'uid': 0, 'gid': 0, 'nlink': 2}}
+EXECUTION_SYSTEM_TOOL_PARENTS = ('/', '/usr', '/usr/bin')
+
+def execution_system_tool_pin(path, before):
+    expected = EXECUTION_SYSTEM_TOOL_PINS.get(str(path))
+    if expected is None:
+        return None
+    require(stat.S_ISREG(before['st_mode'])
+            and before['st_uid'] == expected['uid'] == 0
+            and before['st_gid'] == expected['gid'] == 0
+            and stat.S_IMODE(before['st_mode']) == expected['mode'] == 0o755
+            and before['st_nlink'] == expected['nlink'] == 2
+            and before['st_size'] == expected['bytes'],
+            'explicit execution-tool identity differs: ' + str(path))
+    return expected
+
+def execution_system_tool_binding(path):
+    path = Path(path)
+    before = native9(path.lstat())
+    expected = execution_system_tool_pin(path, before)
+    require(expected is not None, 'explicit execution-tool path required')
+    parents, descriptors = {}, []
+    flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+    with contextlib.ExitStack() as stack:
+        parent_fd = None
+        for name in EXECUTION_SYSTEM_TOOL_PARENTS:
+            parent = Path(name)
+            original = native9(parent.lstat())
+            require(stat.S_ISDIR(original['st_mode'])
+                    and original['st_uid'] == original['st_gid'] == 0
+                    and stat.S_IMODE(original['st_mode']) == 0o755,
+                    'root-owned execution-tool parent differs: ' + name)
+            fd = (os.open(name, flags) if parent_fd is None
+                  else os.open(parent.name, flags, dir_fd=parent_fd))
+            stack.callback(os.close, fd)
+            require(native9(os.fstat(fd)) == original,
+                    'opened execution-tool parent identity differs: ' + name)
+            descriptors.append((fd, parent, original))
+            parents[name] = original
+            parent_fd = fd
+        require(native9(os.stat(path.name, dir_fd=parent_fd, follow_symlinks=False))
+                == native9(path.lstat()) == before,
+                'execution-tool descriptor-relative identity differs')
+        for fd, parent, original in descriptors:
+            require(native9(os.fstat(fd)) == native9(parent.lstat()) == original,
+                    'execution-tool parent changed during admission: ' + str(parent))
+    return {'profile': EXECUTION_SYSTEM_TOOL_PROFILE, 'path': str(path),
+            'native9': before, 'parents': parents}
+
 class Held:
     """Complete no-follow reads; native identity is never rebased."""
     def __init__(self):
         self.records, self.limits = {}, {}
-    def read(self, value, maximum=64 << 20, expected=None):
+        self.execution_system_tools = {}
+    def read(self, value, maximum=64 << 20, expected=None, *, execution_tool_profile=None):
         path = canonical(value)
         before = native9(path.lstat())
         system_tool = system_tool_pin(path, before)
-        require(stat.S_ISREG(before["st_mode"]) and (before["st_nlink"] == 1 or system_tool is not None)
+        execution_binding = None
+        if execution_tool_profile is not None:
+            require(execution_tool_profile == EXECUTION_SYSTEM_TOOL_PROFILE,
+                    "unknown execution-tool source profile")
+            execution_binding = execution_system_tool_binding(path)
+            require(execution_binding["native9"] == before,
+                    "execution-tool initial identity differs")
+            require(self.execution_system_tools.setdefault(str(path), execution_binding)
+                    == execution_binding, "execution-tool binding changed")
+        require(stat.S_ISREG(before["st_mode"])
+                and (before["st_nlink"] == 1 or system_tool is not None or execution_binding is not None)
                 and before["st_uid"] in (0, os.geteuid())
                 and not stat.S_IMODE(before["st_mode"]) & 0o7022
                 and 0 <= before["st_size"] <= maximum, "ordinary bounded input required: " + str(path))
@@ -171,12 +237,23 @@ class Held:
         reference = pin(raw, path)
         if system_tool is not None:
             system_tool_bytes({**reference, "native9": before})
+        if execution_binding is not None:
+            tool_pin = EXECUTION_SYSTEM_TOOL_PINS[str(path)]
+            require(reference["bytes"] == tool_pin["bytes"]
+                    and reference["sha256"] == tool_pin["sha256"],
+                    "complete execution-tool bytes differ")
+            require(execution_system_tool_binding(path) == execution_binding,
+                    "execution-tool binding changed during complete read")
         if expected is not None:
             require(reference == expected, "complete input pin differs")
         row = {**reference, "native9": before}
+        if execution_binding is not None:
+            row["execution_system_tool"] = execution_binding
         require(self.records.setdefault(str(path), row) == row, "held input changed")
         self.limits[str(path)] = min(maximum, self.limits.get(str(path), maximum))
         return raw
+    def execution_tool(self, value, maximum=64 << 20):
+        return self.read(value, maximum, execution_tool_profile=EXECUTION_SYSTEM_TOOL_PROFILE)
     def pinned(self, reference, maximum=64 << 20):
         exact(reference, ("path", "bytes", "sha256"), "closed input pin required")
         require(type(reference["path"]) is str and Path(reference["path"]).is_absolute()
@@ -185,9 +262,17 @@ class Held:
         return self.read(reference["path"], maximum, reference)
     def close(self):
         failures = []
+        for path, binding in tuple(self.execution_system_tools.items()):
+            try:
+                require(execution_system_tool_binding(path) == binding,
+                        "execution-tool final parent or file identity differs")
+            except BaseException as error:
+                failures.append({"execution_system_tool": path, "error": repr(error)})
         for path, row in tuple(self.records.items()):
             try:
-                self.read(path, self.limits[path], {k: row[k] for k in ("path", "bytes", "sha256")})
+                profile = EXECUTION_SYSTEM_TOOL_PROFILE if path in self.execution_system_tools else None
+                self.read(path, self.limits[path], {k: row[k] for k in ("path", "bytes", "sha256")},
+                          execution_tool_profile=profile)
             except BaseException as error:
                 failures.append({"path": path, "error": repr(error)})
         require(not failures, {"held_input_closure": failures})
@@ -651,7 +736,9 @@ def tool_admission(held):
         path = Path("/usr/bin") / name
         info = native9(path.lstat())
         target = path.resolve(strict=True)
-        raw = held.read(target, 512 << 20)
+        raw = (held.execution_tool(target, 512 << 20)
+               if name == "strace" and info["st_nlink"] != 1
+               else held.read(target, 512 << 20))
         require(target.stat().st_mode & 0o111, "native tool is not executable")
         result[name] = pin(raw, target)
         aliases[str(path)] = {"native9": info, "target": str(target),
