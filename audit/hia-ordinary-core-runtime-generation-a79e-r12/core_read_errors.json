@@ -1,0 +1,141 @@
+{
+  "schema": "hepta.audit.core63-full-source-read-custody.v2",
+  "source_head": "63d200dbde2aa4c19335b71915b9b38bc4469bd9",
+  "host": "ai395",
+  "job_id": "1a2cf33c472-13a23-6420",
+  "launch_blob": "86bb29068e9bb423b171ec55a00563a773778bc5",
+  "actual_terminal": null,
+  "project_restarted": false,
+  "prior": {
+    "schema": "hepta.audit.core63-full-source-read-custody.v1",
+    "source_head": "63d200dbde2aa4c19335b71915b9b38bc4469bd9",
+    "host": "ai395",
+    "job_id": "1a2cf33c472-13a23-6420",
+    "launch_blob": "86bb29068e9bb423b171ec55a00563a773778bc5",
+    "actual_terminal": null,
+    "project_restarted": false,
+    "direct_status_read": {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "tool call error: tool call failed for `codex_apps/h.process_status`\n\nCaused by:\n    Mcp error: -32603: Internal error"
+          }
+        ],
+        "isError": true
+      }
+    },
+    "asynchronous_reads": [
+      {
+        "request": {
+          "idempotency_key": "core63-fullsource6420-terminal-status-read-r1",
+          "operation": {
+            "tool": "process_status",
+            "arguments": {
+              "host": "ai395",
+              "job_id": "1a2cf33c472-13a23-6420"
+            }
+          }
+        },
+        "response": {
+          "status": "fulfilled",
+          "value": {
+            "content": [
+              {
+                "type": "text",
+                "text": "tool call error: tool call failed for `codex_apps/h.operation_start`\n\nCaused by:\n    Mcp error: -32603: Internal error"
+              }
+            ],
+            "isError": true
+          }
+        }
+      },
+      {
+        "request": {
+          "idempotency_key": "core63-fullsource6420-terminal-stream-read-r1",
+          "operation": {
+            "tool": "process_read",
+            "arguments": {
+              "host": "ai395",
+              "job_id": "1a2cf33c472-13a23-6420",
+              "stdout_offset": 215,
+              "stderr_offset": 0,
+              "limit": 16384
+            }
+          }
+        },
+        "response": {
+          "status": "fulfilled",
+          "value": {
+            "content": [
+              {
+                "type": "text",
+                "text": "tool call error: tool call failed for `codex_apps/h.operation_start`\n\nCaused by:\n    Mcp error: -32603: Internal error"
+              }
+            ],
+            "isError": true
+          }
+        }
+      }
+    ],
+    "last_running_progress": {
+      "metadata": {
+        "acl_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gid": 1000,
+        "link_count": 1,
+        "metadata_platform": "linux",
+        "mode": 384,
+        "uid": 1000,
+        "xattr_names": [],
+        "xattr_sha256": {}
+      },
+      "mode": 384,
+      "path": "/home/qq/HeptaRuntimeTasks/hia-core63-full-source-py31410-a79e-r1/component/evidence/full-source/stderr.log",
+      "sha256": "0e53823700d60579ef85ba3bb9986b45b1ff9efa0142d07cede58bd70b49c010",
+      "size": 316101,
+      "version": "66306:87959275:316101:1798773277030688340:1798773277030688340"
+    },
+    "note": "Communication tool errors are not a product terminal. Original task identity and all budgets remain unchanged."
+  },
+  "later_reads": [
+    {
+      "kind": "file_info expected FINAL",
+      "response": {
+        "status": "fulfilled",
+        "value": {
+          "content": [
+            {
+              "type": "text",
+              "text": "tool call error: tool call failed for `codex_apps/h.file_info`\n\nCaused by:\n    Mcp error: -32603: Internal error"
+            }
+          ],
+          "isError": true
+        }
+      }
+    },
+    {
+      "kind": "process_status original job",
+      "response": {
+        "status": "fulfilled",
+        "value": {
+          "content": [
+            {
+              "type": "text",
+              "text": "tool call error: tool call failed for `codex_apps/h.process_status`\n\nCaused by:\n    Mcp error: -32603: Internal error"
+            }
+          ],
+          "isError": true
+        }
+      }
+    }
+  ],
+  "peer_mac65": {
+    "stable_key": "hia-core63-original-macos65-a79e-r1",
+    "launch_result": "Internal error",
+    "job_id": null,
+    "state": "UNKNOWN",
+    "source": "parent reported the actual launch after static review; prior 0 product statement only scoped to review timestamp"
+  },
+  "note": "Shared read connection fault independently observed by parent. No replacement product start and no attribution to tests."
+}

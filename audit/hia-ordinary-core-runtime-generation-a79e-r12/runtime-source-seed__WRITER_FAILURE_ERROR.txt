@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/home/qq/HeptaRuntimeTasks/hia-runtime-core63-source-writers-a79e-r1/operator-r1/OPERATOR.py", line 616, in outer
+    require(row["returncode"] == 0 and row["error"] is None and not row["interrupted"]
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            and row["leader_reaped"] and row["observed_echild"]
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            and row["group_remaining"] is False, "original bounded owner failed: " + action)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qq/HeptaRuntimeTasks/hia-runtime-core63-source-writers-a79e-r1/operator-r1/OPERATOR.py", line 48, in require
+    if not condition: raise RuntimeError(message)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: original bounded owner failed: generate
