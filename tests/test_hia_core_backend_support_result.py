@@ -1,5 +1,7 @@
 """Source/VM differentials; no native invocation or whole-Emitter claim."""
 from __future__ import annotations
+import ast
+import copy
 import contextlib
 from dataclasses import asdict, replace
 from hashlib import sha256
@@ -202,6 +204,54 @@ class OwnedBackendSupportTests(unittest.TestCase):
 
 class BackendSupportSelectionSourceTests(unittest.TestCase):
     """Real private-file refusals; mocked loader means native executions = 0."""
+    def test_retained_prefix_preserves_original_complete_ast_digest(self):
+        original = '9a6127742fef8c0d18a809c767ef9e9e9e5daef602b1dfde79d212d24ce49743'
+        self.assertEqual(cases.PREFIX_AST_SHA256, original)
+        with patch.object(cases, 'digest', wraps=cases.digest) as digest:
+            retained = cases._prefix()
+        digest.assert_called_once()
+        raw = digest.call_args.args[0]
+        self.assertEqual((len(raw), sha256(raw).hexdigest()), (3596, original))
+        self.assertIn(b'keywords=[]', raw)
+        self.assertIn(b'orelse=[]', raw)
+        self.assertTrue(raw.endswith(b', type_ignores=[])'))
+        self.assertIsNone(retained(type('Input', (), {'document': cases.BASE})()))
+
+    def test_retained_prefix_semantic_changes_rejected_before_compilation(self):
+        original = ast.parse((ROOT/'tools/hia_core_emitter_policy.py').read_text())
+        for change in ('schema-name', 'membership', 'message', 'keyword',
+                       'otherwise', 'removed-statement'):
+            module = copy.deepcopy(original)
+            emitter = next(n for n in module.body
+                           if isinstance(n, ast.ClassDef) and n.name == '_Emitter')
+            render = next(n for n in emitter.body
+                          if isinstance(n, ast.FunctionDef) and n.name == 'render')
+            prefix = ast.Module(body=render.body[:2], type_ignores=[])
+            if change == 'schema-name':
+                next(n for n in ast.walk(prefix)
+                     if isinstance(n, ast.Name) and n.id == 'CORE_SCHEMAS').id = '_TYPES'
+            elif change == 'membership':
+                next(n for n in ast.walk(prefix)
+                     if isinstance(n, ast.Compare)).ops[0] = ast.In()
+            elif change == 'message':
+                next(n for n in ast.walk(prefix)
+                     if isinstance(n, ast.Constant)
+                     and n.value == 'Core schema lacks a reviewed direct lowering').value += '!'
+            elif change == 'keyword':
+                next(n for n in ast.walk(prefix)
+                     if isinstance(n, ast.Call)).keywords.append(
+                         ast.keyword(arg='unexpected', value=ast.Constant(value=True)))
+            elif change == 'otherwise':
+                render.body[0].orelse.append(ast.Pass())
+            else:
+                del render.body[0]
+            with self.subTest(change=change), \
+                    patch.object(cases.ast, 'parse', return_value=module), \
+                    patch.object(cases, 'compile', create=True) as compile_prefix:
+                with self.assertRaisesRegex(ValueError, '^retained prefix AST differs$'):
+                    cases._prefix()
+                compile_prefix.assert_not_called()
+
     def test_generated_source_capacity_and_frozen_cases(self):
         from tools.generate_hia_core_backend_support_result import document
         from hepta.hia_agent_assembly import render_assembly

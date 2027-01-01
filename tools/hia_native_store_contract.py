@@ -74,6 +74,7 @@ SOURCE_FILES = (
     "tools/hia_store_cost_native_build.py",
     "tests/test_hia_agent_store_runtime.py",
     "tests/test_hia_native_store_source.py",
+    "tests/test_hia_native_store_ast_contract.py",
     "tools/build_hia_agent_batch_commit.py",
     "tools/build_hia_agent_store.py",
     "tools/build_hia_agent_store_cost_sequence.py",
@@ -128,6 +129,8 @@ def validate_original_sources(root=ROOT):
             or identity.get("historical_commit") != HISTORICAL_COMMIT
             or len(identity.get("originals", {})) != 46):
         raise ValueError("original Store source inventory differs")
+    if identity.get("helper_ast_runtime") != "CPython 3.14.10":
+        raise ValueError("original Store helper AST serialization profile differs")
     for name, expected in identity["originals"].items():
         path = root / name
         if path.is_symlink() or not path.is_file():

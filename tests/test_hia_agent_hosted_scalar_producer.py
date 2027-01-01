@@ -300,6 +300,40 @@ class HostedScalarProducerTests(unittest.TestCase):
                 with self.subTest(key=key), self.assertRaises(AgentRejected):
                     service.hosted_scalar.check_receipt(changed, program, data)
 
+    def test_actual_hosted_receipts_bind_delivery_qualification_claims(self):
+        # Public Mac/Android builders copy their discovery profiles into the
+        # receipt. Both declare whole delivery false; Android additionally
+        # declares Bionic/JNI/App delivery false. Retention must preserve those
+        # exact booleans. This check does not grant target execution authority.
+        program = verify_program(scalar_document())
+        for profile in PROFILES:
+            with self.subTest(profile=profile), hosted_scalar_producer_scope(profile) as producer:
+                output = self.root / ("macos.o" if profile == MACOS_PROFILE else "android.o")
+                with patch.object(subprocess, "Popen",
+                                  side_effect=AssertionError("hosted object invoked a host tool")):
+                    original = producer.build(program, output, kind="object",
+                        machine_plan=None, timeout_seconds=30)
+                data = output.read_bytes()
+                inventory = producer.check_receipt(original, program, data)
+                self.assertEqual(inventory["defined"], sorted(program.scalar_entrypoints))
+                self.assertEqual(inventory["undefined"], [])
+                fields = ["whole_native_delivery_qualified"]
+                if profile == ANDROID_PROFILE:
+                    fields.append("bionic_jni_or_app_delivery_qualified")
+                for field in fields:
+                    self.assertIs(original[field], False)
+                    for label, value in (("true", True), ("missing", None),
+                                         ("zero", 0), ("null", None)):
+                        changed = deepcopy(original)
+                        if label == "missing":
+                            changed.pop(field)
+                        else:
+                            changed[field] = value
+                        with self.subTest(field=field, mutation=label):
+                            with self.assertRaisesRegex(AgentRejected, "finite producer scope"):
+                                producer.check_receipt(changed, program, data)
+                self.assertEqual(producer.check_receipt(original, program, data), inventory)
+
     def test_native_owner_operator_fields_are_complete_before_any_selection_load(self):
         from hepta import hia_agent_worker as worker
         from hepta import hia_arm64_scalar_lowering_native as lowerer

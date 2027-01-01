@@ -494,7 +494,7 @@ def main():
     parser.add_argument("--native-case", choices=CASES)
     args = parser.parse_args()
     policy.require(sys.flags.isolated and sys.flags.no_site and sys.dont_write_bytecode
-        and not any(key.startswith(("HEPTA_", "HIA_")) for key in os.environ),
+        and not generation.ambient_selectors_present(),
         "isolated no-site no-bytecode native controls without ambient selectors required")
     policy.require(generation.valid_digest(args.expected_head, 40)
         and generation.valid_digest(args.manifest_sha256, 64), "exact JSON control HEAD and manifest pin required")

@@ -146,11 +146,94 @@ class ToolClient:
     def __init__(self, call: Callable, *, catalog_path=CATALOG_PATH, validate=True,
                  journal: Callable | None = None):
         self._call = call
-        self.catalog = json.loads(Path(catalog_path).read_bytes())
-        self.tools = {tool["name"]: tool for tool in self.catalog["tools"]}
         self.records = []
         self.validate = validate
         self.journal = journal
+        self._bootstrapping = False
+        self._discovery_session = None
+        self.compact_discovery = None
+        if catalog_path is None:
+            self.catalog = None
+            self.tools = {}
+            self._discover_compact()
+        else:
+            self.catalog = json.loads(Path(catalog_path).read_bytes())
+            self.tools = {tool["name"]: tool for tool in self.catalog["tools"]}
+
+    def _discover_compact(self):
+        """Bootstrap from issued resources without a local/full tool catalog.
+
+        Only describe/read are used before their exact schemas are available.
+        Their retained requests and responses are then validated retrospectively
+        before this constructor returns or any mutating tool can be called.
+        Other response schemas are loaded on first use through the same bounded,
+        digest-checked read path; no schema constraints are projected away.
+        """
+        from jsonschema import Draft202012Validator
+        self._bootstrapping = True
+        try:
+            session = Session(self, prefix="compact-discovery")
+            resource = session.manifest["resources"]["tool_input_catalog"]
+            index = session.read_json(resource)
+            if (type(index) is not dict
+                    or set(index) != {"schema", "catalog_sha256", "source_catalog", "tools"}
+                    or index["schema"] != "hepta.hia.agent.tool-input-catalog.v1"
+                    or index["catalog_sha256"] != session.catalog_sha256
+                    or index["source_catalog"] != session.manifest["resources"]["tool_catalog"]
+                    or type(index["tools"]) is not list
+                    or not 2 <= len(index["tools"]) <= 128):
+                raise QualificationFailure("compact tool discovery identity or shape is invalid")
+            for row in index["tools"]:
+                if (type(row) is not dict
+                        or set(row) != {"name", "description", "inputSchema", "annotations", "output_schema"}
+                        or type(row["name"]) is not str
+                        or not re.fullmatch(r"hia_[a-z_]{1,64}", row["name"])
+                        or row["name"] in self.tools
+                        or type(row["description"]) is not str
+                        or type(row["inputSchema"]) is not dict
+                        or type(row["annotations"]) is not dict):
+                    raise QualificationFailure("compact tool discovery has an invalid or repeated tool")
+                Draft202012Validator.check_schema(row["inputSchema"])
+                self.tools[row["name"]] = deepcopy(row)
+            if not {"hia_describe", "hia_read"} <= set(self.tools):
+                raise QualificationFailure("compact discovery omits its bootstrap tools")
+            self._discovery_session = session
+            for name in ("hia_describe", "hia_read"):
+                self._load_output_schema(name)
+        finally:
+            self._bootstrapping = False
+        for record in self.records:
+            if record["tool"] not in ("hia_describe", "hia_read"):
+                raise QualificationFailure("discovery called a non-bootstrap tool")
+            tool = self.tools[record["tool"]]
+            self._validator(tool["inputSchema"]).validate(record["arguments"])
+            self._validator(tool["outputSchema"]).validate(record["response"])
+        self.compact_discovery = {
+            "resource": resource, "catalog_sha256": session.catalog_sha256,
+            "source_catalog": index["source_catalog"],
+            "bootstrap_calls": len(self.records),
+            "response_schemas_loaded": ["hia_describe", "hia_read"],
+            "full_catalog_read": False, "local_catalog_read": False,
+        }
+
+    def _validator(self, schema):
+        from jsonschema import Draft202012Validator
+        if self._discovery_session is None:
+            return Draft202012Validator(schema)
+        # A discovered standalone schema cannot authorize fetching another
+        # schema from the network. Local references still resolve normally.
+        from referencing import Registry
+        return Draft202012Validator(schema, registry=Registry())
+
+    def _load_output_schema(self, name):
+        tool = self.tools[name]
+        if "outputSchema" not in tool:
+            from jsonschema import Draft202012Validator
+            schema = self._discovery_session.read_json(tool["output_schema"])
+            if type(schema) is not dict:
+                raise QualificationFailure("discovered response schema is not an object")
+            Draft202012Validator.check_schema(schema)
+            tool["outputSchema"] = schema
 
     def _journal(self, phase, sequence, record):
         if self.journal is not None:
@@ -158,9 +241,12 @@ class ToolClient:
 
     def call(self, tool, arguments, *, expected_status="completed"):
         request = deepcopy(arguments)
-        if self.validate:
-            from jsonschema import Draft202012Validator
-            Draft202012Validator(self.tools[tool]["inputSchema"]).validate(request)
+        if self._bootstrapping:
+            if tool not in ("hia_describe", "hia_read"):
+                raise QualificationFailure("only describe/read are allowed during discovery")
+        elif self.validate:
+            self._validator(self.tools[tool]["inputSchema"]).validate(request)
+            self._load_output_schema(tool)
         sequence = len(self.records) + 1
         attempt = {"tool": tool, "arguments": request}
         # A CLI journal fsyncs this exact intent before dispatch. If a response
@@ -181,8 +267,8 @@ class ToolClient:
         self.records.append({"tool": tool, "arguments": request,
                              "response": deepcopy(response), "elapsed_ns": str(elapsed)})
         self._journal("response", sequence, self.records[-1])
-        if self.validate:
-            Draft202012Validator(self.tools[tool]["outputSchema"]).validate(response)
+        if self.validate and not self._bootstrapping:
+            self._validator(self.tools[tool]["outputSchema"]).validate(response)
         if expected_status is not None and response["status"] != expected_status:
             raise QualificationFailure(f"{tool}: expected {expected_status}, got "
                                        + json.dumps(response, ensure_ascii=False))
@@ -190,6 +276,37 @@ class ToolClient:
 
     def result(self, tool, arguments):
         return self.call(tool, arguments)["result"]
+
+    def verify_tool_listing(self, listing):
+        """Compare the actual MCP request contracts before business calls."""
+        if type(listing) is not list:
+            raise QualificationFailure("runtime tools/list is not a complete tool array")
+        observed = {}
+        for row in listing:
+            if (type(row) is not dict or type(row.get("name")) is not str
+                    or not row["name"] or row["name"] in observed):
+                raise QualificationFailure("runtime tools/list has an invalid or repeated tool")
+            observed[row["name"]] = row
+        extra = sorted(name for name in observed if name.startswith("hia_") and name not in self.tools)
+        if extra:
+            raise QualificationFailure("runtime tools/list exposes unadvertised HIA tools: " + ", ".join(extra))
+        for name, expected in self.tools.items():
+            if name not in observed:
+                raise QualificationFailure("runtime tools/list is missing HIA tool: " + name)
+            actual = observed[name].get("inputSchema")
+            # JSON bytes preserve distinctions such as false versus 0 that
+            # Python dictionary equality would otherwise conflate. Object
+            # member order is immaterial; every schema constraint remains.
+            try:
+                matches = (type(actual) is dict
+                           and json_bytes(actual) == json_bytes(expected["inputSchema"]))
+            except (TypeError, ValueError, RecursionError) as exc:
+                raise QualificationFailure("runtime tools/list request schema is not valid JSON: " + name) from exc
+            if not matches:
+                raise QualificationFailure("runtime tools/list request schema differs: " + name)
+        return {"scope": "observed_tools_list_inputs", "hia_tools": sorted(self.tools),
+                "total_tools": len(observed), "request_schemas_exact": True}
+
 
 
 
@@ -408,6 +525,9 @@ def main(argv=None):
     parser.add_argument("--mcp-command-json", help="Administrator-provided JSON argv for actual runtime")
     parser.add_argument("--cwd", type=Path, default=ROOT)
     parser.add_argument("--source-format", choices=("core-json", "hia-asm.v2"), default="core-json")
+    parser.add_argument("--contract-source", choices=("retained-catalog", "compact-discovery"),
+                        default="retained-catalog",
+                        help="Read the local catalog, or discover exact schemas through describe/read only")
     args = parser.parse_args(argv)
     try:
         binding = campaign_binding(args.campaign_id)
@@ -422,8 +542,10 @@ def main(argv=None):
     report_stream = None
     report = {"schema": "hepta.hia.agent.qualification.v1", "status": "started",
               "campaign": binding,
+              "contract_source": args.contract_source,
               "client_source_sha256": sha256(Path(__file__).read_bytes()).hexdigest(),
               "calls": [], "formal_endpoint_qualified": False,
+              "tools_list_contract": None,
               "current_agent_tool_discovery_established": False}
 
     def save_report():
@@ -457,18 +579,20 @@ def main(argv=None):
                 parser.error("--mcp-command-json must be a nonempty JSON array of argv strings")
             transport = MCPStdio(command, cwd=args.cwd)
             listing = transport.list_tools()
-            client = ToolClient(transport.call, journal=journal)
             mode = "actual_hepta_runtime_stdio_mcp"
-            names = {tool["name"] for tool in listing}
-            if not set(client.tools) <= names:
-                raise QualificationFailure("runtime tools/list is missing HIA tools")
+            report["mode"] = mode
+            report["tools_list"] = listing
+            client = ToolClient(transport.call, journal=journal,
+                catalog_path=None if args.contract_source == "compact-discovery" else CATALOG_PATH)
+            report["tools_list_contract"] = client.verify_tool_listing(listing)
         else:
             from hepta.hia_agent_service import HIAAgentService
             if args.state_root is None:
                 temporary = tempfile.TemporaryDirectory(prefix="hia-agent-qualification-")
                 args.state_root = Path(temporary.name)
             service = HIAAgentService(args.state_root)
-            client = ToolClient(service.call, journal=journal)
+            client = ToolClient(service.call, journal=journal,
+                catalog_path=None if args.contract_source == "compact-discovery" else CATALOG_PATH)
             listing = []
             mode = "in_process_domain_service"
         report["mode"] = mode
@@ -479,6 +603,7 @@ def main(argv=None):
             "tool_names_observed": sorted({record["tool"] for record in client.records}),
             "tool_call_count": len(client.records), "catalog_sha256": session.catalog_sha256,
             "tools_list": listing, "scenario": result, "calls": client.records,
+            "compact_discovery": client.compact_discovery,
             "claims": {"scripted_integration_observed": True,
                 "fresh_model_learning_test_performed": False,
                 "model_training_exposure_known": False,

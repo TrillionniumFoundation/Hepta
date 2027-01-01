@@ -13,6 +13,9 @@ from tools.generate_hia_selfhost import Builder,compact_authoring_cfg,total_scal
 
 ERRORS={'FORMAT':0xfffffffb,'NAME':0xfffffffa,'TYPE':0xfffffff9,
         'SCHEMA_ERROR':0xfffffff4,'CALL_ERROR':0xfffffff3,'EXPORT_TYPE':0xfffffff2,'NONE':(1<<64)-1}
+# The support projection uses this same explicit native admission inventory;
+# adding a hosted schema alone must not expand the native verifier's claim.
+SCHEMA_VERSIONS=tuple(range(1,10))
 
 PROGRAM = r'''
 def program_shape(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
@@ -125,7 +128,7 @@ def source_program():
     body=[*root.body,header,*nodes[1:]]
     text=ast.unparse(ast.fix_missing_locations(ast.Module(body=body,type_ignores=[])))+'\n'
     text+='def schema_version(w:mutbuf, node:u64) -> u64:\n'
-    for version in range(1,10):
+    for version in SCHEMA_VERSIONS:
         text+='    if text_is(w, node, '+', '.join(map(str,packed('hepta.hia.program.v'+str(version))))+') != 0:\n        return '+str(version)+'\n'
     return text+'    return 0\n'
 

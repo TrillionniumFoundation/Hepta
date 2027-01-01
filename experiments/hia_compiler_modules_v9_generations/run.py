@@ -31,6 +31,13 @@ CLEAN_ENV = {"PATH": "/usr/bin:/bin", "LANG": "C", "LC_ALL": "C",
              "TZ": "UTC", "PYTHONDONTWRITEBYTECODE": "1"}
 
 
+def ambient_selectors_present(environment=None):
+    """Keep supervisor ownership metadata separate from HIA compiler/profile selection."""
+    environment = os.environ if environment is None else environment
+    return any(key.startswith(("HEPTA_", "HIA_")) and key != "HEPTA_RUNTIME_JOB_ID"
+               for key in environment)
+
+
 def require(value, message):
     if not value:
         raise ValueError(message)
@@ -674,7 +681,7 @@ def main():
     parser.add_argument("--controller", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--request-sha256", help=argparse.SUPPRESS)
     args = parser.parse_args()
-    require(not any(key.startswith(("HEPTA_", "HIA_")) for key in os.environ),
+    require(not ambient_selectors_present(),
             "ambient compiler or runtime selectors refused")
     require(sys.flags.isolated and sys.flags.no_site and sys.dont_write_bytecode,
             "explicit isolated no-site no-bytecode Python required")

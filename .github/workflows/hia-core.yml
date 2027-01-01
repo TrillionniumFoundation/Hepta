@@ -35,7 +35,7 @@ jobs:
       - name: Closed compiler workspace observation source controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_selfhost_compiler_observation.CompilerFunctionObservationSourceTests
       - name: Original v95 Store source Core and protocol controls
-        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_native_store_source tests.test_hia_store_v95_compiler
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_native_store_source tests.test_hia_store_v95_compiler tests.test_hia_native_store_ast_contract
       - name: Separate keyword-module source and workspace controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_selfhost_keyword_modules tests.test_hia_selfhost_keyword_delivery.KeywordDeliverySourceTests tests.test_hia_selfhost_keyword_child_snapshot
       - name: Explicit module workspace source and publication bindings
@@ -1602,6 +1602,7 @@ jobs:
             --cold-report "$RUNNER_TEMP/hia-cold.json" \
             --output "$RUNNER_TEMP/hia-journal-callers.json" \
             --module tests.test_hia_agent_native_tools \
+            --module tests.test_hia_agent_expected_scalar_types \
             --module tests.test_hia_agent_native_proof_contract \
             --module tests.test_hia_agent_native_lease_snapshot \
             --module tests.test_hia_agent_native_machine_choices \

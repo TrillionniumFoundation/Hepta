@@ -29,6 +29,52 @@ tool-use ability, supplied with version-accurate language contracts and feedback
 is the proposed onboarding route. Its effectiveness is an experimental claim
 requiring a cold-start evaluation, not a consequence of exposing a JSON schema.
 
+### Bounded request-schema discovery
+
+Current service manifests also expose `resources.tool_input_catalog`, an immutable
+`hepta.hia.agent.tool-input-catalog.v1` document. It contains all tool names,
+descriptions, annotations and complete `inputSchema` values. Every `oneOf`,
+`allOf`, conditional requirement and unknown-field refusal is preserved. Each
+entry provides an immutable `output_schema` reference for the complete response
+schema; clients can read the responses they need with ordinary `hia_read`.
+
+The compact document binds `catalog_sha256` and the exact `source_catalog`
+reference. The original complete catalog remains available and unchanged.
+Clients validate requests against the original constraints and responses against
+the selected complete response schema. This resource does not repair an older
+client's projected tool list, select a producer, prove cold-start learning or
+grant execution authority. Older installations without this resource continue
+to use the complete catalog. The current compact resource fits one 65,536-byte
+read; this is a measured size bound for this catalog, not a new schema limit.
+
+The qualification client can select `--contract-source compact-discovery` with
+either its local domain service or the existing `--mcp-command-json` transport.
+That mode does not read a local catalog or fetch the full catalog artifact.
+It first uses only `hia_describe` and digest-checked, bounded `hia_read` calls.
+After obtaining the exact schemas for those two tools, it validates every
+retained bootstrap request and response before allowing a mutating tool call.
+Other complete response schemas are read lazily before their first use.
+Schema validation resolves local references but does not fetch remote schemas.
+Changed artifact bytes, malformed bootstrap responses and incomplete discovery
+fail before candidate submission. The retained-catalog mode remains the default.
+
+Before the MCP qualification client makes business calls, it also compares every
+HIA request schema in the actual `tools/list` response with the complete retained
+or discovered contract. Additional unrelated tools and object-member ordering
+are allowed. The match preserves schema-array order and decoded number types.
+Missing, repeated or unadvertised HIA tools, dropped conditional constraints, changed
+numeric bounds and boolean-versus-number substitutions are refused. The report
+records this observed input-contract comparison separately from the current
+ChatGPT client's projected inventory and from Worker execution qualification.
+Local domain runs leave that MCP observation unset.
+
+The same original qualification scenario and budgets can then run with
+`--source-format hia-asm.v2`; its fixed synthetic arithmetic workload checks
+discovery, direct emission, native observations, conditional adoption and rollback.
+Its results distinguish an in-process domain service from actual Runtime MCP.
+The client's scripted task does not establish fresh-model learning or a general
+performance advantage, and unknown external optimization costs remain unknown.
+
 ## 2. Responsibility boundary
 
 | Owner | Responsibility |

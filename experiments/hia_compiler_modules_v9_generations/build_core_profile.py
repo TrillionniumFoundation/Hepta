@@ -301,7 +301,7 @@ def main():
     parser.add_argument("--child", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--request-sha256", help=argparse.SUPPRESS)
     args = parser.parse_args()
-    require(not any(key.startswith(("HEPTA_", "HIA_")) for key in os.environ),
+    require(not generation.ambient_selectors_present(),
             "ambient compiler/runtime selectors refused")
     require(sys.flags.isolated and sys.flags.no_site and sys.dont_write_bytecode,
             "explicit isolated no-site no-bytecode Python required")

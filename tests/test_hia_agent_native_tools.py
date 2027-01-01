@@ -72,6 +72,230 @@ class AgentToolCase(unittest.TestCase):
 
 
 class ArtifactContractTests(AgentToolCase):
+    def test_compact_discovery_preserves_every_request_and_response_schema(self):
+        session = self.session
+        resource = session.manifest["resources"]["tool_input_catalog"]
+        discovery = self.client.result("hia_describe", {"section": "manifest"})
+        self.assertIn(resource, discovery["resources"])
+        original = session.read(session.manifest["resources"]["tool_catalog"])
+        compact = session.read(resource)
+        self.assertLessEqual(len(compact), 65536)
+        self.assertLess(len(compact), len(original) // 4)
+        index = json.loads(compact)
+        self.assertEqual(index["schema"], "hepta.hia.agent.tool-input-catalog.v1")
+        self.assertEqual(index["catalog_sha256"], sha256(original).hexdigest())
+        self.assertEqual(index["source_catalog"],
+                         session.manifest["resources"]["tool_catalog"])
+        catalog_tools = json.loads(original)["tools"]
+        self.assertEqual([row["name"] for row in index["tools"]],
+                         [row["name"] for row in catalog_tools])
+        with patch.object(subprocess, "Popen", side_effect=AssertionError("discovery executed a child")):
+            for row, original_tool in zip(index["tools"], catalog_tools):
+                with self.subTest(tool=row["name"]):
+                    self.assertEqual(set(row), {"name", "description", "inputSchema",
+                                                "annotations", "output_schema"})
+                    for name in ("name", "description", "inputSchema", "annotations"):
+                        self.assertEqual(row[name], original_tool[name])
+                    self.assertEqual(session.read_json(row["output_schema"]),
+                                     original_tool["outputSchema"])
+        self.assertFalse(session.manifest["cold_start_learning_or_net_benefit_proved"])
+        self.assertIn("tool_input_catalog", session.manifest["cold_start"][0])
+
+    def test_compact_verifier_schema_keeps_conditional_subject_and_base_requirements(self):
+        index = self.session.read_json(self.session.manifest["resources"]["tool_input_catalog"])
+        schema = next(row["inputSchema"] for row in index["tools"] if row["name"] == "hia_verify")
+        validator = Draft202012Validator(schema)
+        examples = self.session.read_json(self.service.resources["verification_examples"])
+        request = deepcopy(examples["examples"]["core_equivalence"]["arguments"])
+        validator.validate(request)
+        request["base_program"] = None
+        self.assertFalse(validator.is_valid(request))
+        request = deepcopy(examples["examples"]["emitted_native"]["arguments"])
+        validator.validate(request)
+        request["subject"] = {"kind": "core"}
+        self.assertFalse(validator.is_valid(request))
+        request = deepcopy(examples["examples"]["core_equivalence"]["arguments"])
+        request["verified"] = True
+        self.assertFalse(validator.is_valid(request))
+
+    def test_compact_client_discovers_without_reading_the_full_catalog(self):
+        client = ToolClient(self.service.call, catalog_path=None)
+        self.assertIsNone(client.catalog)
+        self.assertEqual(set(client.tools), set(self.client.tools))
+        self.assertEqual({name for name, row in client.tools.items() if "outputSchema" in row},
+                         {"hia_describe", "hia_read"})
+        for name, row in client.tools.items():
+            self.assertEqual(row["inputSchema"], self.client.tools[name]["inputSchema"])
+        session = Session(client, prefix="compact-client")
+        artifact = session.artifact("discovered request and response contracts")
+        self.assertEqual(session.read(artifact), b"discovered request and response contracts")
+        self.assertEqual(client.tools["hia_artifact"]["outputSchema"],
+                         self.client.tools["hia_artifact"]["outputSchema"])
+        full = session.manifest["resources"]["tool_catalog"]
+        self.assertFalse(any(row["arguments"].get("artifact") == full
+                             for row in client.records if row["tool"] == "hia_read"))
+
+    def test_compact_client_revalidates_bootstrap_before_mutating_calls(self):
+        called = []
+        def corrupted_describe(tool, arguments):
+            called.append(tool)
+            response = deepcopy(self.service.call(tool, arguments))
+            if tool == "hia_describe":
+                response["unadvertised_authority"] = True
+            return response
+        from jsonschema.exceptions import ValidationError
+        with self.assertRaises(ValidationError):
+            ToolClient(corrupted_describe, catalog_path=None)
+        self.assertTrue(called)
+        self.assertTrue(set(called) <= {"hia_describe", "hia_read"})
+
+    def test_compact_client_rejects_changed_resource_bytes_before_mutation(self):
+        called = []
+        def corrupted_read(tool, arguments):
+            called.append(tool)
+            response = deepcopy(self.service.call(tool, arguments))
+            if tool == "hia_read" and arguments["artifact"] == self.service.resources["tool_input_catalog"]:
+                result = response["result"]
+                self.assertEqual(result["encoding"], "utf8")
+                result["content"] = result["content"].replace("hia_describe", "hia_describf", 1)
+            return response
+        from tools.hia_agent_native_transport import QualificationFailure
+        with self.assertRaisesRegex(QualificationFailure, "issued digest"):
+            ToolClient(corrupted_read, catalog_path=None)
+        self.assertTrue(set(called) <= {"hia_describe", "hia_read"})
+
+    def test_tools_listing_matches_complete_schemas_in_both_discovery_modes(self):
+        listing = [{"name": name, "inputSchema": deepcopy(row["inputSchema"])}
+                   for name, row in self.client.tools.items()]
+        listing.append({"name": "unrelated_tool", "inputSchema": {"type": "object"}})
+        listing.reverse()
+        for row in listing:
+            row["inputSchema"] = dict(reversed(list(row["inputSchema"].items())))
+        compact = ToolClient(self.service.call, catalog_path=None)
+        for client in (self.client, compact):
+            with self.subTest(compact=client.catalog is None):
+                before = deepcopy(client.records)
+                result = client.verify_tool_listing(listing)
+                self.assertEqual(result["hia_tools"], sorted(client.tools))
+                self.assertEqual(result["total_tools"], len(client.tools) + 1)
+                self.assertIs(result["request_schemas_exact"], True)
+                self.assertEqual(client.records, before)
+
+    def test_tools_listing_refuses_missing_duplicate_and_malformed_members(self):
+        from tools.hia_agent_native_transport import QualificationFailure
+        listing = [{"name": name, "inputSchema": deepcopy(row["inputSchema"])}
+                   for name, row in self.client.tools.items()]
+        before = deepcopy(self.client.records)
+        malformed = (None, {}, listing + [deepcopy(listing[0])], listing + [None],
+                     listing + [{"name": ""}],
+                     listing + [{"name": "hia_unadvertised", "inputSchema": {}}],
+                     [row for row in listing if row["name"] != "hia_slot_status"])
+        for index, changed in enumerate(malformed):
+            with self.subTest(case=index), self.assertRaises(QualificationFailure):
+                self.client.verify_tool_listing(changed)
+        self.assertEqual(self.client.records, before)
+
+    def test_tools_listing_refuses_conditional_numeric_and_unknown_field_drift(self):
+        from tools.hia_agent_native_transport import QualificationFailure
+        listing = [{"name": name, "inputSchema": deepcopy(row["inputSchema"])}
+                   for name, row in self.client.tools.items()]
+        before = deepcopy(self.client.records)
+        for change in ("conditional", "byte-bound", "unknown-field", "boolean-as-number", "nonfinite"):
+            altered = deepcopy(listing)
+            rows = {row["name"]: row["inputSchema"] for row in altered}
+            if change == "conditional":
+                del rows["hia_verify"]["allOf"]
+            elif change == "byte-bound":
+                rows["hia_read"]["properties"]["max_bytes"]["maximum"] -= 1
+            elif change == "unknown-field":
+                rows["hia_read"]["additionalProperties"] = True
+            elif change == "nonfinite":
+                rows["hia_read"]["properties"]["max_bytes"]["maximum"] = float("nan")
+            else:
+                rows["hia_read"]["additionalProperties"] = 0
+                self.assertEqual(rows["hia_read"], self.client.tools["hia_read"]["inputSchema"])
+            with self.subTest(change=change), self.assertRaisesRegex(
+                    QualificationFailure, "request schema"):
+                self.client.verify_tool_listing(altered)
+        self.assertEqual(self.client.records, before)
+
+    def test_cli_checks_paginated_listing_before_business_in_both_modes(self):
+        from tools import hia_agent_native_qualification as qualification
+        from tools.hia_agent_native_transport import MCPStdio, QualificationFailure
+        base = [{"name": name, "inputSchema": deepcopy(row["inputSchema"])}
+                for name, row in self.client.tools.items()]
+        for contract_source in ("retained-catalog", "compact-discovery"):
+            for variant in ("exact", "missing-slot", "conditional"):
+                with self.subTest(contract_source=contract_source, variant=variant):
+                    listing = deepcopy(base)
+                    if variant == "missing-slot":
+                        listing = [row for row in listing if row["name"] != "hia_slot_status"]
+                    elif variant == "conditional":
+                        verify = next(row for row in listing if row["name"] == "hia_verify")
+                        del verify["inputSchema"]["allOf"]
+                    transport = object.__new__(MCPStdio)
+                    transport.timeout = 5
+                    transport.protocol_records = []
+                    transport.initialized = {"fixture_transport": True}
+                    page_requests, tool_calls = [], []
+
+                    def rpc(method, params, *, deadline=None):
+                        if method == "tools/list":
+                            page_requests.append(deepcopy(params))
+                            if params == {}:
+                                result = {"tools": listing[:6], "nextCursor": "page-two"}
+                            else:
+                                self.assertEqual(params, {"cursor": "page-two"})
+                                result = {"tools": listing[6:]}
+                        else:
+                            self.assertEqual(method, "tools/call")
+                            tool_calls.append(params["name"])
+                            # This fixture refuses business tools independently
+                            # of the boundary being tested.
+                            self.assertIn(params["name"], ("hia_describe", "hia_read"))
+                            result = {"structuredContent": self.service.call(
+                                params["name"], deepcopy(params["arguments"]))}
+                        transport.protocol_records.append({
+                            "request": {"method": method, "params": deepcopy(params)},
+                            "response": {"result": deepcopy(result)}})
+                        return result
+
+                    output = self.root / (contract_source + "-" + variant + ".json")
+                    expected_error = RuntimeError if variant == "exact" else QualificationFailure
+                    expected_text = "business boundary reached" if variant == "exact" else (
+                        "missing HIA tool" if variant == "missing-slot" else "request schema differs")
+                    with patch.object(transport, "rpc", side_effect=rpc), \
+                         patch.object(transport, "close") as close, \
+                         patch.object(qualification, "MCPStdio", return_value=transport), \
+                         patch.object(qualification, "scripted_loop",
+                                      side_effect=RuntimeError("business boundary reached")) as business:
+                        with self.assertRaisesRegex(expected_error, expected_text):
+                            qualification.main([
+                                "--output", str(output), "--campaign-id", "listing-" + variant,
+                                "--mcp-command-json", '["controlled-mcp-fixture"]',
+                                "--contract-source", contract_source])
+                    # The original list_tools and call methods run against a
+                    # controlled RPC peer; no subprocess or native code runs.
+                    self.assertEqual(page_requests, [{}, {"cursor": "page-two"}])
+                    self.assertTrue(set(tool_calls) <= {"hia_describe", "hia_read"})
+                    close.assert_called_once_with()
+                    recorded = json.loads(output.read_bytes())
+                    self.assertEqual(recorded["status"], "failed")
+                    self.assertEqual(recorded["tools_list"], listing)
+                    self.assertFalse(recorded["formal_endpoint_qualified"])
+                    self.assertFalse(recorded["current_agent_tool_discovery_established"])
+                    if variant == "exact":
+                        business.assert_called_once()
+                        self.assertTrue(recorded["tools_list_contract"]["request_schemas_exact"])
+                    else:
+                        business.assert_not_called()
+                        self.assertIsNone(recorded["tools_list_contract"])
+                        if contract_source == "retained-catalog":
+                            self.assertEqual(tool_calls, [])
+                        else:
+                            self.assertIn("hia_describe", tool_calls)
+                            self.assertIn("hia_read", tool_calls)
+
     def test_discovery_is_readable_and_source_bound(self):
         session = self.session
         self.assertEqual(session.catalog_sha256, sha256(CATALOG_PATH.read_bytes()).hexdigest())

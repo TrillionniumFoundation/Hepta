@@ -1,8 +1,9 @@
 # Explicit whole primitive Core admission candidate
 
 `core_admission.hepta` admits a complete raw primitive Core JSON document,
-schemas v1–v8. It embeds declaration, SSA, CFG and public-export checks, then
-checks every function body: all 50 opcode contracts, exact scalar literals,
+schemas v1–v9. It embeds declaration, SSA, CFG and public-export checks, then
+checks every function body: all 54 opcode contracts, including the four v9
+little- and big-endian u64 buffer load/store operations, exact scalar literals,
 callee signatures/effects, owner consumption, borrow permissions and parent
 suspension, edge graph renaming, branch/loop predecessor agreement, and returned
 loans bound to original function formals. No reduced compiler profile is used:

@@ -259,7 +259,8 @@ def main(argv=None):
     args = parser.parse_args(argv)
     require(sys.flags.isolated and sys.dont_write_bytecode and not sys.flags.optimize,
             "use isolated assertion-enabled Python -I -B")
-    require(not any(key.startswith(("HEPTA_", "HIA_")) for key in os.environ),
+    require(not any(key.startswith(("HEPTA_", "HIA_")) and key != "HEPTA_RUNTIME_JOB_ID"
+                    for key in os.environ),
             "ambient HIA selectors are not an operator selection")
     require(re.fullmatch("[0-9a-f]{40}", args.expected_commit) is not None
             and all(re.fullmatch("[0-9a-f]{64}", value) is not None for value in (

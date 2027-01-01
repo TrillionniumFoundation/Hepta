@@ -150,6 +150,19 @@ def build_profiles():
         "native_helper_selection": "rejected",
         "external_linker_kinds": [],
         "required_api_options": ["manifest", "manifest_sha256"],
+        "optional_api_options": ["source_profile"],
+        "source_profiles": {
+            complete.PROFILE: {
+                "core_schema": complete.SCHEMA_V8,
+                "context_schema": complete.CONTEXT_SCHEMA,
+                "default_selected": True, "cli_available": True,
+            },
+            complete.PROFILE_V9: {
+                "core_schema": complete.SCHEMA_V9,
+                "context_schema": complete.CONTEXT_SCHEMA_V9,
+                "default_selected": False, "cli_available": False,
+            },
+        },
         "required_cli_options": ["--selfhost-manifest", "--selfhost-manifest-sha256"],
         "mcp_producer_available": False, "installed_worker_qualified": False,
         "generated_object_executed": False,
@@ -269,6 +282,8 @@ def _validate_build_selection(*, backend="native", kind="object", linker=None,
                          "macos-arm64-scalar-object-hosted, android-arm64-scalar-object-hosted "
                          "or complete-pipeline-source-object backend required")
     target = options.get("target", _BUILD_TARGET_BY_BACKEND[backend])
+    if "source_profile" in options and backend != COMPLETE_PIPELINE_BACKEND:
+        raise ValueError("source_profile requires the complete-pipeline-source-object backend")
     if encoding_manifest is not None or encoding_manifest_sha256 is not None:
         from .hia_native_helpers import _digest, _path
         if (backend != "native" or kind != "object" or linker not in (None, "cc")
@@ -287,7 +302,8 @@ def _validate_build_selection(*, backend="native", kind="object", linker=None,
                 or type(options.get("foreign_buffer_exports", ())) not in (tuple, list)
                 or options.get("foreign_buffer_exports", ())):
             raise ValueError("complete-pipeline-source-object supports canonical x86-64 ELF objects only")
-        unsupported = set(options) - {"target", "timeout_seconds", "machine_plan", "foreign_buffer_exports"}
+        unsupported = set(options) - {"target", "timeout_seconds", "machine_plan", "foreign_buffer_exports",
+                                      "source_profile"}
         if unsupported:
             raise ValueError("complete-pipeline-source-object does not accept build options: "
                              + ", ".join(sorted(unsupported)))
@@ -296,9 +312,10 @@ def _validate_build_selection(*, backend="native", kind="object", linker=None,
         if (type(timeout) not in (int, float) or not 0 < timeout <= 20
                 or not math.isfinite(timeout)):
             raise ValueError("complete pipeline timeout must be finite and in (0,20] seconds")
-        from .hia_complete_pipeline_source import _digest, _unselected
+        from .hia_complete_pipeline_source import _digest, _profile_contract, _unselected
         if not _digest(manifest_sha256):
             raise ValueError("complete pipeline requires a lowercase operator manifest SHA256")
+        _profile_contract(options.get("source_profile"))
         _unselected()
         return target
     if backend == "selfhost":
@@ -367,18 +384,20 @@ def build_core(program, output, *, backend="native", kind="object", linker=None,
             manifest_sha256=manifest_sha256, encoding_manifest=encoding_manifest,
             encoding_manifest_sha256=encoding_manifest_sha256, **options)
         from pathlib import Path
-        from .hia_complete_pipeline_source import PROFILE, _build_core_pipeline_object
+        from .hia_complete_pipeline_source import _profile_contract, _build_core_pipeline_object
+        source_profile, _, _ = _profile_contract(options.get("source_profile"))
         object_path = _build_core_pipeline_object(
             program, output, source_root=Path(__file__).absolute().parents[1],
             manifest=manifest, manifest_sha256=manifest_sha256,
             deadline=started + options.get("timeout_seconds", 20),
             target=target, kind=kind, linker=linker,
             machine_plan=options.get("machine_plan"),
-            foreign_buffer_exports=options.get("foreign_buffer_exports", ()))
+            foreign_buffer_exports=options.get("foreign_buffer_exports", ()),
+            source_profile=source_profile)
         return {
             "schema": "hepta.hia.core.pipeline-source-build.v1",
             "ok": True, "status": "NATIVE_LINKED_CORE_COMPILED",
-            "backend": backend, "profile": PROFILE, "target": target, "kind": kind,
+            "backend": backend, "profile": source_profile, "target": target, "kind": kind,
             "output": str(object_path),
             "receipt": str(object_path.parent / "workspace.receipt.json"),
             "receipt_schema": "hepta.hia.core-workspace-pipeline-compilation.v1",
@@ -416,9 +435,12 @@ def build_core(program, output, *, backend="native", kind="object", linker=None,
 def build_core_pipeline_object(program, output_directory, *, source_root, manifest,
                                manifest_sha256, timeout_seconds=20,
                                target="x86_64-unknown-linux-gnu", kind="object",
-                               linker=None, machine_plan=None, foreign_buffer_exports=()):
-    """Explicit source-export primitive-v8 object build with full workspace receipt.
+                               linker=None, machine_plan=None, foreign_buffer_exports=(),
+                               source_profile=None):
+    """Explicit source-export object build with full workspace receipt.
 
+    The default v1 profile admits primitive-v8 only. Select the explicit v2
+    source_profile for primitive-v9, including owned 64-bit word memory.
     output_directory must be new; success retains core.o and the complete
     workspace.receipt.json. The ordinary build entry selects this same producer
     with complete-pipeline-source-object. No Agent/installed Worker selection or
@@ -437,7 +459,8 @@ def build_core_pipeline_object(program, output_directory, *, source_root, manife
     return _build_core_pipeline_object(
         program, output_directory, source_root=source_root, manifest=manifest,
         manifest_sha256=manifest_sha256, deadline=deadline, target=target, kind=kind,
-        linker=linker, machine_plan=machine_plan, foreign_buffer_exports=foreign_buffer_exports)
+        linker=linker, machine_plan=machine_plan, foreign_buffer_exports=foreign_buffer_exports,
+        source_profile=source_profile)
 
 
 def build_scalar_record_pipeline_object(program, output_directory, *, source_root,
