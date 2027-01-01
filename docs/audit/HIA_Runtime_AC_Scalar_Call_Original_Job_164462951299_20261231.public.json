@@ -1,0 +1,249 @@
+{
+  "schema": "hepta.audit.runtime-ac-scalar-call-original-job-log-review.public.v1",
+  "status": "ORIGINAL_SUCCESS_LOG_REVIEWED",
+  "evidence_level": "Full original job log; no scalar artifact download or individual payload readback.",
+  "identity": {
+    "repository": "TrillionniumFoundation/hepta-runtime",
+    "run_id": 53110444012,
+    "job_id": 164462951299,
+    "job_name": "Exact pair scalar-call",
+    "url": "https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/53110444012/job/164462951299",
+    "runtime_commit": "ac0031e993b8d5c4c739bf0e9ade89b723af48b9",
+    "hepta_commit": "1419c7764ec2dbcb469ed55aa0055104289b3b2a",
+    "default_source_pair_selected": true,
+    "selection_source": "runtime_manifest",
+    "qualification_inherited": false,
+    "source_pair_manifest_sha256": "0803a7369a452d668debfe006c5bbcfa5e8824585804a31f605ec47cec9fd83e",
+    "terminal_status": "SUCCESS",
+    "terminal_status_provenance": "Parent's original API observation. This reviewer only fetched the complete original log once; no new job-status query.",
+    "qualification_transferred_to_bfab_or_Runtime9524": false
+  },
+  "actual_environment": {
+    "os": "Ubuntu 24.04.5 LTS",
+    "runner_image": "ubuntu-24.04 / 20261129.29.1",
+    "python": "3.14.10",
+    "rustc": "1.95.0 (59807616e 2026-04-14)",
+    "clang": "clang-20",
+    "os_log_lines": [
+      11,
+      20
+    ],
+    "python_log_line": 460,
+    "rust_log_line": 1347,
+    "separate_from_previous_Ubuntu22_Python31411_jobs": true
+  },
+  "original_log": {
+    "bytes": 239498,
+    "sha256": "6638152b5a0a227e26dc957b4288957b5327b38866b76b58fb81ae3da386acf5",
+    "split_lines": 2355,
+    "full_bytes_match_parent_pin": true
+  },
+  "unittest": {
+    "groups": [
+      {
+        "entry": "tests/hia_mcp_catalog_tests.py",
+        "methods": 51,
+        "verbose_ok": 51,
+        "summary_line": 902,
+        "ok_line": 904,
+        "printed_seconds": "2.928"
+      },
+      {
+        "entry": "tests/test_hia_native_helper_mcp_integration.py",
+        "methods": 134,
+        "verbose_ok": 134,
+        "summary_line": 1048,
+        "ok_line": 1050,
+        "printed_seconds": "4.908"
+      },
+      {
+        "entry": "tests/test_hia_explicit_product_integration.py",
+        "methods": 53,
+        "verbose_ok": 53,
+        "summary_line": 1106,
+        "ok_line": 1108,
+        "printed_seconds": "7.773"
+      },
+      {
+        "entry": "tests/test_hia_arm64_subject_export.py",
+        "methods": 109,
+        "verbose_ok": 109,
+        "summary_line": 1220,
+        "ok_line": 1222,
+        "printed_seconds": "0.807"
+      },
+      {
+        "entry": "tests/test_hia_scalar_call_mcp_integration.py",
+        "methods": 70,
+        "verbose_ok": 70,
+        "summary_line": 1316,
+        "ok_line": 1318,
+        "printed_seconds": "3.074"
+      }
+    ],
+    "method_occurrences": 417,
+    "distinct_displayed_id_strings": 417,
+    "semantic_unique_methods_across_modules_claimed": false,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0,
+    "resource_warning_count": 2,
+    "resource_warning_lines": [
+      952,
+      956
+    ],
+    "subsequent_actual_ok_lines": [
+      955,
+      959
+    ]
+  },
+  "catalog_declaration_stdout": {
+    "line": 905,
+    "actual_native_catalog_verified": false,
+    "contract_catalog_sha256": "d51e912e066e778d67429aff101c898082454c4b893d96e12523b5386fcf7756",
+    "contract_file_sha256": "fa852ff1f727f8bbd5f6a8c1b9dcd30e615dcbb6b678816d81774ee6f8407d74",
+    "core_profile_declarations_checked": true,
+    "hia_catalog_file_sha256": "c48472aa177ddc81914cc59b10ed7a53d80d64a7aac122ad6ece1b97de0931fb",
+    "tool_count": 12,
+    "worker_profile_configurations_checked": 9,
+    "scope": "Profile declarations only; actual_native_catalog_verified=false is separate from the later MCP integration."
+  },
+  "cold_stdout": {
+    "line": 2024,
+    "status": "COLD_SELFHOST_REPLAY_PASS",
+    "checks_passed": 11,
+    "checks_total": 11,
+    "generation_sha256": [
+      "b795b6c7113388d6beb58e0e545164ad1cd03cc30ab07a7786b740efe4b9df96",
+      "b795b6c7113388d6beb58e0e545164ad1cd03cc30ab07a7786b740efe4b9df96",
+      "b795b6c7113388d6beb58e0e545164ad1cd03cc30ab07a7786b740efe4b9df96"
+    ],
+    "modified_generation_sha256": [
+      "9dd1c61dd12aac2d36680839a70b4d9847de9db8eea87b68f0dc833acebe660a",
+      "3a4d38c179862df59622fe05f3a0ace6ed10be037e8a61798ea67b835d11fb83",
+      "3a4d38c179862df59622fe05f3a0ace6ed10be037e8a61798ea67b835d11fb83"
+    ],
+    "entry": "tools/replay_hia_selfhost_cold.py",
+    "logged_command_has_no_timeout_override": true,
+    "final_logged_stage_record_declares_seconds": {
+      "qualification": 180,
+      "cleanup": 3
+    },
+    "nested_report_or_owner_receipt_independently_read": false,
+    "cold_is_scalar_execution_backend": false
+  },
+  "scalar_stdout": {
+    "line": 2060,
+    "entry": "tests/hia_scalar_call_mcp_integration.py",
+    "status": "PASS",
+    "runtime_mcp_qualified": true,
+    "checks": {
+      "actual_MCP_checked_release_issued_objective_context_binding": true,
+      "actual_MCP_checked_release_three_claims_distinct_subjects_loads_adoption_and_refusals": true,
+      "actual_authorized_SSH_and_user_resource_properties": true,
+      "actual_changed_Core_equivalence_original_three_queries_and_owner_replay": true,
+      "actual_later_lease_calls_fresh_checks_and_original_released_refusal": true,
+      "actual_twelve_tool_family_and_original_schemas": true,
+      "complete_original_owner_streams_and_terminals": true,
+      "exact_pair_and_actual_worker_installation": true,
+      "exact_sources_binary_and_original_budgets_preserved": true,
+      "original_5_plus_45_queries_per_case_and_complete_RX_before_after": true,
+      "same_key_and_Runtime_restart_keep_original_jobs_and_results": true,
+      "two_actual_MCP_build_proof_evaluate_adopt_chains": true
+    },
+    "logged_argv_bindings": [
+      "ancestry evidence",
+      "Runtime source/binary/expected SHA",
+      "Hepta source/expected SHA",
+      "fresh output",
+      "allow-disposable-sshd"
+    ],
+    "runtime_binary_check_log_lines": [
+      2028,
+      2031
+    ],
+    "runtime_binary_sha256_value_not_printed_in_log": true
+  },
+  "final_logged_checker": {
+    "lines": [
+      2153,
+      2228
+    ],
+    "actual_stage_outcome_env_lines": [
+      2246,
+      2257
+    ],
+    "required_stages_all_logged_success": [
+      "dependencies",
+      "source_before",
+      "source_controls",
+      "build",
+      "cold",
+      "source_after",
+      "scalar_call_controls",
+      "scalar_call_mcp"
+    ],
+    "unselected_route_stages_logged_skipped": [
+      "complete_pipeline_controls",
+      "complete_pipeline_mcp",
+      "complete_pipeline_object_consumer"
+    ],
+    "route_skips_not_unittest_skips": true,
+    "required_report_schema": "hepta.runtime.scalar-call-mcp-qualification.v1",
+    "required_complete_case_names": [
+      "repeated",
+      "depth4"
+    ],
+    "required_execution_profile": "scalar-call-loaded-execution-v1",
+    "required_transport": "actual_Rust_stdio_MCP_and_configured_SSH",
+    "requires_production_deployed_false": true,
+    "requires_whole_language_soundness_proved_false": true,
+    "original_common_gate_qualified": false,
+    "replaces_original_common_gate": false,
+    "whole_worker_native": false,
+    "raw_slice_outcomes_json_independently_read": false
+  },
+  "source_boundary": {
+    "before_checker_lines": [
+      728,
+      819
+    ],
+    "after_checker_lines": [
+      2061,
+      2152
+    ],
+    "source_before_and_after_outcomes_logged_success": true,
+    "logged_checker_requires_exact_heads_complete_Git_blob_modes_and_catalog_byte_equality": true,
+    "actual_source_json_or_live_source_physicals_independently_read": false
+  },
+  "artifact_log_metadata_only": {
+    "artifact_id": 18392544088,
+    "declared_compressed_bytes": 90621560,
+    "declared_sha256": "b85d6a89eb4459ee950b69de338b153d08231a528b56799fbbaaa62f15721f3f",
+    "reported_upload_files": 8624,
+    "reported_files_not_claimed_as_zip_members": true,
+    "completion_lines": [
+      2313,
+      2319
+    ],
+    "downloaded": false,
+    "zip_SHA_CRC_or_payloads_independently_verified": false
+  },
+  "scope_limitations": [
+    "Twelve true values are the original scalar integration's stdout results. This review does not independently validate each actual RX buffer, loaded image, owner stream/terminal, lease receipt or query artifact.",
+    "The original 5+45 queries per case, two MCP build/proof/evaluate/adopt chains, changed-Core equivalence, three checked-release claims and same-key/restart behavior are supported here by the original checker summary, not a per-record artifact audit.",
+    "The final logged checker requires the repeated and depth4 cases; full raw case records were not separately read.",
+    "Scalar loaded execution is an explicit profile, not whole-language soundness, production deployment, whole-worker replacement or the separate original common gate.",
+    "This Ubuntu24 scalar success neither overwrites a different Ubuntu24 route's failure nor inherits the earlier Ubuntu22 results.",
+    "Exact ac0031e/1419c776 results do not qualify bfab or Runtime9524. No new CI was queried.",
+    "Printed elapsed values are observations, without performance conclusions."
+  ],
+  "reviewer_actions": {
+    "full_original_log_fetches": 1,
+    "artifact_downloads": 0,
+    "other_CI_queries": 0,
+    "project_imports_or_new_tests_VM_native": 0,
+    "CI_dispatches_reruns": 0,
+    "ref_updates": 0
+  }
+}

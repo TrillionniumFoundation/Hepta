@@ -1,0 +1,239 @@
+{
+  "schema": "hepta.audit.current-portability-admission-matrix.v1",
+  "audit_batch_date": "2026-12-31",
+  "source": {
+    "commit": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+    "tree": "165754ede99b6863eb9d846cdc7fe2ef55b9fc3c",
+    "audit_descendant": "7c26bf8cd6aa828defca7fdcecd9f8422925d5fc"
+  },
+  "method": {
+    "kind": "read-only exact-blob source and original documentation review",
+    "project_imports": 0,
+    "project_subprocesses": 0,
+    "vm_entries": 0,
+    "native_entries": 0,
+    "proof_or_execution_claims_granted": false,
+    "source_hashing_scope": "Only files enumerated below; local files were checked against the fixed commit before reading, and mismatching concurrently edited files were replaced by pinned GitHub blob reads in reviewer memory. No shared checkout was modified."
+  },
+  "source_files": [
+    {
+      "path": "hepta/hia_core_api.py",
+      "git_blob": "bb50c168be92b783d4db689df6304c2fe7e2a469",
+      "bytes": 39373,
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/hepta/hia_core_api.py"
+    },
+    {
+      "path": "hepta/hia_arm64_scalar.py",
+      "git_blob": "e9078de375b9235f32d112d5b6bdcb4ad1375f59",
+      "bytes": 14040,
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/hepta/hia_arm64_scalar.py"
+    },
+    {
+      "path": "hepta/hia_android_arm64_scalar.py",
+      "git_blob": "14eddeb88d5f86031782eb1f49ed87d65fc644e4",
+      "bytes": 7100,
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/hepta/hia_android_arm64_scalar.py"
+    },
+    {
+      "path": "hepta/hia_program_aarch64_direct.py",
+      "git_blob": "f9899d28a839523dc252e3519180913210a459d6",
+      "bytes": 46970,
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/hepta/hia_program_aarch64_direct.py"
+    },
+    {
+      "path": "docs/HIA_DIRECT_AARCH64_MAIN.md",
+      "git_blob": "bfe4a04e3d82444f24121e89d60a702c203cc9ad",
+      "bytes": 12173,
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/docs/HIA_DIRECT_AARCH64_MAIN.md"
+    },
+    {
+      "path": "docs/HIA_DIRECT_ARM64_SCALAR.md",
+      "git_blob": "064235f3f25a4875274d58334226959186c29dd2",
+      "bytes": 11147,
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/docs/HIA_DIRECT_ARM64_SCALAR.md"
+    },
+    {
+      "path": "docs/HIA_DIRECT_ANDROID_ARM64_SCALAR.md",
+      "git_blob": "f47eb96fcf35f812b9899091ed321f4c3d175935",
+      "bytes": 9225,
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/docs/HIA_DIRECT_ANDROID_ARM64_SCALAR.md"
+    },
+    {
+      "path": "hepta/hia_routes.py",
+      "git_blob": "72727f5e2151c8bfd46bf0813eaf6f1cdd2bd557",
+      "bytes": 11168,
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/hepta/hia_routes.py"
+    },
+    {
+      "path": "hepta/hia_module_interface.py",
+      "git_blob": "df9632e00f26af30c8f857f55fc6cdac98bb814b",
+      "bytes": 40215,
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/hepta/hia_module_interface.py"
+    }
+  ],
+  "public_core_dispatch": {
+    "file": "hepta/hia_core_api.py",
+    "functions": [
+      "_validate_build_selection",
+      "build_core"
+    ],
+    "backend_selects_default_target": true,
+    "target_does_not_select_backend": true,
+    "implicit_fallback": false,
+    "api_omitted_target_uses_selected_backend_default": true,
+    "cli_retains_x86_default_so_arm_target_must_be_explicit": true
+  },
+  "routes": [
+    {
+      "backend": "native",
+      "target": "x86_64-unknown-linux-gnu",
+      "artifact": "ELF object/shared",
+      "scope": "Direct x86 native backend; supplied selection validated before Core effects; optional pinned HIA instruction encoder is separate."
+    },
+    {
+      "backend": "selfhost",
+      "target": "x86_64-unknown-linux-gnu",
+      "artifact": "ELF object only",
+      "scope": "Bounded primitive v8/v9 with scalar exports, exact compiler manifest and digest; hosted admission and publication remain."
+    },
+    {
+      "backend": "aarch64-direct",
+      "target": "aarch64-unknown-linux-gnu",
+      "artifact": "ELF64 object only via common Core build API",
+      "scope": "Primitive v1-v9; scalar, control flow, calls, byte resources, recursive chains, returned loans and bounded u64 LE/BE memory under admitted Core.",
+      "producer": "hosted-python",
+      "ordinary_mcp_producer_available": false
+    },
+    {
+      "backend": "macos-arm64-scalar-object-hosted",
+      "target": "arm64-apple-macos13",
+      "artifact": "Mach-O64 object",
+      "scope_reference": "common_scalar_boundary",
+      "producer": "hosted-python",
+      "ordinary_mcp_default_selected": false,
+      "explicit_agent_adapter_available": true,
+      "mcp_evaluate_adopt_supported": false
+    },
+    {
+      "backend": "android-arm64-scalar-object-hosted",
+      "target": "aarch64-linux-android",
+      "artifact": "ELF64 object",
+      "scope_reference": "common_scalar_boundary",
+      "producer": "hosted-python",
+      "ordinary_mcp_default_selected": false,
+      "explicit_agent_adapter_available": true,
+      "mcp_evaluate_adopt_supported": false
+    }
+  ],
+  "common_scalar_boundary": {
+    "status": "Source-defined current common object-construction subset; not a new execution or all-platform qualification",
+    "shared_function": "hepta.hia_arm64_scalar._checked_scalar",
+    "android_reuses_same_checker_and_lowerer": true,
+    "core_schema": "hepta.hia.program.v8",
+    "primitive_immutable_reverified_core": true,
+    "functions": 1,
+    "blocks": 1,
+    "parameters": {
+      "min": 0,
+      "max": 6,
+      "types": [
+        "u8",
+        "u32",
+        "u64"
+      ]
+    },
+    "results": 1,
+    "effects": [],
+    "max_operations_excluding_terminator": 64,
+    "opcodes": [
+      "const",
+      "int.add.wrap",
+      "int.sub.wrap",
+      "int.mul.wrap"
+    ],
+    "terminator": "ret",
+    "ordinary_public_scalar_export_required": true,
+    "reserved_startup_exports_and_double_underscore_names_rejected": true,
+    "unsigned_width_normalization": [
+      "incoming_parameters",
+      "every_operation_result",
+      "returned_x0"
+    ],
+    "target_instruction_format": "A64",
+    "mac_container": "Mach-O64",
+    "android_container": "ELF64",
+    "closed_imports": true,
+    "android_relocations": 0,
+    "no_new_execution_performed": true,
+    "source_inference": "The current wider x86 and Linux AArch64 routes admit these scalar operations; Mac and Android share the same restricted checker. This intersection is useful for portable leaf functions, not arbitrary HIA modules, resource code or applications."
+  },
+  "module_workspace": {
+    "file": "hepta/hia_module_interface.py",
+    "target_constant": "TARGETS",
+    "supported_targets": [
+      "x86_64-unknown-linux-gnu",
+      "aarch64-unknown-linux-gnu"
+    ],
+    "kinds": {
+      "x86_64-unknown-linux-gnu": [
+        "object",
+        "shared"
+      ],
+      "aarch64-unknown-linux-gnu": [
+        "object"
+      ]
+    },
+    "aarch64_linker_selection_rejected_except_legacy_default": true,
+    "selfhost_module_target": "x86_64-unknown-linux-gnu",
+    "selfhost_module_kind": "object",
+    "macos_android_module_targets_rejected_before_graph_execution": true
+  },
+  "agent_scope": {
+    "standalone_profile_mcp_available_false_and_selected_adapter_available_true_are_distinct_scopes": true,
+    "broader_linux_aarch64_common_mcp_profile_unavailable_in_route_inventory": true,
+    "selected_arm_scalar_owner_variants_do_not_extend_target_input_domain_or_authorize_target_execution": true,
+    "live_client_schema_projection_gap_is_separate": true
+  },
+  "outstanding_delivery": [
+    "Common full module and resource semantics across Mac/Android targets",
+    "Per-target linking, FFI, application/Worker lifecycle and package delivery",
+    "Exact same-version Core/Runtime pair and installed selection",
+    "Real device observations for every selected profile",
+    "GPU/NPU backend, runtime/driver and lifecycle integration"
+  ],
+  "qualifications": {
+    "current_source_and_docs_reviewed": true,
+    "current_native_execution_rerun": false,
+    "physical_devices_exercised": false,
+    "backend_refinement_proved": false,
+    "whole_language_cross_platform": false,
+    "all_lan_devices_supported": false,
+    "one_binary_for_all_devices": false
+  },
+  "machine_plan_domains": {
+    "x86_64": "Existing separate x86 machine-plan v1-v5; not inherited by ARM target selection.",
+    "linux_aarch64": {
+      "schema": "hepta.hia.agent.aarch64-machine-plan.v1",
+      "scope": "Explicit hosted object API layout only",
+      "function_order": "complete permutation",
+      "block_order": "complete permutation per function",
+      "function_alignment": [
+        4,
+        16,
+        32,
+        64
+      ],
+      "max_plan_bytes": 1048576,
+      "register_assignment": false,
+      "instruction_selection_search": false,
+      "cli_plan_option": false,
+      "source": "docs/HIA_DIRECT_AARCH64_MAIN.md"
+    },
+    "macos_android_common_scalar": {
+      "machine_plan_supported": false,
+      "foreign_buffer_exports_supported": false,
+      "shared_lowerer": "Allocates a bounded stack slot per block parameter and operation result; normalizes and stores each scalar result. This source observation is not a new performance measurement.",
+      "source": "hepta/hia_arm64_scalar.py::_lower_checked_scalar_a64"
+    }
+  }
+}

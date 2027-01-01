@@ -1,10 +1,10 @@
 # HIA 整仓审计与当前阻塞项
 
-审计日期：2026-12-31（America/New_York）。整仓审计起点为 Hepta `1865c091` 与 hepta-runtime `e8ae5b5f`；本轮后续源码修复已推进至 Hepta `bfab4f1a`，远端 Runtime 后续已推进至 `ac0031e9`，新增部分已完成完整树库存与重点代码复核。源码实现、实际执行、形式化结论和安装交付分别记账，每项结果绑定其真实提交。
+审计批次：2026-12-31（America/New_York；原始 CI 时间保留 UTC）。整仓审计起点为 Hepta `1865c091` 与 hepta-runtime `e8ae5b5f`；本轮后续源码修复已推进至 Hepta `bfab4f1a`，远端 Runtime 在收尾时进一步推进至 `9524d53c`，该三路径增量已完成全文及完整树库存复核；新读回的运行资格仍绑定原 `ac0031e9` 与 Hepta `1419c776`，分别保留。源码实现、实际执行、形式化结论和安装交付分别记账，每项结果绑定其真实提交。
 
 本轮源码修复记录在 [`deeb579c`](https://github.com/TrillionniumFoundation/Hepta/commit/deeb579ca145bc07593f423b6d51eadf2fd4b5cb)，代码树为 `3eae6d122abc871b2f91f39d65ad9eb6cca4e278`。它包含本轮实际验证的 28 个路径；本报告及公开证据属于其文档子提交。新增源码门的结果与基线原 CI 分别保留，没有把 1865 的完整 native/形式化/平台结果改标为新提交通过。
 
-后续针对完整 CI 实际失败的 **9 路径修复**已非强制快进发布至 [`bfab4f1a`](https://github.com/TrillionniumFoundation/Hepta/commit/bfab4f1a168e96a8ad3c1333811eb326eb27fe51)，实际源码树为 `165754ede99b6863eb9d846cdc7fe2ef55b9fc3c`。独立新执行的 14 条原命令及 28 个唯一源码方法全部通过；此前两次失败继续保留。新 push 的原 compiler-object-service 已成功，完整原日志确认 34 源码方法、11 项冷启动、38 次模块原生调用、安装态 Worker 15 检查/49 进程，以及后续六次目标调用；完整 source/native 两大任务仍在运行。新增 NEXT22 候选尚未取得执行资格。
+后续针对完整 CI 实际失败的 **9 路径修复**已非强制快进发布至 [`bfab4f1a`](https://github.com/TrillionniumFoundation/Hepta/commit/bfab4f1a168e96a8ad3c1333811eb326eb27fe51)，实际源码树为 `165754ede99b6863eb9d846cdc7fe2ef55b9fc3c`。独立新执行的 14 条原命令及 28 个唯一源码方法全部通过；此前两次失败继续保留。新 push 的原 compiler-object-service 已成功，完整原日志确认 34 源码方法、11 项冷启动、38 次模块原生调用、安装态 Worker 15 检查/49 进程，以及后续六次目标调用；完整 source 任务现已 SUCCESS，961,432 B 原日志已独立核对：56 次 unittest 均 OK，3,536 次方法执行、3,532 个去重方法 ID；native 任务仍在运行。新增 NEXT22 候选尚未取得执行资格。
 
 此前 9a 阶段的详细执行历史保留在[同名报告的固定旧版](https://github.com/TrillionniumFoundation/Hepta/blob/1865c09114f039395a7e6f9060cb10e9e8dfb91a/docs/audit/HIA_FULL_AUDIT_20261231_ZH.md)。本版更新当前结论，旧失败、UNKNOWN 和各次独立执行结果继续按原来源保留。
 
@@ -30,7 +30,8 @@
 | 修复前 Hepta 审计基线 | `1865c09114f039395a7e6f9060cb10e9e8dfb91a`；tree `c17f14c0c20ffe31a05d8e7677a875edb2adb210` | 完整路径树、关键实现与当前独立源码副本 |
 | 本轮先前实际合入版本 | `2c9b23acfc4d25293797acc22221b1cf0e3e443c`；tree `e53d9139dc7886e9ebc45c99602843c882d52886` | 原源码门与冻结 Wrapper 资格后非强制快进 main；4 提交、32 路径 |
 | Runtime 原审计版本 | `e8ae5b5fd2dbf8ced7c7a443581cf4556198efed` | 原自身 CI 与 release/恢复门；这些资格不转授后继 |
-| 后续观察的 Runtime main | `ac0031e993b8d5c4c739bf0e9ade89b723af48b9`；tree `f65001648a5066763bd8700113e0f6aad70e1f57` | 完整树库存及两路径并发修复已核；12,519 文件/495,397,444 B；新完整 CI 待终态，Worker 原失败保持 |
+| Runtime 原 CI 固定版本 | `ac0031e993b8d5c4c739bf0e9ade89b723af48b9`；tree `f65001648a5066763bd8700113e0f6aad70e1f57` | 12,519 文件/495,397,444 B；本文新成功证据绑定此版本及 Hepta1419，Rust 三任务后来取消，Worker 原失败保持 |
+| 收尾观察的 Runtime main | `9524d53c1e885dc73cfe247a4ec5753f4298582a`；tree `d8d9e67f2ea5b0edf8883a4a7e7b406a5533118c` | 相对 ac 为5提交、3修改、零增删；12,519文件/495,403,504 B、1,520树完整重建；本轮未执行此新版本测试 |
 | NEXT22 实际独立基线 | `1fe82d439c037ae4895b3fe317e331fb77c6462e`；tree `709cb2862f7a3049d9fd7287c99c6e4074f450bf` | 7,445 文件/300,556,682 B，555 Git 树及全 blob/模式/fsck；该准备没有运行项目 |
 | 本轮 Core-call 源码修复 | 1865 上 28 路径；15 条原命令、36 个唯一源码方法通过 | 只授予受限源码接入资格；VM/native 与安装消费仍分别开放 |
 
@@ -76,11 +77,11 @@ A 原包 2,163,189 B/67 成员，B 原包 3,009,763 B/166 成员均在原 owner 
 
 [Runtime e8 CI][runtime-ci] 两配置分别为 **3,016 通过/46 跳过、2,971 通过/34 跳过**；release、取消恢复、ZIP 互操作、stderr 背压等门成功。并发 Colab 修改保留。它不自动证明新 Hepta 安装组合、手机交付或生产切换。
 
-当前 1865 的 [模块 MCP 原 CI][module-ci] 已成功，原日志包含 2 项 catalog 作者源码控制、11 项冷启动、8 项 typed-agent 控制及 1 项真实 service 重启重放；cross-host 角色检查也有成功记录。它没有运行另一个六方法 ModuleSelfhostNativeTests 类，不能替代全服务生命周期。
+1865 的 [模块 MCP 原 CI][module-ci] 已成功，原日志包含 2 项 catalog 作者源码控制、11 项冷启动、8 项 typed-agent 控制及 1 项真实 service 重启重放；cross-host 角色检查也有成功记录。它没有运行另一个六方法 ModuleSelfhostNativeTests 类，不能替代全服务生命周期。
 
 当前 checked-shift 协调器的 39 项 source/VM 控制，以及模块 selfhost 的 26 项源码控制，在原 CI 日志内有成功记录；该次后续完整任务曾取消。之后 [新 main compiler-object-service][current-compiler-ci]和 [新 module MCP][current-module-ci]成功，46,391 B 与 60,264 B 原日志及全部 job steps 已独立核对。新 compiler job 实际包含 34 源码方法、cold 11/11、三代相同与修改源码后的固定点、38 次模块构建 native calls、安装 Worker 15 检查/49 进程和后续六次固定消费者目标调用。Worker 阶段 generated_object_invocations=0，与后续六调用分别记账；该显式 development producer 的 release/default/whole_worker 仍 false。新 module run 再次完成 2+11+8+1 的原检查，源码/提交/index 后置一致。两个大型原包目前仅核对元数据，未完成完整成员对账。
 
-当前 [Linux ARM64 direct][current-arm64-ci]与 [Linux x64 scalar][current-x64-ci]也已返回 SUCCESS，完整原日志和两个原包现已独立对账。ARM64 887 成员、x64 52 成员的全 SHA/CRC 与前后文件身份一致；确认新 1865 自己的 48 场景/933 案例、232 命令/464 输出/879 产物 pin，以及 x64 的 11 程序/868 真实输出。两个 runner 的完整 7,399 路径来源清单相同；这次读包没有再与一个新 checkout 的全部文件逐字重哈希。新读包没有导入或运行项目/VM/native，原 CI 的执行与本轮独立读取分开。随后同一平台 run 的 Mac ARM64 与 Linux ARM64 scalar 两 job 也全部 SUCCESS。新增 30,015 B / 25,214 B 完整原日志的 PASS、精确提交和实际 Python 3.14.11 已读回，均消费同一原 fixture artifact。两份新结果包目前只有原上传元数据，尚未独立展开检查每个 ABI tuple/loaded bytes；不能借旧 2c9 的完整原包复核替代。[当前新增平台日志](HIA_1865_MAC_ARM_SCALAR_LOGS_20261231.public.json)。该 1865 完整 Core run 后续为 **FAILURE**：source 的 2,024 项中两项失败；native 在 Emitter 步的 13 项中一项源码断言失败，该步七项真实 native 测试通过，后续 72 项资格步骤跳过。两份完整原日志已读回；失败为旧 continuation 生成头与重复 Emitter AST 变换，不是已证实的 timeout/OOM。compiler-object-service 自身成功保持原范围。当前 formal 六任务已完成，见第 6 节。
+1865 的 [Linux ARM64 direct][current-arm64-ci]与 [Linux x64 scalar][current-x64-ci]也已返回 SUCCESS，完整原日志和两个原包现已独立对账。ARM64 887 成员、x64 52 成员的全 SHA/CRC 与前后文件身份一致；确认新 1865 自己的 48 场景/933 案例、232 命令/464 输出/879 产物 pin，以及 x64 的 11 程序/868 真实输出。两个 runner 的完整 7,399 路径来源清单相同；这次读包没有再与一个新 checkout 的全部文件逐字重哈希。新读包没有导入或运行项目/VM/native，原 CI 的执行与本轮独立读取分开。随后同一平台 run 的 Mac ARM64 与 Linux ARM64 scalar 两 job 也全部 SUCCESS。新增 30,015 B / 25,214 B 完整原日志的 PASS、精确提交和实际 Python 3.14.11 已读回，均消费同一原 fixture artifact。两份新结果包目前只有原上传元数据，尚未独立展开检查每个 ABI tuple/loaded bytes；不能借旧 2c9 的完整原包复核替代。[当前新增平台日志](HIA_1865_MAC_ARM_SCALAR_LOGS_20261231.public.json)。该 1865 完整 Core run 后续为 **FAILURE**：source 的 2,024 项中两项失败；native 在 Emitter 步的 13 项中一项源码断言失败，该步七项真实 native 测试通过，后续 72 项资格步骤跳过。两份完整原日志已读回；失败为旧 continuation 生成头与重复 Emitter AST 变换，不是已证实的 timeout/OOM。compiler-object-service 自身成功保持原范围。当前 formal 六任务已完成，见第 6 节。
 
 修复后代码及文档提交 `6c170c6d` 的新 CI 也必须单独记账：模块 MCP、四平台、cross-host、selected-proof 和 formal runs 已 SUCCESS；完整 Core run 的 compiler-object-service 成功，source 在 2,026 项中有三项失败；native 随后也在 Emitter 步的 13 项中一项源码断言失败，该步七项 native 方法通过、后续 73 步跳过，整条 Core run 最终为 FAILURE。544,776 B 原生日志已完整读回。第三项失败是新增 Core-call 作者后，历史安装命令投影多计一个作者（101≠100）。完整 945,933 B source 日志已读回；本轮新候选明确覆盖这三处问题，并保持原历史计数断言。`b2abd9ab` 只修正报告表格，没有代码变动，提交使用 `[skip ci]`，不冒充新代码 CI 通过。
 
@@ -92,7 +93,7 @@ Runtime 从原审计版本 e8 前进 216 个提交至 [`106c4a8f`](https://githu
 
 随后并发提交 [`ac0031e9`](https://github.com/TrillionniumFoundation/hepta-runtime/commit/ac0031e993b8d5c4c739bf0e9ade89b723af48b9) 只修改原测试与产品祖先记录。两个文件已全文核对，完整树重新构造为 `f65001648a5066763bd8700113e0f6aad70e1f57`，**12,519 文件/495,397,444 B**。计数修正有完整来源依据：493→508 的新增审阅域包含 14 个新 live path 和一个已存在的 predecessor 文件的新版本；后者另保留旧原件，使 framework 33→34，因此当前绑定为 **3,321 + 486 + 34 = 3,841**。完整前驱 binding/map 已逐字逆还原，3,321 原断言、八个核心作者函数及原拒绝控制不变。祖先胶囊的 96 个原始 commit 全部核对长度、SHA 和 Git 对象身份，显式父链通向要求的祖先，anchor 为 ac 的真实直接父 106c；原 decoder 与预算不变。该修复来自并发主干，本审计没有再提交重复修改。
 
-H18 原证据包的 32 成员/31 payload 已完整核对 CRC、字节和 SHA。原注册 20 方法的完整成功 stderr 与 owner 已核；scalar 70 门有 exit 0/ECHILD 原 owner 记录，但该包缺完整 stderr，未独立逐行确认其 70 个结果。原 combined-v2 因 ancestry 组缺 PyYAML 而保持 FAIL；补齐独立环境依赖后，另一 owner 的原 ancestry 三方法和完整 stderr 通过。这些不是一轮 93 项成功，也不构成 clean ac 全 12,519 文件的物理来源资格。新 ac 原 CI 仍排队。[新增域及原控制独立审阅](HIA_Runtime_106C_AC0031_Source_Domain_And_Original_Controls_20261231.public.json)。
+H18 原证据包的 32 成员/31 payload 已完整核对 CRC、字节和 SHA。原注册 20 方法的完整成功 stderr 与 owner 已核；scalar 70 门有 exit 0/ECHILD 原 owner 记录，但该包缺完整 stderr，未独立逐行确认其 70 个结果。原 combined-v2 因 ancestry 组缺 PyYAML 而保持 FAIL；补齐独立环境依赖后，另一 owner 的原 ancestry 三方法和完整 stderr 通过。这些不是一轮 93 项成功，也不构成 clean ac 全 12,519 文件的物理来源资格。初次补查时新 ac 原 CI 尚在排队/运行；后来的成功与取消终态分列在第3.8节。[新增域及原控制独立审阅](HIA_Runtime_106C_AC0031_Source_Domain_And_Original_Controls_20261231.public.json)。
 
 同一 106c 的 complete-pipeline、显式 system-manager Worker 与 Ubuntu 22.04 same-keeper Worker 有各自 SUCCESS API 状态；本段未全文读取这三份成功日志，不能取代 Ubuntu 24.04 或 scalar 的原失败。Runtime 源码配对仍选择 **Hepta `1419c776`**、460,430 B catalog、hosted direct Worker，`production_activated=false`，尚未取得与本轮新 Hepta 主干的同版本配对资格。当前 Rust 144 个声明、HIA 冻结目标 136 个声明、39 条 source-registered 路由分别计数；注册不能当作生产替代。[完整并发补查](HIA_RUNTIME_CONCURRENT_SOURCE_REVIEW_20261231.public.json)。
 
@@ -106,7 +107,7 @@ H18 原证据包的 32 成员/31 payload 已完整核对 CRC、字节和 SHA。�
 
 本轮最终为 **7 个手写输入变更＋2 份实际派生产物，共 9 路径**，源组合为 7,428 文件/300,313,402 B。完整原包为 3,314,877 B/168 成员，另由独立审计代理完整核对 167 条 payload manifest、19,436,770 B 解包内容；14 步源码变化、24 输入、10 产物、9 个发布路径及原始 owner/child/两流/后置完成记录逐项相符。[独立完整归档复核](HIA_Core_CI_V3_Independent_Archive_Review_20261231.public.json)。14 条固定源码命令的完成不表示完整 121 步 refresh 已执行，原 `complete_integration_plan:false` 保持。[实际源码结果](HIA_B2_CORE_CI_SOURCE_REPAIR_20261231.public.json)；[逐路径 manifest](evidence/core-source-repair-b2/QUALIFIED_SOURCE_MANIFEST.json)；[原 CI 终态与发布](HIA_6C170_Core_Final_And_BFAB_Publication_20261231.public.json)。
 
-精确 bfab 的新 compiler-object-service 原任务已 SUCCESS，46,395 B 原日志完整核对：34 个源码方法、11 项 cold 检查，B1=B2=B3 与修改后 M1≠M2=M3，38 次模块原生调用，以及安装态 Worker 15 项检查/49 个进程通过；后续另有六次目标调用。Worker 记录明确 Rust MCP 和 SSH 未执行，generated_object_invocations=0，不能将后六调用算进该 Worker 阶段，也不能当作默认整套服务已原生。[当前 compiler service 原日志观察](HIA_BFAB_Current_Compiler_Service_20261231.public.json)。原 source/native 两任务仍在运行，新候选并未继承其资格。
+精确 bfab 的新 compiler-object-service 原任务已 SUCCESS，46,395 B 原日志完整核对：34 个源码方法、11 项 cold 检查，B1=B2=B3 与修改后 M1≠M2=M3，38 次模块原生调用，以及安装态 Worker 15 项检查/49 个进程通过；后续另有六次目标调用。Worker 记录明确 Rust MCP 和 SSH 未执行，generated_object_invocations=0，不能将后六调用算进该 Worker 阶段，也不能当作默认整套服务已原生。[当前 compiler service 原日志观察](HIA_BFAB_Current_Compiler_Service_20261231.public.json)。原 source 任务现已 SUCCESS，完整原日志实际使用 CPython 3.14.10；56 次 unittest 均为 OK，实际 3,536 次方法执行、3,532 个去重方法 ID；native 仍在运行，NEXT22 候选没有继承其资格。主综合步骤实际是 220 个 selector、2,030 个方法，不能沿用早期 159-selector 的分母。三个原 CI 失败点及独立 authority 历史序列失败点均有真实 `ok` 行。最后一项全工作树 `git diff --exit-code` 在 step66，早于主综合及末尾隔离测试，不能说测试完成后又做了整树物理重验。[完整 source 原日志核对](HIA_BFAB_Original_Core_Source_CI_Log_Readback_20261231.public.json)。
 
 ### 3.6 NEXT22 当前消费源码作者候选
 
@@ -117,6 +118,32 @@ H18 原证据包的 32 成员/31 payload 已完整核对 CRC、字节和 SHA。�
 实际准备已完成三个独立阶段：通过正常 Git 通道取得真实 1fe 对象；无 fetch/no-hardlink 的私有副本完整核对 7,445 文件/300,556,682 B、555 树对象及 strict fsck；再完成 84 项输入绑定。实际 Python 为 3.14.4，192 项依赖文件/2,616,488 B 前后一致。六个候选的预期文件树为 `759342bd65a4a7386f7f78b2ecb68211c7854495`、7,445 文件/300,584,994 B，此数是静态重建值。
 
 **新的 candidate PREP 原请求返回 MCP timeout，一次完全相同 key/参数的幂等对账也 timeout，未获得权威 owner ID 或完成记录。** 库存分页因原时间预算拒绝，预期完成文件读取未成功；这些都不能证明准备没有执行。故保持 PREP UNKNOWN，**50 条源码命令尚未派发，六文件功能候选尚未合入主干**。后续须先找回原准备身份并确认完整终态，再推进本批已审方案；没有更换 key、通道、预算，或把不确定结果改成通过。候选补丁和原计划保留供审阅与恢复。[原准备状态与回执身份](HIA_NEXT22_Preparation_Status_20261231.public.json)；[六文件候选补丁](evidence/next22-source-1fe/CANDIDATE.patch)；[冻结源码计划](evidence/next22-source-1fe/PLAN.json)。
+
+### 3.7 精确 bfab 的新平台原件核对
+
+原平台 run `53108945918` 的三个 Linux job 均已成功，三份完整原日志已取回；它们各自绑定 bfab/tree `165754ed`、7,428 个 tracked 文件和同一源码清单哈希。源码重验是原 driver 在自己的运行环境中做的；本次独立读包不冒充重新下载全部源码并在另一个 checkout 逐字复算。
+
+AArch64 direct 原 ZIP `18390077418` 的 887 成员/9,165,334 B 内容已全部核 CRC、大小和 SHA。原 terminal、report、879 项产物清单、3 条外层命令、232 条内层命令和 464 份内层输出完整相合；原返回码均为零、内层 stderr 为空。原执行为 **48 个 ELF 场景、933 条 trace-case 观察、34+4 编码对照**，原 base 的 60 命令/6 场景/467 观察保持；v9 的 186 owned、240 borrowed、40 bounds 输入与实际输出对应。933 含一项调用者计算的缓冲区校验，不能称为 933 次原生入口。全部 48 对象的 59 项 backend 来源绑定与原源码清单一致；self_hosted、backend_refinement、whole_language、installed_release、physical_device 资格仍为 false。[三个原日志与 A64 逐项核对](HIA_BFAB_Platform_Original_Evidence_Review.public.json)。
+
+同一 bfab 下的 Linux x64 与 Linux A64 scalar 原 ZIP 也已完整核对：各 52 成员、11 对象、868 个实际返回，与第三份共享 fixture 的 22 文件逐字相同。实际 `fixture.inc` 的目标/参数/案例顺序、原 stdout 的连续编号与每项 expected 一一相合；两份 22,458 B 返回流逐字相同，所以是 **868 个共享案例、1,736 次平台观察**。22 个 ELF 对象的架构、符号、重定位和 `.text` 已独立解析，A64/x64 指令字节总数分别 3,684/3,183。每平台的 21 产物加 summary、15 份前后稳定图、3+3 原命令及两流已核，原返回码均零。根审阅者另行直接读取两份原流并复算全部 expected 对账。
+
+这里有必须保留的 ABI 边界：Linux 的实际 caller 走普通 C 分支；寄存器哨兵、SP 与 mapping 观察位于 Darwin 条件分支，Linux 链接未加入 `observer.S`，最终 ELF 没有 `observe_leaf`。因此本次支持有限参数/返回值观察，不能宣称 Linux 已取得 Darwin 的寄存器 tuple、loaded text 或 RX 映射资格。A64 的每个对象有 59 项 backend 来源绑定并与原 7,428 源清单对应，x64 构建记录没有同名对象级字段；两者的完整原源码前后清单仍都已核对相同。[两 Linux scalar 与共享 fixture 原件复核](HIA_BFAB_Linux_Scalar_A64_X64_Original_Readback_20261231.public.json)。
+
+### 3.8 Runtime 原成功配对与收尾并发更新
+
+已完整读取并保全 ac 的 complete-pipeline 与 common 原日志及各自最终 artifact：实际 pair 是 **Runtime ac0031e＋Hepta1419c776**。complete-pipeline 七轮 unittest 共419次方法执行，cold11/11与原固定点通过；源编译MCP六检查和独立对象消费者九检查成立。两阶段六个原 candidate/verify/emit owner 均退出0、重启后身份和终态保持；独立消费者的三个4KiB fixture ELF实际返回37/47/65，与原Core VM参考对应。源MCP阶段本身仍是object-only。7,224成员完整原包中的142份retained owner exit/见证/两流均已核，这些包含辅助任务，不能称为142个全Worker原生用例。
+
+common原178次方法执行、cold11/11、language1330/1330及15项MCP检查通过。十一工具流程、同key/restart原身份、lease跨rollback保留并在release后拒绝均有原件；Typed分支72 calls与27 raw readbacks完整对应，但该分支仅编译/链接，五类证明/执行/采用请求明确拒绝。原9,714成员最终包已完整核对；预期wrong-pin原worker退出2及39 B stderr原样保留。两路线使用真实stdio MCP与隔离loopback OpenSSH，Worker JSON/journal仍是hosted Python；不能据此取得用户LAN多机部署、whole_worker_native或生产启用资格。[complete/common原日志及产物复核](HIA_Runtime_AC_Original_Success_Evidence_Review_20261231.public.json)。
+
+另两条Ubuntu22原job绑定同一ac/1419 pair：ARM producer原157次方法与common原178次方法执行，实际Python3.14.11。ARM产出22对象，为同11程序/868-case输入域分别生成macOS和Android对象，原target_native_calls=0；Mac消费者未在这项审阅中执行或查询。common的39普通＋72 typed逻辑调用与6 sessions/432逐ID对应RPC分别记账；原2,823冷启动导出文件139,538,232 B均已独立重哈希。该路线仍不提供目标机器执行、完整native Worker或新主干发行资格。[Ubuntu22两原job与三份原包复核](HIA_Runtime_AC_Ubuntu22_Hepta1419_Two_Original_CI_Jobs_20261231.public.json)。
+
+随后 ac 的 scalar-call 原 job164462951299 也成功。239,498 B 完整原日志实际是Ubuntu24.04.5/Python3.14.10：51+134+53+109+70共417次方法执行、11项cold，以及实际stdout的12项scalar检查均通过；包含十二工具目录、两条MCP build/proof/evaluate/adopt链、原任务/重启和lease拒绝。**此项仅授予日志级读回**：原scalar artifact尚未独立展开，不能宣称本次已经逐一重核其RX字节、所有者原两流或全部5+45-query实物。[scalar原完整日志审阅](HIA_Runtime_AC_Scalar_Call_Original_Job_164462951299_20261231.public.json)。
+
+原106c的Ubuntu24 sealed Worker/same-keeper errno13属于另一workflow与入口。上述新路线的独立对象消费者使用held-parent sealed-memfd执行，不能消除原 `/proc/self/fd/20` 的失败，也没有确定其唯一内核或权限原因。原主Rust CI三job后来均为CANCELLED、四项skipped：三条lane的注册门各20项OK，3,841/508当前域与3,321历史前驱正例实际通过；format及两feature的check/Clippy已完成。取消发生在首个nextest命令的编译输出阶段，没有测试启动记录、逐项执行数或完成摘要。原日志只写“The operation was canceled.”，未说明原因，故不归因于新push、超时、OOM或测试失败。[三条原Rust取消日志](HIA_Runtime_AC0031_Original_Cancelled_Rust_CI_20261231.public.json)。
+
+Runtime并发主干随后成为9524d53c。相对ac的五提交在完整最终树中恰好是三个文件修改：Colab bootstrap将脚本路径规范化成sys.argv[0]并保留其余参数，相应新增三个源码测试；产品祖先记录改绑真实四亲merge45502e80。98个raw commit的原始字节、SHA256和Git对象身份，以及97条显式父边全部核对，旧96记录逐字保留，anchor等于9524真实直接父。完整12,519路径树和三份新blob重建1,520个树对象得到根d8d9e67f，与GitHub根及34项顶层列表相合。该补查没有运行新作者、Colab任务或测试，ac成功不转授9524；source-pair仍选择Hepta1419，代码/限制的其余blob保持。[9524完整增量与祖先复核](HIA_Runtime_9524_Concurrent_Source_Review_20261231.public.json)。
+
+Core bfab的native在收尾当次只读API仍执行至原step73；bfab Mac平台job和Runtime的Mac消费者仍queued，另两条Ubuntu22 native profile尚执行。这些状态不填成PASS，也不是取消或重新派发的指令。
 
 ## 4. 独立语言、直接后端与自举的准确含义
 
@@ -151,7 +178,9 @@ end
 
 普通 `backend=selfhost` 模块路径仍调用 **`verify_program → as_dict → json.dumps`**，然后把一次解析/接纳后的完整 Core 交给固定 HIA compiler。它明确支持有限 Linux x86-64 object 域，默认后端仍是 native。新的 `backend=current-module` 另有五个显式 producer profile；JSON profile 接入五阶段原生 intake，但选择和资格仍是显式契约，未取代默认 Worker。[模块 selfhost][module-selfhost]；[current-module][current-module]。
 
-历史审计列出的 18 项宿主对象原语和四适配器，需要按当前实现逐项确认消费路由是否退休，不能以七项 Emitter 方法迁移或 Wrapper 通过就宣布全数消失。替换应以 owned bytes/arena/明确 ABI 保持求值、异常、部分写入、符号/重定位和 ownership。固定点和文件扩展名不能替代这项验收。
+本轮已按精确 bfab 重新核对 39 份相关原件，列出 18 primitive＋4 adapter、八条实际路线：generic `LoweringSession.observe → _primitive` 仍由 Python 执行对象效果，原生 continuation 最后也回到 `session.observe()`；四个 Emitter adapter 经 GLOBAL/CALL 实现。此桥的退休计数仍为零，属于实际宿主依赖。另一方面，普通显式 selfhost 和 current-module 的有限编译路线确实绕过 `_Emitter` 与这套回调，保留的是各自解码/物化/验证、ABI、进程、custody 和发布职责。Byte-wrapper 与 ELF writer 另有宿主适配，因此 18＋4 既不是所有 selfhost 都会经过的统一集合，也不是全产品剩余依赖总数。当前七方法 Emitter、完整 module/package Core 续接和五种 producer 均已有实现；匹配来源的组合资格需要单独核对。[逐项宿主职责和路线](HIA_BFAB_Host_Object_Responsibilities.public.md)；[39 原件与完整矩阵](HIA_BFAB_Host_Object_Responsibility_Matrix.public.json)。
+
+后续实现应围绕原生 Core 数据结构、owned bytes/arena 和明确 ABI，扩大现有绕开对象桥的直接 selfhost 路线覆盖；在公开 Core 语义、首错、位置、资源及模块接口等价成立后逐项退出兼容对象桥。编译器内部的宿主回调影响构建/服务闭环，并不表示生成的目标代码由 Python 解释执行；目标代码性能须另行实测。
 
 新 release 路径已有三份 primary HIA metadata、五角色 scalar workspace recipe，以及六操作 HIADCTL1 进程控制 ABI；**该 ABI 是 Linux 进程入口，不是 SysV 函数调用 ABI**。这些源码仍需同版本 Core/Runtime 的 installation → Worker → package verification → upgrade → recovery 完整结果。[发行元数据][release-metadata]；[交付 ABI][delivery-abi]。
 
@@ -182,6 +211,8 @@ end
 
 现有 author CFG 压缩、常量折叠、局部编码选择依然存在。用户目标可以实现为“收益探索由 Agent 负责、确定性后端只实现已验证选择”，但不能描述为当前全部优化都无需编译转换。
 
+这些 v1–v5 物理选择属于 x86-64 机器计划；Linux AArch64 另有独立的 v1 layout plan，目前只控制函数/块次序和对齐，尚不做寄存器或指令选择，且仅在对象 API 接入。Mac/Android 的公共有限 scalar 路线则拒绝 machine plan，共用 lowerer 为参数和结果分配栈槽并写回。因此不能把 x86 的计划能力自动移作全平台 Agent 优化；每个目标都要声明并验收自己的计划域。[目标计划域](HIA_Current_Portability_Admission_Matrix_20261231.public.json)。
+
 ### 5.2 动态采用还需要什么
 
 有限后台优化协调器已有候选冻结、原始 baseline 等价检查、成本门、generation/selection-epoch 条件切换和取消机制。不过它仍是 hosted Python 的有限纯标量配置，实际发布路线使用 LLVM。调用方计时仍是受信宿主观测，不是独立性能证明；不代表纯 HIA、无编译器的全局动态优化闭环。[后台协调器][background-optimization]。
@@ -189,6 +220,10 @@ end
 每次 specialization 必须绑定其前提、设备能力、输入范围和当前版本；前提失效应回到已验收路径。性能判断应包含搜索、证明、编译、装载、分发和回收成本。替换代码不会自动迁移任意存活对象、栈帧或并发状态，回滚代码也不能撤销已经发生的外部 I/O。
 
 当前客户端的 11 工具和两种 import 格式已再次核对。现有插件管理接口没有 schema 刷新操作；没有改变权限或连接。[实际能力读回](HIA_Live_Agent_Capabilities_20261231.public.json)。
+
+当前 Rust MCP→原持久进程 owner/SSH→单请求 Hepta Worker 的实现已经存在；`hia_agent_worker` 本身是一次请求的 stdio envelope，MCP negotiation、授权、持久身份、cancel 与终态核查仍由 Runtime 负责。五种 current-module producer 也有现成封闭选择和 4 条 CI lane，不能再称整条调用链尚未实现。真正需要补齐的是当前源码配对、实际安装选择和每条原路径的完整执行收据。Runtime ac 与收尾9524的 pair 仍固定 Hepta1419；Hepta 的 `hia-runtime-exact-pair.yml` 另固定历史 f9d700/70ff592，所在 workflow HEAD 只是 orchestrator 身份。
+
+原 full62→三个 native MCP ELF→Controller→私有 discovery 则是另一条产品候选，不能与普通 Rust/Worker 路径合并记账。原 readmission 与 Controller UNKNOWN 保持；现有七轮 discovery 即使通过，也只验证 negotiation/restart 和三个本地空状态只读工具，并明确要求 connect=0、Worker tools=false。job-bridge、远端 Worker 与部署/恢复还需独立闭合。[当前传输、安装和 Controller 转换矩阵](HIA_Runtime_Worker_Controller_Transition_Review_20261231.public.json)。
 
 ## 6. 形式化安全：哪些结论成立
 
@@ -227,6 +262,8 @@ HIA checked-shift 协调器的 39 项源码/VM 测试使用 synthetic child repl
 
 同一个后端复发射得到相同字节，证明的是确定性与绑定关系；独立解释最终字节并检查 ISA/ABI 语义是另一件事。hash、固定点、RX 映射和 loaded bytes 也分别解决来源/一致性/内存权限问题，不能单独证明程序语义。
 
+本轮又按精确 bfab 功能源、7c26 审计文本逐条复核上述生产者/检查器/消费者边界，19 份固定原件的 blob 全部吻合。在明确审阅的路径中未证实缺少必需证明却被接纳的功能性错误：fresh `require_verified` 先于全部优化构建；显式 checked-shift 核当前字节及五义务；changed-Core 的 checked execution 强制 baseline 等价；evaluate 还逐 workload 比较首 trap。低层 loaded binder 明确仅做字节/映射观察，组合入口才重新验证语义；39 项 synthetic 控制也没有声称原生完成。因此没有为制造缺陷而修改默认 `none` 或低层 observer。该静审未运行求解器/VM/native，也不证明全系统没有缺陷。[强制检查边界独立复核](HIA_BFAB_Formal_Machine_Loaded_Boundary_Static_Review_20261231.public.json)。
+
 ### 6.4 对“绝对安全”和“超越 Rust”的判断
 
 形式化证明始终关于**明确规格和前提**。规格本身可能不符合用户意图，检查器与模型可能有实现缺口，外部 FFI、OS、硬件和调用方也有假设。删掉 LLVM 并不删掉 HIA parser、checker、encoder、linker、loader 的可信性责任。
@@ -257,8 +294,8 @@ HIA checked-shift 协调器的 39 项源码/VM 测试使用 synthetic child repl
 
 | 平台 | 已有实际范围 | 仍开放的范围 |
 | --- | --- | --- |
-| Linux x86-64 | 直接编码、有界自举、多个 Core 组件、冻结 Wrapper、选定 proof/loaded bytes | 整套 Core/Worker/Runtime 宿主退出、默认服务及完整发行链 |
-| Linux ARM64 | 直接对象；1865 自身的 48 场景/933 案例和 38 编码对照已核原包；当前有模块 object 目标 | 全模块 shared、完整后端/自举与安装消费 |
+| Linux x86-64 | 直接编码、有界自举、多个 Core 组件、冻结 Wrapper、选定 proof/loaded bytes；bfab 的 868 scalar 返回已核原包 | 整套 Core/Worker/Runtime 宿主退出、默认服务及完整发行链 |
+| Linux ARM64 | 直接对象；bfab 的 48 场景/933 输出观察、38 编码对照与另一路 868 scalar 返回均已核原包；当前有模块 object 目标 | 全模块 shared、完整后端/自举与安装消费 |
 | macOS ARM64 | 1865 原 scalar CI 成功且完整日志已核；2c9 的 11 标量程序/868 输入、ABI、加载/RX 原包保持原身份 | 广泛 effects、模块调用、通用 FFI/应用 |
 | Android ARM64 | 历史 11/868 标量、受限文本启动、实际安装执行及 test-only APK | 当前版本全 Core→ARM64 自举、自主 Worker、生产后台服务、GPU/NPU |
 | Windows | 独立分支 Win64 scalar COFF/ABI/unwind 资格 | 该分支成果不能算入当前 main；完整 Core、自举、PE/发行及 MCP |
@@ -277,6 +314,10 @@ Mac 另有 868 次实际返回和 868 次整数 ABI 观察，覆盖 x0、x18、x
 Win64 独立分支 [CI][win-ci]曾通过 38 函数、1,942 输入、各 1,942 次编译器 ABI/独立寄存器调用、152 个 unwind 上下文和 18 个观察器负控；只适用原 profile。iOS 未取得设备执行，不能与 SDK 字节比较混为一谈。
 
 CPU 兼容也不提供 GPU/NPU 执行能力。要覆盖局域网设备，应先发现 ISA、OS/ABI、feature 和可用 runtime，再选择对应产物；Android 的 JNI、权限、后台生命周期和硬件委托接口需要独立实现与验收。
+
+当前源码的跨平台共同输入域也已逐项核对：Mac 与 Android 共用 `hia_arm64_scalar._checked_scalar` 和同一 A64 lowerer，要求 primitive Core v8、一个普通公开函数、一个基本块、0–6 个 `u8/u32/u64` 参数、一个结果、无 effects、最多 64 条操作（另有 ret），操作仅 `const` 与 wrapping 加减乘，并拒绝启动保留符号。它可作为 Linux x64、Linux ARM64、Mac ARM64、Android ARM64 的共同 leaf-function 对象构建子集；这是源码域交集判断，不是新运行或全平台证明。Mac 输出 Mach-O64，Android 输出 ELF64，当前完整模块接口仍只接纳两种 Linux target，ARM64 仅 object。
+
+公共 Core build API 将 backend 与 target 分别核对；提供 ARM target 不会自动把 `native` 后端切成 ARM，CLI 的默认 target 仍为 x86-64。更宽的 Linux AArch64 direct 路线在普通 route inventory 中尚无 MCP producer；Mac/Android 的有限对象路线另有管理员显式选择的 Agent adapter，其存在不扩大输入域或授权目标执行。故 LAN 调度必须先确认具体 backend/profile、目标 ABI、产物类型和实际安装能力，不能只按 CPU 架构选取任意 HIA 程序。[当前公共入口与共同输入域复核](HIA_Current_Portability_Admission_Matrix_20261231.public.json)。
 
 ## 9. 语法升级应优先解决什么
 
@@ -303,11 +344,11 @@ CPU 兼容也不提供 GPU/NPU 执行能力。要覆盖局域网设备，应先�
 | 优先级 | 工作 | 当前状态及完成标准 |
 | --- | --- | --- |
 | P0 | 当前 Core-call 源码接入 | **已完成本轮受限源码范围。** 1865 上 28 路径修复已发布；A1+B14 条原命令、36 个唯一源码方法通过，实际 Python 3.14.4。完整 VM/native 行为与安装消费仍单独开放 |
-| P0 | 完整 Core CI | 9路径修复与14命令/28方法已通过；bfab原compiler-object-service完整成功日志已核，source/native仍运行，旧1865/6c失败保持 |
+| P0 | 完整 Core CI | 9路径修复与14命令/28方法已通过；bfab原compiler-object-service与source完整成功日志已核，source56组/3536方法执行/3532去重ID；native仍运行，旧1865/6c失败保持 |
 | P0 | 维护作者覆盖 | 六文件候选与50命令/48方法计划已完成双路静审；candidate PREP UNKNOWN、源码门未派发。先恢复原任务身份，再实际生成并核对27产物与完整来源 |
-| P0 | 完整原生 Core 消费 | 已有完整语义算法与多个原生组件；逐项移除宿主 raw-input/验证/对象桥接，保留首错、位置、资源和调用关系，取得匹配源码的执行结果 |
+| P0 | 完整原生 Core 消费 | 已有完整语义算法与多个原生组件；沿已有直接 selfhost 路线逐项移除宿主 raw-input/验证/对象职责，保留首错、位置、资源和调用关系，取得匹配源码的执行结果 |
 | P0 | 源码与自举权威 | 区分 Python 作者生成、HIA 源码权威和执行自举；可重建冷启动入口实际覆盖全链 |
-| P0 | Runtime 新主干 CI | 并发 ac0031 的来源数及祖先链修复已独立复核，新完整 CI 排队；Ubuntu 24.04 Worker errno13 的原拒绝原因仍未唯一确定 |
+| P0 | Runtime 新主干 CI | ac/1419的明确MCP/消费者/common/Ubuntu22原路线已有完整证据，scalar另有完整日志；主Rust三job取消，未取得完整CI通过。最新9524三路径/祖先增量已静审，需新版本实际验收；旧Ubuntu24 errno13保持 |
 | P0 | 安装态与 Controller | 按新 Hepta/Runtime 身份完成原 stdio、stateful、工具、schema、安装/拒绝和 discovery；最终 MCP ELF 必须取得真实业务终态 |
 | P0 | 客户端投影 | 实际客户端与服务的 12 工具/5 import 格式一致，且 producer 能力匹配；当前缺 slot_status 与三格式声明仍开放 |
 | P0 | 原生检查协调器 | checked-shift 源/VM 控制已通过；实际 native、receipt consumer 和 installed route 仍需各自资格 |
@@ -316,6 +357,8 @@ CPU 兼容也不提供 GPU/NPU 执行能力。要覆盖局域网设备，应先�
 | P1 | 语义证明链 | 规格→Core→优化→最终指令/ABI→加载字节，明确性质和可信假设；有限模型不冒充整链 |
 | P1 | 优化收益 | 强基线、完整样本、真实任务、搜索/证明/编译/切换全成本；拒绝慢候选 |
 | P1 | 语法与模块 | 保留 canonical 兼容性、确定性展开、诊断/source map，补齐已有接口的安装消费与新类型语义 |
+
+执行顺序应按依赖关系推进：先把精确功能提交的 source/native 原 CI 与配对来源收齐，同时恢复 NEXT22 原准备任务身份；再让完整 raw-input、Core 接纳、诊断和对象生产实际走原生 HIA 路线，并在独立组合门中保持原语义。Runtime 线并行完成正确 schema 投影、明确 producer 的安装与原 owner/SSH 生命周期。最终机器证明、每个目标 ABI/装载及端到端性能分别验收；前一阶段的源码计数或固定点不替后一阶段签字。当前静审没有发现可据以修改正式语义门的具体误接纳，因而这一轮补查以精确职责矩阵和原执行核验为产物，不通过降低验收条件制造闭环。
 
 源码工作继续按实际差异推进。“源码已实现”和“实际执行/形式化/设备交付已验收”分别记录，不能为关闭清单而放宽边界、改分母、删除失败或借旧提交的通过记录。
 
@@ -329,13 +372,27 @@ CPU 兼容也不提供 GPU/NPU 执行能力。要覆盖局域网设备，应先�
 
 新增 8 MiB 真实 native/目标 ABI 扩展曾被自动审批以网络安全风险理由拒绝，已停止；原冻结 287 资格仍保持原范围。未改用其他目标或工具恢复被拒绝执行。
 
-本轮后续纯源码修复首个 owner `8b3` 明确 exit 1：外层 launch 重复设置 nice=15，而原 child 本身执行增量 `os.nice(15)` 并要求最终为 15，因此在目标作者之前拒绝。首 child 结果与禁止计数尚未初始化，不能填成通过或零次；后续 13 项没有 dispatch，7,428 路径源码前后相同。原失败和两流完整保留；只将下一次独立执行的外层 nice 恢复为原成功 B 的 0，内层守卫、预算、14 条命令和全部输入不变。
+本轮后续纯源码修复第一次执行明确 exit 1：外层 launch 重复设置 nice=15，而原 child 本身执行增量 `os.nice(15)` 并要求最终为 15，因此在目标作者之前拒绝。首 child 结果与禁止计数尚未初始化，不能填成通过或零次；后续 13 项没有 dispatch，7,428 路径源码前后相同。原失败和两流完整保留；只将下一次独立执行的外层 nice 恢复为原成功 B 的 0，内层守卫、预算、14 条命令和全部输入不变。
 
 原 full62 最终 ELF 未消费、后续 readmission/Controller UNKNOWN、旧源码 SIGKILL/HOLD 和归档部分传输均保留。未知不是成功，也不是确定未执行；新成功不覆盖旧失败。
 
 本轮没有创建“两项每小时”续研自动化。当前工作持续按具体源码与验收推进；本报告不承诺会话结束后仍有一个可保证连续推理 40 小时的执行器。
 
 ## 12. 关键证据身份与存储范围
+
+本轮新增原件与只读复核已按实际来源保全，以下为原始日志或私有归档的精确身份；详细文件索引及 Library 保存回执另存于交付回执。
+
+| 新原件 | 字节数 | SHA256 |
+| --- | ---: | --- |
+| bfab source完整原日志 | 961,432 | `c335c61c4f8002352b2e9f891634dd0fd3dad86ee2ff7bf27a5d09401f867e7c` |
+| bfab三Linux原ZIP与scalar逐项复核保全包 | 4,561,053 | `aafeaa2a0c184ef63e9991185a84dcd2daa128a49c26adce887f719bddbf010e` |
+| Runtime ac complete/common原日志与两最终包 | 270,882,368 | `9dc899602ef1abcfcd27941c80d44ce501997cec25cfdc3db3aaa8aac148554b` |
+| Runtime ac Ubuntu22原日志与三原包 | 166,202,877 | `4684935fff50925ae31b8b768ddce7a3da7e452274fde4fef128fa8935922120` |
+| Runtime ac三Rust取消原日志保全包 | 201,062 | `49c7306bf5aa606fdbd3a3c3007bab95ceff22fb0f48390b2132393bb1cfff04` |
+| Runtime ac scalar原日志保全包 | 118,968 | `7c9f1cdefd6a74293c0d3403f84743ec9dad33df15f2fe32ece84ae0ac80d40a` |
+| Runtime9524静态增量原件保全包 | 436,918 | `3fbbd89e787e78b56a24f6477f573a625ccb81a1f0b219363e437a54c4557f04` |
+
+早期固定来源的原件继续保留：
 
 | 记录 | 字节数 | SHA256 |
 | --- | ---: | --- |

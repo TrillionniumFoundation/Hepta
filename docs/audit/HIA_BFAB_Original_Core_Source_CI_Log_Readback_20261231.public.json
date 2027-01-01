@@ -1,0 +1,924 @@
+{
+  "schema": "hepta.audit.original-core-source-ci-log-readback.v1",
+  "status": "ORIGINAL_SOURCE_JOB_SUCCESS_LOG_INDEPENDENTLY_RECONCILED",
+  "scope": "Read-only review of one completed original GitHub source job. The reviewer did not execute project code, tests, Lean, SMT, HIA VM, native builds, or native entries, and did not rerun or dispatch CI.",
+  "source_identity": {
+    "repository": "TrillionniumFoundation/Hepta",
+    "workflow_run_id": 53108945961,
+    "run_attempt": 1,
+    "workflow_run_url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/53108945961",
+    "job_id": 164458323007,
+    "job_name": "source",
+    "job_url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/53108945961/job/164458323007",
+    "head_commit": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+    "tree": "165754ede99b6863eb9d846cdc7fe2ef55b9fc3c",
+    "identity_evidence": [
+      "Original checkout fetch targets the exact head at log line 94; git log prints the same commit at line 135.",
+      "The retrieved run API records the exact head_commit.id and tree_id."
+    ],
+    "checkout_scope": "The original Actions checkout used depth=1. This log review does not call that checkout a full-history or independent full-tree physical qualification.",
+    "original_job_status": "completed",
+    "original_job_conclusion": "success",
+    "recorded_steps": 77,
+    "all_recorded_steps_completed_success": true,
+    "observation_is_not_new_execution": true
+  },
+  "original_log": {
+    "filename": "ORIGINAL_SOURCE_JOB_164458323007.log.txt",
+    "bytes": 961432,
+    "sha256": "c335c61c4f8002352b2e9f891634dd0fd3dad86ee2ff7bf27a5d09401f867e7c",
+    "newline_policy": "Exact decoded original tool content, including initial U+FEFF and terminal LF; no normalization in the retained original.",
+    "nonempty_physical_lines": 5397,
+    "split_elements_including_final_empty": 5398,
+    "fetch_count": 1,
+    "full_content_read": true,
+    "large_ci_artifacts_downloaded": false,
+    "capture_format": "GitHub's original timestamped combined job log; this is not a separately captured original stdout/stderr pair."
+  },
+  "environment_observed_in_original_log": {
+    "operating_system": "Ubuntu 26.04.1 LTS",
+    "runner_version": "2.338.2",
+    "runner_image": "ubuntu-26.04",
+    "python": "CPython 3.14.10",
+    "python_setup_success_line": 171,
+    "dependencies_installed": {
+      "jsonschema": "4.26.0",
+      "z3-solver": "4.15.4.0",
+      "attrs": "26.2.0",
+      "jsonschema-specifications": "2025.9.1",
+      "referencing": "0.37.0",
+      "rpds-py": "2026.12.2"
+    },
+    "dependency_install_line": 205,
+    "not_borrowed_from_prior_python3144_or31411_runs": true
+  },
+  "actual_test_accounting": {
+    "unittest_terminal_summaries": 56,
+    "all_terminal_summaries_exactly_OK": true,
+    "method_execution_occurrences": 3536,
+    "verbose_method_records": 3536,
+    "distinct_displayed_method_ids": 3532,
+    "distinct_origin_resolved_method_ids": 3532,
+    "repeated_method_ids": 4,
+    "extra_occurrences_from_repeats": 4,
+    "all_verbose_methods_end_ok": true,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0,
+    "expected_failures": 0,
+    "unexpected_successes": 0,
+    "accounting_basis": "Every Ran N tests summary is paired with the immediately following original OK and exactly N verbose method starts in that invocation. One docstring-wrapped result and four results interrupted by expected refusal-test stdout are resolved against their actual later ok lines. The four repeated IDs are counted as repeat executions, not new methods.",
+    "main_script_namespace_rows": 103,
+    "main_script_namespace_rule": "For __main__ IDs, the original enclosing printed command is retained; the three workspace commands are assigned in the actual printed order. Distinct IDs are also recomputed after replacing __main__ with the exact script module.",
+    "complete_method_roster": {
+      "filename": "METHOD_OBSERVATIONS.json",
+      "bytes": 1690190,
+      "sha256": "cc72c00951555e390c2ea903960091806bf11527627560f68b560a04b1c80e65"
+    },
+    "broad_source_step": {
+      "step": 71,
+      "name": "Core source and independent reference controls",
+      "selector_count": 220,
+      "unique_selectors": 220,
+      "actual_methods": 2030,
+      "distinct_method_ids": 2030,
+      "elapsed_seconds_as_printed": "1845.840",
+      "summary_line": 5285,
+      "terminal_OK_line": 5287,
+      "printed_runner_lines": [
+        2984,
+        3215
+      ],
+      "selector_list_sha256": "e7081b6a01a2669ac5941d63b3a67777ba1a24e0ed172d79c74e2e188efef7b7",
+      "acceptance_in_printed_runner": "testsRun == loaded suite.countTestCases() > 0; no errors, failures, skips, expected failures, or unexpected successes; wasSuccessful() true.",
+      "not_legacy_159_selector_count": true
+    },
+    "final_isolated_gates": [
+      {
+        "step": 72,
+        "actual_methods": 15,
+        "elapsed_seconds_as_printed": "2.482",
+        "summary_line": 5316
+      },
+      {
+        "step": 73,
+        "actual_methods": 21,
+        "elapsed_seconds_as_printed": "344.321",
+        "summary_line": 5353
+      },
+      {
+        "step": 74,
+        "actual_methods": 7,
+        "elapsed_seconds_as_printed": "7.609",
+        "summary_line": 5376
+      }
+    ],
+    "invocations": [
+      {
+        "index": 1,
+        "original_group_title": "Run python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_journal_native.JournalSourceTests.test_source_reproduces_and_original_owner_is_unchanged tests.test_hia_slot_result_native.SlotResultSourceTests.test_complete_original_author_regenerates_checked_in_source",
+        "summary_line": 221,
+        "OK_line": 223,
+        "method_occurrences": 2,
+        "elapsed_seconds_as_printed": "5.010"
+      },
+      {
+        "index": 2,
+        "original_group_title": "Run python -B tools/run_hia_unittest_gate.py tests.test_hia_proof_checker_download",
+        "summary_line": 252,
+        "OK_line": 254,
+        "method_occurrences": 15,
+        "elapsed_seconds_as_printed": "3.770"
+      },
+      {
+        "index": 3,
+        "original_group_title": "Run python -B tools/run_hia_unittest_gate.py tests.test_hia_discovery_observation tests.test_hia_installed_source_inventory",
+        "summary_line": 284,
+        "OK_line": 286,
+        "method_occurrences": 16,
+        "elapsed_seconds_as_printed": "4.264"
+      },
+      {
+        "index": 4,
+        "original_group_title": "Run python -B tools/run_hia_unittest_gate.py tests.test_hia_release_owner_build tests.test_hia_current_worker_production tests.test_hia_current_native_installation_public",
+        "summary_line": 331,
+        "OK_line": 333,
+        "method_occurrences": 31,
+        "elapsed_seconds_as_printed": "2.722"
+      },
+      {
+        "index": 5,
+        "original_group_title": "Run python -B tools/run_hia_unittest_gate.py tests.test_hia_module_selfhost_continuation.ModuleSelfhostContinuationSourceTests tests.test_hia_module_selfhost_discovery.ModuleSelfhostDiscoveryTests",
+        "summary_line": 373,
+        "OK_line": 375,
+        "method_occurrences": 26,
+        "elapsed_seconds_as_printed": "0.404"
+      },
+      {
+        "index": 6,
+        "original_group_title": "Run python -B tools/generate_hia_language_registry.py --check",
+        "summary_line": 556,
+        "OK_line": 558,
+        "method_occurrences": 165,
+        "elapsed_seconds_as_printed": "51.256"
+      },
+      {
+        "index": 7,
+        "original_group_title": "Run python -B tools/run_hia_unittest_gate.py tests.test_hia_composite_source_origins tests.test_hia_composite_module_source_map.CompositeModuleSelectionTests",
+        "summary_line": 604,
+        "OK_line": 606,
+        "method_occurrences": 32,
+        "elapsed_seconds_as_printed": "1.084"
+      },
+      {
+        "index": 8,
+        "original_group_title": "Run python -B tools/run_hia_unittest_gate.py tests.test_hia_module_compiler_v9_generations tests.test_hia_module_compiler_v9_generation_installation tests.test_hia_module_mcp_generational tests.test_hia_module_mcp_catalog",
+        "summary_line": 768,
+        "OK_line": 770,
+        "method_occurrences": 148,
+        "elapsed_seconds_as_printed": "35.366"
+      },
+      {
+        "index": 9,
+        "original_group_title": "Run python -B tools/run_hia_unittest_gate.py tests.test_hia_module_compiler_v9_generation_core tests.test_hia_module_compiler_v9_core_producer",
+        "summary_line": 875,
+        "OK_line": 877,
+        "method_occurrences": 91,
+        "elapsed_seconds_as_printed": "22.998"
+      },
+      {
+        "index": 10,
+        "original_group_title": "Run python -B tools/run_hia_unittest_gate.py tests.test_hia_module_compiler_v9_generation_json",
+        "summary_line": 929,
+        "OK_line": 931,
+        "method_occurrences": 38,
+        "elapsed_seconds_as_printed": "1.074"
+      },
+      {
+        "index": 11,
+        "original_group_title": "Run python -B tools/run_hia_unittest_gate.py tests.test_hia_compiler_object_service tests.test_hia_compiler_object_service_qualification",
+        "summary_line": 979,
+        "OK_line": 981,
+        "method_occurrences": 34,
+        "elapsed_seconds_as_printed": "4.975"
+      },
+      {
+        "index": 12,
+        "original_group_title": "Run python -B tools/run_hia_unittest_gate.py tests.test_hia_core_emitter_native.CoreEmitterSourceTests.test_complete_original_Emitter_AST_and_constructor_transport tests.test_hia_continuation_build.ContinuationBuildSourceTests",
+        "summary_line": 997,
+        "OK_line": 999,
+        "method_occurrences": 2,
+        "elapsed_seconds_as_printed": "0.852"
+      },
+      {
+        "index": 13,
+        "original_group_title": "Run python -B tools/run_hia_unittest_gate.py tests.test_hia_owned_scalar_wrappers tests.test_hia_owned_scalar_wrapper_native_qualification",
+        "summary_line": 1031,
+        "OK_line": 1033,
+        "method_occurrences": 17,
+        "elapsed_seconds_as_printed": "12.745"
+      },
+      {
+        "index": 14,
+        "original_group_title": "Run python -B tools/run_hia_unittest_gate.py tests.test_hia_core_call_result.CoreCallResultSourceTests tests.test_hia_core_call_result_qualification.CoreCallResultQualificationSourceTests tests.test_hia_core_call_result.CurrentCoreCallLayoutSourceTests",
+        "summary_line": 1061,
+        "OK_line": 1063,
+        "method_occurrences": 14,
+        "elapsed_seconds_as_printed": "4.599"
+      },
+      {
+        "index": 15,
+        "original_group_title": "Run python -B tools/run_hia_unittest_gate.py tests.test_hia_caller_inventory",
+        "summary_line": 1084,
+        "OK_line": 1086,
+        "method_occurrences": 7,
+        "elapsed_seconds_as_printed": "0.994"
+      },
+      {
+        "index": 16,
+        "original_group_title": "Run python -B tools/run_hia_unittest_gate.py tests.test_hia_core_json_position_intake",
+        "summary_line": 1116,
+        "OK_line": 1118,
+        "method_occurrences": 16,
+        "elapsed_seconds_as_printed": "0.033"
+      },
+      {
+        "index": 17,
+        "original_group_title": "Run python -B tools/run_hia_unittest_gate.py tests.test_hia_selfhost_native_observer.NativeObserverFrameSourceTests",
+        "summary_line": 1139,
+        "OK_line": 1141,
+        "method_occurrences": 7,
+        "elapsed_seconds_as_printed": "0.166"
+      },
+      {
+        "index": 18,
+        "original_group_title": "Run python -B tools/run_hia_unittest_gate.py tests.test_hia_selfhost_compiler_observation.CompilerFunctionObservationSourceTests",
+        "summary_line": 1160,
+        "OK_line": 1162,
+        "method_occurrences": 5,
+        "elapsed_seconds_as_printed": "7.479"
+      },
+      {
+        "index": 19,
+        "original_group_title": "Run python -B tools/run_hia_unittest_gate.py tests.test_hia_native_store_source tests.test_hia_store_v95_compiler",
+        "summary_line": 1201,
+        "OK_line": 1203,
+        "method_occurrences": 25,
+        "elapsed_seconds_as_printed": "8.939"
+      },
+      {
+        "index": 20,
+        "original_group_title": "Run python -B tools/run_hia_unittest_gate.py tests.test_hia_selfhost_keyword_modules tests.test_hia_selfhost_keyword_delivery.KeywordDeliverySourceTests tests.test_hia_selfhost_keyword_child_snapshot",
+        "summary_line": 1240,
+        "OK_line": 1242,
+        "method_occurrences": 23,
+        "elapsed_seconds_as_printed": "14.193"
+      },
+      {
+        "index": 21,
+        "original_group_title": "Run python -I -B experiments/hia_compiler_modules_v5_workspace/test_workspace_protocol.py",
+        "summary_line": 1272,
+        "OK_line": 1274,
+        "method_occurrences": 14,
+        "elapsed_seconds_as_printed": "0.415"
+      },
+      {
+        "index": 22,
+        "original_group_title": "Run python -I -B experiments/hia_compiler_modules_v5_workspace/test_workspace_protocol.py",
+        "summary_line": 1285,
+        "OK_line": 1287,
+        "method_occurrences": 8,
+        "elapsed_seconds_as_printed": "0.200"
+      },
+      {
+        "index": 23,
+        "original_group_title": "Run python -I -B experiments/hia_compiler_modules_v5_workspace/test_workspace_protocol.py",
+        "summary_line": 1299,
+        "OK_line": 1301,
+        "method_occurrences": 9,
+        "elapsed_seconds_as_printed": "0.284"
+      },
+      {
+        "index": 24,
+        "original_group_title": "Run python -B tools/run_hia_unittest_gate.py tests.test_hia_authoring_return_tails",
+        "summary_line": 1324,
+        "OK_line": 1326,
+        "method_occurrences": 9,
+        "elapsed_seconds_as_printed": "5.714"
+      },
+      {
+        "index": 25,
+        "original_group_title": "Run python -B tools/run_hia_unittest_gate.py tests.test_hia_v9_interface_context",
+        "summary_line": 1346,
+        "OK_line": 1348,
+        "method_occurrences": 6,
+        "elapsed_seconds_as_printed": "0.636"
+      },
+      {
+        "index": 26,
+        "original_group_title": "Run python -B tools/run_hia_unittest_gate.py experiments.hia_compiler_owners_modular.test_cold_chain_inputs",
+        "summary_line": 1370,
+        "OK_line": 1372,
+        "method_occurrences": 8,
+        "elapsed_seconds_as_printed": "0.039"
+      },
+      {
+        "index": 27,
+        "original_group_title": "Run python -B tools/run_hia_unittest_gate.py experiments.hia_compiler_owners_modular.test_recursive_bool_generations",
+        "summary_line": 1394,
+        "OK_line": 1396,
+        "method_occurrences": 8,
+        "elapsed_seconds_as_printed": "0.010"
+      },
+      {
+        "index": 28,
+        "original_group_title": "Run python -B tools/run_hia_unittest_gate.py experiments.hia_compiler_owners_modular.test_fixed_authoring",
+        "summary_line": 1414,
+        "OK_line": 1416,
+        "method_occurrences": 4,
+        "elapsed_seconds_as_printed": "15.294"
+      },
+      {
+        "index": 29,
+        "original_group_title": "Run python -I -B experiments/hia_current_g3_consumers/test_current_consumer_bindings.py --compiler-root \"$GITHUB_WORKSPACE\"",
+        "summary_line": 1444,
+        "OK_line": 1446,
+        "method_occurrences": 14,
+        "elapsed_seconds_as_printed": "0.109"
+      },
+      {
+        "index": 30,
+        "original_group_title": "Run python -I -B experiments/hia_word64_consumers/test_word64_consumers.py --compiler-root \"$GITHUB_WORKSPACE\"",
+        "summary_line": 1481,
+        "OK_line": 1483,
+        "method_occurrences": 21,
+        "elapsed_seconds_as_printed": "93.824"
+      },
+      {
+        "index": 31,
+        "original_group_title": "Run python -I -B experiments/hia_word64_slot_bridge/test_word64_slot_bridge_bindings.py --compiler-root \"$GITHUB_WORKSPACE\"",
+        "summary_line": 1508,
+        "OK_line": 1510,
+        "method_occurrences": 11,
+        "elapsed_seconds_as_printed": "0.384"
+      },
+      {
+        "index": 32,
+        "original_group_title": "Run python -I -B experiments/hia_word64_behavior/test_word64_behavior.py --compiler-root \"$GITHUB_WORKSPACE\"",
+        "summary_line": 1535,
+        "OK_line": 1537,
+        "method_occurrences": 11,
+        "elapsed_seconds_as_printed": "1.575"
+      },
+      {
+        "index": 33,
+        "original_group_title": "Run python -I -B experiments/hia_current_mcp_package/test_current_mcp_package.py --compiler-root \"$GITHUB_WORKSPACE\"",
+        "summary_line": 1566,
+        "OK_line": 1568,
+        "method_occurrences": 15,
+        "elapsed_seconds_as_printed": "1.118"
+      },
+      {
+        "index": 34,
+        "original_group_title": "Run python -B tools/run_hia_unittest_gate.py tests.test_hia_mcp_native_current",
+        "summary_line": 1617,
+        "OK_line": 1619,
+        "method_occurrences": 26,
+        "elapsed_seconds_as_printed": "2.538"
+      },
+      {
+        "index": 35,
+        "original_group_title": "Run python -B tools/run_hia_unittest_gate.py tests.test_hia_controller_current",
+        "summary_line": 1670,
+        "OK_line": 1672,
+        "method_occurrences": 37,
+        "elapsed_seconds_as_printed": "2.136"
+      },
+      {
+        "index": 36,
+        "original_group_title": "Run python -B tools/run_hia_unittest_gate.py tests.test_hia_arm64_scalar",
+        "summary_line": 1724,
+        "OK_line": 1726,
+        "method_occurrences": 22,
+        "elapsed_seconds_as_printed": "3.938"
+      },
+      {
+        "index": 37,
+        "original_group_title": "Run python -B tools/run_hia_unittest_gate.py tests.test_hia_android_arm64_scalar",
+        "summary_line": 1786,
+        "OK_line": 1788,
+        "method_occurrences": 24,
+        "elapsed_seconds_as_printed": "3.382"
+      },
+      {
+        "index": 38,
+        "original_group_title": "Run python -B tools/run_hia_unittest_gate.py tests.test_hia_aarch64_main tests.test_hia_aarch64_word_memory",
+        "summary_line": 1860,
+        "OK_line": 1862,
+        "method_occurrences": 57,
+        "elapsed_seconds_as_printed": "3.863"
+      },
+      {
+        "index": 39,
+        "original_group_title": "Run python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_hosted_scalar_producer",
+        "summary_line": 1891,
+        "OK_line": 1893,
+        "method_occurrences": 15,
+        "elapsed_seconds_as_printed": "31.212"
+      },
+      {
+        "index": 40,
+        "original_group_title": "Run python -B tools/run_hia_unittest_gate.py tests.test_hia_arm64_final_image",
+        "summary_line": 1915,
+        "OK_line": 1917,
+        "method_occurrences": 8,
+        "elapsed_seconds_as_printed": "0.086"
+      },
+      {
+        "index": 41,
+        "original_group_title": "Run python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_arm64_object_proof.AgentArm64ProofControls tests.test_hia_arm64_pie_validation.Arm64PieSourceTests",
+        "summary_line": 1949,
+        "OK_line": 1951,
+        "method_occurrences": 18,
+        "elapsed_seconds_as_printed": "14.811"
+      },
+      {
+        "index": 42,
+        "original_group_title": "Run python -B tools/run_hia_unittest_gate.py tests.test_hia_candidate_preflight tests.test_hia_worker_source_observation tests.test_hia_discovery_resource_probe tests.test_hia_arm64_scalar_subjects tests.test_hia_scalar_leaf_immediates_native.NativeImmediateSourceTests",
+        "summary_line": 2078,
+        "OK_line": 2080,
+        "method_occurrences": 113,
+        "elapsed_seconds_as_printed": "26.839"
+      },
+      {
+        "index": 43,
+        "original_group_title": "Run python -B tools/run_hia_unittest_gate.py tests.test_hia_v8_leaf_translation.V8LeafSourceTests",
+        "summary_line": 2114,
+        "OK_line": 2116,
+        "method_occurrences": 20,
+        "elapsed_seconds_as_printed": "0.200"
+      },
+      {
+        "index": 44,
+        "original_group_title": "Run python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_execution_request_binding.ExecutionRequestBindingSourceTests",
+        "summary_line": 2135,
+        "OK_line": 2137,
+        "method_occurrences": 5,
+        "elapsed_seconds_as_printed": "0.014"
+      },
+      {
+        "index": 45,
+        "original_group_title": "Run python -B tools/check_hia_agent_schema_sources.py",
+        "summary_line": 2278,
+        "OK_line": 2280,
+        "method_occurrences": 31,
+        "elapsed_seconds_as_printed": "142.482"
+      },
+      {
+        "index": 46,
+        "original_group_title": "Run python -B -m tools.generate_hia_checked_shift_proof --check",
+        "summary_line": 2531,
+        "OK_line": 2533,
+        "method_occurrences": 39,
+        "elapsed_seconds_as_printed": "27.184"
+      },
+      {
+        "index": 47,
+        "original_group_title": "Run python -B tools/run_hia_unittest_gate.py tests.test_clang_capture_completion tests.test_clang_capture_environment tests.test_clang_capture",
+        "summary_line": 2663,
+        "OK_line": 2665,
+        "method_occurrences": 26,
+        "elapsed_seconds_as_printed": "16.008"
+      },
+      {
+        "index": 48,
+        "original_group_title": "Run python -B tools/qualify_hia_mcp_author_closure.py --check-contract",
+        "summary_line": 2704,
+        "OK_line": 2706,
+        "method_occurrences": 23,
+        "elapsed_seconds_as_printed": "1.210"
+      },
+      {
+        "index": 49,
+        "original_group_title": "Run python -B tools/run_hia_unittest_gate.py tests.test_hia_ndu_contract_types",
+        "summary_line": 2792,
+        "OK_line": 2794,
+        "method_occurrences": 7,
+        "elapsed_seconds_as_printed": "0.009"
+      },
+      {
+        "index": 50,
+        "original_group_title": "Run python -B tools/run_hia_unittest_gate.py tests.test_hia_program_selfhost_deadline",
+        "summary_line": 2817,
+        "OK_line": 2819,
+        "method_occurrences": 9,
+        "elapsed_seconds_as_printed": "0.092"
+      },
+      {
+        "index": 51,
+        "original_group_title": "Run python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_macro_policy tests.test_hia_macro_strong_control tests.test_hia_macro_campaign",
+        "summary_line": 2918,
+        "OK_line": 2920,
+        "method_occurrences": 85,
+        "elapsed_seconds_as_printed": "3.343"
+      },
+      {
+        "index": 52,
+        "original_group_title": "Run python -B tools/run_hia_unittest_gate.py tests.test_hia_authoring_cfg tests.test_hia_authoring_cfg_cli tests.test_hia_authoring_cfg_review",
+        "summary_line": 2980,
+        "OK_line": 2982,
+        "method_occurrences": 46,
+        "elapsed_seconds_as_printed": "24.125"
+      },
+      {
+        "index": 53,
+        "original_group_title": "Run python -B - <<'PY'",
+        "summary_line": 5285,
+        "OK_line": 5287,
+        "method_occurrences": 2030,
+        "elapsed_seconds_as_printed": "1845.840"
+      },
+      {
+        "index": 54,
+        "original_group_title": "Run python -B tools/run_hia_unittest_gate.py 'tests.test_hia_complete_pipeline_source.CompletePipelineSourceTests'",
+        "summary_line": 5316,
+        "OK_line": 5318,
+        "method_occurrences": 15,
+        "elapsed_seconds_as_printed": "2.482"
+      },
+      {
+        "index": 55,
+        "original_group_title": "Run python -B tools/run_hia_unittest_gate.py tests.test_hia_complete_pipeline_agent.CompletePipelineAgentSourceTests",
+        "summary_line": 5353,
+        "OK_line": 5355,
+        "method_occurrences": 21,
+        "elapsed_seconds_as_printed": "344.321"
+      },
+      {
+        "index": 56,
+        "original_group_title": "Run python -B tools/run_hia_unittest_gate.py tests.test_hia_scalar_record_pipeline_source.ScalarRecordPipelineSourceTests",
+        "summary_line": 5376,
+        "OK_line": 5378,
+        "method_occurrences": 7,
+        "elapsed_seconds_as_printed": "7.609"
+      }
+    ],
+    "duplicate_ids": [
+      {
+        "id": "tests.test_hia_agent_journal_native.JournalSourceTests.test_source_reproduces_and_original_owner_is_unchanged",
+        "observations": [
+          {
+            "line": 217,
+            "invocation": 1,
+            "status_line": 217
+          },
+          {
+            "line": 5240,
+            "invocation": 53,
+            "status_line": 5240
+          }
+        ]
+      },
+      {
+        "id": "tests.test_hia_slot_result_native.SlotResultSourceTests.test_complete_original_author_regenerates_checked_in_source",
+        "observations": [
+          {
+            "line": 218,
+            "invocation": 1,
+            "status_line": 218
+          },
+          {
+            "line": 3791,
+            "invocation": 53,
+            "status_line": 3791
+          }
+        ]
+      },
+      {
+        "id": "tests.test_hia_core_emitter_native.CoreEmitterSourceTests.test_complete_original_Emitter_AST_and_constructor_transport",
+        "observations": [
+          {
+            "line": 993,
+            "invocation": 12,
+            "status_line": 993
+          },
+          {
+            "line": 4992,
+            "invocation": 53,
+            "status_line": 4992
+          }
+        ]
+      },
+      {
+        "id": "tests.test_hia_continuation_build.ContinuationBuildSourceTests.test_checked_in_command_matches_current_abi_sources",
+        "observations": [
+          {
+            "line": 994,
+            "invocation": 12,
+            "status_line": 994
+          },
+          {
+            "line": 3683,
+            "invocation": 53,
+            "status_line": 3683
+          }
+        ]
+      }
+    ]
+  },
+  "known_regression_observations": [
+    {
+      "issue": "Repeated Emitter AST hook transformation",
+      "ids": [
+        "tests.test_hia_core_emitter_native.CoreEmitterSourceTests.test_complete_original_Emitter_AST_and_constructor_transport"
+      ],
+      "note": "The same original method is observed once in the early dedicated gate and again in the broad source suite; this is two executions of one method.",
+      "observed": [
+        {
+          "id": "tests.test_hia_core_emitter_native.CoreEmitterSourceTests.test_complete_original_Emitter_AST_and_constructor_transport",
+          "occurrences": [
+            {
+              "line": 993,
+              "status_line": 993,
+              "invocation": 12,
+              "status": "ok"
+            },
+            {
+              "line": 4992,
+              "status_line": 4992,
+              "invocation": 53,
+              "status": "ok"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "issue": "Stale continuation command/header relative to current ABI sources",
+      "ids": [
+        "tests.test_hia_continuation_build.ContinuationBuildSourceTests.test_checked_in_command_matches_current_abi_sources",
+        "tests.test_hia_continuation_build.ContinuationBuildTests.test_rebuild_and_header_equivalence_preserve_all_unit_extents"
+      ],
+      "note": "The added early source method and the original rebuild/header-equivalence method both return ok; the source method occurs again in the broad suite.",
+      "observed": [
+        {
+          "id": "tests.test_hia_continuation_build.ContinuationBuildSourceTests.test_checked_in_command_matches_current_abi_sources",
+          "occurrences": [
+            {
+              "line": 994,
+              "status_line": 994,
+              "invocation": 12,
+              "status": "ok"
+            },
+            {
+              "line": 3683,
+              "status_line": 3683,
+              "invocation": 53,
+              "status": "ok"
+            }
+          ]
+        },
+        {
+          "id": "tests.test_hia_continuation_build.ContinuationBuildTests.test_rebuild_and_header_equivalence_preserve_all_unit_extents",
+          "occurrences": [
+            {
+              "line": 3687,
+              "status_line": 3687,
+              "invocation": 53,
+              "status": "ok"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "issue": "Installation historical command projection 101 versus retained 100",
+      "ids": [
+        "tests.test_hia_derived_refresh.CurrentInstallationSourceRefreshTests.test_original_hundred_commands_remain_in_order_before_final_support"
+      ],
+      "note": "The actual original historical-order method returns ok; the retained denominator is not replaced by a new count.",
+      "observed": [
+        {
+          "id": "tests.test_hia_derived_refresh.CurrentInstallationSourceRefreshTests.test_original_hundred_commands_remain_in_order_before_final_support",
+          "occurrences": [
+            {
+              "line": 3401,
+              "status_line": 3401,
+              "invocation": 53,
+              "status": "ok"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "issue": "Separate source-repair v2 authority historical projection 114 versus retained 113",
+      "ids": [
+        "tests.test_hia_current_native_source_authority.NativeAuthorityMaintenanceControls.test_complete_310_author_sequence_is_retained_before_final_support"
+      ],
+      "note": "Additional regression evidence beyond the three earlier full-CI failures. The former v2 failure remains a historical failure.",
+      "observed": [
+        {
+          "id": "tests.test_hia_current_native_source_authority.NativeAuthorityMaintenanceControls.test_complete_310_author_sequence_is_retained_before_final_support",
+          "occurrences": [
+            {
+              "line": 4227,
+              "status_line": 4227,
+              "invocation": 53,
+              "status": "ok"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "source_generation_and_checks": {
+    "actual_core_author_loop": {
+      "step": 53,
+      "printed_loop_line": 2283,
+      "distinct_components": 102,
+      "continuation_zero_based_index": 98,
+      "continuation_build_zero_based_index": 99,
+      "following_git_diff_line": 2286,
+      "step_conclusion": "success"
+    },
+    "checked_shift_source": {
+      "step": 54,
+      "check_output_line": 2489,
+      "source_sha256": "ecb1c6b81a1dce1f38bd4c4cb91712bff0217874eced6d94eba6602dd85c0d02",
+      "method_occurrences": 39,
+      "summary_line": 2531,
+      "scope": "Finite source/VM coordinator controls. The source generator explicitly records native_execution_qualified=false and installed_worker_profile_qualified=false. This is not a real installed proof-consumer or loaded-code qualification."
+    },
+    "construction_authors": {
+      "step": 55,
+      "components": [
+        "direct_load_plan",
+        "release_build_entry",
+        "worker_install_entry",
+        "worker_config_bind"
+      ],
+      "write_then_check": true,
+      "git_diff_line": 2540,
+      "step_conclusion": "success"
+    },
+    "installation_author": {
+      "step": 56,
+      "component": "worker_install_sources",
+      "write_then_check": true,
+      "git_diff_line": 2564,
+      "step_conclusion": "success",
+      "release_and_installation_qualification_claimed": false
+    },
+    "current_native_source_authority": {
+      "step": 57,
+      "line": 2587,
+      "core_source_count": 2907,
+      "native_source_count": 1033,
+      "sha256": "f2f995eddf2b9350e6fef94e3b0caf714103fe3315ebf9465daff95f642a9e44",
+      "qualification_granted": false
+    },
+    "current_core_inventory": {
+      "step": 58,
+      "line": 2599,
+      "source_count": 2907,
+      "path_set_sha256": "928905d280a783bdd13206c0ca4b7c762c2c9d59e87479a481751605b1bb864c",
+      "source_sha256": "e574f81cc2913974f44015db9fd1c69d390bf9949dad212f96444ce0bcca192f"
+    },
+    "core_only": {
+      "step": 59,
+      "line": 2611,
+      "status": "PASS",
+      "python_source_files": 3084,
+      "package_python_files": 361,
+      "hia_source_files": 909,
+      "source_manifest_sha256": "fab3b4892860e280898c1f00b1d31474588f7d9c39789fa17db87603c84b46ad",
+      "whole_native_delivery_qualified": false
+    },
+    "support_contract": {
+      "step": 60,
+      "line": 2623,
+      "mode": "checked",
+      "source_files": 2906
+    },
+    "current_mcp_author_contract": {
+      "step": 62,
+      "line": 2678,
+      "bytes": 46382,
+      "sha256": "9c9dfdf6153e37e21d9ab5af6d8704668fd937390c0908b4f390b2b74964f07d",
+      "refusal_control_methods": 23
+    },
+    "actual_current_mcp_source_replay": {
+      "step": 63,
+      "line": 2718,
+      "status": "CURRENT_AUTHORS_REPRODUCED",
+      "source_members": 222,
+      "canonical_role_count": 64,
+      "canonical_unique_source_count": 62,
+      "supplemental_source_count": 1,
+      "public_tool_count": 12,
+      "native_target_entries": 0,
+      "elapsed_seconds_as_printed": "114.79305919300009"
+    },
+    "language_coverage": {
+      "step": 65,
+      "line": 2760,
+      "inventory_sha256": "349c1050185c7a5d1382e492a98d3830478d009f23bfc38616feaa2148b161f2"
+    },
+    "last_explicit_whole_worktree_diff": {
+      "step": 66,
+      "command": "git diff --exit-code",
+      "log_command_line": 2762,
+      "conclusion": "success",
+      "diff_output_present": false,
+      "position": "After generation, contracts, source replay and language inventory; before steps67-74, including the 2030-method broad suite."
+    },
+    "no_post_all_tests_global_physical_or_untracked_claim": "The final Actions checkout cleanup removes authentication configuration; it is not a post-tests full-source physical snapshot. git diff --exit-code checks tracked working-tree differences, not all untracked paths, inode stability, a complete object-store audit, or a clean native qualification."
+  },
+  "catalog_scope": {
+    "log_line": 2201,
+    "catalog_sha256": "c48472aa177ddc81914cc59b10ed7a53d80d64a7aac122ad6ece1b97de0931fb",
+    "tool_count": 12,
+    "schema_count": 24,
+    "wire_check_count": 400,
+    "reviewed_runtime_checker_commit": "02c390876d4681ddfb90bb9dd6269bbf4e6f6419",
+    "checker_sha256": "e2b29f987d3aaa863d7bf6879d0d6a835a807c133c5c355b6a4e69bce9c3e216",
+    "runtime_catalog_checker_replayed": true,
+    "runtime_tools_registered": false,
+    "runtime_integration_tested": false,
+    "direct_native_execution_tested": false
+  },
+  "failure_and_warning_interpretation": {
+    "original_source_job_first_failure": null,
+    "expected_refusal_subprocess_returncodes_are_not_job_failures": [
+      {
+        "line": 3378,
+        "returncode": 1,
+        "method_completed_ok_line": 3379
+      },
+      {
+        "line": 3396,
+        "returncode": 1,
+        "method_completed_ok_line": 3397
+      },
+      {
+        "line": 3446,
+        "returncode": 1,
+        "method_completed_ok_line": 3447
+      }
+    ],
+    "action_deprecation_warnings_do_not_change_original_success": true,
+    "one_unsupported_direct_job_API_read": "The generic GitHub fetch endpoint rejected one direct /actions/jobs URL with a tool-level INVALID_ARGUMENT. The purpose-built run-jobs API then supplied the source terminal and steps. No job was rerun."
+  },
+  "separate_jobs_at_the_single_jobs_read": {
+    "source": {
+      "id": 164458323007,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    "compiler_object_service": {
+      "id": 164458323501,
+      "status": "completed",
+      "conclusion": "success",
+      "log_reviewed_here": false
+    },
+    "native": {
+      "id": 164458323616,
+      "status": "in_progress",
+      "conclusion": null,
+      "in_progress_step": 57,
+      "in_progress_step_name": "All original runtime callers with HIA-owned internal scheduling"
+    },
+    "overall_run": {
+      "status": "in_progress",
+      "conclusion": null
+    },
+    "no_polling_loop": true,
+    "no_whole_core_completion_granted": true
+  },
+  "interpretation_limits": [
+    "This is an original bfab source-CI success; it does not inherit or erase earlier 1865, 6c, source-repair v1/v2, or local interrupted VM failures.",
+    "The source job includes existing independent/reference VM and tool-backed checks. Only this evidence reader performed zero project/VM/native execution; the full source job must not be labeled zero VM.",
+    "Source test names containing native do not by themselves prove actual target execution. Exact native, loaded-image, ABI, installation, release and whole-language claims require their own evidence.",
+    "The displayed and origin-resolved unique method counts are derived from actual full verbose IDs. They are not counts of independent semantic propositions, cases inside methods, or whole-language coverage.",
+    "The checked-shift 39-method coordinator campaign keeps its finite/synthetic-reply source/VM scope; it is not promoted to installed checked-shift native proof qualification.",
+    "Large CI artifact payloads were not downloaded or rehashed in this review. Recorded artifact names and digest lines are original log evidence only.",
+    "Native remained in progress at the single jobs read. This report does not close the whole Core workflow."
+  ],
+  "reviewer_actions": {
+    "original_log_fetches": 1,
+    "run_API_reads": 1,
+    "run_jobs_API_reads": 1,
+    "unsupported_direct_job_API_reads": 1,
+    "project_executions": 0,
+    "test_reruns": 0,
+    "VM_executions": 0,
+    "native_executions": 0,
+    "CI_dispatches": 0,
+    "ref_changes": 0
+  },
+  "retention": {
+    "original_log": "To be retained byte-for-byte inside the private original-log evidence archive.",
+    "public_summary": "This whitelist report excludes runner private absolute paths, worker IDs, author email and credentials."
+  }
+}

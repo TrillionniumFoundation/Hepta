@@ -70,23 +70,45 @@
     },
     {
       "id": "CURRENT_BOUNDED_COMPILER_SERVICE",
-      "scope": "1865原始有界cold/当前模块compiler/安装Worker/六固定消费者调用",
-      "evidence_commit": "1865c09114f039395a7e6f9060cb10e9e8dfb91a",
-      "evidence": "原CI53090391285/job164400334842；完整日志和steps核对，34source/cold11/38nativecalls/15checks49processes/6targetcalls；release/default/whole_worker仍false；97MB包未独立全读"
+      "scope": "bfab原始有界cold/当前模块compiler/安装Worker/六固定消费者调用",
+      "evidence_commit": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+      "evidence": "原CI53108945961/job164458323501完整46395B日志核对；34source/cold11/38nativecalls/15checks49processes/6targetcalls；RustMCP和SSH未执行，generated_object_invocations0与后续6次调用分记；不是默认wholeWorker或完整CoreCI",
+      "previous_qualification": {
+        "id": "CURRENT_BOUNDED_COMPILER_SERVICE",
+        "scope": "1865原始有界cold/当前模块compiler/安装Worker/六固定消费者调用",
+        "evidence_commit": "1865c09114f039395a7e6f9060cb10e9e8dfb91a",
+        "evidence": "原CI53090391285/job164400334842；完整日志和steps核对，34source/cold11/38nativecalls/15checks49processes/6targetcalls；release/default/whole_worker仍false；97MB包未独立全读"
+      },
+      "public_summary_blob": "7543fb6b90cbedf32f640ee6eed7db677f84c35d"
     },
     {
       "id": "CURRENT_LINUX_PLATFORM_CORPORA",
-      "scope": "1865 LinuxARM64 direct和Linuxx64scalar有限原始CI域",
-      "evidence_commit": "1865c09114f039395a7e6f9060cb10e9e8dfb91a",
-      "evidence": "887+52成员全SHA/CRC，ARM64 933原案例232命令464输出879pins，x64 868真实fixture/输出；双runner7399来源map一致，非本次freshcheckout全字节复核；newproject/VM/native0",
-      "public_summary_blob": "b4fabcc7c0f6664777f10b7e0ab407611b44e79c"
+      "scope": "bfab LinuxA64 direct及Linuxx64/A64 scalar有限原始CI域",
+      "evidence_commit": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+      "evidence": "原A64 887成员/48ELF场景/933 trace-case、232命令464流879pins完整闭合；双scalar各52成员/11对象868原返回，与22共享fixtures/全部expected逐项相合，原返回流相同。Linux caller普通C，未实际调用Darwin寄存器/映射观察器；不是完整ABI/loaded/refinement或device资格。",
+      "public_summary_blob": "f094685ce9d84e827cf0ac99f47b0a1a33b6de52",
+      "scalar_public_summary_blob": "e84894f50b2023bbc726b8de369d93771162cea3",
+      "previous_qualification": {
+        "id": "CURRENT_LINUX_PLATFORM_CORPORA",
+        "scope": "1865 LinuxARM64 direct和Linuxx64scalar有限原始CI域",
+        "evidence_commit": "1865c09114f039395a7e6f9060cb10e9e8dfb91a",
+        "evidence": "887+52成员全SHA/CRC，ARM64 933原案例232命令464输出879pins，x64 868真实fixture/输出；双runner7399来源map一致，非本次freshcheckout全字节复核；newproject/VM/native0",
+        "public_summary_blob": "b4fabcc7c0f6664777f10b7e0ab407611b44e79c"
+      }
     },
     {
       "id": "CURRENT_FORMAL_INVENTORY",
-      "scope": "1865十抽象模型137定理的原Lean kernel和语义负控",
-      "evidence_commit": "1865c09114f039395a7e6f9060cb10e9e8dfb91a",
-      "evidence": "formal53090391261六任务SUCCESS；原主日志152668B/b7b50bd5…明确kernel_checked_abstract_models137，精确资格器含新prefix11与两个真实语义变异；非无限递归/整语言/ISA证明，原artifact内逐文件未再读",
-      "public_summary_blob": "55dbd75ce15a110ee716f0068f2314326c99435c"
+      "scope": "bfab十抽象模型137定理及独立selected-proof原始Lean与原件",
+      "evidence_commit": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+      "evidence": "formal6任务+selected1任务完整原日志8158401B；原kernel主清单137，selected472连续frame重建96原件/4328849B，正例和原负例实际终态已核；prefix/capability3负控由原qualifier强制；非整语言/ISA实现证明，原大型formal artifact逐份mutant stdout未再读。",
+      "public_summary_blob": "7d2214e2473006000393079a8869a1910d322366",
+      "previous_qualification": {
+        "id": "CURRENT_FORMAL_INVENTORY",
+        "scope": "1865十抽象模型137定理的原Lean kernel和语义负控",
+        "evidence_commit": "1865c09114f039395a7e6f9060cb10e9e8dfb91a",
+        "evidence": "formal53090391261六任务SUCCESS；原主日志152668B/b7b50bd5…明确kernel_checked_abstract_models137，精确资格器含新prefix11与两个真实语义变异；非无限递归/整语言/ISA证明，原artifact内逐文件未再读",
+        "public_summary_blob": "55dbd75ce15a110ee716f0068f2314326c99435c"
+      }
     },
     {
       "id": "CURRENT_CORE_CALL_SOURCE_INTEGRATION",
@@ -109,7 +131,13 @@
       "original_completion_sha256": "9033eba9d7da43008bd1fc4e10ccf612e23fd37c10df0d9af8d624291c127fdb",
       "original_result_pending_retention_field_preserved": true,
       "original_complete_integration_plan_field_preserved_as_false": true,
-      "independent_full_archive_review_blob": "cd889dde3077db4a6e6735916d1638e0afa96186"
+      "independent_full_archive_review_blob": "cd889dde3077db4a6e6735916d1638e0afa96186",
+      "later_original_source_ci": {
+        "job": 164458323007,
+        "status": "SUCCESS",
+        "review_git_blob": "916813d3caf5c35fec6b7399a2fb53c2c63c4ca3",
+        "native_whole_ci_success_claimed": false
+      }
     }
   ],
   "open": [
@@ -125,21 +153,24 @@
       "priority": "P0",
       "state": "OPEN",
       "acceptance": "按当前实际消费路由逐项移除宿主对象/适配器，保持owned bytes/arena、异常、部分写入、ownership和ABI",
-      "current": "历史18对象原语+4适配器清单不能因生成HIA或组件迁移推定全部退役；普通selfhost仍verify_program/as_dict/json.dumps"
+      "current": "精确bfab39原件/22行/8路线复核：generic对象bridge的18primitive和4Emitter adapter仍hosted，continuation仍调用session.observe，退休计数0；普通显式selfhost/current-module有限编译路线已绕过此桥，但各自保留Core读入/物化/验证、ABI、进程和发布。Byte-wrapper/ELF另有宿主适配；22不是全部产品依赖总数。没有因本次静审授予新执行资格。",
+      "source_review_git_blob": "d7b54bd5d5a6e088d8ee269ffa60ceb1f6a690f6"
     },
     {
       "id": "FULL_CORE_SELFHOST",
       "priority": "P0",
       "state": "OPEN",
       "acceptance": "原始输入到完整接纳/诊断、effects/resources/calls、模块/ABI/emit全由相应HIA路径实际消费",
-      "current": "完整Core接纳/body/调用/loan算法早已实现，当前增强诊断和位置绑定；缺原生实际接管、匹配源码资格及默认/明确安装消费"
+      "current": "完整Core接纳/body/调用/loan算法早已实现，当前增强诊断和位置绑定；缺原生实际接管、匹配源码资格及默认/明确安装消费；当前module/package传递完整Core续接已有实现，不能再列缺失；当前七方法Emitter及五producer实现与匹配源码组合资格分别记。后续沿原生Core/ownedarena直接编译路线扩大覆盖，逐项退出对象桥。"
     },
     {
       "id": "MCP_CONTROLLER",
       "priority": "P0",
       "state": "OPEN_WITH_PRESERVED_UNKNOWNS",
       "acceptance": "原26stdio、58stateful、三工具、安装/schema/discovery及最终MCP ELF各有实际终态",
-      "current": "1865 module MCP原11cold/8typed/restart等成功，但不替代旧未知owner、六module-selfhost-native方法、全MCP/SSH产品链或full62最终ELF消费"
+      "current": "1865 module MCP原11cold/8typed/restart等成功，但不替代旧未知owner、六module-selfhost-native方法、全MCP/SSH产品链或full62最终ELF消费；静审已确认普通Rust→原owner/SSH→单请求Worker与5current-module producer实现存在。原full62→Controller→7轮私有discovery是另一候选，discovery仅本地只读工具、connect0、Worker calls false；当前pair1419和历史exact-pair f9d700/70ff592不能转授bfab/ac。 最新补充：ac/1419普通Rust MCP经loopback SSH、原任务身份/重启、lease/明确对象消费者已有原件；full62 native Controller、bfab或9524配对及用户LAN部署仍未获得同项资格。",
+      "transition_review_git_blob": "e5e28be4614a116c21bbe6367794779e121242e4",
+      "original_selected_pair_evidence": "419ab6406e99ee4756bdf1f0f05577e0f68f4c8f"
     },
     {
       "id": "CLIENT_PROJECTION",
@@ -161,14 +192,16 @@
       "priority": "P1",
       "state": "PARTIAL",
       "acceptance": "按ISA/OS/ABI分别取得可安装产物、FFI/权限/生命周期/恢复；手机NPU/GPU另立后端",
-      "current": "1865四platform jobs均SUCCESS；ARM64direct933及Linuxx64scalar868原包完整核对，Mac/ARMscalar新原日志成功但新包未独立展开；2c9 Mac/A64原包资格保持旧源；手机完整交付仍open"
+      "current": "bfab新3Linux原成功日志及A64direct887成员和双scalar各52成员完整核对；48场景933trace-case及双平台868共享scalar案例成立。Linux scalar未实际跑Darwin寄存器/映射路径；不能继承旧Mac的loaded/RX资格。新bfab Mac尚无终态证据；手机全栈仍open。当前Mac/Android共用有限v8单函数单块u8/u32/u64输入域，LinuxA64普通MCPproducer仍未接入。",
+      "source_admission_review_git_blob": "58140c3ae265c0c4e4f9e099fb753fc4840b1e01"
     },
     {
       "id": "WHOLE_SEMANTIC_PROOF",
       "priority": "P1",
       "state": "OPEN",
       "acceptance": "规格→Core→优化→最终指令/ABI→加载字节的精确性质和可信假设闭合",
-      "current": "选定模型与具体实现范围有效，整套语义未证明"
+      "current": "选定模型与具体实现范围有效，整套语义未证明",
+      "static_enforcement_review_git_blob": "82aa6ac003c2a42a49336d41d73e22018cbe2c94"
     },
     {
       "id": "OPTIMIZATION_BENEFIT",
@@ -196,14 +229,15 @@
       "priority": "P0",
       "state": "SOURCE_VM_CONTROLS_ONLY",
       "acceptance": "真实native checked-shift协调器、原receipt消费与installed路由逐项取得同源资格",
-      "current": "39source/VM控制使用synthetic child replies；不能推成原生证明闭环"
+      "current": "39source/VM控制使用synthetic child replies；不能推成原生证明闭环",
+      "static_enforcement_review_git_blob": "82aa6ac003c2a42a49336d41d73e22018cbe2c94"
     },
     {
       "id": "SAME_VERSION_RELEASE",
       "priority": "P1",
       "state": "PARTIAL_SOURCE_IMPLEMENTATION",
       "acceptance": "同版本Core/Runtime完成installation、Worker、package、upgrade、recovery",
-      "current": "三primary metadata、五角色workspace和六操作process ABI已有源；不是完整release执行结果"
+      "current": "ac/1419原明确MCP/消费者/common范围已有实际证据，仍是hostedPython Worker；最新Hepta bfab与Runtime9524没有同版本整套installation/Worker/package/upgrade/recovery资格。source-pair仍固定1419，历史exact-pair另固定f9d700/70ff592。"
     },
     {
       "id": "SOURCE_REFRESH_COVERAGE",
@@ -225,9 +259,9 @@
     {
       "id": "CURRENT_CORE_CI",
       "priority": "P0",
-      "state": "SOURCE_FIX_PUBLISHED_FULL_CI_PENDING",
+      "state": "SOURCE_AND_COMPILER_ORIGINAL_CI_SUCCESS_NATIVE_PENDING",
       "acceptance": "修复真实失败并取得新源码绑定的完整CI结果；选定源码门通过不替代整个CI/native/安装结果。",
-      "current": "bfab9路径源码修复已发布，原14命令/28方法成功；新compiler-object-service完整日志46395B已核，34源码+11cold+38native-module+安装15/49process+6独立目标调用成功。原source/native完整任务仍在执行；不以该子任务代替完整Core CI或NEXT22资格。",
+      "current": "bfab9路径源码修复已发布，原14命令/28方法成功；新compiler-object-service完整原日志46395B已核。原source完整961432B日志56组全OK，3536方法执行/3532去重ID，主综合220selector/2030方法，原已知失败点有ok行；native仍在step73。不得以source/子任务代替完整Core CI或NEXT22资格。",
       "bounded_compiler_service_observation": {
         "schema": "hepta.audit.bfab-current-compiler-service-log.v1",
         "commit": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
@@ -254,14 +288,27 @@
           "ssh_exercised": false,
           "generated_object_invocations": 0
         }
+      },
+      "original_source_log_review_git_blob": "916813d3caf5c35fec6b7399a2fb53c2c63c4ca3",
+      "original_source_log": {
+        "bytes": 961432,
+        "sha256": "c335c61c4f8002352b2e9f891634dd0fd3dad86ee2ff7bf27a5d09401f867e7c",
+        "unittest_invocations": 56,
+        "method_occurrences": 3536,
+        "unique_method_ids": 3532,
+        "main_selectors": 220,
+        "main_methods": 2030,
+        "last_whole_worktree_diff_step": 66,
+        "last_diff_precedes_final_test_groups": true
       }
     },
     {
       "id": "CURRENT_RUNTIME_SOURCE_CI",
       "priority": "P0",
-      "state": "CONCURRENT_SOURCE_FIX_OBSERVED_FULL_CI_PENDING",
+      "state": "AC_SELECTED_ROUTES_SUCCESS_RUST_JOBS_CANCELLED_9524_STATIC_REVIEW_ONLY",
       "acceptance": "将明确注册的新增来源与测试完整绑定，修复实际祖先链输入；在精确 Runtime/Core 配对上取得各原门完整终态，保留平台拒绝和旧失败。",
-      "current": "Runtime并发ac0031已保持原3321约束并将当前3841/508显式域绑定，96原始commit祖先链亦核；根树12519/495397444。原20完整源码结果和另一次3项祖先结果已核，70只核成功owner而缺完整stderr；原combined-v2保持FAIL。当前ac原CI排队、106c Worker EACCES未找到唯一内核因果证据，生产/全栈资格未取得。"
+      "current": "ac原明确product/common/Ubuntu22路线已读原日志与原件，其中普通MCP/原owner/lease/消费者成功，scalar另有日志级12checks。原主Rust3job CANCELLED、4skip；三lane注册各20OK，check/Clippy完成，首nextest尚在编译、无test开始，取消原因日志未给出。并发9524仅3路径修改，完整root与98rawcommit祖先链已核；本轮未运行9524新测试、不转授ac结果。旧106c sealedWorker errno13和原combined-v2/PyYAML失败保留。",
+      "original_cancelled_rust_review": "4cda26d146e499b993668e38a33d58fbbf169b3c"
     }
   ],
   "unconditional_goals": [
@@ -447,13 +494,12 @@
   ],
   "source_gate_failure_followup": {
     "first_owner": {
-      "id": "1a2d01921cc-17916-8b3",
       "result": "FAILED_BEFORE_TARGET",
       "failure_sha256": "f2e557d4134f2d052e6f8d03077547aa1f4a5f832144d4405f9e2851ba2fbc98",
-      "uninitialized_forbidden_counters": null
+      "uninitialized_forbidden_counters": null,
+      "public_execution_label": "source_gate_attempt_1"
     },
     "second_owner": {
-      "id": "1a2d01e7071-17916-944",
       "result": "HOLD_ONE_ACTUAL_SOURCE_TEST_FAILURE",
       "failure_sha256": "1634ac842309e6e09b469828e9261e38ae8eb79b7426132170ba771b2ce6e108",
       "successful_commands": 13,
@@ -472,10 +518,10 @@
         "independent_full_read_pending": false,
         "independent_full_read_verified": true,
         "original_failed_owner_ECHILD_field_recorded": false
-      }
+      },
+      "public_execution_label": "source_gate_attempt_2"
     },
     "third_owner": {
-      "id": "1a2d0301c64-17916-a86",
       "result": "SOURCE_INTEGRATION_PASS",
       "successful_commands": 14,
       "source_methods": 28,
@@ -487,7 +533,8 @@
       "archive_members": 168,
       "independent_full_archive_review_pending": false,
       "independent_full_archive_review_verified": true,
-      "independent_review_blob": "cd889dde3077db4a6e6735916d1638e0afa96186"
+      "independent_review_blob": "cd889dde3077db4a6e6735916d1638e0afa96186",
+      "public_execution_label": "source_gate_attempt_3"
     }
   },
   "current_source_repair_publication": {
@@ -511,13 +558,34 @@
     "native_qualification": false
   },
   "latest_runtime_source_observation": {
-    "commit": "ac0031e993b8d5c4c739bf0e9ade89b723af48b9",
-    "tree": "f65001648a5066763bd8700113e0f6aad70e1f57",
+    "commit": "9524d53c1e885dc73cfe247a4ec5753f4298582a",
+    "tree": "d8d9e67f2ea5b0edf8883a4a7e7b406a5533118c",
     "files": 12519,
-    "bytes": 495397444,
-    "previous_e8_qualification_not_inherited": true,
+    "bytes": 495403504,
     "selected_Core": "1419c7764ec2dbcb469ed55aa0055104289b3b2a",
-    "public_independent_review_git_blob": "0645440b120b6e6c2734fbe9f19f02bf28b43f9e"
+    "previous_qualified_observation": {
+      "commit": "ac0031e993b8d5c4c739bf0e9ade89b723af48b9",
+      "tree": "f65001648a5066763bd8700113e0f6aad70e1f57",
+      "files": 12519,
+      "bytes": 495397444,
+      "previous_e8_qualification_not_inherited": true,
+      "selected_Core": "1419c7764ec2dbcb469ed55aa0055104289b3b2a",
+      "public_independent_review_git_blob": "0645440b120b6e6c2734fbe9f19f02bf28b43f9e"
+    },
+    "relative_to_ac": {
+      "commits": 5,
+      "modified": 3,
+      "added": 0,
+      "deleted": 0
+    },
+    "complete_git_tree_objects_reconstructed": 1520,
+    "root_top_entries_verified": 34,
+    "raw_ancestry_records": 98,
+    "raw_ancestry_parent_edges": 97,
+    "current_version_tests_executed_by_reviewer": false,
+    "current_version_full_CI_qualification": false,
+    "public_independent_review_git_blob": "9d0259b16dfb8f42f44ce7db40070e8b6f666a0c",
+    "qualification_not_inherited_from_ac": true
   },
   "new_source_preparation_reconciliation": {
     "status": "UNKNOWN",
@@ -547,5 +615,338 @@
     "large_formal_actions_artifact_rehashed": false,
     "whole_language_or_default_runtime_proof": false,
     "public_review_git_blob": "7d2214e2473006000393079a8869a1910d322366"
+  },
+  "latest_ci_readonly_followup": {
+    "hepta_main": "7c26bf8cd6aa828defca7fdcecd9f8422925d5fc",
+    "runtime_main": "9524d53c1e885dc73cfe247a4ec5753f4298582a",
+    "hepta_core_run": 53108945961,
+    "source_job": {
+      "id": 164458323007,
+      "status": "completed",
+      "conclusion": "success",
+      "original_log_independent_review": "COMPLETED_FULL_LOG_AND_ACTUAL_METHOD_ACCOUNTING",
+      "public_review_git_blob": "916813d3caf5c35fec6b7399a2fb53c2c63c4ca3"
+    },
+    "native_job": {
+      "id": 164458323616,
+      "status": "in_progress",
+      "in_progress_step": 73
+    },
+    "compiler_object_service": {
+      "id": 164458323501,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    "runtime_original_push_runs": [
+      53110444040,
+      53110444027,
+      53110444012,
+      53110443991
+    ],
+    "runtime_job_counts": {
+      "in_progress": 2,
+      "queued": 1,
+      "success": 8,
+      "cancelled": 3,
+      "skipped": 4
+    },
+    "complete_ci_pass_granted": false,
+    "scope": "Read-only control-plane observations; point-in-time job states, no logs from running jobs, reruns, dispatches or cancellations.",
+    "runtime_jobs": [
+      {
+        "run_group": "runtime_ci",
+        "id": 164462951314,
+        "name": "Rust exact-head validation",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "active_step": null
+      },
+      {
+        "run_group": "runtime_ci",
+        "id": 164462951491,
+        "name": "HIA full-string pending native exact-head candidate / HIA full-string pending native Rust validation",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "active_step": null
+      },
+      {
+        "run_group": "runtime_ci",
+        "id": 164462951521,
+        "name": "HIA pending native exact-head candidate / HIA pending native Rust validation",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "active_step": null
+      },
+      {
+        "run_group": "runtime_ci",
+        "id": 164462952896,
+        "name": "Freeze immutable prospective merge source",
+        "status": "completed",
+        "conclusion": "skipped",
+        "active_step": null
+      },
+      {
+        "run_group": "runtime_ci",
+        "id": 164462953121,
+        "name": "Rust prospective-merge validation",
+        "status": "completed",
+        "conclusion": "skipped",
+        "active_step": null
+      },
+      {
+        "run_group": "runtime_ci",
+        "id": 164462953136,
+        "name": "HIA full-string pending native prospective-merge candidate",
+        "status": "completed",
+        "conclusion": "skipped",
+        "active_step": null
+      },
+      {
+        "run_group": "runtime_ci",
+        "id": 164462953315,
+        "name": "HIA pending native prospective-merge candidate",
+        "status": "completed",
+        "conclusion": "skipped",
+        "active_step": null
+      },
+      {
+        "run_group": "runtime_product",
+        "id": 164462951299,
+        "name": "Exact pair scalar-call",
+        "status": "completed",
+        "conclusion": "success",
+        "active_step": null
+      },
+      {
+        "run_group": "runtime_product",
+        "id": 164462951538,
+        "name": "Exact pair complete-pipeline",
+        "status": "completed",
+        "conclusion": "success",
+        "active_step": null
+      },
+      {
+        "run_group": "runtime_common",
+        "id": 164462951000,
+        "name": "Fixed candidate cold, language, MCP and native lease integration",
+        "status": "completed",
+        "conclusion": "success",
+        "active_step": null
+      },
+      {
+        "run_group": "runtime_source_pair",
+        "id": 164462951682,
+        "name": "Ubuntu 22.04 original audited routes / Audited candidate complete-pipeline profile group",
+        "status": "completed",
+        "conclusion": "success",
+        "active_step": null
+      },
+      {
+        "run_group": "runtime_source_pair",
+        "id": 164462951916,
+        "name": "Ubuntu 22.04 original audited routes / Audited candidate native-scalar profile group",
+        "status": "in_progress",
+        "conclusion": null,
+        "active_step": 21
+      },
+      {
+        "run_group": "runtime_source_pair",
+        "id": 164462951984,
+        "name": "Ubuntu 22.04 producer and its original Mac consumer / Current cold and ordinary MCP ARM subjects",
+        "status": "completed",
+        "conclusion": "success",
+        "active_step": null
+      },
+      {
+        "run_group": "runtime_source_pair",
+        "id": 164462952020,
+        "name": "Ubuntu 22.04 original audited routes / Audited candidate native-arm64 profile group",
+        "status": "in_progress",
+        "conclusion": null,
+        "active_step": 21
+      },
+      {
+        "run_group": "runtime_source_pair",
+        "id": 164462952023,
+        "name": "Ubuntu 22.04 explicit product routes / Exact pair complete-pipeline",
+        "status": "completed",
+        "conclusion": "success",
+        "active_step": null
+      },
+      {
+        "run_group": "runtime_source_pair",
+        "id": 164462952083,
+        "name": "Ubuntu 22.04 common source pair / Fixed candidate cold, language, MCP and native lease integration",
+        "status": "completed",
+        "conclusion": "success",
+        "active_step": null
+      },
+      {
+        "run_group": "runtime_source_pair",
+        "id": 164462952110,
+        "name": "Ubuntu 22.04 explicit product routes / Exact pair scalar-call",
+        "status": "completed",
+        "conclusion": "success",
+        "active_step": null
+      },
+      {
+        "run_group": "runtime_source_pair",
+        "id": 164486376944,
+        "name": "Ubuntu 22.04 producer and its original Mac consumer / Native ARM64 final file load and 868 calls",
+        "status": "queued",
+        "conclusion": null,
+        "active_step": null
+      }
+    ],
+    "runtime_success_log_review": "FOUR_ORIGINAL_LOGS_AND_FINAL_ARTIFACTS_COMPLETED_PLUS_SCALAR_LOG_ONLY",
+    "runtime_rust_jobs": {
+      "run": 53110444040,
+      "cancelled": [
+        164462951314,
+        164462951491,
+        164462951521
+      ],
+      "skipped": 4,
+      "each_registry_methods_passed": 20,
+      "first_nextest_test_start_observed": false,
+      "full_ci_pass": false,
+      "cancellation_cause": "NOT_STATED_IN_ORIGINAL_LOGS",
+      "public_review": "4cda26d146e499b993668e38a33d58fbbf169b3c"
+    },
+    "runtime_original_product_run": {
+      "run": 53110444012,
+      "complete_pipeline": "SUCCESS_ORIGINAL_ARCHIVE_REVIEWED",
+      "scalar_call": "SUCCESS_ORIGINAL_FULL_LOG_REVIEWED_ARTIFACT_NOT_EXPANDED"
+    },
+    "observed_at_utc": "2027-01-01 09:38:56 UTC",
+    "hepta_platform_jobs": [
+      {
+        "id": 164458322536,
+        "name": "Linux x64 same-source scalar reference",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 164458322865,
+        "name": "Linux ARM64 direct ELF resource and ABI execution",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 164465905665,
+        "name": "Mac ARM64 actual scalar execution and loaded-byte ABI observation",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 164465905745,
+        "name": "Linux ARM64 same-source scalar reference",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "latest_static_boundary_observation": {
+    "source_commit": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+    "runtime_commit": "ac0031e993b8d5c4c739bf0e9ade89b723af48b9",
+    "portable_admission_review": "58140c3ae265c0c4e4f9e099fb753fc4840b1e01",
+    "runtime_transition_review": "e5e28be4614a116c21bbe6367794779e121242e4",
+    "formal_enforcement_review": "82aa6ac003c2a42a49336d41d73e22018cbe2c94",
+    "new_project_tests_or_native_qualification": false,
+    "host_object_responsibility_review": "d7b54bd5d5a6e088d8ee269ffa60ceb1f6a690f6",
+    "later_runtime_9524_static_review": "9d0259b16dfb8f42f44ce7db40070e8b6f666a0c"
+  },
+  "latest_platform_original_readback": {
+    "commit": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+    "run": 53108945918,
+    "public_log_and_a64_review": "f094685ce9d84e827cf0ac99f47b0a1a33b6de52",
+    "a64": {
+      "artifact": 18390077418,
+      "members": 887,
+      "inner_commands": 232,
+      "streams": 464,
+      "elf_scenarios": 48,
+      "trace_case_observations": 933,
+      "encoding_references": 38,
+      "whole_language": false,
+      "installed_release": false,
+      "physical_device": false
+    },
+    "scalar_review": "COMPLETED_ORIGINAL_ARCHIVES_AND_ACTUAL_OUTPUTS",
+    "scalar": {
+      "public_review_git_blob": "e84894f50b2023bbc726b8de369d93771162cea3",
+      "shared_cases": 868,
+      "platform_observations": 1736,
+      "builds": 22,
+      "archive_members": 104,
+      "fixture_members": 22,
+      "commands": 12,
+      "streams": 24,
+      "actual_register_or_mapping_observation": false,
+      "loaded_text_refinement": false,
+      "root_direct_original_output_readback": true
+    }
+  },
+  "latest_runtime_original_success": {
+    "actual_pair": {
+      "runtime": "ac0031e993b8d5c4c739bf0e9ade89b723af48b9",
+      "hepta": "1419c7764ec2dbcb469ed55aa0055104289b3b2a"
+    },
+    "public_reviews": [
+      "419ab6406e99ee4756bdf1f0f05577e0f68f4c8f",
+      "d9144ee5f062351737bb7c567af317831f1e0eea"
+    ],
+    "complete_pipeline": {
+      "job": 164462951538,
+      "method_occurrences": 419,
+      "cold_checks": 11,
+      "mcp_source_checks": 6,
+      "object_consumer_checks": 9,
+      "target_returns": [
+        37,
+        47,
+        65
+      ],
+      "object_consumer_separate": true,
+      "archive_members": 7224
+    },
+    "common": {
+      "job": 164462951000,
+      "method_occurrences": 178,
+      "cold_checks": 11,
+      "language_checks": 1330,
+      "mcp_checks": 15,
+      "typed_calls": 72,
+      "typed_target_execution": false,
+      "archive_members": 9714
+    },
+    "ubuntu22": {
+      "jobs": [
+        164462951984,
+        164462952083
+      ],
+      "method_occurrences": [
+        157,
+        178
+      ],
+      "arm_objects": 22,
+      "arm_target_native_calls": 0,
+      "common_actual_rpc_pairs": 432,
+      "common_cold_export_files_rehashed": 2823
+    },
+    "scalar_log_only": {
+      "job": 164462951299,
+      "public_review": "7b55021b2190c9030545aba1c6eddba311da2a7f",
+      "method_occurrences": 417,
+      "cold_checks": 11,
+      "actual_logged_checks_true": 12,
+      "scalar_artifact_independent_review": false
+    },
+    "whole_worker_native": false,
+    "worker_json_journal": "hosted_python",
+    "lan_devices_deployed": false,
+    "production_activated": false,
+    "old_errno13_requalified": false,
+    "qualification_transferred_to_bfab_or_9524": false
   }
 }

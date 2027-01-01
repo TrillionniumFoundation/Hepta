@@ -1,0 +1,679 @@
+{
+  "schema": "hepta.audit.host-object-responsibility.v1",
+  "source_commit": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+  "status": "READ_ONLY_SOURCE_RESPONSIBILITY_REVIEW_COMPLETE",
+  "source_scope": "Fixed bfab GitHub full source bytes; relevant functions and declarations inspected. Not a whole-repository correctness proof or new execution qualification.",
+  "new_project_imports": 0,
+  "new_project_commands": 0,
+  "new_VM_entries": 0,
+  "new_native_entries": 0,
+  "remote_process_calls": 0,
+  "historical_object_primitive_domain": 18,
+  "historical_emitter_adapter_domain": 4,
+  "generic_bridge_primitive_retirement": 0,
+  "generic_emitter_adapter_retirement": 0,
+  "current_native_emitter_method_domain": 7,
+  "current_module_profile_domain": 5,
+  "actionable_source_defect_identified": false,
+  "bounded_selfhost_codegen_bypasses_object_callback_bridge": true,
+  "byte_wrapper_and_ELF_adapter_inventory_is_additional": true,
+  "primitives": [
+    {
+      "id": 1,
+      "name": "GLOBAL",
+      "effect": "owner.global_value(name)：namespace／builtins／显式helper",
+      "caller": "_words、_normalize、Code及四adapter取名",
+      "source": "hepta/hia_core_lowering_native.py",
+      "function": "LoweringSession._primitive",
+      "lines": "241–243"
+    },
+    {
+      "id": 2,
+      "name": "ATTR",
+      "effect": "getattr(object, name)",
+      "caller": "parent.c、self.slots、c.load/c.call等属性和方法",
+      "source": "hepta/hia_core_lowering_native.py",
+      "function": "LoweringSession._primitive",
+      "lines": "244–246"
+    },
+    {
+      "id": 3,
+      "name": "SET_ATTR",
+      "effect": "setattr(object, name, value)",
+      "caller": "Function/Emitter属性、cursor/serial/frame",
+      "source": "hepta/hia_core_lowering_native.py",
+      "function": "LoweringSession._primitive",
+      "lines": "247–250"
+    },
+    {
+      "id": 4,
+      "name": "ITEM",
+      "effect": "object[key]",
+      "caller": "fn、blocks、params、slots、types、indices",
+      "source": "hepta/hia_core_lowering_native.py",
+      "function": "LoweringSession._primitive",
+      "lines": "251–253"
+    },
+    {
+      "id": 5,
+      "name": "SET_ITEM",
+      "effect": "object[key] = value",
+      "caller": "slots/types/blocks等Python容器写入",
+      "source": "hepta/hia_core_lowering_native.py",
+      "function": "LoweringSession._primitive",
+      "lines": "254–257"
+    },
+    {
+      "id": 6,
+      "name": "CALL",
+      "effect": "实际Python callable；≤4位置参数及一个可选关键字",
+      "caller": "Code/容器/builtins/拒绝函数/adapter；callee自身可再进入HIA kernel",
+      "source": "hepta/hia_core_lowering_native.py",
+      "function": "LoweringSession._primitive",
+      "lines": "258–269"
+    },
+    {
+      "id": 7,
+      "name": "PACK",
+      "effect": "构造list/tuple/set/dict",
+      "caller": "参数元组、空容器、符号字典、推导结果",
+      "source": "hepta/hia_core_lowering_native.py",
+      "function": "LoweringSession._primitive",
+      "lines": "270–289"
+    },
+    {
+      "id": 8,
+      "name": "ITER",
+      "effect": "iter(object)",
+      "caller": "functions/blocks/ops/params/range的迭代器",
+      "source": "hepta/hia_core_lowering_native.py",
+      "function": "LoweringSession._primitive",
+      "lines": "292–294"
+    },
+    {
+      "id": 9,
+      "name": "NEXT",
+      "effect": "next(iterator)，StopIteration转协议终止标记",
+      "caller": "HIA决定循环，宿主实现每次对象迭代效果",
+      "source": "hepta/hia_core_lowering_native.py",
+      "function": "LoweringSession._primitive",
+      "lines": "295–301"
+    },
+    {
+      "id": 10,
+      "name": "TRUTH",
+      "effect": "bool(object)",
+      "caller": "条件与短路的对象真值",
+      "source": "hepta/hia_core_lowering_native.py",
+      "function": "LoweringSession._primitive",
+      "lines": "302–304"
+    },
+    {
+      "id": 11,
+      "name": "BINARY",
+      "effect": "operator普通及原地算术/位运算",
+      "caller": "cursor/frame/offset、字符串与集合运算",
+      "source": "hepta/hia_core_lowering_native.py",
+      "function": "LoweringSession._primitive",
+      "lines": "305–307"
+    },
+    {
+      "id": 12,
+      "name": "UNARY",
+      "effect": "operator.pos/neg/invert",
+      "caller": "负偏移、取反",
+      "source": "hepta/hia_core_lowering_native.py",
+      "function": "LoweringSession._primitive",
+      "lines": "308–310"
+    },
+    {
+      "id": 13,
+      "name": "COMPARE",
+      "effect": "相等、顺序、成员关系",
+      "caller": "opcode/type/schema/profile/索引；不把identity另虚构为第19种opcode",
+      "source": "hepta/hia_core_lowering_native.py",
+      "function": "LoweringSession._primitive",
+      "lines": "311–313"
+    },
+    {
+      "id": 14,
+      "name": "UNPACK",
+      "effect": "Python精确1至3目标解包",
+      "caller": "name/type、lo/hi、text/relocations及异常顺序",
+      "source": "hepta/hia_core_lowering_native.py",
+      "function": "LoweringSession._primitive",
+      "lines": "314–328"
+    },
+    {
+      "id": 15,
+      "name": "SLICE",
+      "effect": "Python slice(low, high, step)",
+      "caller": "切片对象，后续仍由ITEM取值",
+      "source": "hepta/hia_core_lowering_native.py",
+      "function": "LoweringSession._primitive",
+      "lines": "329–331"
+    },
+    {
+      "id": 16,
+      "name": "APPEND",
+      "effect": "list.append(object, item)",
+      "caller": "作者生成的list comprehension逐项追加；普通append也可由ATTR/CALL调用",
+      "source": "hepta/hia_core_lowering_native.py",
+      "function": "LoweringSession._primitive",
+      "lines": "332–335"
+    },
+    {
+      "id": 17,
+      "name": "IMPORT",
+      "effect": "固定导入hia_machine_plan.VALUE_REGISTERS",
+      "caller": "_Function.__init__的原import",
+      "source": "hepta/hia_core_lowering_native.py",
+      "function": "LoweringSession._primitive",
+      "lines": "336–340"
+    },
+    {
+      "id": 18,
+      "name": "RAISE",
+      "effect": "raise实际宿主异常对象",
+      "caller": "原拒绝/异常；observe调用前消费请求、失败关闭不重放",
+      "source": "hepta/hia_core_lowering_native.py",
+      "function": "LoweringSession._primitive",
+      "lines": "341–343"
+    }
+  ],
+  "adapters": [
+    {
+      "id": "A1",
+      "name": "_hia_emitter_call_keywords",
+      "effect": "target(**mapping)",
+      "caller": "__init__的Code(**code_options(machine_plan))",
+      "source": "hepta/hia_core_emitter_native.py",
+      "lines": "10–11, 26–28",
+      "author_source": "tools/hia_core_emitter_ir.py",
+      "author_lines": "49–57"
+    },
+    {
+      "id": "A2",
+      "name": "_hia_emitter_unpack_four",
+      "effect": "完整四目标解包后返回tuple",
+      "caller": "__init__的Code及三组容器赋值，先解包后写目标",
+      "source": "hepta/hia_core_emitter_native.py",
+      "lines": "14–16, 29–30",
+      "author_source": "tools/hia_core_emitter_ir.py",
+      "author_lines": "60–69"
+    },
+    {
+      "id": "A3",
+      "name": "_hia_emitter_import_member",
+      "effect": "member_importer(namespace,module,member)()",
+      "caller": "code_options/foreign emit_wrapper相对导入，保留CPython import行为",
+      "source": "hepta/hia_core_emitter_native.py",
+      "lines": "31–34",
+      "author_source": "tools/hia_core_emitter_ir.py",
+      "author_lines": "16–29"
+    },
+    {
+      "id": "A4",
+      "name": "_hia_emitter_project_items",
+      "effect": "(item[key] for item in iterable)宿主懒生成器",
+      "caller": "render中types.extend的逐项投影、部分写入/异常顺序",
+      "source": "hepta/hia_core_emitter_native.py",
+      "lines": "19–20, 35–36",
+      "author_source": "tools/hia_core_emitter_ir.py",
+      "author_lines": "33–48"
+    }
+  ],
+  "routes": [
+    {
+      "route": "普通direct后端 / 未选producer的Worker",
+      "chain": "build_core → verify_core/verify_program → build_program_machine；Agent._compile无producer → emit_program_machine → compile_program_machine",
+      "native": "输出机器码不代表编译器全原生；默认Python _Function/_Emitter/Code，可以另显式选择组件。",
+      "host": "Core读入/快照/验证、默认lowering/Emitter对象工作、对象检查、文件/链接/发布、Worker服务。未选bridge时不走packet dispatcher，但相应工作仍hosted。",
+      "selection": "API默认backend=native；Worker无compiler manifest时producer=None。",
+      "refs": [
+        [
+          "hepta/hia_core_api.py",
+          "457–537"
+        ],
+        [
+          "hepta/hia_program_native.py",
+          "800–824,870–914"
+        ],
+        [
+          "hepta/hia_agent_service.py",
+          "2532–2575"
+        ]
+      ]
+    },
+    {
+      "route": "显式HIA Core lowering / Emitter",
+      "chain": "_Function.__new__ / _Emitter.__new__ → selected owner → invoke → LoweringSession.step/observe/_primitive",
+      "native": "HIA选择分支、operand handle、primitive顺序和continuation；当前Emitter七方法含emit_function。",
+      "host": "全部18种对象primitive；Emitter另用四adapter。仅选Emitter时_Function仍可能是原Python实现；须另选Core lowering才移动其控制策略。Code/容器/异常/iterator仍宿主对象。",
+      "selection": "ContextVar或两个HEPTA_HIA_CORE_*_MANIFEST；缺选择返回None，选中错误拒绝不fallback。",
+      "refs": [
+        [
+          "hepta/hia_program_native.py",
+          "211–221,662–668"
+        ],
+        [
+          "hepta/hia_core_lowering_native.py",
+          "215–353,413–494"
+        ],
+        [
+          "hepta/hia_core_emitter_native.py",
+          "23–80"
+        ],
+        [
+          "hepta/hia_core_emitter_selection.py",
+          "130–203"
+        ]
+      ]
+    },
+    {
+      "route": "显式continuation / in-process scheduler",
+      "chain": "Continuation*继承NativeCore*；native event → session.request → session.observe()",
+      "native": "已有HIA调度、unit handoff及continuation实现。",
+      "host": "同一18-op object bridge和相关adapter；进程内版本仍有Python事件/对象运输循环。",
+      "selection": "显式admitted bundle，不是默认全栈替换。",
+      "refs": [
+        [
+          "hepta/hia_native_continuation_selection.py",
+          "16–38"
+        ],
+        [
+          "hepta/hia_native_continuation_inprocess.py",
+          "110–154"
+        ]
+      ]
+    },
+    {
+      "route": "显式owned scalar wrapper",
+      "chain": "bind_selected_wrappers → _BoundBatch.invoke → selected.batch；原wrapper位置逐行消费",
+      "native": "canonical scalar entry wrapper有界owned-byte batch。",
+      "host": "Function lowering、其余Emitter、ELF，以及bytearray/relocation/symbol/export追加和row exception。",
+      "selection": "仅普通私有_Emitter/Code；拒generic lowering、plan、foreign export、source map等；不自动选择。",
+      "refs": [
+        [
+          "hepta/hia_owned_scalar_wrapper_selection.py",
+          "29–58,100–181"
+        ],
+        [
+          "hepta/hia_program_native.py",
+          "886–894"
+        ]
+      ]
+    },
+    {
+      "route": "普通显式selfhost编译器",
+      "chain": "build_core(backend=selfhost) / SelfhostProducer.build → build_program_selfhost → 原sealed compiler executable",
+      "native": "受支持primitive Core / scalar-export object profile中，表示、codegen、ELF绕过_Emitter与18+4回调链。",
+      "host": "verify_program调用、as_dict、export ABI筛选、JSON wire、manifest/source/ELF检查、deadline/进程/发布；验证策略可由独立scope选择HIA。",
+      "selection": "显式manifest+pin；独立API为primitive v8/v9，普通Agent SelfhostProducer限v8；对象生成不等于目标执行。",
+      "refs": [
+        [
+          "hepta/hia_program_selfhost.py",
+          "529–620"
+        ],
+        [
+          "hepta/hia_compiler_producer.py",
+          "31–45,96–108,162–185"
+        ]
+      ]
+    },
+    {
+      "route": "current-module五个显式profile",
+      "chain": "Worker闭表 / build_current_module → ModuleV9*Producer → SelfhostProducer；native-Core另绑原owner，native-JSON另绑private raw intake",
+      "native": "classic、generational及三种Core/JSON组合均有具体producer；编译阶段绕过Emitter bridge。",
+      "host": "普通两类原Core checker；Core组合保留解码/快照/normalization/custody；JSON组合仍保留整数物化、结构限额、RPC metadata、scratch/process/publication/journal。",
+      "selection": "封闭五项；source_available不等于default/installed/target probe/release/execution/whole-worker资格。",
+      "refs": [
+        [
+          "hepta/hia_current_module_sources.py",
+          "54–82,128–151,175–188"
+        ],
+        [
+          "hepta/hia_current_module_build.py",
+          "75–102,105–181"
+        ],
+        [
+          "hepta/hia_module_compiler_v9_core_producer.py",
+          "298–309,574–640"
+        ],
+        [
+          "hepta/hia_module_compiler_v9_generation_json_producer.py",
+          "54–74,306–383"
+        ]
+      ]
+    },
+    {
+      "route": "module workspace / locked package selfhost continuation",
+      "chain": "完整graph/interface/package准入 → _build_linked_module_selfhost → _build_program_selfhost_until(checked,expected_core_sha256)",
+      "native": "真实完整已接纳Core续接；不投影仅exports、不adapter内联、不重试direct emitter。",
+      "host": "图/接口/锁/文件身份、Core admission、scalar ABI、compiler custody、原deadline与发布。",
+      "selection": "默认native；显式分支仅原Linux x86-64 primitive v8/v9 object；不授目标执行/MCP选择。",
+      "refs": [
+        [
+          "hepta/hia_module_interface.py",
+          "596–707"
+        ],
+        [
+          "hepta/hia_module_package.py",
+          "328–356"
+        ],
+        [
+          "docs/HIA_MODULE_SELFHOST_CONTINUATION.md",
+          "Interface;Bounded ABI;Validation boundary"
+        ]
+      ]
+    },
+    {
+      "route": "raw-Core / selected whole primitive admission",
+      "chain": "Agent._program / candidate core-json / public native-JSON current-module → _admit_raw_core_artifact → verify_program → selected_core_structure",
+      "native": "明确选择时Core _entry接纳完整primitive；private JSON三decode/一canonicalize/一Core admission为同次调用链。",
+      "host": "未选是hosted decode/checker；选中仍有字典物化、结构限额、canonical/VerifiedProgram custody；RPC/envelope/public dict不随raw-only profile自动native化。",
+      "selection": "独立显式Core/JSON composition，selected refusal不回退旧policy；与Emitter18+4不是同一职责层。",
+      "refs": [
+        [
+          "hepta/hia_agent_service.py",
+          "56–104,1417–1428,1899–1901"
+        ],
+        [
+          "hepta/hia_program.py",
+          "378–437,1045–1082"
+        ],
+        [
+          "hepta/hia_core_admission_native.py",
+          "33–61,126–151"
+        ],
+        [
+          "hepta/hia_module_core_json_intake.py",
+          "24–31,147–242"
+        ]
+      ]
+    }
+  ],
+  "source_pins": [
+    {
+      "path": "hepta/hia_program_native.py",
+      "sha": "0162b2d636d90d2c54dcf109e381c425b0f42bfc",
+      "bytes": 61843,
+      "sha256": "45e6929e2086ea642043d0f2de890b8784c0bb19d6d0d86a52d90345f64d4da2",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/hepta/hia_program_native.py"
+    },
+    {
+      "path": "hepta/hia_core_lowering_native.py",
+      "sha": "5c20026fe1e8c93de2fc207438ebb658cd95eebe",
+      "bytes": 21280,
+      "sha256": "1318348b9c435dd8481281f7616ca5f33b498ddcd59f864e8beea1c07d9712d6",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/hepta/hia_core_lowering_native.py"
+    },
+    {
+      "path": "hepta/hia_core_lowering_selection.py",
+      "sha": "8481e5f12f27893d42a9561742685393e8df685f",
+      "bytes": 10433,
+      "sha256": "8684ba2008a44efadf20ec0736b98a0f8848a509bfe5854c7a072de645834c8d",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/hepta/hia_core_lowering_selection.py"
+    },
+    {
+      "path": "hepta/hia_core_emitter_native.py",
+      "sha": "6a7debec3d212daa06c09891b6be4354dbc0f05f",
+      "bytes": 2814,
+      "sha256": "d8994a9143343f7365737e9e02421b440c6d7b75b0d1a968b5a86098a095356b",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/hepta/hia_core_emitter_native.py"
+    },
+    {
+      "path": "hepta/hia_core_emitter_selection.py",
+      "sha": "2db8ebcfcf83fc62d303c8b2dbdbc1c7be76e10f",
+      "bytes": 9866,
+      "sha256": "aceb9e8da0b9870a07fff6b23f4f0c9e355302d58d256706a0cd555a82e468cb",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/hepta/hia_core_emitter_selection.py"
+    },
+    {
+      "path": "hepta/hia_host_import.py",
+      "sha": "4e23c24ebe16bc83eef4fb8b1f4c3fbed496c3e2",
+      "bytes": 2641,
+      "sha256": "f58b477c044929b8228fc7dc30f66ba33c377654c521098c2f2bdbfe9a93af93",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/hepta/hia_host_import.py"
+    },
+    {
+      "path": "tools/hia_core_lowering_ir.py",
+      "sha": "7ddad3da09d7e22b7fd1c8b240567a3fdc7c531f",
+      "bytes": 21351,
+      "sha256": "f6d76ef9fc7997d61cd1efe46eacdaef99cc0ef58b71f88c0e7d03152ac14a19",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/tools/hia_core_lowering_ir.py"
+    },
+    {
+      "path": "tools/hia_core_emitter_ir.py",
+      "sha": "f5b636a9514c93e10ea534d03bc3b43f575a5b7b",
+      "bytes": 5982,
+      "sha256": "f6e68df76fd13c36172d4b50a136946c3273f72b0b44fd924664ec29521a2b13",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/tools/hia_core_emitter_ir.py"
+    },
+    {
+      "path": "tools/hia_core_emitter_policy.py",
+      "sha": "59d3572dca5811eda3811f438be170817b7d5908",
+      "bytes": 5760,
+      "sha256": "0528618683474bf9f60100eee020db62c1e52fb52bc245b0b0d329e5d19e7d40",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/tools/hia_core_emitter_policy.py"
+    },
+    {
+      "path": "hepta/hia_native_continuation_selection.py",
+      "sha": "c13a9cfba8b7d64cd68a14b72d94c2b93c48e454",
+      "bytes": 5917,
+      "sha256": "0b21aec25122b2b03918fc26cf0bd9dfeb2432b7d897bd4cd40cabdeb6ff379d",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/hepta/hia_native_continuation_selection.py"
+    },
+    {
+      "path": "hepta/hia_native_continuation_inprocess.py",
+      "sha": "d17f957a0afefb0d0a6bbd9a2fe1a49ecc696099",
+      "bytes": 7782,
+      "sha256": "34081d23cab3733dcdc26fa233cde63056b3d149f89de72c3f20059191718eaa",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/hepta/hia_native_continuation_inprocess.py"
+    },
+    {
+      "path": "hepta/hia_owned_scalar_wrapper_selection.py",
+      "sha": "f2ecf126fd50f7354abd1327db2a714af014c8f0",
+      "bytes": 8430,
+      "sha256": "c8d696285dfb60e30ed3f371248453442084c22edfa7b49f7f294d23914a4dd0",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/hepta/hia_owned_scalar_wrapper_selection.py"
+    },
+    {
+      "path": "hepta/hia_byte_wrapper_native.py",
+      "sha": "1db4fe4497bdd3d57b48dc555a6791b7c07c7b73",
+      "bytes": 1314,
+      "sha256": "a090a59b49296aa5ab94cc90a2e61f01e91d452350c3cb6a08c66480d1dc3368",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/hepta/hia_byte_wrapper_native.py"
+    },
+    {
+      "path": "hepta/hia_machine_object_native.py",
+      "sha": "9ed453fbf7186fa28f4acf2ac86f18246cf41fa9",
+      "bytes": 2028,
+      "sha256": "3dbde86e89e1fd3202d209cca9cb0e3c07b9fd0e55c43cf0bfc2178e5d742d59",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/hepta/hia_machine_object_native.py"
+    },
+    {
+      "path": "hepta/hia_machine_x64.py",
+      "sha": "ca0fb06b3e60fee98bc524e31dbca48c2c68f9d9",
+      "bytes": 15725,
+      "sha256": "8f0ee4e739c56c2465594e49f2da0f007a57236c06a1a70832af99e5d6aae875",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/hepta/hia_machine_x64.py"
+    },
+    {
+      "path": "hepta/hia_program_selfhost.py",
+      "sha": "ea57d367b6d318042ed1054532b8b6077c78c6c7",
+      "bytes": 31304,
+      "sha256": "e7bdd15352fa7e8ebae58f99dac4e5af1d168b38e9c83b664e9f87b45c94c641",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/hepta/hia_program_selfhost.py"
+    },
+    {
+      "path": "hepta/hia_compiler_producer.py",
+      "sha": "0f89d260e264296a3d5679867e580ce02197a97d",
+      "bytes": 10203,
+      "sha256": "cfce05e9df4034df604453c51a9f5af4805a6662767389276af8241096fbf776",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/hepta/hia_compiler_producer.py"
+    },
+    {
+      "path": "hepta/hia_core_api.py",
+      "sha": "bb50c168be92b783d4db689df6304c2fe7e2a469",
+      "bytes": 39373,
+      "sha256": "070f7280852ce9c406e85b8d1684f1799f34e3355fc1e1edfaae09b604ad1dd6",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/hepta/hia_core_api.py"
+    },
+    {
+      "path": "hepta/hia_program.py",
+      "sha": "2f7aa666226ab6e60e9725a7f140f4d07f0e788a",
+      "bytes": 53235,
+      "sha256": "e97e74d5640047197c9061ed4eaa6d402898af93a4790697164df24cc6105dd9",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/hepta/hia_program.py"
+    },
+    {
+      "path": "hepta/hia_core_admission_native.py",
+      "sha": "46e175bd1e60606b7249af9c96717b02d6de5b8c",
+      "bytes": 7200,
+      "sha256": "b4811c883a659638fc28a0b6d28512f5d4ceba79875841951c336cb74f3015a1",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/hepta/hia_core_admission_native.py"
+    },
+    {
+      "path": "hepta/hia_core_json_intake_native.py",
+      "sha": "93ab6b6f9c27b557bf7741a90c876e3e68a49612",
+      "bytes": 19740,
+      "sha256": "c916d030fa6d4eb68307a97c7665de6f0bd7eff0dacc1af12ab97905d25e8ca7",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/hepta/hia_core_json_intake_native.py"
+    },
+    {
+      "path": "hepta/hia_current_module_sources.py",
+      "sha": "50cf456a67d4684213e12d2b7c659cb58ce162f1",
+      "bytes": 10461,
+      "sha256": "897933717e75a9443277581f495549f67d603f22b81560ac8fc3e8ea157e0ea5",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/hepta/hia_current_module_sources.py"
+    },
+    {
+      "path": "hepta/hia_current_module_build.py",
+      "sha": "dad2c6e6a675f4e683cabf3ea8e5cfd4e95f27d7",
+      "bytes": 9405,
+      "sha256": "50a6980083efa0da45c789aa2fd5dffb27e0e481193b34c1f995d640e244e114",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/hepta/hia_current_module_build.py"
+    },
+    {
+      "path": "hepta/hia_module_compiler_v9_producer.py",
+      "sha": "55a13b703efc8dbf6b73db26bf541d0e7588a0a3",
+      "bytes": 34437,
+      "sha256": "da42b40022b325e93db87e4e730e32b4a673988af9b37584227c0d2278e3915e",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/hepta/hia_module_compiler_v9_producer.py"
+    },
+    {
+      "path": "hepta/hia_module_compiler_v9_core_producer.py",
+      "sha": "83dfb10ceae71bb9e01b3bae7ecd98ab07df1151",
+      "bytes": 39998,
+      "sha256": "c554952532ea62a86ad372003dd1f8aa4243be5ce0d23f330dbf0b8bc9e88f21",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/hepta/hia_module_compiler_v9_core_producer.py"
+    },
+    {
+      "path": "hepta/hia_module_compiler_v9_generation_core_producer.py",
+      "sha": "b55bfa2da6eac6b5ebf5c2ec7ad5314732e35aa5",
+      "bytes": 22171,
+      "sha256": "c5a05723684d13fbbc9df756604735f70c78958723a7fa074f92b8c34bcfd6d5",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/hepta/hia_module_compiler_v9_generation_core_producer.py"
+    },
+    {
+      "path": "hepta/hia_module_compiler_v9_generation_json_producer.py",
+      "sha": "c2e197d28834b0126fbfc8393d531881386de6fe",
+      "bytes": 25437,
+      "sha256": "daf4c27352ea8cea80458938a8f2213f5892c649c9c7e1aea0c41928285bf3c6",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/hepta/hia_module_compiler_v9_generation_json_producer.py"
+    },
+    {
+      "path": "hepta/hia_module_core_json_intake.py",
+      "sha": "d9493a2ed30da442ec17ddc5bb2533176d1fff9a",
+      "bytes": 17766,
+      "sha256": "fbf5b6865047763c6b235856b94168008b9103526bc29f228e5ff1c5d59f146a",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/hepta/hia_module_core_json_intake.py"
+    },
+    {
+      "path": "hepta/hia_module_interface.py",
+      "sha": "df9632e00f26af30c8f857f55fc6cdac98bb814b",
+      "bytes": 40215,
+      "sha256": "dfc2461f3bd1bae89cad9cfc462e1a6c18f16ca7ed4dcbb57bb645fdc7818163",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/hepta/hia_module_interface.py"
+    },
+    {
+      "path": "hepta/hia_module_package.py",
+      "sha": "f3862ff29b5004f45fc161fa899986a9f0ebcfa1",
+      "bytes": 24277,
+      "sha256": "900ec0c54682f8a7320c4b99b351e6316bf40f91d8b6b2439a112a7671e31073",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/hepta/hia_module_package.py"
+    },
+    {
+      "path": "hepta/hia_agent_worker.py",
+      "sha": "a49f1aa139ff843e0b23bb1436f579d5b546c118",
+      "bytes": 29118,
+      "sha256": "2ab0c0e4f5b1f1ecca3185b43506ea27c0dc370711471a13df2fbe54c5949dde",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/hepta/hia_agent_worker.py"
+    },
+    {
+      "path": "hepta/hia_agent_service.py",
+      "sha": "bc5ff81a47e0b10070f3712941a15d4ff9af8d57",
+      "bytes": 285420,
+      "sha256": "f75dbeeb69e49f644ad47bf623f71e43e55aeb0254c878b701b33a801b195fe0",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/hepta/hia_agent_service.py"
+    },
+    {
+      "path": "tools/hia_selfhost_contract.py",
+      "sha": "0b0efe32d96fb2a9372b6902b3d3af561fd06c87",
+      "bytes": 241378,
+      "sha256": "2d05ba8dcf1c1056d0667287d278631e99bc44564e0b9a5cf3de6629173058b5",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/tools/hia_selfhost_contract.py"
+    },
+    {
+      "path": "docs/HIA_CORE_EMITTER_NATIVE.md",
+      "sha": "336bf4d2e7175c4399da2ce28cdf084b7389204b",
+      "bytes": 5229,
+      "sha256": "c6b47c4973020e33271f58408da0ccbf842277523912bad6a5f6e604518a83c7",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/docs/HIA_CORE_EMITTER_NATIVE.md"
+    },
+    {
+      "path": "docs/HIA_CORE_LOWERING_NATIVE.md",
+      "sha": "d01680e371474ed0f8dfabc2a0628ac5a4624e7c",
+      "bytes": 19396,
+      "sha256": "1a664a6b8a35a63a0726a9116c2f9f44788a7f48a75b8f1113fed749baec7480",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/docs/HIA_CORE_LOWERING_NATIVE.md"
+    },
+    {
+      "path": "docs/HIA_CORE_BACKEND_SUPPORT_RESULT_V1.md",
+      "sha": "8456b181cddcc1e19431e03c29721286786e1c1d",
+      "bytes": 20536,
+      "sha256": "321820e86bf3f9fe41550dbaff6938bf4ea9d96bfee1fd437dd4cfc2bd138f97",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/docs/HIA_CORE_BACKEND_SUPPORT_RESULT_V1.md"
+    },
+    {
+      "path": "docs/HIA_MODULE_SELFHOST_CONTINUATION.md",
+      "sha": "ae6b2233ab0cb5e7a98beffb093ab1056c32d857",
+      "bytes": 5488,
+      "sha256": "b384988354f04f161b954f7ae30c4e9bc13c84c38119216d446a52e7e47b5cee",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/docs/HIA_MODULE_SELFHOST_CONTINUATION.md"
+    },
+    {
+      "path": "docs/HIA_CORE_LOWERING_ABI.json",
+      "sha": "c44d5f4b25c81455aff0b4af1a9790a61b526be5",
+      "bytes": 3046,
+      "sha256": "65cdb5562871bcf0f17f37d9efe61ba56021bccb52825294e8ae09e66ce93491",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/docs/HIA_CORE_LOWERING_ABI.json"
+    },
+    {
+      "path": "docs/HIA_CORE_EMITTER_ABI.json",
+      "sha": "3e67d4f197b7a32cb415593fd21a8edf21eb4004",
+      "bytes": 997,
+      "sha256": "391e778767ce0e128e1b3d5ea5ba7226400320ed91dbd83f32f0469ce2382fb1",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/docs/HIA_CORE_EMITTER_ABI.json"
+    }
+  ],
+  "qualification_boundary": {
+    "emitter": "Seven-method implementation exists. Historical six-mode development observations do not qualify the current seven-mode bundle.",
+    "module_selfhost_continuation": "Complete-Core continuation exists. Documented source tests mock graph/compiler and do not qualify actual graph/compiler/ABI execution.",
+    "current_module": "Five producers and original workflows exist. Matching bfab/Runtime-ac per-profile actual terminal evidence was not verified by this review; no absence-of-implementation inference.",
+    "wrappers": "Historical exact2c9 287-entry/371-observation/13-large scope must not be transferred to bfab; target object execution stays separate.",
+    "limits": "Existing constants only, not new capacity qualification or a resumed extension.",
+    "stopped_work": "No NEXT22/91543/UNKNOWN owner recovery, stopped capacity expansion, VM or native task was started or relabelled."
+  }
+}

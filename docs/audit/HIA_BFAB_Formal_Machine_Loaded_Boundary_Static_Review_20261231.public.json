@@ -1,0 +1,585 @@
+{
+  "schema": "hepta.audit.formal-machine-loaded-boundary-static-review.v1",
+  "status": "READ_ONLY_REVIEW_COMPLETE_NO_DEMONSTRATED_FUNCTIONAL_MISACCEPTANCE_IN_REVIEWED_ROUTES",
+  "audited_publication": {
+    "commit": "7c26bf8cd6aa828defca7fdcecd9f8422925d5fc",
+    "tree": "d394f514a7c0b82634d5fcd4121e2acbd4a0f52b",
+    "functional_commit": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+    "functional_tree": "165754ede99b6863eb9d846cdc7fe2ef55b9fc3c"
+  },
+  "scope": "Targeted source review of current audit claims and their producer/checker/consumer boundaries. Full source bodies were retrieved for identity; the semantic review is limited to the named ranges and call paths below, not an exhaustive proof of all source.",
+  "activity": {
+    "project_imports": 0,
+    "project_tests": 0,
+    "lean_runs": 0,
+    "smt_runs": 0,
+    "hia_vm_runs": 0,
+    "native_builds": 0,
+    "native_calls": 0,
+    "remote_process_starts": 0,
+    "ci_reruns": 0,
+    "source_edits": 0,
+    "ref_changes": 0,
+    "scope_of_local_helpers": "Only data serialization and integrity hashing, if used for retaining this report."
+  },
+  "source_assurance": {
+    "acquisition": "Pinned GitHub blobs and files; a previously cached exact Agent service blob was rehashed against its bfab tree entry.",
+    "complete_retrieved_files": 19,
+    "all_recomputed_git_blob_identities_match": true,
+    "shared_worktree_used": false,
+    "reason": "The shared worktree was reported to be concurrently edited. Its bytes were not used as the audit baseline."
+  },
+  "conclusion_zh": "在本次明确审阅的路径中，没有证实当前代码把 Core 首 trap 等价、机器 return/abort 验证、loaded-byte 绑定或 synthetic 协调测试相互替代，也没有找到可证明的缺失必需证明仍被接纳的功能性缺陷。不建议为满足寻找缺陷的目标而改动默认行为。该结论不是整个系统不存在缺陷的证明。",
+  "findings": [
+    {
+      "id": "F01",
+      "topic": "Strict Core first-trap equivalence and native abort are distinct",
+      "audit_claim": "Current audit lines 220 and 226 keep a fresh ordinary Core proof separate from the selected machine model.",
+      "outcome": "SUPPORTED_BY_REVIEWED_SOURCE",
+      "code_facts": [
+        "The structural scalar encoder starts with trap=0, records only the first failure, and distinguishes overflow/cast/shift failures from division-by-zero.",
+        "The equivalence counterexample includes le.trap != re.trap. Scalar output differences are additionally tested only when both sides have no trap.",
+        "Safe Core deliberately merges outcomes into return/abort and compares abort, return value when not aborting, and caller bytes. Its claims explicitly set distinct_native_trap_codes_preserved=false.",
+        "The ordinary direct emitter routes its trap label to abort then ud2 and explicitly states that traps do not promise cleanup."
+      ],
+      "sources": [
+        {
+          "path": "hepta/hia_optimization.py",
+          "first_line": 494,
+          "last_line": 553,
+          "ref": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/hepta/hia_optimization.py#L494-L553"
+        },
+        {
+          "path": "hepta/hia_optimization.py",
+          "first_line": 714,
+          "last_line": 724,
+          "ref": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/hepta/hia_optimization.py#L714-L724"
+        },
+        {
+          "path": "hepta/hia_safe_core.py",
+          "first_line": 94,
+          "last_line": 156,
+          "ref": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/hepta/hia_safe_core.py#L94-L156"
+        },
+        {
+          "path": "hepta/hia_safe_core.py",
+          "first_line": 959,
+          "last_line": 974,
+          "ref": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/hepta/hia_safe_core.py#L959-L974"
+        },
+        {
+          "path": "hepta/hia_program_native.py",
+          "first_line": 650,
+          "last_line": 655,
+          "ref": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/hepta/hia_program_native.py#L650-L655"
+        },
+        {
+          "path": "hepta/hia_program_native.py",
+          "first_line": 1128,
+          "last_line": 1145,
+          "ref": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/hepta/hia_program_native.py#L1128-L1145"
+        },
+        {
+          "path": "tests/test_hia_safe_core_checked_shifts.py",
+          "first_line": 276,
+          "last_line": 294,
+          "ref": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/tests/test_hia_safe_core_checked_shifts.py#L276-L294"
+        }
+      ],
+      "limitation": "The test body was inspected, not executed in this review. A model that preserves abort does not establish strict Core trap-code equivalence."
+    },
+    {
+      "id": "F02",
+      "topic": "Default machine_validation=none is an explicit unproved layer",
+      "outcome": "INTENTIONAL_DECLARED_BOUNDARY_NOT_A_DEMONSTRATED_BYPASS",
+      "code_facts": [
+        "The closed selector includes none and four explicitly selected models. The descriptor says default=none, no independent machine model, no execution and no loaded-byte claim.",
+        "All build_optimized_direct selections still admit both original inputs and freshly call require_verified before emitting. require_verified accepts only status='verified', not prefix_verified, unknown, timeout or rejected.",
+        "With none, the returned machine_validation is null and independent_final_image_refinement_checked=false. Native execution and loaded bytes remain false.",
+        "Selecting safe-core-checked-shifts requires shared output, no foreign ranges, the explicit source domain, a current final-image computation, exact subject, scope, claims, limits and all five ordered obligations before publication."
+      ],
+      "sources": [
+        {
+          "path": "hepta/hia_optimization.py",
+          "first_line": 60,
+          "last_line": 135,
+          "ref": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/hepta/hia_optimization.py#L60-L135"
+        },
+        {
+          "path": "hepta/hia_optimization.py",
+          "first_line": 790,
+          "last_line": 795,
+          "ref": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/hepta/hia_optimization.py#L790-L795"
+        },
+        {
+          "path": "hepta/hia_optimization.py",
+          "first_line": 881,
+          "last_line": 967,
+          "ref": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/hepta/hia_optimization.py#L881-L967"
+        },
+        {
+          "path": "hepta/hia_optimization.py",
+          "first_line": 989,
+          "last_line": 1067,
+          "ref": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/hepta/hia_optimization.py#L989-L1067"
+        },
+        {
+          "path": "hepta/hia_optimization.py",
+          "first_line": 1106,
+          "last_line": 1154,
+          "ref": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/hepta/hia_optimization.py#L1106-L1154"
+        },
+        {
+          "path": "tests/test_hia_safe_core_checked_shifts.py",
+          "first_line": 514,
+          "last_line": 575,
+          "ref": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/tests/test_hia_safe_core_checked_shifts.py#L514-L575"
+        }
+      ],
+      "rejected_inference": "A returned 'verified_core_direct_native_bound' result does not say that the default none route completed an independent machine proof."
+    },
+    {
+      "id": "F03",
+      "topic": "Changed Core cannot use two separate machine receipts as its equivalence proof in checked execution",
+      "outcome": "EXPLICIT_CONSUMER_GATES_PRESENT",
+      "code_facts": [
+        "HIAAgentService._checked_execution means the explicitly selected scalar-call or selfhost execution routes, not every possible native build.",
+        "_required_claims appends behavior_equivalence for a changed Core even when the objective omitted it, and requires the exact evaluation baseline hash.",
+        "Both evaluation and adoption use the required-claims gate. For concrete evaluation cases, reference observables include trap_code and the resource ledger before native observations are compared.",
+        "_verification rebinds the retained candidate/base/context/installation, recomputes the scoped proof result and assumptions from retained evidence, and invokes native-refinement evidence validation for the corresponding methods."
+      ],
+      "sources": [
+        {
+          "path": "hepta/hia_agent_service.py",
+          "first_line": 191,
+          "last_line": 220,
+          "ref": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/hepta/hia_agent_service.py#L191-L220"
+        },
+        {
+          "path": "hepta/hia_agent_service.py",
+          "first_line": 2364,
+          "last_line": 2499,
+          "ref": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/hepta/hia_agent_service.py#L2364-L2499"
+        },
+        {
+          "path": "hepta/hia_agent_service.py",
+          "first_line": 3356,
+          "last_line": 3392,
+          "ref": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/hepta/hia_agent_service.py#L3356-L3392"
+        },
+        {
+          "path": "hepta/hia_agent_service.py",
+          "first_line": 3423,
+          "last_line": 3446,
+          "ref": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/hepta/hia_agent_service.py#L3423-L3446"
+        },
+        {
+          "path": "hepta/hia_agent_service.py",
+          "first_line": 3493,
+          "last_line": 3504,
+          "ref": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/hepta/hia_agent_service.py#L3493-L3504"
+        },
+        {
+          "path": "hepta/hia_agent_service.py",
+          "first_line": 3722,
+          "last_line": 3738,
+          "ref": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/hepta/hia_agent_service.py#L3722-L3738"
+        }
+      ],
+      "limitation": "This is a targeted source finding, not a fresh acceptance test or a proof that all service routes require the same optional machine profile."
+    },
+    {
+      "id": "F04",
+      "topic": "Safe Core final-image validation is a fresh bounded computation",
+      "outcome": "PRODUCER_REEMISSION_IS_NOT_USED_AS_THE_SEMANTIC_PROOF_IN_THIS_ENTRY",
+      "code_facts": [
+        "validate_safe_core_artifact freshly verifies Core, selects the explicit domain, binds original object and final ELF, obtains the pinned solver, and evaluates the independent Core and machine models.",
+        "The exact five obligations are caller nonvacuity; machine bounds; SysV stack/preservation; terminal model coverage; return/abort/caller-byte relation.",
+        "Current proof consumers distinguish complete_native_rederivation from lowering_refinement. Reemission equality is not labeled independent machine semantics."
+      ],
+      "sources": [
+        {
+          "path": "hepta/hia_safe_core.py",
+          "first_line": 837,
+          "last_line": 974,
+          "ref": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/hepta/hia_safe_core.py#L837-L974"
+        },
+        {
+          "path": "hepta/hia_proof_contract.py",
+          "first_line": 97,
+          "last_line": 190,
+          "ref": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/hepta/hia_proof_contract.py#L97-L190"
+        },
+        {
+          "path": "hepta/hia_proof_contract.py",
+          "first_line": 331,
+          "last_line": 370,
+          "ref": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/hepta/hia_proof_contract.py#L331-L370"
+        },
+        {
+          "path": "hepta/hia_program_native.py",
+          "first_line": 992,
+          "last_line": 1019,
+          "ref": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/hepta/hia_program_native.py#L992-L1019"
+        }
+      ],
+      "remaining_trust": "Canonical Core admission, Python Core/x86/ELF models, identified Z3, real caller/stack/loader/libc and hardware premises remain. These are disclosed assumptions, not a newly demonstrated unsoundness."
+    },
+    {
+      "id": "F05",
+      "topic": "Loaded-byte observation alone is not proof admission",
+      "outcome": "LOW_LEVEL_AND_COMPOSED_ENTRY_BOUNDARIES_ARE_EXPLICIT",
+      "code_facts": [
+        "bind_loaded_safe_core_artifact accepts bytes and owned live handles, not a proof receipt. It compares sealed-file bytes, exact export offset, complete RX segment bytes, mapping identity and current-process read-only memory descriptor.",
+        "Its return explicitly says semantic_validation_performed=false, native_function_invoked=false and serialized_evidence_is_authority=false. It is a binding observer, not the semantic admission gate.",
+        "The composed loaded scalar-call validator instead runs validate_safe_core_artifact afresh on original Core/object/final inputs, requires the exact ordered obligations and subject, then observes loaded bytes and compares the same image binding and current checker/solver identity.",
+        "The composed routine does not load or invoke code. The caller owns the library and descriptor; the documented pre-load semantic check and sequential conforming-host premises remain."
+      ],
+      "sources": [
+        {
+          "path": "hepta/hia_safe_core_loaded.py",
+          "first_line": 1,
+          "last_line": 8,
+          "ref": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/hepta/hia_safe_core_loaded.py#L1-L8"
+        },
+        {
+          "path": "hepta/hia_safe_core_loaded.py",
+          "first_line": 65,
+          "last_line": 174,
+          "ref": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/hepta/hia_safe_core_loaded.py#L65-L174"
+        },
+        {
+          "path": "hepta/hia_safe_core_loaded.py",
+          "first_line": 189,
+          "last_line": 293,
+          "ref": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/hepta/hia_safe_core_loaded.py#L189-L293"
+        }
+      ],
+      "rejected_inference": "Calling the low-level binder without a proof does not become a functional proof bypass merely because it returns a successful binding observation; its result does not claim semantic validation or execution authority."
+    },
+    {
+      "id": "F06",
+      "topic": "Thirty-nine checked-shift coordinator methods use synthetic children",
+      "outcome": "CURRENT_AUDIT_CORRECTLY_RETAINS_COMPONENT_ONLY_SCOPE",
+      "static_method_count": 39,
+      "code_facts": [
+        "Harness.call writes caller-supplied child response bytes into workspace and invokes the HIA program with the private reference VM. to_subject/to_identity use synthetic repeated C/O/E/K/T bytes and fabricated obligation results.",
+        "The HIA author itself enforces exact new magic/profile, ordered roles, expected SAT for role0 and UNSAT for roles1..4, complete partitions, shared sampled deadline, and final identity-tail completion. These are protocol checks, not an independent proof of synthetic formulas.",
+        "Composition metadata declares native_execution_qualified=false and installed_worker_profile_qualified=false.",
+        "The dedicated coordinator document explicitly says it does not register a Worker, issue Agent verification, change the Runtime catalog or permit adoption by existing proof consumers."
+      ],
+      "sources": [
+        {
+          "path": "tests/test_hia_checked_shift_native_proof.py",
+          "first_line": 1,
+          "last_line": 5,
+          "ref": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/tests/test_hia_checked_shift_native_proof.py#L1-L5"
+        },
+        {
+          "path": "tests/test_hia_checked_shift_native_proof.py",
+          "first_line": 95,
+          "last_line": 213,
+          "ref": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/tests/test_hia_checked_shift_native_proof.py#L95-L213"
+        },
+        {
+          "path": "tests/test_hia_checked_shift_native_proof.py",
+          "first_line": 374,
+          "last_line": 417,
+          "ref": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/tests/test_hia_checked_shift_native_proof.py#L374-L417"
+        },
+        {
+          "path": "tools/generate_hia_checked_shift_proof.py",
+          "first_line": 76,
+          "last_line": 138,
+          "ref": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/tools/generate_hia_checked_shift_proof.py#L76-L138"
+        },
+        {
+          "path": "tools/generate_hia_checked_shift_proof.py",
+          "first_line": 273,
+          "last_line": 330,
+          "ref": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/tools/generate_hia_checked_shift_proof.py#L273-L330"
+        },
+        {
+          "path": "tools/generate_hia_checked_shift_proof.py",
+          "first_line": 458,
+          "last_line": 476,
+          "ref": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/tools/generate_hia_checked_shift_proof.py#L458-L476"
+        },
+        {
+          "path": "docs/HIA_NATIVE_CHECKED_SHIFT_PROOF_COORDINATOR.md",
+          "first_line": 3,
+          "last_line": 19,
+          "ref": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/docs/HIA_NATIVE_CHECKED_SHIFT_PROOF_COORDINATOR.md#L3-L19"
+        },
+        {
+          "path": "docs/HIA_NATIVE_CHECKED_SHIFT_PROOF_COORDINATOR.md",
+          "first_line": 234,
+          "last_line": 258,
+          "ref": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/docs/HIA_NATIVE_CHECKED_SHIFT_PROOF_COORDINATOR.md#L234-L258"
+        }
+      ],
+      "remaining_work": "Actual B3/native child composition, complete obligation replay, explicit HIAPRR04 consumer and installed route qualification remain separately required. The absence of those qualifications is not evidence that the current declared consumers already accept an unproved HIAPRR04 artifact."
+    }
+  ],
+  "ordinary_admission_and_emitter_map": [
+    {
+      "route": "Ordinary Core API native",
+      "boundary": "verify_core calls the retained verify_program; ordinary build_core forwards freshly verified Core to build_program_machine.",
+      "sources": [
+        {
+          "path": "hepta/hia_core_api.py",
+          "first_line": 5,
+          "last_line": 21,
+          "ref": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/hepta/hia_core_api.py#L5-L21"
+        },
+        {
+          "path": "hepta/hia_core_api.py",
+          "first_line": 457,
+          "last_line": 537,
+          "ref": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/hepta/hia_core_api.py#L457-L537"
+        }
+      ]
+    },
+    {
+      "route": "Ordinary direct emitter",
+      "boundary": "The selected scopes may replace control owners, but _emit_program_machine_with_encoding still requires VerifiedProgram, verifies it afresh, converts it to the document and binds object output plus current implementation identity.",
+      "sources": [
+        {
+          "path": "hepta/hia_program_native.py",
+          "first_line": 800,
+          "last_line": 824,
+          "ref": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/hepta/hia_program_native.py#L800-L824"
+        },
+        {
+          "path": "hepta/hia_program_native.py",
+          "first_line": 870,
+          "last_line": 914,
+          "ref": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/hepta/hia_program_native.py#L870-L914"
+        }
+      ]
+    },
+    {
+      "route": "Explicit HIA Emitter",
+      "boundary": "The manifest environment selection or explicit ContextVar selects native control. Without selection it returns None. Seven methods use HIA control, while four adapters, namespace resolution and object ABI remain hosted.",
+      "sources": [
+        {
+          "path": "hepta/hia_core_emitter_selection.py",
+          "first_line": 130,
+          "last_line": 224,
+          "ref": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/hepta/hia_core_emitter_selection.py#L130-L224"
+        },
+        {
+          "path": "hepta/hia_core_emitter_native.py",
+          "first_line": 1,
+          "last_line": 80,
+          "ref": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+          "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/hepta/hia_core_emitter_native.py#L1-L80"
+        }
+      ]
+    }
+  ],
+  "mandatory_source_fixes": [],
+  "minimal_fix_proposal": null,
+  "why_no_patch": "The three requested suspicions are already separated by the reviewed implementation and public claims. Changing the declared none default, removing low-level observers, or claiming native coordinator qualification would be an unjustified behavior/scope change. A future integrated HIAPRR04 consumer must be reviewed and qualified as new work.",
+  "residual_limits": [
+    "No universal absence-of-bugs conclusion. Nineteen exact retrieved files are an identity inventory, not a claim of exhaustive semantic review of every line.",
+    "No new source, solver, proof, VM, native, loaded invocation or stopped task execution occurred.",
+    "Existing CI facts were not polled or reassigned by this review. Its static conclusions do not qualify newer commits or unfinished tasks.",
+    "No missing universal ISA theorem, optional proof selection, intentionally absent consumer or environment assumption was converted into an invented exploit or current functional defect.",
+    "The complete emitted image can still depend on hosted primitive semantics; HIA-owned control is not complete retirement of the host.",
+    "The loaded observer cannot rule out arbitrary later changes by a hostile or concurrently mutating host."
+  ],
+  "sources": [
+    {
+      "path": "hepta/hia_program_native.py",
+      "bytes": 61843,
+      "sha256": "45e6929e2086ea642043d0f2de890b8784c0bb19d6d0d86a52d90345f64d4da2",
+      "git_blob": "0162b2d636d90d2c54dcf109e381c425b0f42bfc",
+      "computed_git_blob": "0162b2d636d90d2c54dcf109e381c425b0f42bfc",
+      "git_matches": true
+    },
+    {
+      "path": "hepta/hia_optimization.py",
+      "bytes": 69429,
+      "sha256": "4a60ee10f4270bf57257cb074232eb9c9136e4ac3f942c3fc792435bb4510e90",
+      "git_blob": "eff204ee305a416834bb7e5fc20f033d28cba4dd",
+      "computed_git_blob": "eff204ee305a416834bb7e5fc20f033d28cba4dd",
+      "git_matches": true
+    },
+    {
+      "path": "hepta/hia_safe_core.py",
+      "bytes": 71772,
+      "sha256": "d11d4a743439a6976c4a5fe7815e5ef67b2f48a9d043297c89db051c192f70ac",
+      "git_blob": "e8cea6ea167faa83c61592d7bcdeaadd335227a2",
+      "computed_git_blob": "e8cea6ea167faa83c61592d7bcdeaadd335227a2",
+      "git_matches": true
+    },
+    {
+      "path": "hepta/hia_proof_contract.py",
+      "bytes": 46414,
+      "sha256": "633fae9973aa998a419527cf68dfe121ba498a50e799b7fb24fb21009272988e",
+      "git_blob": "44604aabd10e28f625300d5e27cf77031fdee1c2",
+      "computed_git_blob": "44604aabd10e28f625300d5e27cf77031fdee1c2",
+      "git_matches": true
+    },
+    {
+      "path": "tools/generate_hia_checked_shift_proof.py",
+      "bytes": 20525,
+      "sha256": "6bffd62ace61cd03d9ce25e15b60a841bca3a2997559ced923675316056d358f",
+      "git_blob": "19e2c68ffbf90f26005eea31379c3cf658d9c707",
+      "computed_git_blob": "19e2c68ffbf90f26005eea31379c3cf658d9c707",
+      "git_matches": true
+    },
+    {
+      "path": "tests/test_hia_checked_shift_native_proof.py",
+      "bytes": 25991,
+      "sha256": "738e3f4431a3b73f8e721a7ae89b6add24b9593c54f61e97f6ae233d46c2c7dc",
+      "git_blob": "e6f27311b132c94fa3843b9d39e838c00682fd1f",
+      "computed_git_blob": "e6f27311b132c94fa3843b9d39e838c00682fd1f",
+      "git_matches": true
+    },
+    {
+      "path": "hepta/hia_safe_core_loaded.py",
+      "bytes": 17158,
+      "sha256": "1e91d6358d3f2d8874fb72d3a310fa55bc4d4f8c6e82d475d19f38eacb0ec6a1",
+      "git_blob": "8a585550d62ac72f293534fc3130e1ec3d74f27f",
+      "computed_git_blob": "8a585550d62ac72f293534fc3130e1ec3d74f27f",
+      "git_matches": true
+    },
+    {
+      "path": "tests/test_hia_safe_core_loaded.py",
+      "bytes": 7128,
+      "sha256": "2b3ddfef808cb4a9cbe514070a745b2fbfd1bb7720c5742eee30e40052e69012",
+      "git_blob": "45ce1e8833e50b464fd9de42d0bfa9eaa00f1e37",
+      "computed_git_blob": "45ce1e8833e50b464fd9de42d0bfa9eaa00f1e37",
+      "git_matches": true
+    },
+    {
+      "path": "tests/test_hia_safe_core_checked_shifts.py",
+      "bytes": 34550,
+      "sha256": "a37613a41cd98700f63506517017158ce75a75cca3207c7880f1c01f46606cbd",
+      "git_blob": "3756cfe2cf4cd1a45797302dbec101ae1477a38b",
+      "computed_git_blob": "3756cfe2cf4cd1a45797302dbec101ae1477a38b",
+      "git_matches": true
+    },
+    {
+      "path": "hepta/hia_agent_service.py",
+      "bytes": 285420,
+      "sha256": "f75dbeeb69e49f644ad47bf623f71e43e55aeb0254c878b701b33a801b195fe0",
+      "git_blob": "bc5ff81a47e0b10070f3712941a15d4ff9af8d57",
+      "computed_git_blob": "bc5ff81a47e0b10070f3712941a15d4ff9af8d57",
+      "git_matches": true
+    },
+    {
+      "path": "tests/test_hia_safe_core_observability.py",
+      "bytes": 10215,
+      "sha256": "9e59c40508dbf31713b19bd8c3cf8d43960ca9d9edf8baf24ea2a5534db1b7b5",
+      "git_blob": "cfe9ca1e6fe2002410aeba353d03cb0b4408c20d",
+      "computed_git_blob": "cfe9ca1e6fe2002410aeba353d03cb0b4408c20d",
+      "git_matches": true
+    },
+    {
+      "path": "hepta/hia_core_emitter_selection.py",
+      "bytes": 9866,
+      "sha256": "aceb9e8da0b9870a07fff6b23f4f0c9e355302d58d256706a0cd555a82e468cb",
+      "git_blob": "2db8ebcfcf83fc62d303c8b2dbdbc1c7be76e10f",
+      "computed_git_blob": "2db8ebcfcf83fc62d303c8b2dbdbc1c7be76e10f",
+      "git_matches": true
+    },
+    {
+      "path": "hepta/hia_core_emitter_native.py",
+      "bytes": 2814,
+      "sha256": "d8994a9143343f7365737e9e02421b440c6d7b75b0d1a968b5a86098a095356b",
+      "git_blob": "6a7debec3d212daa06c09891b6be4354dbc0f05f",
+      "computed_git_blob": "6a7debec3d212daa06c09891b6be4354dbc0f05f",
+      "git_matches": true
+    },
+    {
+      "path": "hepta/hia_core_json_intake_native.py",
+      "bytes": 19740,
+      "sha256": "c916d030fa6d4eb68307a97c7665de6f0bd7eff0dacc1af12ab97905d25e8ca7",
+      "git_blob": "93ab6b6f9c27b557bf7741a90c876e3e68a49612",
+      "computed_git_blob": "93ab6b6f9c27b557bf7741a90c876e3e68a49612",
+      "git_matches": true
+    },
+    {
+      "path": "docs/HIA_SAFE_CORE_CHECKED_SHIFTS.md",
+      "bytes": 7764,
+      "sha256": "2291733bbf08b21a51cabf492cbc5228014a9bac9de7cd0de23b8868a155faf1",
+      "git_blob": "bf2e505c1cf4520602ddbd085b9b89c03ff9e280",
+      "computed_git_blob": "bf2e505c1cf4520602ddbd085b9b89c03ff9e280",
+      "git_matches": true
+    },
+    {
+      "path": "docs/HIA_NATIVE_CHECKED_SHIFT_PROOF_COORDINATOR.md",
+      "bytes": 13441,
+      "sha256": "5512be2fadd97dfd31741b18048e39d79af797d0dcbe433638e3a8ffd3612242",
+      "git_blob": "7e19bd52d28b3870ef95c5785ab7877cfe6cd690",
+      "computed_git_blob": "7e19bd52d28b3870ef95c5785ab7877cfe6cd690",
+      "git_matches": true
+    },
+    {
+      "path": "docs/HIA_AGENT_PROOF_RESULTS.md",
+      "bytes": 20625,
+      "sha256": "2c7d303d5b1f7df3b2804327d9c0055d564a5666405e5cb9836a35bc1603bb2b",
+      "git_blob": "f49d561a61615c7a4903ce5c743b266a0964e30d",
+      "computed_git_blob": "f49d561a61615c7a4903ce5c743b266a0964e30d",
+      "git_matches": true
+    },
+    {
+      "path": "hepta/hia_core_api.py",
+      "bytes": 39373,
+      "sha256": "070f7280852ce9c406e85b8d1684f1799f34e3355fc1e1edfaae09b604ad1dd6",
+      "git_blob": "bb50c168be92b783d4db689df6304c2fe7e2a469",
+      "computed_git_blob": "bb50c168be92b783d4db689df6304c2fe7e2a469",
+      "git_matches": true
+    },
+    {
+      "path": "docs/audit/HIA_FULL_AUDIT_20261231_ZH.md",
+      "bytes": 60853,
+      "sha256": "08d1ac7e54bca9603fdcf9d80434fb98133e36b985bd6b7efd2a4d98430dff6a",
+      "git_blob": "867e517fdad0e31cc418aa21c69315b234d8722d",
+      "computed_git_blob": "867e517fdad0e31cc418aa21c69315b234d8722d",
+      "git_matches": true
+    }
+  ]
+}

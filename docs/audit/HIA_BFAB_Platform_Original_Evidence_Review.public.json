@@ -1,0 +1,1481 @@
+{
+  "schema": "hepta.audit.bfab-platform-original-evidence-review.v2",
+  "status": "THREE_COMPLETED_LINUX_LOGS_AND_ORIGINAL_AARCH64_DIRECT_ARTIFACT_RECONCILED",
+  "repository": "TrillionniumFoundation/Hepta",
+  "run_id": 53108945918,
+  "source": {
+    "repository": "TrillionniumFoundation/Hepta",
+    "commit": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+    "tree": "165754ede99b6863eb9d846cdc7fe2ef55b9fc3c",
+    "tracked_files": 7428,
+    "manifest_sha256": "fa9c0e9c8a15cd611a60fa9e57c16ae72c1541f45053a1e92aa1c53292829ec4",
+    "commit_api_observed": true,
+    "all_three_original_pass_lines_equal": true,
+    "scope": "Each original platform driver re-read every tracked file before and after qualification, recomputed its Git blob SHA and owner-executable Git mode, and compared the complete SHA256 manifest. This is not full-history/fsck, physical inode custody, untracked-file inventory, or an independent download of the retained source manifest.",
+    "checkout_fetch_depth": 1
+  },
+  "current_conclusion_zh": "精确 bfab 的三个 Linux 作业原日志及官方步骤均成功。本代理随后独立读取 AArch64 direct 原 ZIP，实际 232 条内层命令/464 流、48 ELF 场景/933 案例输出、34+4 编码、原完整 Core v9 字访问输入与来源链均对账相符。933 是 trace-case 分母，包含调用者校验值，不能等同机器入口次数。两 scalar 的原日志和固定源码范围也已核；其完整 ZIP 由根代理独立负责，本代理不代称读过。",
+  "observation_order": [
+    {
+      "phase": "INITIAL_LOG_ONLY",
+      "original_review_bytes": 35639,
+      "original_review_sha256": "054418feed39b88280c5e2795ad4a49db55730de72a2ede3759e459c0ad8bd6a",
+      "scope": "The following original log-only record is retained unchanged. Its artifact-not-read statements describe this earlier phase."
+    },
+    {
+      "phase": "SUBSEQUENT_ORIGINAL_AARCH64_ARTIFACT",
+      "artifact_id": 18390077418,
+      "scope": "Root supplied the downloaded original artifact. This agent then performed standard-library read-only archive/JSON/hash/ELF-table reconciliation. No original target was executed."
+    }
+  ],
+  "initial_log_only_review": {
+    "schema": "hepta.audit.bfab-platform-original-job-log-review.v1",
+    "status": "THREE_COMPLETED_LINUX_PLATFORM_LOGS_SOURCE_BOUND_PASS",
+    "source": {
+      "repository": "TrillionniumFoundation/Hepta",
+      "commit": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+      "tree": "165754ede99b6863eb9d846cdc7fe2ef55b9fc3c",
+      "tracked_files": 7428,
+      "manifest_sha256": "fa9c0e9c8a15cd611a60fa9e57c16ae72c1541f45053a1e92aa1c53292829ec4",
+      "commit_api_observed": true,
+      "all_three_original_pass_lines_equal": true,
+      "scope": "Each original platform driver re-read every tracked file before and after qualification, recomputed its Git blob SHA and owner-executable Git mode, and compared the complete SHA256 manifest. This is not full-history/fsck, physical inode custody, untracked-file inventory, or an independent download of the retained source manifest.",
+      "checkout_fetch_depth": 1
+    },
+    "run_id": 53108945918,
+    "run_url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/53108945918",
+    "conclusion_zh": "本次三个 Linux 平台作业均在精确 bfab 源码上完成各自有限资格，不能继承旧提交，也不扩成整个 Core 自举、完整 ABI/形式化证明、安装态或跨所有平台成功。日志直接支持三条 PASS、完整来源绑定与 57 项源码检查；868/933 的分母是固定源码约束与原 PASS 的组合证据，未冒充独立读回内层产物。",
+    "jobs": [
+      {
+        "job_id": 164458322536,
+        "name": "Linux x64 same-source scalar reference",
+        "mode": "linux-x86_64-reference",
+        "target": "Linux x86_64",
+        "python": "3.14.10",
+        "pass_log_line": 295,
+        "pass_time_utc": "2027-01-01T08:11:29.6192579Z",
+        "test_gate": {
+          "directly_observed": true,
+          "selectors": [
+            "tests.test_hia_aarch64_main",
+            "tests.test_hia_aarch64_word_memory"
+          ],
+          "methods": 57,
+          "unique_methods": 57,
+          "failures": 0,
+          "errors": 0,
+          "skips": 0,
+          "reported_seconds": 4.228,
+          "ran_line": 262,
+          "ok_line": 264,
+          "ids": [
+            {
+              "id": "tests.test_hia_aarch64_main.AArch64HostedMachinePlanCliTests.test_cli_plan_uses_the_original_target_core_and_layout_refusals",
+              "log_line": 202
+            },
+            {
+              "id": "tests.test_hia_aarch64_main.AArch64HostedMachinePlanCliTests.test_cli_without_plan_preserves_the_original_default_object",
+              "log_line": 203
+            },
+            {
+              "id": "tests.test_hia_aarch64_main.AArch64HostedMachinePlanCliTests.test_explicit_cli_plan_binds_the_actual_sdk_object_plan_and_layout",
+              "log_line": 204
+            },
+            {
+              "id": "tests.test_hia_aarch64_main.AArch64HostedMachinePlanCliTests.test_other_backends_refuse_plan_before_core_or_plan_file_reads",
+              "log_line": 205
+            },
+            {
+              "id": "tests.test_hia_aarch64_main.AArch64HostedMachinePlanCliTests.test_plan_file_symlink_and_directory_refuse_without_publication",
+              "log_line": 206
+            },
+            {
+              "id": "tests.test_hia_aarch64_main.AArch64HostedMachinePlanCliTests.test_plan_wire_is_bounded_strict_json_and_an_explicit_object",
+              "log_line": 207
+            },
+            {
+              "id": "tests.test_hia_aarch64_main.AArch64HostedMachinePlanCliTests.test_selected_native_cli_keeps_original_dispatch_without_hosted_fallback",
+              "log_line": 208
+            },
+            {
+              "id": "tests.test_hia_aarch64_main.AArch64HostedMachinePlanCliTests.test_wrong_cli_target_and_selected_helper_refuse_before_file_reads",
+              "log_line": 209
+            },
+            {
+              "id": "tests.test_hia_aarch64_main.AArch64HostedOwnerSelectionTests.test_clean_and_empty_worker_scope_keep_the_same_hosted_object_bytes",
+              "log_line": 210
+            },
+            {
+              "id": "tests.test_hia_aarch64_main.AArch64HostedOwnerSelectionTests.test_inprocess_core_composition_is_refused_before_core_admission",
+              "log_line": 211
+            },
+            {
+              "id": "tests.test_hia_aarch64_main.AArch64HostedOwnerSelectionTests.test_private_module_intake_is_refused_before_core_admission",
+              "log_line": 212
+            },
+            {
+              "id": "tests.test_hia_aarch64_main.AArch64HostedOwnerSelectionTests.test_selected_composition_check_keeps_its_original_exception",
+              "log_line": 213
+            },
+            {
+              "id": "tests.test_hia_aarch64_main.AArch64MachinePlanTests.test_a64_plan_cannot_expand_other_target_or_shared_library_selection",
+              "log_line": 214
+            },
+            {
+              "id": "tests.test_hia_aarch64_main.AArch64MachinePlanTests.test_alignment_requires_exact_supported_integer",
+              "log_line": 215
+            },
+            {
+              "id": "tests.test_hia_aarch64_main.AArch64MachinePlanTests.test_complete_permutations_cannot_duplicate_omit_or_add_functions_or_blocks",
+              "log_line": 216
+            },
+            {
+              "id": "tests.test_hia_aarch64_main.AArch64MachinePlanTests.test_default_none_preserves_every_original_9078_object_and_text_byte",
+              "log_line": 217
+            },
+            {
+              "id": "tests.test_hia_aarch64_main.AArch64MachinePlanTests.test_discovery_adds_only_the_explicit_aarch64_plan_and_returns_detached_data",
+              "log_line": 218
+            },
+            {
+              "id": "tests.test_hia_aarch64_main.AArch64MachinePlanTests.test_discovery_inverse_rejects_profile_drift_without_hiding_old_baseline_changes",
+              "log_line": 219
+            },
+            {
+              "id": "tests.test_hia_aarch64_main.AArch64MachinePlanTests.test_layout_binds_actual_object_functions_blocks_padding_and_frames",
+              "log_line": 220
+            },
+            {
+              "id": "tests.test_hia_aarch64_main.AArch64MachinePlanTests.test_nonplain_nested_values_and_cycles_refuse_without_copy_hooks",
+              "log_line": 221
+            },
+            {
+              "id": "tests.test_hia_aarch64_main.AArch64MachinePlanTests.test_padded_forward_backedges_and_internal_call26_retain_exact_targets",
+              "log_line": 222
+            },
+            {
+              "id": "tests.test_hia_aarch64_main.AArch64MachinePlanTests.test_plan_is_detached_before_emission_and_image_retains_only_immutable_bytes",
+              "log_line": 223
+            },
+            {
+              "id": "tests.test_hia_aarch64_main.AArch64MachinePlanTests.test_publication_reverifies_whole_image_plan_and_layout_without_replacing_outputs",
+              "log_line": 224
+            },
+            {
+              "id": "tests.test_hia_aarch64_main.AArch64MachinePlanTests.test_wrong_target_core_schema_and_unknown_fields_are_refused_before_publication",
+              "log_line": 225
+            },
+            {
+              "id": "tests.test_hia_aarch64_main.AArch64MainProfileTests.test_cli_selection_and_native_target_rejection",
+              "log_line": 226
+            },
+            {
+              "id": "tests.test_hia_aarch64_main.AArch64MainProfileTests.test_common_core_api_and_cli_preserve_each_narrow_platform_profile",
+              "log_line": 227
+            },
+            {
+              "id": "tests.test_hia_aarch64_main.AArch64MainProfileTests.test_explicit_borrowed_read_and_mutable_profiles",
+              "log_line": 228
+            },
+            {
+              "id": "tests.test_hia_aarch64_main.AArch64MainProfileTests.test_explicit_target_kind_and_linker_contract",
+              "log_line": 229
+            },
+            {
+              "id": "tests.test_hia_aarch64_main.AArch64MainProfileTests.test_fresh_public_build_cannot_use_llvm_x64_or_external_processes",
+              "log_line": 230
+            },
+            {
+              "id": "tests.test_hia_aarch64_main.AArch64MainProfileTests.test_matches_independent_assembler_instructions_and_relocations",
+              "log_line": 231
+            },
+            {
+              "id": "tests.test_hia_aarch64_main.AArch64MainProfileTests.test_native_helper_selections_are_rejected_before_core_admission",
+              "log_line": 232
+            },
+            {
+              "id": "tests.test_hia_aarch64_main.AArch64MainProfileTests.test_primitive_schemas_one_through_eight_are_deterministic",
+              "log_line": 233
+            },
+            {
+              "id": "tests.test_hia_aarch64_main.AArch64MainProfileTests.test_public_api_and_default_x64_selection",
+              "log_line": 234
+            },
+            {
+              "id": "tests.test_hia_aarch64_main.AArch64MainProfileTests.test_publication_preserves_an_existing_artifact",
+              "log_line": 235
+            },
+            {
+              "id": "tests.test_hia_aarch64_main.NativePlatformQualificationControls.test_common_scalar_arm64_host_selection_does_not_replace_resource_domain",
+              "log_line": 236
+            },
+            {
+              "id": "tests.test_hia_aarch64_main.NativePlatformQualificationControls.test_common_scalar_arm64_requires_its_selected_producer_source_binding",
+              "log_line": 237
+            },
+            {
+              "id": "tests.test_hia_aarch64_main.NativePlatformQualificationControls.test_common_scalar_arm64_selects_actual_linux_objects_before_independent_linker",
+              "log_line": 238
+            },
+            {
+              "id": "tests.test_hia_aarch64_main.NativePlatformQualificationControls.test_common_scalar_arm64_wrong_host_refuses_before_output_or_tool_lookup",
+              "log_line": 240
+            },
+            {
+              "id": "tests.test_hia_aarch64_main.NativePlatformQualificationControls.test_default_emulated_contract_is_preserved",
+              "log_line": 241
+            },
+            {
+              "id": "tests.test_hia_aarch64_main.NativePlatformQualificationControls.test_group_or_other_execute_cannot_hide_owner_execute_drift",
+              "log_line": 242
+            },
+            {
+              "id": "tests.test_hia_aarch64_main.NativePlatformQualificationControls.test_native_command_never_resolves_or_uses_emulator",
+              "log_line": 243
+            },
+            {
+              "id": "tests.test_hia_aarch64_main.NativePlatformQualificationControls.test_native_wrong_host_refuses_before_output_or_tool_lookup",
+              "log_line": 244
+            },
+            {
+              "id": "tests.test_hia_aarch64_main.NativePlatformQualificationControls.test_original_capture_failure_retains_exact_bytes_and_exit",
+              "log_line": 245
+            },
+            {
+              "id": "tests.test_hia_aarch64_main.NativePlatformQualificationControls.test_real_failed_child_is_retained_without_pass_or_fallback",
+              "log_line": 246
+            },
+            {
+              "id": "tests.test_hia_aarch64_main.NativePlatformQualificationControls.test_source_bytes_modes_and_symlinks_cannot_inherit_commit_identity",
+              "log_line": 247
+            },
+            {
+              "id": "tests.test_hia_aarch64_main.NativePlatformQualificationControls.test_source_execute_modes_match_git_tree_writer",
+              "log_line": 248
+            },
+            {
+              "id": "tests.test_hia_aarch64_main.ScalarConsumerSourceIdentityTests.test_complete_consumer_modes_match_git_tree_writer",
+              "log_line": 249
+            },
+            {
+              "id": "tests.test_hia_aarch64_main.ScalarConsumerSourceIdentityTests.test_complete_consumer_rejects_owner_execute_drift",
+              "log_line": 250
+            },
+            {
+              "id": "tests.test_hia_aarch64_word_memory.AArch64WordMemoryTests.test_all_four_word_operations_are_publicly_emitted",
+              "log_line": 251
+            },
+            {
+              "id": "tests.test_hia_aarch64_word_memory.AArch64WordMemoryTests.test_borrowed_caller_keeps_the_complete_frozen_240_case_oracle",
+              "log_line": 252
+            },
+            {
+              "id": "tests.test_hia_aarch64_word_memory.AArch64WordMemoryTests.test_borrowed_caller_table_preserves_all_bytes_with_one_checked_row_body",
+              "log_line": 253
+            },
+            {
+              "id": "tests.test_hia_aarch64_word_memory.AArch64WordMemoryTests.test_borrowed_word_io_uses_the_explicit_byte_abi",
+              "log_line": 254
+            },
+            {
+              "id": "tests.test_hia_aarch64_word_memory.AArch64WordMemoryTests.test_fresh_v9_object_producer_uses_no_external_codegen",
+              "log_line": 255
+            },
+            {
+              "id": "tests.test_hia_aarch64_word_memory.AArch64WordMemoryTests.test_v8_cannot_silently_admit_v9_word_operations",
+              "log_line": 256
+            },
+            {
+              "id": "tests.test_hia_aarch64_word_memory.AArch64WordMemoryTests.test_v9_scalar_retains_existing_v8_machine_bytes",
+              "log_line": 257
+            },
+            {
+              "id": "tests.test_hia_aarch64_word_memory.AArch64WordMemoryTests.test_word_memory_cannot_extend_a_narrow_scalar_qualification",
+              "log_line": 258
+            },
+            {
+              "id": "tests.test_hia_aarch64_word_memory.AArch64WordMemoryTests.test_word_native_request_records_wrong_host_failure_without_fallback",
+              "log_line": 259
+            }
+          ],
+          "scope": "Source/control tests for hosted direct AArch64 profiles, machine-plan refusals, source binding, failure capture, and word-memory fixtures. Some tests launch fixture processes; this is not a claim of zero subprocess/VM activity in the historical CI."
+        },
+        "native_qualification": {
+          "original_outer_pass_observed": true,
+          "inner_summary_independently_read": false,
+          "count_basis": "Source-bound consequence of original successful driver; inner native output is captured in the un-downloaded artifact.",
+          "programs": 11,
+          "case_observations": 868,
+          "counts_directly_printed_in_job_log": false,
+          "scope": "Hosted x64 direct emitter/public builder produce equal object bytes; independent C caller links and invokes unsigned scalar exports. Each fixture first passes current Core interpreter/reference checks. Complete fixed case output and source/compiler/artifact stability are required.",
+          "not_claimed": [
+            "Whole Core self-hosting",
+            "Whole ABI proof",
+            "Linux loaded-page/code-byte custody",
+            "Mac register/mapping checks",
+            "Installation or release qualification",
+            "Performance benchmark"
+          ]
+        },
+        "artifacts": [
+          {
+            "id": 18389279863,
+            "name": "hia-portable-scalar-inputs-bfab4f1a168e96a8ad3c1333811eb326eb27fe51-1",
+            "bytes": 11733,
+            "sha256": "b19536693760cdcd2d9f0964b8b499e5beb5328dec52c913f69889a0783b5a56",
+            "reported_upload_files": 22,
+            "identity_evidence": "Original upload-artifact log; archive not downloaded or independently parsed."
+          },
+          {
+            "id": 18390980072,
+            "name": "hia-linux-scalar-native-bfab4f1a168e96a8ad3c1333811eb326eb27fe51-1",
+            "bytes": 1072206,
+            "sha256": "2b5e99d7d27b1f11991748e8931ea409fb065a697b0e3bce0e6d491cad00bcdb",
+            "reported_upload_files": 52,
+            "identity_evidence": "Original upload-artifact log; archive not downloaded or independently parsed."
+          }
+        ],
+        "job_url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/53108945918/job/164458322536",
+        "full_log": {
+          "bytes": 41533,
+          "sha256": "b2e4ffacf254d69e80687bac92b4c0e1108fcb1ffb9b4071eecea1ddcba1741c",
+          "lines": 388
+        },
+        "official_job_steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Check native selection, source binding and failure evidence",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Freeze the existing portable scalar inputs once",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Execute the original Linux scalar reference",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Publish the exact fixtures for both ARM64 consumers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Retain Linux original source, terminal and native artifacts",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 15
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 16
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 17
+          }
+        ],
+        "terminal_scope": "Root independently supplied job SUCCESS; this audit independently read all official completed step conclusions (all success), Complete job, and the full original PASS log. Generic full-job metadata endpoint was unavailable, not treated as product failure."
+      },
+      {
+        "job_id": 164458322865,
+        "name": "Linux ARM64 direct ELF resource and ABI execution",
+        "mode": "linux-aarch64-native",
+        "target": "Linux AArch64 native runner",
+        "python": "3.14.11",
+        "pass_log_line": 281,
+        "pass_time_utc": "2027-01-01T08:12:06.5168296Z",
+        "native_qualification": {
+          "original_outer_pass_observed": true,
+          "inner_report_independently_read": false,
+          "count_basis": "Exact fixed fixture/qualifier source and original outer PASS requiring passed, native_runner_execution, base_original_corpus_passed and word_memory_passed; original inner REPORT/case traces are not independently downloaded.",
+          "counts_directly_printed_in_job_log": false,
+          "original_encoding_cases": 34,
+          "word_encoding_cases": 4,
+          "elf_scenarios": 48,
+          "original_trace_case_observations": 467,
+          "word_owned_trace_cases": 186,
+          "word_borrowed_trace_cases": 240,
+          "expected_bounds_trap_trace_cases": 40,
+          "total_trace_case_observations": 933,
+          "counts_are_machine_entry_counts": false,
+          "trace_count_caveat": "The live-borrowed scenario has 11 trace rows but only 10 explicit exported calls plus one caller buffer checksum. Recursive/internal function entries and setup memory probes are not separately counted. 933 is the qualifier's trace-case denominator, not a claim of 933 HIA/FFI entries.",
+          "scope": [
+            "Full original six-scenario scalar ABI/resource corpus plus 42 word-memory scenarios",
+            "Native Linux AArch64 host guard and direct ELF invocation; no QEMU selected",
+            "34 original plus 4 v9 instruction encodings compared against independent Clang assembler reference",
+            "Integer/boolean ABI, nine-word argument passing, internal calls, loops, allocation failure, recursive-chain ownership and returned loans",
+            "Word load/store in both byte orders, offsets 0..7, full source/target/result/guard byte checks, 40 expected bounds traps with no writes before abort",
+            "Explicit borrowed-byte exports; generated object emitter child rejects LLVM/x64 backend imports and subprocess creation",
+            "Clang still compiles independent C callers and assembly references; ld.lld links the ELF"
+          ],
+          "machine_plan_reverse_64_selected": false,
+          "not_claimed": [
+            "Self-hosted object producer",
+            "Whole-language soundness or backend refinement",
+            "Installed release",
+            "Android or Mac hardware qualification",
+            "Physical handset execution",
+            "Independent archive/member custody"
+          ]
+        },
+        "artifacts": [
+          {
+            "id": 18390077418,
+            "name": "hia-linux-aarch64-native-bfab4f1a168e96a8ad3c1333811eb326eb27fe51-1",
+            "bytes": 1605437,
+            "sha256": "28514f8bc9ca0582ecc4d768b0dcab8f64bf046723ea89ee2bb5e5ebb44983e5",
+            "reported_upload_files": 887,
+            "identity_evidence": "Original upload-artifact log; archive not downloaded or independently parsed."
+          }
+        ],
+        "job_url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/53108945918/job/164458322865",
+        "full_log": {
+          "bytes": 29346,
+          "sha256": "3567f2b9edeab77584da136af2f5bbf3eae54fe7a57a182350a69e3542455047",
+          "lines": 335
+        },
+        "official_job_steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Install independent caller and encoding-reference tools",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Run every original AArch64 scenario and Core v9 word-memory probes on the native CPU",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Retain native Linux AArch64 original evidence including failures",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13
+          }
+        ],
+        "terminal_scope": "Root independently supplied job SUCCESS; this audit independently read all official completed step conclusions (all success), Complete job, and the full original PASS log. Generic full-job metadata endpoint was unavailable, not treated as product failure."
+      },
+      {
+        "job_id": 164465905745,
+        "name": "Linux ARM64 same-source scalar reference",
+        "mode": "linux-aarch64-reference",
+        "target": "Linux AArch64 native runner",
+        "python": "3.14.11",
+        "pass_log_line": 217,
+        "pass_time_utc": "2027-01-01T09:01:58.1112907Z",
+        "consumed_fixture": {
+          "id": 18389279863,
+          "name": "hia-portable-scalar-inputs-bfab4f1a168e96a8ad3c1333811eb326eb27fe51-1",
+          "bytes": 11733,
+          "sha256": "b19536693760cdcd2d9f0964b8b499e5beb5328dec52c913f69889a0783b5a56",
+          "reported_upload_files": 22,
+          "identity_evidence": "Original upload-artifact log; archive not downloaded or independently parsed.",
+          "download_sha256_directly_observed": "b19536693760cdcd2d9f0964b8b499e5beb5328dec52c913f69889a0783b5a56",
+          "download_log_line": 196,
+          "download_scope": "Original GitHub download-artifact step, not this audit downloading the archive."
+        },
+        "native_qualification": {
+          "original_outer_pass_observed": true,
+          "inner_summary_independently_read": false,
+          "count_basis": "Source-bound consequence of original successful driver, using exact same 22 fixture files as x64; inner native output remains in artifact.",
+          "programs": 11,
+          "case_observations": 868,
+          "counts_directly_printed_in_job_log": false,
+          "scope": "Explicit hosted Linux AArch64 direct producer and public object builder, equal object bytes, independent C observer and native runner. Same unsigned scalar workload and interpreter reference checks as x64.",
+          "not_claimed": [
+            "Replacement for A64 resource/ownership corpus",
+            "Mac loaded-memory or preserved-register observations",
+            "Whole ABI proof",
+            "Self-hosted producer",
+            "Installed release",
+            "Performance benchmark"
+          ]
+        },
+        "artifacts": [
+          {
+            "id": 18392153120,
+            "name": "hia-linux-aarch64-scalar-native-bfab4f1a168e96a8ad3c1333811eb326eb27fe51-1",
+            "bytes": 1076071,
+            "sha256": "fcc7c7c42aac1b2cad2112966fbfa8d06448eb9a01ec0763361a3f2b7cedd8a6",
+            "reported_upload_files": 52,
+            "identity_evidence": "Original upload-artifact log; archive not downloaded or independently parsed."
+          }
+        ],
+        "job_url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/53108945918/job/164465905745",
+        "full_log": {
+          "bytes": 25208,
+          "sha256": "eeab84f53d2c9665b1c3f85af763ee920dea681ffddfa3d1d8a78098eaa15311",
+          "lines": 275
+        },
+        "official_job_steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Consume the exact Linux x64 reference fixture files",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Execute all shared scalar cases through the Linux AArch64 direct backend",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Retain Linux ARM64 scalar source, objects, executable and original results",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13
+          }
+        ],
+        "terminal_scope": "Root independently supplied job SUCCESS; this audit independently read all official completed step conclusions (all success), Complete job, and the full original PASS log. Generic full-job metadata endpoint was unavailable, not treated as product failure."
+      }
+    ],
+    "source_bound_count_arithmetic": {
+      "portable_scalar": {
+        "programs": 11,
+        "case_observations": 868,
+        "breakdown": {
+          "u8": 768,
+          "u32": 45,
+          "u64": 45,
+          "six_register": 9,
+          "constant": 1
+        }
+      },
+      "aarch64_direct": {
+        "original_encoding_cases": 34,
+        "additional_word_encodings": 4,
+        "qualification_cases": 289,
+        "identity_sample_cases": 47,
+        "scenario_trace_cases": {
+          "scalar_abi_single": 27,
+          "scalar_abi_multi": 27,
+          "scalar_arithmetic_and_ownership": 336,
+          "recursive_chain_eight_slot": 38,
+          "returned_loans_eight_slot": 28,
+          "live_borrowed_bytes": 11,
+          "word_owned": 186,
+          "word_borrowed": 240,
+          "word_bounds": 40
+        },
+        "scenarios": 48,
+        "per_store_position_probe_counts": [
+          2,
+          3,
+          4,
+          6,
+          6,
+          4
+        ],
+        "original_trace_cases": 467,
+        "total_trace_cases": 933
+      }
+    },
+    "qualifier_and_fixture_pins": [
+      {
+        "path": "tools/hia_platform_evidence.py",
+        "blob": "3b5b9d47837199c13d234525d1075d35cadfdcd1",
+        "bytes": 10041,
+        "sha256": "abf5a5d69f37a2289e8f1b6a181d2aca0757313c951c5846c4ab2b05e1c356b1",
+        "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/tools/hia_platform_evidence.py"
+      },
+      {
+        "path": "tools/qualify_hia_macos_arm64_scalar.py",
+        "blob": "f90537dd765996e4e528ce3b97dd99e531f6afd8",
+        "bytes": 33130,
+        "sha256": "db5c01cd822c98888bdc080baed6fd287026a1b2e2a3aa3e372896f2a422a3de",
+        "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/tools/qualify_hia_macos_arm64_scalar.py"
+      },
+      {
+        "path": "tools/qualify_hia_aarch64_main.py",
+        "blob": "bcce24bfa657e61ba34ff81eee18037615da7acb",
+        "bytes": 19017,
+        "sha256": "4407393a660792d15e6a9d2537b0493add3528d06e57af419d325cfc97b279d9",
+        "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/tools/qualify_hia_aarch64_main.py"
+      },
+      {
+        "path": "tools/qualify_hia_aarch64_word_memory.py",
+        "blob": "21b9cbfacf2426cbf51222cdc030e4e21f436b25",
+        "bytes": 5348,
+        "sha256": "91ba6d862315034ec4a8d26966e23069545efe37b254c33046c0ad1321140515",
+        "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/tools/qualify_hia_aarch64_word_memory.py"
+      },
+      {
+        "path": "tools/hia_aarch64_main_fixtures.py",
+        "blob": "f11ef723c9809d104a2cbdbbf5499d0b5fbfb75e",
+        "bytes": 14330,
+        "sha256": "175da8b9a6e31094eb7b216feaedf34e2d29b43bef6f14a43f877056d615550e",
+        "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/tools/hia_aarch64_main_fixtures.py"
+      },
+      {
+        "path": "tools/hia_aarch64_word_memory_fixtures.py",
+        "blob": "962f5998363e662eda71e7b886a941c5757930ca",
+        "bytes": 8142,
+        "sha256": "3fa78785fb82f1366bae84a53ddcf84f7ac2f1035f22c7051ff17eb356e7e687",
+        "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/tools/hia_aarch64_word_memory_fixtures.py"
+      },
+      {
+        "path": "tools/hia_word_memory_cases.py",
+        "blob": "735d44b6b74146d040494102182f3e10e921cc4e",
+        "bytes": 11418,
+        "sha256": "82d39b01c60992e1db32eca2361f374001a560a23d3eb6a0162f834b2a5aa4b3",
+        "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/tools/hia_word_memory_cases.py"
+      },
+      {
+        "path": "tools/qualify_hia_program.py",
+        "blob": "611d5fe9def55b80f8d5ce1f3e340e034e89a9a5",
+        "bytes": 24324,
+        "sha256": "3e0b0064ca8aa4c6a7fe6be12096d0393483cdb69b0851b19ac8cdf7cfef1c05",
+        "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/tools/qualify_hia_program.py"
+      },
+      {
+        "path": "tests/fixtures/hia_aarch64_main_encoding.json",
+        "blob": "331dd55b12542302f14857ce38711fc5226e859c",
+        "bytes": 10217,
+        "sha256": "414ff0b4c08ebc256d9fee7abdfcebed0b73b66ce507056261a38374f6e55a3e",
+        "url": "https://github.com/TrillionniumFoundation/Hepta/blob/bfab4f1a168e96a8ad3c1333811eb326eb27fe51/tests/fixtures/hia_aarch64_main_encoding.json"
+      }
+    ],
+    "source_evidence": [
+      {
+        "path": "tools/hia_platform_evidence.py",
+        "lines": "30-66; 69-76; 137-183",
+        "claim": "Exact platform guard, tracked Git byte/mode/manifest before and after, original inner PASS admission; printed log summary omits inner case counts."
+      },
+      {
+        "path": "tools/qualify_hia_macos_arm64_scalar.py",
+        "lines": "64-125; 244-332; 367-386; 435-557",
+        "claim": "11 programs/868 cases, exact common fixture bytes, native host, interpreter references, original object equality/observer/source checks; Linux is functional reference, not Mac mapping/ABI proof."
+      },
+      {
+        "path": "tools/qualify_hia_aarch64_main.py",
+        "lines": "27-67; 90-114; 150-221; 222-288",
+        "claim": "Direct producer restrictions, actual native host/no selected emulator, per-scenario original trace/resource equality and stable ELF."
+      },
+      {
+        "path": "tools/hia_aarch64_main_fixtures.py",
+        "lines": "24-46; 158-195; 209-302",
+        "claim": "Six original scenarios; 467 trace rows including caller checksum; host VM is used for finite expected values."
+      },
+      {
+        "path": "tools/qualify_hia_program.py",
+        "lines": "244-268",
+        "claim": "289 original scalar arithmetic/ownership request rows."
+      },
+      {
+        "path": "tools/qualify_hia_aarch64_word_memory.py",
+        "lines": "24-78",
+        "claim": "Preserve whole base corpus, add four independent word encodings and owned/borrowed/bounds scenarios."
+      },
+      {
+        "path": "tools/hia_aarch64_word_memory_fixtures.py",
+        "lines": "5-31; 38-54; 57-99; 101-149",
+        "claim": "186 owned +240 borrowed +40 expected trap rows, full buffer/guard checks and no writes before bounds abort."
+      },
+      {
+        "path": "tools/hia_word_memory_cases.py",
+        "lines": "5",
+        "claim": "Exactly two byte orders."
+      }
+    ],
+    "limits_and_nonclaims": {
+      "artifact_archives_downloaded": false,
+      "artifact_members_independently_verified": false,
+      "original_full_log_fetches_per_job": 1,
+      "review_project_execution": 0,
+      "review_vm_execution": 0,
+      "review_native_execution": 0,
+      "review_h_process_calls": 0,
+      "reruns_or_dispatches": 0,
+      "mac_job_queried": false,
+      "ref_mutations": 0,
+      "observed_original_run_used_core_interpreter": true,
+      "qualification_is_new_bfab_evidence": true,
+      "qualification_inherited_from_1865_or_2c9": false,
+      "no_whole_run_pass_claim": true,
+      "mac_current_status": "NOT_QUERIED_IN_THIS_REVIEW",
+      "linux_reference_is_not_macos_abi_custody": true,
+      "no_physical_page_exclusivity_claim": true,
+      "no_native_cleanup_echild_claim_from_ci_cleanup_text": true,
+      "no_ci_timing_benchmark_claim": true,
+      "source_identity_is_not_full_git_history_or_inode_custody": true,
+      "counts_do_not_sum_to_independent_cross_platform_semantic_domain": true,
+      "fixture_case_domain_is_shared_between_two_scalar_jobs": true,
+      "source_review_found_must_fix": false,
+      "remaining_evidence_gap": "Full inner native summaries, every native trace/receipt and artifact ZIP members have not been independently downloaded/reconciled by this audit."
+    },
+    "review_execution": "Only connector reads, static source/count inspection, and standard-library local retention of existing text. No project code, VM, native, h process, CI rerun, dispatch or ref change."
+  },
+  "subsequent_original_aarch64_artifact_review": {
+    "actual_original_summary": {
+      "cases": 933,
+      "execution_mode": "native",
+      "original_encodings": 34,
+      "passed": true,
+      "scenarios": 48,
+      "word_borrowed_calls": 240,
+      "word_encodings": 4,
+      "word_expected_bounds_traps": 40,
+      "word_memory_passed": true,
+      "word_owned_calls": 186
+    },
+    "actual_scenario_denominators": [
+      {
+        "name": "scalar-abi-single",
+        "resource_counters": [
+          4,
+          4,
+          0,
+          1
+        ],
+        "trace_cases": 27
+      },
+      {
+        "name": "scalar-abi-multi",
+        "resource_counters": [
+          4,
+          4,
+          0,
+          1
+        ],
+        "trace_cases": 27
+      },
+      {
+        "name": "scalar-arithmetic-and-ownership",
+        "resource_counters": [
+          44,
+          44,
+          0,
+          0
+        ],
+        "trace_cases": 336
+      },
+      {
+        "name": "recursive-chain-eight-slot",
+        "resource_counters": [
+          96,
+          96,
+          0,
+          18
+        ],
+        "trace_cases": 38
+      },
+      {
+        "name": "returned-loans-eight-slot",
+        "resource_counters": [
+          30,
+          30,
+          0,
+          1
+        ],
+        "trace_cases": 28
+      },
+      {
+        "name": "live-borrowed-bytes",
+        "resource_counters": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "trace_cases": 11
+      },
+      {
+        "name": "word-owned",
+        "resource_counters": [
+          186,
+          186,
+          0,
+          0
+        ],
+        "trace_cases": 186
+      },
+      {
+        "name": "word-borrowed",
+        "resource_counters": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "trace_cases": 240
+      },
+      {
+        "name": "word-bounds-00",
+        "resource_counters": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "trace_cases": 1
+      },
+      {
+        "name": "word-bounds-01",
+        "resource_counters": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "trace_cases": 1
+      },
+      {
+        "name": "word-bounds-02",
+        "resource_counters": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "trace_cases": 1
+      },
+      {
+        "name": "word-bounds-03",
+        "resource_counters": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "trace_cases": 1
+      },
+      {
+        "name": "word-bounds-04",
+        "resource_counters": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "trace_cases": 1
+      },
+      {
+        "name": "word-bounds-05",
+        "resource_counters": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "trace_cases": 1
+      },
+      {
+        "name": "word-bounds-06",
+        "resource_counters": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "trace_cases": 1
+      },
+      {
+        "name": "word-bounds-07",
+        "resource_counters": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "trace_cases": 1
+      },
+      {
+        "name": "word-bounds-08",
+        "resource_counters": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "trace_cases": 1
+      },
+      {
+        "name": "word-bounds-09",
+        "resource_counters": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "trace_cases": 1
+      },
+      {
+        "name": "word-bounds-10",
+        "resource_counters": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "trace_cases": 1
+      },
+      {
+        "name": "word-bounds-11",
+        "resource_counters": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "trace_cases": 1
+      },
+      {
+        "name": "word-bounds-12",
+        "resource_counters": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "trace_cases": 1
+      },
+      {
+        "name": "word-bounds-13",
+        "resource_counters": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "trace_cases": 1
+      },
+      {
+        "name": "word-bounds-14",
+        "resource_counters": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "trace_cases": 1
+      },
+      {
+        "name": "word-bounds-15",
+        "resource_counters": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "trace_cases": 1
+      },
+      {
+        "name": "word-bounds-16",
+        "resource_counters": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "trace_cases": 1
+      },
+      {
+        "name": "word-bounds-17",
+        "resource_counters": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "trace_cases": 1
+      },
+      {
+        "name": "word-bounds-18",
+        "resource_counters": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "trace_cases": 1
+      },
+      {
+        "name": "word-bounds-19",
+        "resource_counters": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "trace_cases": 1
+      },
+      {
+        "name": "word-bounds-20",
+        "resource_counters": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "trace_cases": 1
+      },
+      {
+        "name": "word-bounds-21",
+        "resource_counters": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "trace_cases": 1
+      },
+      {
+        "name": "word-bounds-22",
+        "resource_counters": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "trace_cases": 1
+      },
+      {
+        "name": "word-bounds-23",
+        "resource_counters": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "trace_cases": 1
+      },
+      {
+        "name": "word-bounds-24",
+        "resource_counters": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "trace_cases": 1
+      },
+      {
+        "name": "word-bounds-25",
+        "resource_counters": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "trace_cases": 1
+      },
+      {
+        "name": "word-bounds-26",
+        "resource_counters": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "trace_cases": 1
+      },
+      {
+        "name": "word-bounds-27",
+        "resource_counters": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "trace_cases": 1
+      },
+      {
+        "name": "word-bounds-28",
+        "resource_counters": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "trace_cases": 1
+      },
+      {
+        "name": "word-bounds-29",
+        "resource_counters": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "trace_cases": 1
+      },
+      {
+        "name": "word-bounds-30",
+        "resource_counters": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "trace_cases": 1
+      },
+      {
+        "name": "word-bounds-31",
+        "resource_counters": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "trace_cases": 1
+      },
+      {
+        "name": "word-bounds-32",
+        "resource_counters": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "trace_cases": 1
+      },
+      {
+        "name": "word-bounds-33",
+        "resource_counters": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "trace_cases": 1
+      },
+      {
+        "name": "word-bounds-34",
+        "resource_counters": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "trace_cases": 1
+      },
+      {
+        "name": "word-bounds-35",
+        "resource_counters": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "trace_cases": 1
+      },
+      {
+        "name": "word-bounds-36",
+        "resource_counters": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "trace_cases": 1
+      },
+      {
+        "name": "word-bounds-37",
+        "resource_counters": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "trace_cases": 1
+      },
+      {
+        "name": "word-bounds-38",
+        "resource_counters": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "trace_cases": 1
+      },
+      {
+        "name": "word-bounds-39",
+        "resource_counters": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "trace_cases": 1
+      }
+    ],
+    "all_48_objects_bound_to_same_declared_source_identity": true,
+    "all_inner_stderr_empty": true,
+    "archive_bytes": 1605437,
+    "archive_sha256": "28514f8bc9ca0582ecc4d768b0dcab8f64bf046723ea89ee2bb5e5ebb44983e5",
+    "artifact_id": 18390077418,
+    "backend_implementation_sha256": "298bd2d89a622f4fcbfde71d750a8bd46cfc5a59816947480516bf282d203dfa",
+    "backend_source_entries_per_object": 59,
+    "base_original_trace_observations": 467,
+    "detailed_record_identity": {
+      "bytes": 142611,
+      "sha256": "54f58ed599f47062b6673cb53d1a98969462a776b8067a03ccd691081230ed37"
+    },
+    "inner_all_returncodes_zero": true,
+    "inner_command_count": 232,
+    "inner_streams_verified": 464,
+    "members": 887,
+    "native_elf_processes": 48,
+    "original_command_kind_counts": {
+      "caller-": 48,
+      "emit-": 48,
+      "encoding-": 34,
+      "link-": 48,
+      "native-": 48,
+      "version-": 2,
+      "word-encoding-": 4
+    },
+    "original_encoding_references": 34,
+    "outer_commands": [
+      {
+        "label": "uname",
+        "returncode": 0,
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 131,
+          "sha256": "7d023fd4b9ab425fdf8fd99ca52fe3d9bc53cc804a8c600f2109d1367584b7e1"
+        },
+        "timeout_seconds": 10,
+        "wall_seconds": 0.0017973160000011035
+      },
+      {
+        "label": "cpu",
+        "returncode": 0,
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 3521,
+          "sha256": "e24b61cf4bc6c46ef02b8711ace011b9b5291e75b1788b517a2c34a499dc447c"
+        },
+        "timeout_seconds": 10,
+        "wall_seconds": 0.01139843700000398
+      },
+      {
+        "label": "qualifier",
+        "returncode": 0,
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 311,
+          "sha256": "88bca1d9a3b14ca92bf9dd20bc4b099518220b095923c6b3a104e57b271ea494"
+        },
+        "timeout_seconds": 600,
+        "wall_seconds": 31.814208121
+      }
+    ],
+    "payload_bytes": 9165334,
+    "python": {
+      "sha256": "075a4082faca631566eaf869516511d8d73368407cf2531c3c9a4e6338b1634c",
+      "version": "3.14.11 (main, Dec  9 2026, 00:32:52) [GCC 13.3.0]"
+    },
+    "retained_word_input_counts": {
+      "borrowed": 240,
+      "bounds": 40,
+      "owned": 186
+    },
+    "root_records": {
+      "TERMINAL.json": {
+        "bytes": 101613,
+        "sha256": "70903e249b142694d7c8a992c49804b38b9fba39ee8835542bc7da056e5b7e07"
+      },
+      "qualification/BASE_ORIGINAL_REPORT.json": {
+        "bytes": 142166,
+        "sha256": "3b2ff1928e7d1ee070b7b3a56751530405892d097af708350dcc3aaa92702265"
+      },
+      "qualification/REPORT.json": {
+        "bytes": 732817,
+        "sha256": "c7b0d9d0abbebcdc6c7af158a8618a82aedfa62de330f399f4a46c9bf6cb9dec"
+      },
+      "qualification/WORD_INPUTS.json": {
+        "bytes": 551530,
+        "sha256": "66e2d19bb3801cb372e82445a58d0634e823b3adcef96df98b30915e9274edd7"
+      },
+      "qualifier.stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "qualifier.stdout": {
+        "bytes": 311,
+        "sha256": "88bca1d9a3b14ca92bf9dd20bc4b099518220b095923c6b3a104e57b271ea494"
+      },
+      "source-manifest.json": {
+        "bytes": 906027,
+        "sha256": "fa9c0e9c8a15cd611a60fa9e57c16ae72c1541f45053a1e92aa1c53292829ec4"
+      }
+    },
+    "schema": "hepta.audit.bfab-linux-aarch64-original-artifact-review.v1",
+    "scope_limits": {
+      "backend_refinement_proved": false,
+      "benchmark": false,
+      "cleanup_echild_proved_by_this_archive": false,
+      "full_source_worktree_archived": false,
+      "installed_release_qualified": false,
+      "loaded_memory_code_bytes_reobserved": false,
+      "new_native_qualification": false,
+      "original_qualification_is_finite_hosted_backend": true,
+      "physical_device_execution": false,
+      "project_or_target_execution_by_reviewer": false,
+      "self_hosted": false,
+      "source_manifest_vs_9_fixed_qualifier_blobs_checked": true,
+      "whole_7428_source_bytes_independently_available_here": false,
+      "whole_language_soundness_proved": false
+    },
+    "source": {
+      "commit": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+      "manifest_sha256": "fa9c0e9c8a15cd611a60fa9e57c16ae72c1541f45053a1e92aa1c53292829ec4",
+      "tracked_files": 7428,
+      "tree": "165754ede99b6863eb9d846cdc7fe2ef55b9fc3c"
+    },
+    "source_map_entries": 7428,
+    "status": "ORIGINAL_ARTIFACT_RECONCILIATION_PASS",
+    "tools": {
+      "clang": {
+        "sha256": "6d99f6207153b8b2063ace5d2a6177debaf6a6b6f31649e03afac07b98ba0b4d",
+        "version": "Ubuntu clang version 18.1.3 (1ubuntu1)"
+      },
+      "linker": {
+        "sha256": "f8835e48488195c65fb3dcb946053284ddf6b1369922893785209a9073c4e57b",
+        "version": "Ubuntu LLD 18.1.3 (compatible with GNU linkers)"
+      }
+    },
+    "trace_case_observations": 933,
+    "trace_count_is_not_native_entry_count": true,
+    "version_streams_match_tool_metadata": true,
+    "word_encoding_references": 4
+  },
+  "current_boundaries": {
+    "whole_run_success_claimed": false,
+    "whole_core_selfhosting_claimed": false,
+    "source_case_counts_are_not_native_entries": true,
+    "whole_ABI_or_loaded_refinement_claimed": false,
+    "installed_release_or_device_qualification_claimed": false,
+    "Linux_scalar_casecounts_in_this_agents_scope": "11 programs/868 case observations per scalar job, supported by original outer PASS plus fixed source; their detailed original artifacts are owned by the root reviewer.",
+    "artifacts_independently_read_by_this_agent": [
+      18390077418
+    ],
+    "artifact_root_downloads_not_repeated": true,
+    "new_project_VM_native_or_test_execution": false,
+    "source_or_ref_mutations": false,
+    "mac_status_polled": false,
+    "original_1865_or_2c9_qualifications_inherited": false,
+    "remaining_scope": "Finite hosted direct-emitter tests and original process results; no full-language/native proof, installation activation, performance benchmark or new cleanup/ECHILD assertion.",
+    "original_archive_contains_full_source_worktree": false
+  }
+}

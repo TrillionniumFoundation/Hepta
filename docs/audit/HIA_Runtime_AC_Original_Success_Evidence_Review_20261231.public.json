@@ -1,0 +1,958 @@
+{
+  "schema": "hepta.audit.runtime-ac-original-success-evidence-review.v1",
+  "audit_batch": "20261231",
+  "status": "ORIGINAL_SELECTED_JOB_LOGS_AND_ARTIFACTS_RECONCILED",
+  "summary_zh": "两条成功路线实际绑定 Runtime ac0031e 与 Hepta 1419c776；完整 pipeline 的显式源编译及独立三用例对象消费者、common 的十一工具流程及 Typed workspace 编译链已有原产物支持。两者保留 hosted Python Worker，不能据此关闭全 Worker 原生化或旧 sealed Worker errno13 缺口。",
+  "review_actions": {
+    "CI_rerun_or_dispatch": false,
+    "job_logs_retrieved_once_each": true,
+    "new_VM_or_native_execution": false,
+    "other_CI_polled": false,
+    "project_imports_or_execution": false,
+    "refs_changed": false,
+    "stdlib_data_only": true,
+    "two_final_artifacts_downloaded_once_each": true
+  },
+  "source_pair": {
+    "hepta": {
+      "commit": "1419c7764ec2dbcb469ed55aa0055104289b3b2a",
+      "tree": "85021805cc3e41da710240f8bab73e0318441852"
+    },
+    "runtime": {
+      "commit": "ac0031e993b8d5c4c739bf0e9ade89b723af48b9",
+      "tree": "f65001648a5066763bd8700113e0f6aad70e1f57"
+    }
+  },
+  "source_pair_selection": {
+    "HIA_catalog_tools": 12,
+    "Rust_MCP_tools_list": 127,
+    "catalog_bytes": 460430,
+    "catalog_sha256": "c48472aa177ddc81914cc59b10ed7a53d80d64a7aac122ad6ece1b97de0931fb",
+    "counts_are_distinct_domains": true,
+    "default_source_pair_selected": true,
+    "is_bfab_pair": false,
+    "origin": "exact Runtime config/hia-source-pair.json",
+    "qualification_inherited": false
+  },
+  "python": "3.14.10",
+  "runtime_binary_sha256": "95dcb9329cbba82660bb2f690f7e059f9c4e28456ce1f65c5a99fea1968ad69f",
+  "stderr_preservation": {
+    "all_outer_stderr_members_read_hashed": true,
+    "all_stderr_empty_not_claimed": true,
+    "common_artifact_stderr_members": 403,
+    "common_nonempty": 3,
+    "complete_artifact_stderr_members": 304,
+    "complete_nonempty": 0,
+    "full_job_logs_unfiltered": true,
+    "source_control_ResourceWarnings_preserved": true,
+    "transport_session_stderr_all_empty": true,
+    "wrong_pin_39B_stderr_preserved_in_original_process_read": true
+  },
+  "old_errno13_route": {
+    "entry": "hia/authoring/worker_terminal_failure_v1/qualify_ci.py --source-profile current",
+    "existing_review_blob": "d4fb9e3612060ab73397e5e52349fcd38857c40f",
+    "existing_review_sha256": "b7ec000949811dd2f0d8872aa041f97232940371ded4ca92c8a8aa988b3abb8e",
+    "job_id": 164443655252,
+    "lane": "Original sealed Worker and same-keeper recovery on Ubuntu 24.04",
+    "old_failure_erased": false,
+    "old_route_requalified": false,
+    "original_log": {
+      "bytes": 87380,
+      "fetched_again_here": false,
+      "sha256": "d26c3b3a57cdf8754d07888715c075789f7fef5358b41d5e4cdb033971decd4f"
+    },
+    "retained_failure": "errno13 at retained /proc/self/fd/20 before formal sealed Worker crossed exec",
+    "route_comparison": "New jobs use stdio MCP over disposable loopback OpenSSH with hosted Python Worker envelopes. The separate object consumer uses held-parent-sealed-memfd-exec and original /proc/<parent>/fd/<descriptor> receipts. Neither selected job calls the old sealed-Worker qualification entry or its full same-keeper recovery route.",
+    "run_id": 53104217122,
+    "runtime_commit": "106c4a8f63918bafd2018ba2ae5af1f9f1931956",
+    "unique_permission_or_kernel_root_cause_established": false,
+    "workflow": ".github/workflows/hia-worker-terminal-native.yml"
+  },
+  "fixed_source_evidence": {
+    "common-driver": {
+      "blob": "070d6c3e354cc6a284702cbb0629000e9f4f210a",
+      "bytes": 529252,
+      "path": "tests/hia_native_helper_mcp_integration.py",
+      "sha256": "34567ace29e423551195b94a2de4f2bb9fc0b99b9a7df0f8df2fc47cdd53fd43"
+    },
+    "common-workflow": {
+      "blob": "e3c15ccbf1632fec7a4360e0ba02bda7e3aeafba",
+      "bytes": 18328,
+      "path": ".github/workflows/hia-common-native-integration.yml",
+      "sha256": "9bfb6301431d1a6e03d1765dfe52fd33a014e9d7f754578cb961907e7e3c1f8a"
+    },
+    "complete-driver": {
+      "blob": "df073ce0174008097c4c30fc1d526721fd1dad91",
+      "bytes": 55281,
+      "path": "tests/hia_complete_pipeline_mcp_integration.py",
+      "sha256": "11538be08866950f274470bebb1b78994474a808d50b8cf8a98dd4d740423c0f"
+    },
+    "complete-workflow": {
+      "blob": "79184c0fa254fbb9e51c049081c0c956fe8ca0ef",
+      "bytes": 34776,
+      "path": ".github/workflows/hia-explicit-product-integration.yml",
+      "sha256": "1041716dc20250c10d11b99f6a67456082d1b9f3938b9be2dc0e16fc79e1149f"
+    },
+    "hepta-commit": {
+      "blob": null,
+      "bytes": 1711,
+      "path": null,
+      "sha256": "b06be831cebf04f22a4d504aa37daa6131caa5deed11d9366b4b92f1528fafbf"
+    },
+    "old-runtime-review": {
+      "blob": "d4fb9e3612060ab73397e5e52349fcd38857c40f",
+      "bytes": 13093,
+      "path": null,
+      "sha256": "b7ec000949811dd2f0d8872aa041f97232940371ded4ca92c8a8aa988b3abb8e"
+    },
+    "old-worker-workflow": {
+      "blob": "aa447d3f93d4e9dfa8ce52c7d10d1018f8572b5d",
+      "bytes": 8340,
+      "path": ".github/workflows/hia-worker-terminal-native.yml",
+      "sha256": "36e11fe1de2b9f277cd73f65a7d1a3f6f4226d085b6b6f9609d69bc718592bd3"
+    },
+    "runtime-commit": {
+      "blob": null,
+      "bytes": 1928,
+      "path": null,
+      "sha256": "c10fdd6a6f72c57cb8ccd1c546f0517b90ff455bf17485c07130ae7b178ed8c2"
+    },
+    "runtime-pair": {
+      "blob": "1f6fdfae96b364e88711e21975f78b1a64d0f10e",
+      "bytes": 1233,
+      "path": "config/hia-source-pair.json",
+      "sha256": "0803a7369a452d668debfe006c5bbcfa5e8824585804a31f605ec47cec9fd83e"
+    }
+  },
+  "data_reader_retention": {
+    "final_reader_status": "READ_ONLY_ORIGINAL_RECORD_RECONCILIATION_PASS",
+    "initial_workspace_preflight": "Insufficient free space; refused before directory creation or transfer. Fresh /tmp data retention then completed.",
+    "private_reconciliation": {
+      "bytes": 341586,
+      "file_name": "ORIGINAL_ARTIFACT_RECONCILIATION.private.json",
+      "sha256": "b1a90b8b2db8094e07031fd0b5f5e47098bb6c8d9855b0733f065719e0937954"
+    },
+    "reader_v1_and_v2": "Two unsuccessful data-only reader attempts preserved. Corrections used actual owner log_bytes seen/stored maps and cold checks boolean dictionary. No original evidence changed."
+  },
+  "overall_limits": {
+    "all_Runtime_CI_pass_claimed": false,
+    "all_input_machine_refinement_proved": false,
+    "earlier_UNKNOWN_or_failure_reclassified": false,
+    "production_activated": false,
+    "qualified_pair_transferred_to_bfab": false,
+    "whole_Core_selfhost_proved": false,
+    "whole_Worker_native_qualified": false
+  },
+  "complete_pipeline": {
+    "run_id": 53110444012,
+    "job_id": 164462951538,
+    "job_url": "https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/53110444012/job/164462951538",
+    "selected_job_conclusion": "success",
+    "run_api_at_read": {
+      "conclusion": null,
+      "created_at": "2027-01-01T08:02:34Z",
+      "run_attempt": 1,
+      "status": "in_progress",
+      "updated_at": "2027-01-01T09:00:29Z",
+      "whole_run_success_not_claimed": true
+    },
+    "log": {
+      "bytes": 248749,
+      "file_name": "job-164462951538.log",
+      "sha256": "994e0454aea1be99698a93b6130e44f22b6e5e208307a89184768c18845adf95"
+    },
+    "stage_outcomes": {
+      "build": "success",
+      "cold": "success",
+      "complete_pipeline_controls": "success",
+      "complete_pipeline_mcp": "success",
+      "complete_pipeline_object_consumer": "success",
+      "dependencies": "success",
+      "scalar_call_controls": "skipped",
+      "scalar_call_mcp": "skipped",
+      "source_after": "success",
+      "source_before": "success",
+      "source_controls": "success"
+    },
+    "unittest_method_occurrences": 419,
+    "count_scope": "Seven original unittest invocations; complete verbose IDs reconciled per invocation. No globally unique or independent 419-case claim.",
+    "source_before_after": {
+      "fresh_complete_Git_blob_and_mode_checks_both_times": true,
+      "identity_equal": true,
+      "scope": "source byte and mode identity only; not execution-environment qualification",
+      "sources": {
+        "hepta": {
+          "commit": "1419c7764ec2dbcb469ed55aa0055104289b3b2a",
+          "complete_file_count": 7224,
+          "object_format": "sha1",
+          "tree": "85021805cc3e41da710240f8bab73e0318441852"
+        },
+        "runtime": {
+          "commit": "ac0031e993b8d5c4c739bf0e9ade89b723af48b9",
+          "complete_file_count": 12519,
+          "object_format": "sha1",
+          "tree": "f65001648a5066763bd8700113e0f6aad70e1f57"
+        }
+      }
+    },
+    "importable_source_rosters": [
+      {
+        "files": 1965,
+        "source_sha256": "c7f61a7eb9253428bcbfecfd5c5bd326c673284e43d2f6e130609be02774bd5c"
+      },
+      {
+        "files": 595,
+        "source_sha256": "8aafe46da7f09fc9982d8c94600902e9b5de982c836af634b01e347967350fcf"
+      }
+    ],
+    "prepared_context": {
+      "first_original_report_sha256": "b2efc156d1284aca377a905160784f0de32aa4889af41dd854f482e34f4a2cda",
+      "old_owner_reexecuted": false,
+      "revalidated_by_second_stage": true,
+      "six_distinct_domain_owners_total": true,
+      "three_new_domain_owners_in_second_stage": true
+    },
+    "retained_owner_receipts": {
+      "all_complete_durable_no_timeout_or_cancellation": true,
+      "all_exit_witness_sha_and_job_nonce_matched": true,
+      "all_exit_zero": true,
+      "all_stdout_stderr_seen_stored_lengths_match_bytes": true,
+      "all_synced_untruncated_no_log_errors": true,
+      "count": 142,
+      "first_stage": 103,
+      "scope": "Retained owner-state directories include supporting commands and reads; not 142 whole-native Worker or compiler-result cases.",
+      "second_stage": 39
+    },
+    "artifact": {
+      "all_outer_members_crc_size_sha256_checked": true,
+      "artifact_id": 18392428534,
+      "bytes": 107163838,
+      "file_name": "HIA_Runtime_AC_Complete_Pipeline_Original_18392428534.zip",
+      "members": 7224,
+      "nested_archives_individually_reopened": false,
+      "payload_bytes": 472560245,
+      "sha256": "1ec3e3fb4d4c0df1c09f2202fdc65465611305f31c2ce21fbd925466ff074fed"
+    },
+    "checkpoint_not_downloaded": {
+      "artifact_id": 18392428116,
+      "bytes": 92251367,
+      "members_reviewed": false,
+      "sha256": "c3c75c6bb173f2b36c6c1227bf3b03081318cea7382c1cb2f7c3b71ffd7fa721"
+    },
+    "limitations": [
+      "Source MCP emission remains object-only; actual target execution belongs to the separate explicit reviewed fixture consumer.",
+      "Three consumer cases return 37/47/65 and match original finite Core VM observations, without an all-program refinement proof.",
+      "Scalar-call controls and scalar-call MCP steps were skipped in this job; that sibling route is not qualified here.",
+      "The complete-pipeline lane does not replace or qualify the original common gate."
+    ],
+    "unittest_stages": [
+      {
+        "original_log": "hia-consumer-stage/arm64-subject-export-controls.log",
+        "methods": 109,
+        "seconds": "0.598",
+        "status": "OK",
+        "failures": 0,
+        "errors": 0,
+        "skips": 0,
+        "resource_warning_lines": 0
+      },
+      {
+        "original_log": "hia-consumer-stage/complete-pipeline-controls.log",
+        "methods": 34,
+        "seconds": "0.064",
+        "status": "OK",
+        "failures": 0,
+        "errors": 0,
+        "skips": 0,
+        "resource_warning_lines": 0
+      },
+      {
+        "original_log": "hia-consumer-stage/existing-dev-ssh-controls.log",
+        "methods": 23,
+        "seconds": "0.016",
+        "status": "OK",
+        "failures": 0,
+        "errors": 0,
+        "skips": 0,
+        "resource_warning_lines": 0
+      },
+      {
+        "original_log": "hia-consumer-stage/object-consumer-controls.log",
+        "methods": 15,
+        "seconds": "0.632",
+        "status": "OK",
+        "failures": 0,
+        "errors": 0,
+        "skips": 0,
+        "resource_warning_lines": 0
+      },
+      {
+        "original_log": "hia-consumer-stage/profile-source-controls.log",
+        "methods": 51,
+        "seconds": "1.766",
+        "status": "OK",
+        "failures": 0,
+        "errors": 0,
+        "skips": 0,
+        "resource_warning_lines": 0
+      },
+      {
+        "original_log": "hia-consumer-stage/slice-controls.log",
+        "methods": 53,
+        "seconds": "6.554",
+        "status": "OK",
+        "failures": 0,
+        "errors": 0,
+        "skips": 0,
+        "resource_warning_lines": 0
+      },
+      {
+        "original_log": "hia-consumer-stage/source-admission-tests.log",
+        "methods": 134,
+        "seconds": "4.147",
+        "status": "OK",
+        "failures": 0,
+        "errors": 0,
+        "skips": 0,
+        "resource_warning_lines": 4
+      }
+    ],
+    "cold": {
+      "bytes": 338788,
+      "checks": 11,
+      "cleanup_seconds": 3,
+      "generation_sha256": [
+        "b795b6c7113388d6beb58e0e545164ad1cd03cc30ab07a7786b740efe4b9df96",
+        "b795b6c7113388d6beb58e0e545164ad1cd03cc30ab07a7786b740efe4b9df96",
+        "b795b6c7113388d6beb58e0e545164ad1cd03cc30ab07a7786b740efe4b9df96"
+      ],
+      "member": "hia-consumer-cold.json",
+      "modified_generation_sha256": [
+        "9dd1c61dd12aac2d36680839a70b4d9847de9db8eea87b68f0dc833acebe660a",
+        "3a4d38c179862df59622fe05f3a0ace6ed10be037e8a61798ea67b835d11fb83",
+        "3a4d38c179862df59622fe05f3a0ace6ed10be037e8a61798ea67b835d11fb83"
+      ],
+      "nested_report_bytes": 34405959,
+      "nested_report_sha256": "f38d9a0f1dacc602acde6447ecf04cabbb8ebb81894b7193bd9bf02a36a21f83",
+      "returncode": 0,
+      "sha256": "0d8d0dfad5d98769dbebcbd386d69884469d3aeecd269f3ed2e2fcda400a5333",
+      "status": "COLD_SELFHOST_REPLAY_PASS",
+      "wall_elapsed_ns": 99893240899,
+      "wall_limit_seconds": 180
+    },
+    "MCP_stages": [
+      {
+        "report": {
+          "bytes": 26108520,
+          "member": "hia-complete-pipeline-mcp/report.json",
+          "sha256": "b2efc156d1284aca377a905160784f0de32aa4889af41dd854f482e34f4a2cda"
+        },
+        "checks": [
+          "actual_MCP_candidate_Core_proof_native_object_and_complete_originals",
+          "actual_matching_cold_pipeline_and_worker_installation",
+          "actual_tools_list_and_registered_family",
+          "complete_original_worker_reports_and_confirmed_terminals",
+          "fixed_sources_and_original_inputs_preserved",
+          "same_key_and_restart_keep_original_jobs_results_and_terminals"
+        ],
+        "scope": {
+          "fresh_model_learning_test": false,
+          "generated_object_executed": false,
+          "machine_refinement_proved": false,
+          "net_optimization_benefit_proved": false,
+          "producer_profile": "hepta.hia.agent.complete-pipeline-source-object.v1",
+          "production_deployed": false,
+          "source_export_required": true,
+          "transport": "actual_stdio_mcp_to_original_owner_over_loopback_openssh",
+          "whole_worker_native": false,
+          "worker_json_and_journal": "hosted_python"
+        },
+        "client_calls": 119,
+        "transport_protocol_record_counts": [
+          617,
+          8
+        ],
+        "installation": {
+          "backend_sha256": "813b3b8fffa31e7c411d68a37f50e55d1e80c8d14b7657c7d6505d44436155c1",
+          "catalog_sha256": "c48472aa177ddc81914cc59b10ed7a53d80d64a7aac122ad6ece1b97de0931fb",
+          "worker_sha256": "589c76352b1797321aaa3f61b319c2b3a088b11089dd03a8c533079dd572926b"
+        },
+        "original_domain_workers": {
+          "all_complete_stderr_empty": true,
+          "all_exit_zero_complete_durable_terminal_confirmed": true,
+          "all_same_terminal_after_restart": true,
+          "count": 3,
+          "stdout_bytes_by_tool": {
+            "hia_candidate": 1145,
+            "hia_emit": 1815,
+            "hia_verify": 4728
+          },
+          "tools": [
+            "hia_candidate",
+            "hia_emit",
+            "hia_verify"
+          ]
+        },
+        "refusals": {
+          "all_rejected": true,
+          "count": 4,
+          "error": "E_HIA_COMPLETE_PIPELINE_PROFILE"
+        },
+        "raw_readbacks_reconciled": 23,
+        "inner_execution": {
+          "execution": "sealed-memfd-exec",
+          "returncode": 0,
+          "stdin_bytes": 424,
+          "stdin_written_bytes": 424,
+          "stdout_bytes": 776,
+          "stderr_bytes": 0,
+          "stdout_complete": true,
+          "stderr_complete": true,
+          "leader_reaped": true,
+          "host_filesystem_build_install_custody": true,
+          "host_payload_decoder_materializer_renderer_and_semantic_checker": false,
+          "mandatory_complete_primitive_Core_admission": true,
+          "mandatory_native_semantic_compiler": true,
+          "sealed_code_descriptor": true,
+          "whole_native_delivery_qualified": false
+        }
+      },
+      {
+        "report": {
+          "bytes": 11479113,
+          "member": "hia-complete-pipeline-object-consumer/report.json",
+          "sha256": "2a9bf6c206579c4cf29789f0491f58a83e94116c32fecb6ef7c0bc968b5d438d"
+        },
+        "checks": [
+          "actual_MCP_candidate_Core_proof_native_object_and_complete_originals",
+          "actual_MCP_object_HIA_linked_and_three_native_results",
+          "actual_matching_cold_pipeline_and_worker_installation",
+          "actual_tools_list_and_registered_family",
+          "complete_original_worker_reports_and_confirmed_terminals",
+          "fixed_sources_and_original_inputs_preserved",
+          "prepared_original_source_bytes_and_owner_custody_revalidated",
+          "same_key_and_restart_keep_original_jobs_results_and_terminals",
+          "same_source_HIA_static_linker_and_independent_Core_controls"
+        ],
+        "scope": {
+          "execution_authority": "separate_explicit_reviewed_fixture_consumer",
+          "fresh_model_learning_test": false,
+          "generated_object_executed": true,
+          "machine_refinement_proved": false,
+          "net_optimization_benefit_proved": false,
+          "producer_profile": "hepta.hia.agent.complete-pipeline-source-object.v1",
+          "production_deployed": false,
+          "source_export_required": true,
+          "transport": "actual_stdio_mcp_to_original_owner_over_loopback_openssh",
+          "whole_worker_native": false,
+          "worker_json_and_journal": "hosted_python"
+        },
+        "client_calls": 55,
+        "transport_protocol_record_counts": [
+          268,
+          8
+        ],
+        "installation": {
+          "backend_sha256": "813b3b8fffa31e7c411d68a37f50e55d1e80c8d14b7657c7d6505d44436155c1",
+          "catalog_sha256": "c48472aa177ddc81914cc59b10ed7a53d80d64a7aac122ad6ece1b97de0931fb",
+          "worker_sha256": "589c76352b1797321aaa3f61b319c2b3a088b11089dd03a8c533079dd572926b"
+        },
+        "original_domain_workers": {
+          "all_complete_stderr_empty": true,
+          "all_exit_zero_complete_durable_terminal_confirmed": true,
+          "all_same_terminal_after_restart": true,
+          "count": 3,
+          "stdout_bytes_by_tool": {
+            "hia_candidate": 1145,
+            "hia_emit": 1815,
+            "hia_verify": 4728
+          },
+          "tools": [
+            "hia_candidate",
+            "hia_emit",
+            "hia_verify"
+          ]
+        },
+        "refusals": {
+          "all_rejected": true,
+          "count": 4,
+          "error": "E_HIA_COMPLETE_PIPELINE_PROFILE"
+        },
+        "raw_readbacks_reconciled": 23,
+        "inner_execution": {
+          "execution": "sealed-memfd-exec",
+          "returncode": 0,
+          "stdin_bytes": 3113,
+          "stdin_written_bytes": 3113,
+          "stdout_bytes": 1632,
+          "stderr_bytes": 0,
+          "stdout_complete": true,
+          "stderr_complete": true,
+          "leader_reaped": true,
+          "host_filesystem_build_install_custody": true,
+          "host_payload_decoder_materializer_renderer_and_semantic_checker": false,
+          "mandatory_complete_primitive_Core_admission": true,
+          "mandatory_native_semantic_compiler": true,
+          "sealed_code_descriptor": true,
+          "whole_native_delivery_qualified": false
+        }
+      }
+    ],
+    "object_consumer": {
+      "MCP_emit_remains_object_only": true,
+      "arbitrary_program_execution_authorized": false,
+      "bytes": 12686,
+      "cases": [
+        {
+          "entry": "probe_zero",
+          "execution": "held-parent-sealed-memfd-exec",
+          "execution_attempted": true,
+          "final_bytes": 4096,
+          "final_sha256": "c77789f04e5f946b0ba75aad656ea8e5f99df97e438bfc6278e42983c52da05b",
+          "leader_reaped": true,
+          "loop_count": 0,
+          "machine_refinement_proved": false,
+          "owned_process_group_cleanup_returned": true,
+          "reference_vm_steps": 12,
+          "result": 37,
+          "stderr_bytes": 0,
+          "stdout_bytes": 0,
+          "streams_complete": true,
+          "wall_limit_seconds": 5
+        },
+        {
+          "entry": "probe_five",
+          "execution": "held-parent-sealed-memfd-exec",
+          "execution_attempted": true,
+          "final_bytes": 4096,
+          "final_sha256": "7efcc92038075a1c741400160b5890b8071e696ebec650f93fa7455865f231b9",
+          "leader_reaped": true,
+          "loop_count": 5,
+          "machine_refinement_proved": false,
+          "owned_process_group_cleanup_returned": true,
+          "reference_vm_steps": 42,
+          "result": 47,
+          "stderr_bytes": 0,
+          "stdout_bytes": 0,
+          "streams_complete": true,
+          "wall_limit_seconds": 5
+        },
+        {
+          "entry": "probe_eight",
+          "execution": "held-parent-sealed-memfd-exec",
+          "execution_attempted": true,
+          "final_bytes": 4096,
+          "final_sha256": "e41008705dd8628ff850dfae4ddf9c2eaa0d3865b54899965de40e71721f8480",
+          "leader_reaped": true,
+          "loop_count": 8,
+          "machine_refinement_proved": false,
+          "owned_process_group_cleanup_returned": true,
+          "reference_vm_steps": 60,
+          "result": 65,
+          "stderr_bytes": 0,
+          "stdout_bytes": 0,
+          "streams_complete": true,
+          "wall_limit_seconds": 5
+        }
+      ],
+      "external_host_assembler_used": false,
+      "external_host_linker_used": false,
+      "linker_sha256": "9de2acc3a30306bc7f359893ef42d880ff569bce70130129b5db1eab640eaff4",
+      "member": "hia-complete-pipeline-object-consumer/object-consumer/report.json",
+      "object_sha256": "306b22dd6b0256a7cd22b550af158a61b6ce19a17f60951ae899053c1323375c",
+      "sha256": "0a10150d298776721430c165a58d2890c37ae5ccb699f45a198b7adfba04b545"
+    }
+  },
+  "common": {
+    "run_id": 53110443991,
+    "job_id": 164462951000,
+    "job_url": "https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/53110443991/job/164462951000",
+    "selected_job_conclusion": "success",
+    "run_api_at_read": {
+      "conclusion": "success",
+      "created_at": "2027-01-01T08:02:33Z",
+      "run_attempt": 1,
+      "status": "completed",
+      "updated_at": "2027-01-01T09:22:52Z"
+    },
+    "log": {
+      "bytes": 180168,
+      "file_name": "job-164462951000.log",
+      "sha256": "a900552ab922fcaf2b12013871b24c832186d42869928f7f97c0ef649d6f266e"
+    },
+    "stage_outcomes": {
+      "build": "success",
+      "cold": "success",
+      "integration": "success",
+      "language": "success",
+      "source_controls": "success"
+    },
+    "typed_stage_outcomes": {
+      "typed_agent": "success",
+      "typed_installed": "success",
+      "typed_selection": "success"
+    },
+    "unittest_method_occurrences": 178,
+    "count_scope": "134+23 source controls, 10 language-report assertions, 3 installed Typed and 8 Agent Typed native-test methods. Not all source-only; not a native entry count.",
+    "source_checks": {
+      "commit_and_tree_before_after_equal": true,
+      "fresh_complete_physical_checkout_reperformed_by_this_review": false,
+      "importable_source_rosters": [
+        {
+          "files": 1965,
+          "source_sha256": "c7f61a7eb9253428bcbfecfd5c5bd326c673284e43d2f6e130609be02774bd5c"
+        },
+        {
+          "files": 595,
+          "source_sha256": "8aafe46da7f09fc9982d8c94600902e9b5de982c836af634b01e347967350fcf"
+        }
+      ],
+      "tracked_Git_status_clean_required": true
+    },
+    "installation": {
+      "backend_sha256": "f6b09a8354e291bef82580c6be6d627d4f0860111690303d8a7342084ea341e7",
+      "catalog_sha256": "c48472aa177ddc81914cc59b10ed7a53d80d64a7aac122ad6ece1b97de0931fb",
+      "native_helpers_sha256": "114800723d86b602cbce5ad5cc04feafce8b23997110fb29367c8fcffbe4105c",
+      "worker_sha256": "589c76352b1797321aaa3f61b319c2b3a088b11089dd03a8c533079dd572926b"
+    },
+    "client_calls": 39,
+    "calls_by_tool": {
+      "hia_adopt": 2,
+      "hia_artifact": 8,
+      "hia_candidate": 2,
+      "hia_context": 2,
+      "hia_describe": 1,
+      "hia_emit": 2,
+      "hia_evaluate": 1,
+      "hia_inspect": 1,
+      "hia_read": 16,
+      "hia_rollback": 1,
+      "hia_verify": 3
+    },
+    "transport_protocol_record_counts": [
+      129,
+      4,
+      6,
+      5,
+      219,
+      4
+    ],
+    "retained_worker_replay": {
+      "new_job_for_same_request": false,
+      "original_exit_code": 0,
+      "same_response_after_restart": true,
+      "worker_report_complete": true
+    },
+    "wrong_pin_negative_control": {
+      "actual_original_worker_exit": 2,
+      "domain_status": "unknown",
+      "error": "HIA_WORKER_TERMINATED",
+      "same_job_and_response_after_restart": true,
+      "stderr_bytes": 39,
+      "stderr_sha256": "3c16a9421f5e27b52e99060a6bb2893dd7736e20a0ad55bb6debbe48bc1d9356",
+      "stderr_text": "native helper bundle identity mismatch\n",
+      "terminal_confirmed": true
+    },
+    "native_identity_probe": {
+      "lowercase_digest_accepted": true,
+      "u64_max": "18446744073709551615",
+      "u64_overflow_refused": true,
+      "uppercase_digest_rejected": true
+    },
+    "lease_lifecycle": {
+      "before_rollback": {
+        "generation": "1",
+        "termination_confirmed": true,
+        "values": [
+          16
+        ]
+      },
+      "following_generation": {
+        "generation": "0",
+        "termination_confirmed": true,
+        "values": [
+          16
+        ]
+      },
+      "released": true,
+      "released_lease_refusal": "E_HIA_LEASE",
+      "retained_after_rollback_equal": true
+    },
+    "report": {
+      "bytes": 10632109,
+      "member": "hia-common-native/report.json",
+      "sha256": "67eed862abdc5600998b622c811afde22300ca880d745da50b2ae12f76c54e0b"
+    },
+    "checks": [
+      "actual_identity_image_accept_and_reject",
+      "actual_request_profile_and_helper_bound_report_retained",
+      "actual_tools_list_and_frozen_family_contract_match",
+      "common_catalog_and_native_installation",
+      "eleven_tool_scripted_loop",
+      "fixed_candidate_source_preserved",
+      "native_lease_survives_rollback_and_release_refuses",
+      "old_operation_observed_through_native_owner",
+      "restart_exact_replay_without_new_job",
+      "reviewed_and_current_runtime_catalog_original_controls",
+      "typed_workspace_actual_MCP_SSH_compile_only",
+      "typed_workspace_machine_proof_and_execution_routes_refused",
+      "typed_workspace_original_raw_module_Core_ELF_binding",
+      "typed_workspace_restart_replay_keeps_original_owner",
+      "wrong_pin_unknown_keeps_original_job_across_restart"
+    ],
+    "scope": {
+      "fresh_model_learning_test": false,
+      "native_helpers": [
+        "HEPTA_HIA_AGENT_IDENTITY_MANIFEST"
+      ],
+      "net_optimization_benefit_proved": false,
+      "production_deployed": false,
+      "transport": "actual_stdio_mcp_to_existing_owner_over_loopback_openssh",
+      "whole_worker_native": false,
+      "worker_json_and_journal": "hosted_python"
+    },
+    "artifact": {
+      "all_outer_members_crc_size_sha256_checked": true,
+      "artifact_id": 18393208725,
+      "bytes": 162307721,
+      "file_name": "HIA_Runtime_AC_Common_Original_18393208725.zip",
+      "members": 9714,
+      "nested_archives_individually_reopened": false,
+      "payload_bytes": 648838611,
+      "sha256": "774b254450b34d6c24bcb18cb9fa205bbfad5259da8c7aed072ee214a3e82c78"
+    },
+    "owner_count_boundary": "The common artifact does not contain the original private owner-state directory. Original status/read/replay and complete selected process_read stream bytes are in the transport protocol. No complete all-process denominator is inferred.",
+    "nonempty_archived_stderr": [
+      {
+        "bytes": 103,
+        "member": "hia-typed-workspace-installed/real-installed-package/sdist.stderr",
+        "sha256": "fb3ef0e3eb6c2ffe415edb27493e2597d2956c14278463b9061a732cbe5b1e4b",
+        "text": "warning: sdist: standard file not found: should have one of README, README.rst, README.txt, README.md\n\n"
+      },
+      {
+        "bytes": 103,
+        "member": "hia-typed-workspace-agent/installed-one-request-worker/sdist.stderr",
+        "sha256": "fb3ef0e3eb6c2ffe415edb27493e2597d2956c14278463b9061a732cbe5b1e4b",
+        "text": "warning: sdist: standard file not found: should have one of README, README.rst, README.txt, README.md\n\n"
+      },
+      {
+        "bytes": 50,
+        "member": "hia-typed-workspace-agent/installed-one-request-worker/worker-003.stderr",
+        "sha256": "b05215a0803b9cde9743a498651d5a9aaeff18a4a852dd1277ee6aedaccc00e0",
+        "text": "administrator source pin differs before execution\n"
+      }
+    ],
+    "limitations": [
+      "The eleven-tool scripted loop does not claim all 12 catalog tools were exercised.",
+      "Typed generated ELF was retained unexecuted; independent machine proof, evaluate, adopt, rollback and slot-status routes were refused.",
+      "Finite language checks and lease/restart tests do not prove universal correctness, net optimization benefit, production deployment or whole-native Worker."
+    ],
+    "unittest_stages": [
+      {
+        "original_log": "hia-common-stage/existing-dev-source-tests.log",
+        "methods": 23,
+        "seconds": "0.021",
+        "status": "OK",
+        "failures": 0,
+        "errors": 0,
+        "skips": 0,
+        "resource_warning_lines": 0
+      },
+      {
+        "original_log": "hia-common-stage/language.log",
+        "methods": 10,
+        "seconds": "0.005",
+        "status": "OK",
+        "failures": 0,
+        "errors": 0,
+        "skips": 0,
+        "resource_warning_lines": 0
+      },
+      {
+        "original_log": "hia-common-stage/source-admission-tests.log",
+        "methods": 134,
+        "seconds": "5.729",
+        "status": "OK",
+        "failures": 0,
+        "errors": 0,
+        "skips": 0,
+        "resource_warning_lines": 4
+      },
+      {
+        "original_log": "hia-common-stage/typed-agent-tests.log",
+        "methods": 8,
+        "seconds": "435.286",
+        "status": "OK",
+        "failures": 0,
+        "errors": 0,
+        "skips": 0,
+        "resource_warning_lines": 0
+      },
+      {
+        "original_log": "hia-common-stage/typed-installed-tests.log",
+        "methods": 3,
+        "seconds": "21.923",
+        "status": "OK",
+        "failures": 0,
+        "errors": 0,
+        "skips": 0,
+        "resource_warning_lines": 0
+      }
+    ],
+    "cold": {
+      "bytes": 338787,
+      "checks": 11,
+      "cleanup_seconds": 3,
+      "generation_sha256": [
+        "b795b6c7113388d6beb58e0e545164ad1cd03cc30ab07a7786b740efe4b9df96",
+        "b795b6c7113388d6beb58e0e545164ad1cd03cc30ab07a7786b740efe4b9df96",
+        "b795b6c7113388d6beb58e0e545164ad1cd03cc30ab07a7786b740efe4b9df96"
+      ],
+      "member": "hia-common-cold.json",
+      "modified_generation_sha256": [
+        "9dd1c61dd12aac2d36680839a70b4d9847de9db8eea87b68f0dc833acebe660a",
+        "3a4d38c179862df59622fe05f3a0ace6ed10be037e8a61798ea67b835d11fb83",
+        "3a4d38c179862df59622fe05f3a0ace6ed10be037e8a61798ea67b835d11fb83"
+      ],
+      "nested_report_bytes": 34399248,
+      "nested_report_sha256": "db72cfb466be404320d93e18d6dcd81a4ef60353554598392c7902fa312f49b9",
+      "returncode": 0,
+      "sha256": "bbcef1186042bad83fccf41395433e2c8ee2ba17a57b0a559f2516ddbe52ed35",
+      "status": "COLD_SELFHOST_REPLAY_PASS",
+      "wall_elapsed_ns": 159681691668,
+      "wall_limit_seconds": 180
+    },
+    "language": {
+      "bytes": 4283942,
+      "counts": {
+        "checked_arithmetic_traps_per_compiler": 150,
+        "checked_cast_traps_per_compiler": 36,
+        "checks_passed": 1330,
+        "checks_total": 1330,
+        "compilers": 2,
+        "positive_programs_per_compiler": 170,
+        "rejections_per_compiler": 286,
+        "scalar_witnesses": 1183,
+        "shift_traps_per_compiler": 20,
+        "traps_per_compiler": 206
+      },
+      "member": "hia-common-language.json",
+      "sha256": "2b241e41185c320ade174d8c9c9d471e74df2a38ce38a370c64eb24ab41a383e",
+      "status": "SELFHOST_LANGUAGE_COVERAGE_PASS"
+    },
+    "typed_workspace": {
+      "profile": "hepta.hia.agent.typed-scalar-workspace-elf.v1",
+      "calls": 72,
+      "installation": {
+        "backend_sha256": "a3bef3192305f4ade0e98f93322c199bcbac8786c8211f3a032ffe202d0b4996",
+        "catalog_sha256": "c48472aa177ddc81914cc59b10ed7a53d80d64a7aac122ad6ece1b97de0931fb",
+        "worker_sha256": "589c76352b1797321aaa3f61b319c2b3a088b11089dd03a8c533079dd572926b"
+      },
+      "owner_exit_code": 0,
+      "same_owner_and_manifest_after_restart": true,
+      "raw_readbacks_reconciled": 27,
+      "scope": {
+        "borrowed_resource_profile_selected": false,
+        "independent_machine_proof_executed": false,
+        "installed_wheel_tested": false,
+        "owners": [
+          "graph",
+          "object",
+          "linker"
+        ],
+        "profile": "hepta.hia.agent.typed-scalar-workspace-elf.v1",
+        "selected_worker_source": "exact admitted Hepta checkout",
+        "target_executed": false
+      },
+      "build": {
+        "all_input_refinement_proved": false,
+        "default_MCP_or_compiler_activated": false,
+        "general_module_ABI": false,
+        "host_JSON_Core_admission_framing_filesystem_custody": true,
+        "host_instruction_or_relocation_emission": false,
+        "ordinary_mcp_producer_selected": true,
+        "producer_profile": "hepta.hia.agent.typed-scalar-workspace-elf.v1",
+        "profile": "hia.scalar-module-slots.v1-linux-x86_64",
+        "schema": "hepta.hia.typed-scalar-module-installed-build.v1",
+        "status": "NATIVE_MODULE_OBJECTS_LINKED_UNEXECUTED",
+        "target_executed": false,
+        "type_interface_match_owner": "HIA-signature-coded-symbols-and-HIA-linker"
+      },
+      "refusals": [
+        {
+          "code": "E_HIA_TYPED_WORKSPACE_PROFILE",
+          "status": "rejected",
+          "tool": "hia_verify"
+        },
+        {
+          "code": "E_HIA_TYPED_WORKSPACE_PROFILE",
+          "status": "rejected",
+          "tool": "hia_evaluate"
+        },
+        {
+          "code": "E_HIA_TYPED_WORKSPACE_PROFILE",
+          "status": "rejected",
+          "tool": "hia_adopt"
+        },
+        {
+          "code": "E_HIA_TYPED_WORKSPACE_PROFILE",
+          "status": "rejected",
+          "tool": "hia_rollback"
+        },
+        {
+          "code": "E_HIA_TYPED_WORKSPACE_PROFILE",
+          "status": "rejected",
+          "tool": "hia_slot_status"
+        }
+      ],
+      "installed_scope_note": "The separate 3 installed and 8 Agent methods passed. This MCP Typed scene itself reports installed_wheel_tested=false; these observations are distinct."
+    },
+    "selected_process_streams": [
+      {
+        "scope": "original_operation",
+        "observations": [
+          {
+            "stderr": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "stdout": {
+              "bytes": 1042,
+              "sha256": "e67776e507b98f864d5b72876f2ccb9e4b0fa326e10448c9ee84b64c9adc9fca"
+            }
+          }
+        ]
+      },
+      {
+        "scope": "wrong_pin_failure",
+        "observations": [
+          {
+            "stderr": {
+              "bytes": 39,
+              "sha256": "3c16a9421f5e27b52e99060a6bb2893dd7736e20a0ad55bb6debbe48bc1d9356"
+            },
+            "stdout": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          }
+        ]
+      },
+      {
+        "scope": "typed_emit",
+        "observations": [
+          {
+            "stderr": {
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "stdout": {
+              "bytes": 1796,
+              "sha256": "d10b9457e424ade6b2874166490d97523022c1798cf8244d1bff2ffd6da546a5"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,630 @@
+{
+  "schema": "hepta.audit.runtime-ac-original-cancelled-rust-ci.public.v1",
+  "status": "ORIGINAL_CANCELLED_CI_WITH_COMPLETED_PRECEDING_GATES",
+  "identity": {
+    "repository": "TrillionniumFoundation/hepta-runtime",
+    "run_id": 53110444040,
+    "run_attempt": 1,
+    "event": "push",
+    "workflow": ".github/workflows/ci.yml",
+    "head": "ac0031e993b8d5c4c739bf0e9ade89b723af48b9",
+    "tree": "f65001648a5066763bd8700113e0f6aad70e1f57",
+    "url": "https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/53110444040",
+    "api_status": "completed",
+    "api_conclusion": "cancelled",
+    "original_created_at_utc": "2027-01-01T08:02:34Z",
+    "original_updated_at_utc": "2027-01-01T09:33:22Z"
+  },
+  "readback": {
+    "run_api_reads": 1,
+    "run_jobs_reads": 1,
+    "complete_job_logs": 3,
+    "pinned_test_source_reads": 1,
+    "reruns": 0,
+    "dispatches": 0,
+    "cancel_requests": 0,
+    "latest_refs_queried": 0,
+    "new_host_or_project_execution": 0,
+    "new_tests_vm_native": 0
+  },
+  "run_inventory": {
+    "cancelled_jobs": 3,
+    "skipped_jobs": 4,
+    "skipped_job_records": [
+      {
+        "job_id": 164462952896,
+        "name": "Freeze immutable prospective merge source",
+        "conclusion": "skipped"
+      },
+      {
+        "job_id": 164462953121,
+        "name": "Rust prospective-merge validation",
+        "conclusion": "skipped"
+      },
+      {
+        "job_id": 164462953136,
+        "name": "HIA full-string pending native prospective-merge candidate",
+        "conclusion": "skipped"
+      },
+      {
+        "job_id": 164462953315,
+        "name": "HIA pending native prospective-merge candidate",
+        "conclusion": "skipped"
+      }
+    ]
+  },
+  "registry_fix": {
+    "status": "OBSERVED_PASS_IN_ALL_THREE_ORIGINAL_LANES",
+    "old_106c_failure_preserved": true,
+    "old_assertions": {
+      "current_source_count": 3826,
+      "reviewed_source_inputs": 493
+    },
+    "exact_ac_assertions": {
+      "predecessor_source_count": 3321,
+      "current_source_count": 3841,
+      "reviewed_source_inputs": 508
+    },
+    "test_source": {
+      "path": "scripts/test_hia_current_source_registry.py",
+      "commit": "ac0031e993b8d5c4c739bf0e9ade89b723af48b9",
+      "blob": "29e4e2c99c1746baa84588a52ed3de52e01b4b75",
+      "bytes": 9356,
+      "sha256": "d7002fa2b36e88cc810349b58830aacde6c4be42d6ae43a3536bf1e4652b1863",
+      "positive_method_definition_line": 66,
+      "assertion_lines": [
+        74,
+        76,
+        77
+      ]
+    },
+    "observed_unique_method_ids": [
+      "test_actual_hia_selection_covers_complete_declaration_domain",
+      "test_both_ci_lanes_run_checks_and_source_bytes_ignore_stale_pyc",
+      "test_both_native_pending_profiles_keep_the_current_complete_source_guard",
+      "test_builder_cannot_self_declare_an_unimplemented_route",
+      "test_canonical_parameter_continuation_preserves_distinct_owner_routes",
+      "test_compact_selection_rejects_predecessor_composition",
+      "test_current_process_wait_has_a_distinct_continuation",
+      "test_current_rust_declarations_remain_distinct_from_frozen_catalog",
+      "test_current_validator_preserves_the_whole_prior_program",
+      "test_current_validator_tamper_and_stale_selected_member_are_rejected",
+      "test_frontend_integration_extent_is_checked",
+      "test_hia_selector_removal_is_detected_even_after_composition_rebind",
+      "test_manifest_drift_is_rejected",
+      "test_original_source_author_replays_the_complete_current_binding",
+      "test_readme_and_migration_drift_are_rejected_independently",
+      "test_registered_owner_requires_actual_selected_source",
+      "test_registration_cannot_promote_production_qualification",
+      "test_runtime_ci_uses_current_source_guard_in_each_lane",
+      "test_schema_change_needs_more_than_a_catalog_digest_update",
+      "test_unknown_hia_operation_cannot_be_assumed_successful"
+    ],
+    "method_occurrences": 60,
+    "distinct_method_ids": 20,
+    "not_a_complete_rust_suite_result": true
+  },
+  "jobs": [
+    {
+      "job_id": 164462951314,
+      "name": "Rust exact-head validation",
+      "url": "https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/53110444040/job/164462951314",
+      "api_status": "completed",
+      "api_conclusion": "cancelled",
+      "log": {
+        "member": "original/job-164462951314.log",
+        "bytes": 301271,
+        "sha256": "efa87cdf7dc245ed60ce2243158ca97190b304c62421cbc11830f6e38101f22f",
+        "lines": 3540,
+        "trailing_LF": true
+      },
+      "selected_pending_profile": null,
+      "completed_steps": [
+        {
+          "number": 1,
+          "name": "Set up job"
+        },
+        {
+          "number": 2,
+          "name": "Checkout exact source HEAD"
+        },
+        {
+          "number": 3,
+          "name": "Verify checked-out source identity"
+        },
+        {
+          "number": 4,
+          "name": "Install pinned Rust toolchain"
+        },
+        {
+          "number": 5,
+          "name": "Local qualification guard regressions"
+        },
+        {
+          "number": 6,
+          "name": "Prepare fixed private historical source fixture"
+        },
+        {
+          "number": 7,
+          "name": "Current HIA source registration consistency"
+        },
+        {
+          "number": 8,
+          "name": "Format"
+        },
+        {
+          "number": 9,
+          "name": "Check all targets"
+        },
+        {
+          "number": 10,
+          "name": "Check all targets without remote filesystem"
+        },
+        {
+          "number": 11,
+          "name": "Clippy"
+        },
+        {
+          "number": 12,
+          "name": "Clippy without remote filesystem"
+        },
+        {
+          "number": 13,
+          "name": "Install pinned nextest"
+        },
+        {
+          "number": 14,
+          "name": "Install integration test tools"
+        },
+        {
+          "number": 25,
+          "name": "Retain JavaScript cancellation evidence"
+        },
+        {
+          "number": 28,
+          "name": "Retain independent static ZIP fixtures and result"
+        },
+        {
+          "number": 30,
+          "name": "Retain original stderr backpressure evidence"
+        },
+        {
+          "number": 60,
+          "name": "Post Checkout exact source HEAD"
+        },
+        {
+          "number": 61,
+          "name": "Complete job"
+        }
+      ],
+      "skipped_steps": [
+        {
+          "number": 16,
+          "name": "Descriptor-relative file safety"
+        },
+        {
+          "number": 17,
+          "name": "Frozen REA local mapping checks"
+        },
+        {
+          "number": 18,
+          "name": "REA qualification evidence regressions"
+        },
+        {
+          "number": 19,
+          "name": "Control-plane regression"
+        },
+        {
+          "number": 20,
+          "name": "X230 qualification evidence regressions"
+        },
+        {
+          "number": 21,
+          "name": "Unbounded ingress and collector regressions"
+        },
+        {
+          "number": 22,
+          "name": "Test without remote filesystem in isolated processes"
+        },
+        {
+          "number": 23,
+          "name": "Release build"
+        },
+        {
+          "number": 24,
+          "name": "Release JavaScript MCP cancellation and recovery"
+        },
+        {
+          "number": 26,
+          "name": "Release binary REA parser and Linux syscall-denial smoke"
+        },
+        {
+          "number": 27,
+          "name": "Independent Python ZIP writer to shipped Rust worker static checks"
+        },
+        {
+          "number": 29,
+          "name": "Release MCP replies under stderr backpressure"
+        }
+      ],
+      "registration": {
+        "step_status": "success",
+        "methods": 20,
+        "all_original_rows_ok": true,
+        "all_20_ids_equal_across_lanes": true,
+        "explicit_8_source_methods_included": true,
+        "first_line": 1621,
+        "last_line": 1640,
+        "summary_line": 1643,
+        "ok_line": 1645,
+        "current_binding_positive_line": 1634,
+        "current_author_controls_reported": 18,
+        "nested_unchanged_predecessor_controls_reported": 16
+      },
+      "preceding_unittest_reports": {
+        "count": 21,
+        "sum_of_reported_method_occurrences": 595,
+        "all_end_OK": true,
+        "semantic_unique_methods_claimed": false,
+        "includes_nested_or_repeated_controls": true
+      },
+      "cancelled_phase": {
+        "step_number": 15,
+        "name": "Test in isolated processes",
+        "command": "cargo nextest run --locked --all-targets --all-features --test-threads 1 --retries 0 --no-fail-fast",
+        "command_line": 3189,
+        "compiler_progress_lines": 269,
+        "last_observed_compiler_line": 3466,
+        "last_observed_compiler_message": "Compiling serial_test v3.5.0",
+        "cancellation_line": 3467,
+        "cancellation_text": "The operation was canceled.",
+        "cancellation_timestamp_utc": "2027-01-01T09:33:19.1369550Z",
+        "observed_nextest_test_result_rows": 0,
+        "observed_nextest_start_or_completion_summaries": 0,
+        "actual_test_denominator": null,
+        "actual_suite_passed": null,
+        "actual_suite_failed": null,
+        "zero_execution_proved": false
+      },
+      "original_runner_cleanup": {
+        "post_cleanup_logged": true,
+        "terminate_process_names": [
+          "cargo-nextest",
+          "cargo",
+          "rustc"
+        ],
+        "echild_or_complete_descendant_cleanup_proved": false
+      },
+      "failing_test_id_or_assertion_in_full_log_observed": false
+    },
+    {
+      "job_id": 164462951491,
+      "name": "HIA full-string pending native exact-head candidate / HIA full-string pending native Rust validation",
+      "url": "https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/53110444040/job/164462951491",
+      "api_status": "completed",
+      "api_conclusion": "cancelled",
+      "log": {
+        "member": "original/job-164462951491.log",
+        "bytes": 241455,
+        "sha256": "6c2e07be2ec61c4cbd57fce4af1d36ec66650dde54498bfbb9754a2b4f6a9be4",
+        "lines": 3100,
+        "trailing_LF": true
+      },
+      "selected_pending_profile": "native-pending-v2",
+      "completed_steps": [
+        {
+          "number": 1,
+          "name": "Set up job"
+        },
+        {
+          "number": 2,
+          "name": "Checkout exact candidate source"
+        },
+        {
+          "number": 3,
+          "name": "Verify candidate source and prospective merge parents"
+        },
+        {
+          "number": 4,
+          "name": "Install pinned Rust toolchain"
+        },
+        {
+          "number": 5,
+          "name": "Candidate build admission and qualification guard regressions"
+        },
+        {
+          "number": 6,
+          "name": "Prepare fixed private historical source fixture"
+        },
+        {
+          "number": 7,
+          "name": "Retain fixed historical fixture preparation"
+        },
+        {
+          "number": 8,
+          "name": "Current HIA source registration consistency"
+        },
+        {
+          "number": 9,
+          "name": "Format"
+        },
+        {
+          "number": 10,
+          "name": "Check all targets"
+        },
+        {
+          "number": 11,
+          "name": "Check all targets without remote filesystem"
+        },
+        {
+          "number": 12,
+          "name": "Clippy"
+        },
+        {
+          "number": 13,
+          "name": "Clippy without remote filesystem"
+        },
+        {
+          "number": 14,
+          "name": "Install pinned nextest"
+        },
+        {
+          "number": 15,
+          "name": "Install integration test tools"
+        },
+        {
+          "number": 42,
+          "name": "Post Checkout exact candidate source"
+        },
+        {
+          "number": 43,
+          "name": "Complete job"
+        }
+      ],
+      "skipped_steps": [
+        {
+          "number": 17,
+          "name": "Test without remote filesystem in isolated processes"
+        },
+        {
+          "number": 18,
+          "name": "Descriptor-relative file safety"
+        },
+        {
+          "number": 19,
+          "name": "Frozen REA mapping and original evidence regressions"
+        },
+        {
+          "number": 20,
+          "name": "Build candidate release binaries and examples"
+        },
+        {
+          "number": 21,
+          "name": "Verify source crate retains pending fixtures"
+        }
+      ],
+      "registration": {
+        "step_status": "success",
+        "methods": 20,
+        "all_original_rows_ok": true,
+        "all_20_ids_equal_across_lanes": true,
+        "explicit_8_source_methods_included": true,
+        "first_line": 1368,
+        "last_line": 1387,
+        "summary_line": 1390,
+        "ok_line": 1392,
+        "current_binding_positive_line": 1381,
+        "current_author_controls_reported": 18,
+        "nested_unchanged_predecessor_controls_reported": 16
+      },
+      "preceding_unittest_reports": {
+        "count": 16,
+        "sum_of_reported_method_occurrences": 320,
+        "all_end_OK": true,
+        "semantic_unique_methods_claimed": false,
+        "includes_nested_or_repeated_controls": true
+      },
+      "cancelled_phase": {
+        "step_number": 16,
+        "name": "Test in isolated processes",
+        "command": "cargo nextest run --locked --all-targets --all-features --test-threads 1 --retries 0 --no-fail-fast",
+        "command_line": 2943,
+        "compiler_progress_lines": 127,
+        "last_observed_compiler_line": 3079,
+        "last_observed_compiler_message": "Compiling log v0.4.34",
+        "cancellation_line": 3080,
+        "cancellation_text": "The operation was canceled.",
+        "cancellation_timestamp_utc": "2027-01-01T09:33:19.2918017Z",
+        "observed_nextest_test_result_rows": 0,
+        "observed_nextest_start_or_completion_summaries": 0,
+        "actual_test_denominator": null,
+        "actual_suite_passed": null,
+        "actual_suite_failed": null,
+        "zero_execution_proved": false
+      },
+      "original_runner_cleanup": {
+        "post_cleanup_logged": true,
+        "terminate_process_names": [
+          "cargo-nextest",
+          "cargo",
+          "rustc"
+        ],
+        "echild_or_complete_descendant_cleanup_proved": false
+      },
+      "failing_test_id_or_assertion_in_full_log_observed": false
+    },
+    {
+      "job_id": 164462951521,
+      "name": "HIA pending native exact-head candidate / HIA pending native Rust validation",
+      "url": "https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/53110444040/job/164462951521",
+      "api_status": "completed",
+      "api_conclusion": "cancelled",
+      "log": {
+        "member": "original/job-164462951521.log",
+        "bytes": 247010,
+        "sha256": "fe113424a5a249dc93e24be2ac21390bf37864783145188aafec0ff24cd953e8",
+        "lines": 3212,
+        "trailing_LF": true
+      },
+      "selected_pending_profile": "native-pending-v1",
+      "completed_steps": [
+        {
+          "number": 1,
+          "name": "Set up job"
+        },
+        {
+          "number": 2,
+          "name": "Checkout exact candidate source"
+        },
+        {
+          "number": 3,
+          "name": "Verify candidate source and prospective merge parents"
+        },
+        {
+          "number": 4,
+          "name": "Install pinned Rust toolchain"
+        },
+        {
+          "number": 5,
+          "name": "Candidate build admission and qualification guard regressions"
+        },
+        {
+          "number": 6,
+          "name": "Prepare fixed private historical source fixture"
+        },
+        {
+          "number": 7,
+          "name": "Current HIA source registration consistency"
+        },
+        {
+          "number": 8,
+          "name": "Format"
+        },
+        {
+          "number": 9,
+          "name": "Check all targets"
+        },
+        {
+          "number": 10,
+          "name": "Check all targets without remote filesystem"
+        },
+        {
+          "number": 11,
+          "name": "Clippy"
+        },
+        {
+          "number": 12,
+          "name": "Clippy without remote filesystem"
+        },
+        {
+          "number": 13,
+          "name": "Install pinned nextest"
+        },
+        {
+          "number": 14,
+          "name": "Install integration test tools"
+        },
+        {
+          "number": 40,
+          "name": "Post Checkout exact candidate source"
+        },
+        {
+          "number": 41,
+          "name": "Complete job"
+        }
+      ],
+      "skipped_steps": [
+        {
+          "number": 16,
+          "name": "Test without remote filesystem in isolated processes"
+        },
+        {
+          "number": 17,
+          "name": "Descriptor-relative file safety"
+        },
+        {
+          "number": 18,
+          "name": "Frozen REA mapping and original evidence regressions"
+        },
+        {
+          "number": 19,
+          "name": "Build candidate release binaries and examples"
+        },
+        {
+          "number": 20,
+          "name": "Verify source crate retains pending fixtures"
+        }
+      ],
+      "registration": {
+        "step_status": "success",
+        "methods": 20,
+        "all_original_rows_ok": true,
+        "all_20_ids_equal_across_lanes": true,
+        "explicit_8_source_methods_included": true,
+        "first_line": 1339,
+        "last_line": 1358,
+        "summary_line": 1361,
+        "ok_line": 1363,
+        "current_binding_positive_line": 1352,
+        "current_author_controls_reported": 18,
+        "nested_unchanged_predecessor_controls_reported": 16
+      },
+      "preceding_unittest_reports": {
+        "count": 16,
+        "sum_of_reported_method_occurrences": 320,
+        "all_end_OK": true,
+        "semantic_unique_methods_claimed": false,
+        "includes_nested_or_repeated_controls": true
+      },
+      "cancelled_phase": {
+        "step_number": 15,
+        "name": "Test in isolated processes",
+        "command": "cargo nextest run --locked --all-targets --all-features --test-threads 1 --retries 0 --no-fail-fast",
+        "command_line": 2914,
+        "compiler_progress_lines": 269,
+        "last_observed_compiler_line": 3192,
+        "last_observed_compiler_message": "Compiling serial_test v3.5.0",
+        "cancellation_line": 3193,
+        "cancellation_text": "The operation was canceled.",
+        "cancellation_timestamp_utc": "2027-01-01T09:33:19.3056024Z",
+        "observed_nextest_test_result_rows": 0,
+        "observed_nextest_start_or_completion_summaries": 0,
+        "actual_test_denominator": null,
+        "actual_suite_passed": null,
+        "actual_suite_failed": null,
+        "zero_execution_proved": false
+      },
+      "original_runner_cleanup": {
+        "post_cleanup_logged": true,
+        "terminate_process_names": [
+          "cargo-nextest",
+          "cargo",
+          "rustc"
+        ],
+        "echild_or_complete_descendant_cleanup_proved": false
+      },
+      "failing_test_id_or_assertion_in_full_log_observed": false
+    }
+  ],
+  "cancellation_reason": {
+    "recorded_message": "The operation was canceled.",
+    "cause": "NOT_ESTABLISHED_BY_READ_RUN_API_OR_ORIGINAL_LOGS",
+    "cancel_initiator_or_explicit_cause_not_recorded": true,
+    "newer_push_not_treated_as_cause": true,
+    "timeout_oom_or_test_failure_not_inferred": true
+  },
+  "limits": [
+    "All three original jobs and the run remain cancelled, not PASS. Completed preceding gates retain their own observed scope.",
+    "The first all-features nextest command reached compiler progress output. No nextest start/total/result/completion record is present; the uncompleted Rust test denominator is unknown, not zero.",
+    "No failing test ID or assertion failure was observed in these complete logs. The cancellation marker does not diagnose test failure, timeout, OOM or a newer push.",
+    "Runner termination messages for cargo-nextest, cargo and rustc do not establish ECHILD or complete historical descendant cleanup.",
+    "Both cargo-check and both Clippy feature configurations completed. No-default-features nextest, later regressions and release qualification steps were skipped.",
+    "The 20-method source-registry domain passed separately in three lanes. Sixty occurrences are not sixty distinct methods. Other unittest totals include repeated or nested controls.",
+    "Old 106c failures and H18 separate 20/70/3 observations remain separate; this does not upgrade the H18 combined failure or qualify another head or an installed Worker.",
+    "Only original decoded log/API bytes and one fixed source file were read. No project code, test, VM/native entry, host process or CI job was executed by this review."
+  ],
+  "run_api_content": {
+    "bytes": 15079,
+    "sha256": "5c81c7b630841da904686bc6435a6e5e59854192aa4a4ae02f29f3050db750d6"
+  }
+}

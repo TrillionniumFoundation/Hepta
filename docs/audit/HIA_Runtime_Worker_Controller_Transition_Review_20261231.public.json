@@ -1,0 +1,277 @@
+{
+  "schema": "hepta.audit.runtime-worker-controller-transition-review.v1",
+  "audit_batch_date": "2026-12-31",
+  "source": {
+    "hepta_functional_commit": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+    "hepta_audit_commit": "7c26bf8cd6aa828defca7fdcecd9f8422925d5fc",
+    "runtime_commit": "ac0031e993b8d5c4c739bf0e9ade89b723af48b9",
+    "functional_to_audit_diff": {
+      "paths": 34,
+      "all_under_docs_audit": true,
+      "functional_edits": 0
+    }
+  },
+  "activity": {
+    "static_source_and_existing_evidence_only": true,
+    "project_runs": 0,
+    "vm_entries": 0,
+    "native_entries": 0,
+    "new_host_queries": 0,
+    "ci_reruns_or_dispatches": 0,
+    "source_edits": 0
+  },
+  "conclusion": "Implemented ordinary Rust/SSH/Worker and separately selected native producer/release paths exist. The current acceptance gaps are exact source pairing, actual installation selection and full original execution receipts. The original full62/native MCP/Controller candidate is a different product route. This bounded review found no demonstrated new source defect requiring a product patch.",
+  "source_files": [
+    {
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "commit": "ac0031e993b8d5c4c739bf0e9ade89b723af48b9",
+      "path": "src/mcp/hia_provider.rs",
+      "git_blob": "4d486fe087cfb84c0d8bee3d7d078cf809044161",
+      "bytes": 106143,
+      "sha256": "959a4c8e9d3f5b646e1e87f82d1f98c8781237774955d6e11007a1801ab424ae"
+    },
+    {
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "commit": "ac0031e993b8d5c4c739bf0e9ade89b723af48b9",
+      "path": "src/native.rs",
+      "git_blob": "5ffee1355d5cc6c63481af22d1fdc5814b617a2e",
+      "bytes": 4805,
+      "sha256": "6814cd80b5542ceaa4907572a47906cb7e2ad096f4b3d211c92dcb7f964aa5ae"
+    },
+    {
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "commit": "ac0031e993b8d5c4c739bf0e9ade89b723af48b9",
+      "path": "src/mcp/hia_worker_release.rs",
+      "git_blob": "62d00df1d48c71456a7155fb817cacc581338fca",
+      "bytes": 17036,
+      "sha256": "e144822ca6d4598ab6a586a64d3931935bbdef4044ae07f467cededb85770eca"
+    },
+    {
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "commit": "ac0031e993b8d5c4c739bf0e9ade89b723af48b9",
+      "path": ".github/workflows/hia-current-module-core.yml",
+      "git_blob": "37a263c9d0b81458f82cbde5893ed8083c9686ee",
+      "bytes": 58607,
+      "sha256": "d3d907395af33f04d115715162f613fce4d11e6dc38989486d63ca91e62cf66c"
+    },
+    {
+      "repository": "TrillionniumFoundation/Hepta",
+      "commit": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+      "path": "hepta/hia_agent_worker.py",
+      "git_blob": "a49f1aa139ff843e0b23bb1436f579d5b546c118",
+      "bytes": 29118,
+      "sha256": "2ab0c0e4f5b1f1ecca3185b43506ea27c0dc370711471a13df2fbe54c5949dde"
+    },
+    {
+      "repository": "TrillionniumFoundation/Hepta",
+      "commit": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+      "path": "experiments/hia_mcp_native_rebuild/readmit_current.py",
+      "git_blob": "d3f1480aecd99a9c54b99795bca5858cce9961a3",
+      "bytes": 15509,
+      "sha256": "a9930381730c951f5ac093bfe88edbc5ad7274a35d92e07f777dbfa9217348b1"
+    },
+    {
+      "repository": "TrillionniumFoundation/Hepta",
+      "commit": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+      "path": "experiments/hia_mcp_native_rebuild/discovery_current.py",
+      "git_blob": "fc3a64ec85c157f66e2deadfa775aebf5d2d704e",
+      "bytes": 15426,
+      "sha256": "bd2cc09503762bf4d59e3afb84a42dd4eb6ffbca3c3998908c2add0461192693"
+    },
+    {
+      "repository": "TrillionniumFoundation/Hepta",
+      "commit": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+      "path": "experiments/hia_controller_components/assemble_current.py",
+      "git_blob": "80cc4ff4ce24cfbf99bda0d576596c64ff026be1",
+      "bytes": 22739,
+      "sha256": "a20059b57c477d063608863db17b49a58c7ac7b50efd10af7a71b1826791e08d"
+    },
+    {
+      "repository": "TrillionniumFoundation/Hepta",
+      "commit": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+      "path": ".github/workflows/hia-runtime-exact-pair.yml",
+      "git_blob": "838fd2eb0f109e3e62ee9bc28ec77ddde07df083",
+      "bytes": 17773,
+      "sha256": "fbbb232be488a1c5934fce52fc4ec464075fc66a8d6cd83963903457a253b736"
+    },
+    {
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "commit": "ac0031e993b8d5c4c739bf0e9ade89b723af48b9",
+      "path": "config/hia-source-pair.json",
+      "git_blob": "1f6fdfae96b364e88711e21975f78b1a64d0f10e",
+      "bytes": 1233,
+      "sha256": "0803a7369a452d668debfe006c5bbcfa5e8824585804a31f605ec47cec9fd83e"
+    }
+  ],
+  "ordinary_route": [
+    {
+      "stage": "Rust MCP admission",
+      "implementation": "server.rs::dispatch_hia; hia_provider::prepare_request and process_params",
+      "contract": "Validate configured permissions, selected schema/profile, actual request and catalog identity; retain original idempotency key and transport arguments."
+    },
+    {
+      "stage": "Durable process owner and SSH transport",
+      "implementation": "src/native.rs::execute_or_observe[_with_entry], observe_request/observe_hia_request -> jobs",
+      "contract": "Existing request is observed under original host/key/job; unknown is not retried as a new launch. Worker command uses configured Python -B -E -s -m hepta.hia_agent_worker."
+    },
+    {
+      "stage": "Hepta single-request Worker",
+      "implementation": "hepta/hia_agent_worker.py::_reference_run and explicit module/helper/producer scopes",
+      "contract": "Check installation identity before/after service call. Worker is a single-request stdio envelope, with MCP negotiation/authorization/cancellation and durable terminal validation retained in Runtime."
+    },
+    {
+      "stage": "Five current-module native producer selections",
+      "implementation": "Closed current_module_profile declaration and paired-native-core scope",
+      "contract": "Paired manifest/digest and exclusive selection checks. Source availability, native compiler execution, installed identity and production deployment are separate claims. This review did not establish full bfab+ac original receipts for every profile."
+    },
+    {
+      "stage": "Explicit native Worker release",
+      "implementation": "src/mcp/hia_worker_release.rs",
+      "contract": "Closed collection/inventory/launcher/descriptor/capsule, retained installation receipt, selected release owner, existing host/budget/permissions and artifact scope."
+    }
+  ],
+  "exact_pair": {
+    "config": "hepta-runtime/config/hia-source-pair.json",
+    "runtime_commit": "ac0031e993b8d5c4c739bf0e9ade89b723af48b9",
+    "selected_hepta_commit": "1419c7764ec2dbcb469ed55aa0055104289b3b2a",
+    "catalog_bytes": 460430,
+    "catalog_sha256": "c48472aa177ddc81914cc59b10ed7a53d80d64a7aac122ad6ece1b97de0931fb",
+    "production_activated": false,
+    "qualification": "source pairing only",
+    "not_qualified_by_this_manifest": [
+      "ac0031 + bfab4f1a",
+      "ac0031 + 7c26bf8c"
+    ],
+    "historical_hepta_exact_pair_workflow": {
+      "path": ".github/workflows/hia-runtime-exact-pair.yml",
+      "hepta_source_sha": "f9d700967b7e2fdfe20e27c9a84b4d13892f623d",
+      "runtime_source_sha": "70ff5927b1605cef632ea5c15c2bd6847a2d4886",
+      "workflow_head_is_orchestrator_identity": true
+    }
+  },
+  "installed_observation": {
+    "source": "Previously retained live manifest, not a new deployment observation in this review",
+    "producer": null,
+    "worker_owner": "hosted-python",
+    "whole_worker_self_hosted": false,
+    "deployment_git_head_reidentified": false,
+    "client_projection_gap": "Previously retained client11 tools/import2 vs current ordinary source contract12/import5 remains a separate capability-discovery gap."
+  },
+  "separate_full62_route": [
+    {
+      "stage": "62 sources/64 roles to three complete MCP ELF products",
+      "entry": "experiments/hia_mcp_native_rebuild/build.py",
+      "existing_evidence": "Original 9a full62 construction passed:620consumer+1550bridge+35packer=2205 native calls; generated service/request-audit/job-bridge targets remained ASSEMBLED_UNEXECUTED.",
+      "current_acceptance": "Preserve exact original source/package/product identities; construction is not target service execution."
+    },
+    {
+      "stage": "Complete package readmission",
+      "entry": "readmit_current.py::admit and write_receipt",
+      "requirements": [
+        "CurrentG3 and original p.admit_package",
+        "all62 complete sources",
+        "35 complete package-call evidence",
+        "all3 complete ELF bytes",
+        "final reconciled.json"
+      ],
+      "existing_evidence": "Historical owner UNKNOWN/supervisor disappeared; no final reconciled receipt available to this review.",
+      "scope": "The report's new_native_calls0 does not mean no host subprocess. Original admission may run GNU oracle tools."
+    },
+    {
+      "stage": "Controller components/schema/installation",
+      "entry": "experiments/hia_controller_components/assemble_current.py and original qualifiers",
+      "requirements": [
+        "23 original inputs:19roles+3tools+installer",
+        "96-byte receipt",
+        "20 installed files",
+        "87 exec trace",
+        "36 refusals"
+      ],
+      "existing_evidence": "Historical Controller owner UNKNOWN; future fence does not prove zero execution or cleanup. Separate complete job-entry/submit/observation/cancel/launch campaigns remain."
+    },
+    {
+      "stage": "Private discovery/restart",
+      "entry": "experiments/hia_mcp_native_rebuild/discovery_current.py",
+      "requirements": [
+        "Complete original readmission again",
+        "original reconciled receipt",
+        "19-file Controller manifest",
+        "Controller catalog equal to admitted product source catalog",
+        "7 original rounds,55seconds per sample"
+      ],
+      "scope": {
+        "read_only_local_tools": [
+          "request_history",
+          "request_archive",
+          "usage_stats"
+        ],
+        "connects": 0,
+        "HIA_Worker_tools_requested": false,
+        "remote_jobs_requested": false,
+        "adoption_or_deployment_requested": false,
+        "whole_Worker_lifecycle_qualified": false
+      },
+      "current_result": "No new successful execution established by this review; passing this gate would still not exercise job-bridge/remote Worker lifecycle."
+    },
+    {
+      "stage": "Current deployment and full lifecycle",
+      "entry": "Separate actual selected installation and consumer chain",
+      "current_acceptance": "Bind actual deployment, administrator selection, Worker/remote business calls, original terminal receipts and recovery. Do not mix a current Controller catalog with an old full62 product."
+    }
+  ],
+  "workflow_map": [
+    {
+      "repo": "hepta-runtime",
+      "path": ".github/workflows/hia-common-native-integration.yml",
+      "purpose": "Current paired cold/language/Typed predecessor, real stdio MCP/SSH Worker and selected native image/consumer lifecycle."
+    },
+    {
+      "repo": "hepta-runtime",
+      "path": ".github/workflows/hia-explicit-product-integration.yml",
+      "purpose": "Original complete-pipeline MCP checkpoint and separate object consumer; scalar-call ancestry/binary/source binding."
+    },
+    {
+      "repo": "hepta-runtime",
+      "path": ".github/workflows/hia-current-module-core.yml",
+      "purpose": "4 lanes cover5profiles M0/Core/M3/M3-Core/M3-JSON-Core, with construction/refusal/interruption/recovery/Worker/RustMCP/SSH."
+    },
+    {
+      "repo": "hepta-runtime",
+      "path": ".github/workflows/hia-worker-terminal-native.yml",
+      "purpose": "Original sealed Worker/same-keeper path."
+    },
+    {
+      "repo": "hepta-runtime",
+      "path": ".github/workflows/hia-worker-connected-v2.yml",
+      "purpose": "Separate explicit connected-v2 Worker path."
+    },
+    {
+      "repo": "hepta-runtime",
+      "path": ".github/workflows/hia-worker-installed-manager.yml",
+      "purpose": "Separate explicit installed gateway path."
+    },
+    {
+      "repo": "Hepta",
+      "path": ".github/workflows/hia-module-mcp.yml",
+      "purpose": "2source controls,cold,8Typed Agent/installed controls,1CompletePipeline restart; not full current Runtime five-profile Rust/SSH qualification."
+    },
+    {
+      "repo": "Hepta",
+      "path": ".github/workflows/hia-runtime-exact-pair.yml",
+      "purpose": "Historical f9d700/70ff592 exact pair; current workflow HEAD is only orchestrator identity."
+    }
+  ],
+  "preserved_failures": [
+    "106c Ubuntu24 sealed Worker errno13 for /proc/self/fd/20; kernel cause not uniquely established",
+    "Original readmission and Controller UNKNOWN states",
+    "No transfer of Ubuntu22/system-manager/connected-v2 success to another selected path"
+  ],
+  "minimal_source_fix_proposed": null,
+  "open_acceptance": [
+    "Exact current Core/Runtime source pair with matching installed identities",
+    "Full original receipts for each selected native producer and transport route",
+    "Actual original full62 readmission/Controller/discovery boundaries without replaying unknown owners",
+    "Separate whole Worker/remote lifecycle after private discovery",
+    "Consistent actual external client schema and deployed service identity"
+  ]
+}
