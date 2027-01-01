@@ -4,6 +4,7 @@ Corrupt private records model producer/storage mistakes, not write authority
 available to an ordinary artifact client.
 """
 from copy import deepcopy
+from contextlib import contextmanager
 import importlib.util
 import unittest
 from unittest.mock import patch
@@ -369,6 +370,189 @@ class ModernResourceAgentTests(AgentToolCase):
         self.assertEqual(receipts[0][1]["checks"][0]["status"], "unknown")
         self.assertEqual(clock["remaining"], 0)
 
+
+    def _outer_journal_record(self, arguments):
+        import hepta.hia_agent_service as service_module
+        key = service_module.digest({"tool": "hia_verify", "key": arguments["request_key"]})
+        binding = service_module.digest(self.service._journal_request_binding("hia_verify", arguments))
+        row = self.service.store.db.execute("SELECT * FROM requests WHERE key=?", (key,)).fetchone()
+        self.assertIsNotNone(row)
+        record = dict(row)
+        self.assertEqual(record["digest"], binding)
+        self.assertEqual(record["tool"], "hia_verify")
+        self.assertEqual(record["state"], "completed")
+        response = service_module.decode_data(record["response"])
+        self.assertEqual(response["request_id"], "r-" + binding)
+        self.assertEqual(response["status"], "completed")
+        return record, response
+
+    @contextmanager
+    def _outer_deadline_stage(self, arguments, stage, remaining):
+        import hepta.hia_agent_service as service_module
+        request_id = "r-" + service_module.digest(
+            self.service._journal_request_binding("hia_verify", arguments))
+        key = service_module.digest({"tool": "hia_verify", "key": arguments["request_key"]})
+        original_validate, original_wire = service_module.validate, service_module.wire
+        original_db = self.service.store.db
+        clock = {"remaining": 60000, "events": []}
+
+        def completed(value):
+            return (type(value) is dict and value.get("request_id") == request_id
+                    and value.get("status") == "completed")
+
+        def expire(actual_stage):
+            if actual_stage == stage:
+                clock["events"].append(actual_stage)
+                clock["remaining"] = remaining
+
+        def validate(value, *args, **kwargs):
+            result = original_validate(value, *args, **kwargs)
+            label = kwargs.get("label", args[1] if len(args) > 1 else None)
+            if label == "result" and completed(value):
+                expire("output-validation")
+            return result
+
+        def wire(value):
+            result = original_wire(value)
+            if completed(value):
+                expire("response-wire")
+            return result
+
+        class Connection:
+            def __getattr__(self, name):
+                return getattr(original_db, name)
+
+            def execute(self, sql, parameters=()):
+                result = original_db.execute(sql, parameters)
+                if sql.startswith("INSERT INTO costs ") and parameters[2] == request_id:
+                    expire("cost-insert")
+                if (sql == "UPDATE requests SET state='completed',response=? WHERE key=?"
+                        and parameters[1] == key):
+                    expire("response-update")
+                if sql == "COMMIT":
+                    expire("replay-commit")
+                return result
+
+        if stage == "replay-commit":
+            self._outer_journal_record(arguments)
+        with patch.object(self.service, "_remaining_ms",
+                          side_effect=lambda _context: clock["remaining"]), \
+             patch.object(service_module, "validate", side_effect=validate), \
+             patch.object(service_module, "wire", side_effect=wire), \
+             patch.object(self.service.store, "db", Connection()), \
+             patch("hepta.hia_agent_runner.run_native_batch",
+                   side_effect=AssertionError("behavior response control executed native code")):
+            yield clock
+
+    def test_outer_behavior_delivery_follows_complete_response_and_journal(self):
+        for case in self._deadline_cases():
+            base, candidate = self._prepare_deadline_case(case)
+            stages = ["response-update"]
+            if case[0] in {"canonical-v8", "scalar-v9-refuted"}:
+                stages += ["output-validation", "cost-insert", "response-wire"]
+            for stage in stages:
+                for remaining in (1, 0, -1):
+                    with self.subTest(case=case[0], stage=stage, remaining=remaining):
+                        arguments = self._deadline_arguments(base, candidate)
+                        with self._outer_deadline_stage(arguments, stage, remaining) as clock:
+                            response = self.client.call("hia_verify", arguments,
+                                expected_status="completed" if remaining > 0 else "rejected")
+                        self.assertEqual(clock["events"], [stage])
+                        self.assertEqual(clock["remaining"], remaining)
+                        record, stored = self._outer_journal_record(arguments)
+                        reference = stored["result"]["verification_receipt"]
+                        self.assertEqual(stored["result"]["checks"][0]["status"], case[5])
+                        receipt = self.session.read_json(reference)
+                        evidence = self.session.read_json(receipt["checks"][0]["evidence_artifact"])
+                        self._assert_actual_deadline_evidence(evidence, case, base, candidate)
+                        if remaining > 0:
+                            self.assertEqual(response, stored)
+                        else:
+                            self.assertEqual(response["status"], "rejected", response)
+                            self.assertEqual(response["error"]["code"], "E_HIA_BUDGET")
+                            self.assertEqual(response["error"]["phase"], "verification")
+                            self.assertEqual(response["error"]["details_artifact"], reference)
+                            self.assertNotIn("result", response)
+                            with patch.object(self.service, "_remaining_ms", return_value=remaining):
+                                with self.assertRaises(AgentRejected) as caught:
+                                    self.service._verification(reference, self.session.context, candidate)
+                            self.assertEqual(caught.exception.code, "E_HIA_BUDGET")
+                        self.assertEqual(self._outer_journal_record(arguments)[0], record)
+
+    def test_outer_cached_behavior_delivery_rechecks_after_actual_commit(self):
+        for case in self._deadline_cases():
+            base, candidate = self._prepare_deadline_case(case)
+            arguments = self._deadline_arguments(base, candidate)
+            original = self.client.call("hia_verify", arguments)
+            record, stored = self._outer_journal_record(arguments)
+            self.assertEqual(original, stored)
+            for remaining in (1, 0, -1):
+                with self.subTest(case=case[0], remaining=remaining):
+                    with self._outer_deadline_stage(arguments, "replay-commit", remaining) as clock, \
+                         patch.object(self.service, "_hia_verify",
+                                      side_effect=AssertionError("completed request executed again")):
+                        response = self.client.call("hia_verify", arguments,
+                            expected_status="completed" if remaining > 0 else "rejected")
+                    self.assertEqual(clock["events"], ["replay-commit"])
+                    self.assertEqual(clock["remaining"], remaining)
+                    self.assertEqual(self._outer_journal_record(arguments)[0], record)
+                    if remaining > 0:
+                        self.assertEqual(response, original)
+                    else:
+                        self.assertEqual(response["status"], "rejected", response)
+                        self.assertEqual(response["error"]["code"], "E_HIA_BUDGET")
+                        self.assertEqual(response["error"]["details_artifact"],
+                                         original["result"]["verification_receipt"])
+                        self.assertNotIn("result", response)
+
+    def test_outer_expiry_keeps_the_completed_request_binding_and_conflicts(self):
+        case = next(case for case in self._deadline_cases() if case[0] == "scalar-v9-refuted")
+        base, candidate = self._prepare_deadline_case(case)
+        arguments = self._deadline_arguments(base, candidate)
+        with self._outer_deadline_stage(arguments, "response-update", 0) as clock:
+            response = self.client.call("hia_verify", arguments, expected_status="rejected")
+        self.assertEqual(clock["events"], ["response-update"])
+        self.assertEqual(response["status"], "rejected", response)
+        self.assertEqual(response["error"]["code"], "E_HIA_BUDGET")
+        record, stored = self._outer_journal_record(arguments)
+        self.assertEqual(stored["result"]["checks"][0]["status"], "refuted")
+        with patch.object(self.service, "_remaining_ms", return_value=0), \
+             patch.object(self.service, "_hia_verify",
+                          side_effect=AssertionError("expired request executed again")):
+            for _ in range(2):
+                rejected = self.reject("hia_verify", arguments)
+                self.assertEqual(rejected["error"]["code"], "E_HIA_BUDGET")
+                self.assertEqual(rejected["error"]["details_artifact"],
+                                 stored["result"]["verification_receipt"])
+            conflict = deepcopy(arguments)
+            conflict["candidate"] = base
+            self.assertEqual(self.reject("hia_verify", conflict)["error"]["code"],
+                             "E_HIA_REQUEST_CONFLICT")
+        self.assertEqual(self._outer_journal_record(arguments)[0], record)
+
+    def test_outer_late_unknown_response_and_replay_remain_diagnostic(self):
+        document = affine(9)
+        changed = deepcopy(document)
+        changed["module"] += "_different"
+        case = ("unknown-skeleton", document, changed, "calculate", [0],
+                "unknown", None, None)
+        base, candidate = self._prepare_deadline_case(case)
+        arguments = self._deadline_arguments(base, candidate)
+        with self._outer_deadline_stage(arguments, "response-update", 0) as clock:
+            response = self.client.call("hia_verify", arguments)
+        self.assertEqual(clock["events"], ["response-update"])
+        self.assertEqual(response["status"], "completed", response)
+        check = response["result"]["checks"][0]
+        self.assertEqual(check["status"], "unknown")
+        self.assertFalse(check["execution_authority_granted"])
+        self.assertFalse(check["global_safety_proved"])
+        record, _ = self._outer_journal_record(arguments)
+        with self._outer_deadline_stage(arguments, "replay-commit", 0) as clock, \
+             patch.object(self.service, "_hia_verify",
+                          side_effect=AssertionError("unknown request executed again")):
+            self.assertEqual(self.client.call("hia_verify", arguments), response)
+        self.assertEqual(clock["events"], ["replay-commit"])
+        self.assertEqual(self._outer_journal_record(arguments)[0], record)
 
 
 if __name__ == "__main__":

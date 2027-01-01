@@ -485,6 +485,8 @@ jobs:
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_assembly_v2_cycle tests.test_hia_agent_checked_release
       - name: Scalar and borrowed-call proof consumption and final publication deadline
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_scalar_call_proof tests.test_hia_agent_word64_proof tests.test_hia_agent_word64_calls_proof.AgentWord64CallProofTests tests.test_hia_safe_core_word_calls
+      - name: Complete scalar proof scope and deadline contracts
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_scalar_proof_contract
       - name: Validate unsigned checked shifts against final ELF
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_safe_core_checked_shifts.CheckedShiftArtifactTests
       - name: Service-owned execution scratch

@@ -1314,6 +1314,7 @@ class HIAAgentService:
         started = time.monotonic_ns()
         request_id = "unadmitted-" + uuid.uuid4().hex
         key, reserved, context_id, response = None, False, None, None
+        replayed_response = None
         try:
             # Snapshot before inspecting any mutable producer dictionaries.
             arguments = decode_data(wire(arguments))
@@ -1401,6 +1402,7 @@ class HIAAgentService:
                                             or retained["output_kind"] != arguments["output_kind"]
                                             or retained["verification_receipts"] != arguments["verification_receipts"]):
                                         reject("E_HIA_RECEIPT_BINDING", "cached Typed build differs from the original request")
+                            replayed_response = cached
                             return cached
                         reject("E_HIA_REQUEST_UNKNOWN", "original request has durable intent but no confirmed terminal result",
                                retry_action="observe_original")
@@ -1456,6 +1458,26 @@ class HIAAgentService:
                 if reserved:
                     self.store.db.execute("UPDATE requests SET state='completed',response=? WHERE key=?",
                                           (wire(response).decode(), key))
+            # The stored result records the original completed attempt. Delivery
+            # and replay must also fit its frozen context after all journal work.
+            publication = response if response is not None else replayed_response
+            if (tool == "hia_verify" and publication is not None
+                    and publication["status"] == "completed"
+                    and any(check["claim"] == "behavior_equivalence"
+                            and check["status"] in {"proved", "refuted"}
+                            for check in publication["result"]["checks"])):
+                try:
+                    if self._remaining_ms(self._context(arguments["context"])) <= 0:
+                        reject("E_HIA_BUDGET",
+                               "frozen context expired after verification response journaling or replay commit",
+                               "verification",
+                               details_artifact=publication["result"]["verification_receipt"])
+                except (ValueError, TypeError, OSError, OverflowError, RecursionError, sqlite3.Error) as exc:
+                    rejection = self._error(request_id, exc)
+                    # A cached return has already selected this private object;
+                    # mutate only that delivery, never its durable response bytes.
+                    publication.clear()
+                    publication.update(rejection)
         return response
 
     def _profile(self, ref, name):
