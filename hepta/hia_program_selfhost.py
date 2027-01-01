@@ -503,13 +503,14 @@ def build_program_selfhost(document, output, *, manifest, manifest_sha256,
 def _build_program_selfhost_until(document, output, *, manifest, manifest_sha256,
                                  deadline, target=TARGET, kind="object",
                                  machine_plan=None, foreign_buffer_exports=(),
-                                 expected_core_sha256=None):
+                                 expected_core_sha256=None, _finalize_receipt=None):
     """Continue one admitted build under the caller's original absolute deadline.
 
     The ordinary public entry supplies its original deadline. Module callers
     additionally bind the complete linked Core; no export projection or machine
     emitter fallback is permitted. This remains the same pinned compiler and
-    publication transaction.
+    publication transaction. Selected-producer completion stays inside that
+    transaction, before its staging handle is released.
     """
     if (target != TARGET or kind != "object" or machine_plan is not None
             or foreign_buffer_exports):
@@ -591,6 +592,33 @@ def _build_program_selfhost_until(document, output, *, manifest, manifest_sha256
                     verify_published(stage, destination, data)
                     directory.check()
                     remaining()
+                    result = {"schema": "hepta.hia.program.selfhost-native.v1", "ok": True,
+                            "status": "native_emitted_not_executed", "profile": PROFILE,
+                            "target": TARGET, "kind": "object", "output": str(destination),
+                            "input_sha256": program.input_sha256, "core_sha256": program.sha256,
+                            "compiler_wire_sha256": sha256(wire).hexdigest(),
+                            "compiler_manifest_sha256": selection.sha256,
+                            "compiler_executable_sha256": selection.value["executable_sha256"],
+                            "compiler_source_sha256": selection.value["source_sha256"],
+                            "compiler_cold_report_sha256": selection.value["cold_report_sha256"],
+                            "compiler_provenance": compiler_provenance(selection.value),
+                            "artifact_sha256": publication["sha256"], "artifact_bytes": publication["bytes"],
+                            "object_sha256": sha256(data).hexdigest(), "exports": exports,
+                            "binary_inventory": {name: sorted(values) for name, values in symbols.items()},
+                            "capture": capture, "kernel_executable_seals": seals,
+                            "claims": {"native_representation_and_codegen": True,
+                                "python_emitter_used": False, "external_linker_used": False,
+                                "fallback_used": False, "compiler_executed": True,
+                                "generated_program_executed": False, "hosted_cli_and_publication": True,
+                                "operator_pin_is_correctness_proof": False,
+                                "whole_native_delivery_qualified": False, "production_activated": False}}
+                    if _finalize_receipt is not None:
+                        _finalize_receipt(result)
+                    selection.check()
+                    directory.check()
+                    verify_published(stage, destination, data)
+                    directory.check()
+                    remaining()
                 except BaseException:
                     withdraw_own_link(stage, captured_destination)
                     raise
@@ -598,23 +626,4 @@ def _build_program_selfhost_until(document, output, *, manifest, manifest_sha256
             os.close(fd)
     finally:
         directory.close()
-    return {"schema": "hepta.hia.program.selfhost-native.v1", "ok": True,
-            "status": "native_emitted_not_executed", "profile": PROFILE,
-            "target": TARGET, "kind": "object", "output": str(destination),
-            "input_sha256": program.input_sha256, "core_sha256": program.sha256,
-            "compiler_wire_sha256": sha256(wire).hexdigest(),
-            "compiler_manifest_sha256": selection.sha256,
-            "compiler_executable_sha256": selection.value["executable_sha256"],
-            "compiler_source_sha256": selection.value["source_sha256"],
-            "compiler_cold_report_sha256": selection.value["cold_report_sha256"],
-            "compiler_provenance": compiler_provenance(selection.value),
-            "artifact_sha256": publication["sha256"], "artifact_bytes": publication["bytes"],
-            "object_sha256": sha256(data).hexdigest(), "exports": exports,
-            "binary_inventory": {name: sorted(values) for name, values in symbols.items()},
-            "capture": capture, "kernel_executable_seals": seals,
-            "claims": {"native_representation_and_codegen": True,
-                "python_emitter_used": False, "external_linker_used": False,
-                "fallback_used": False, "compiler_executed": True,
-                "generated_program_executed": False, "hosted_cli_and_publication": True,
-                "operator_pin_is_correctness_proof": False,
-                "whole_native_delivery_qualified": False, "production_activated": False}}
+    return result

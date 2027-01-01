@@ -13,7 +13,6 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import struct
-import time
 
 from .hia_module_import_scope import select_repository_namespaces, check_repository_imports
 
@@ -436,16 +435,13 @@ class ModuleProducer(SelfhostProducer):
         value['module_installation'] = self.module_selection.identity()
         return value
 
-    def build(self, program, output, **kwargs):
-        deadline = time.monotonic() + kwargs['timeout_seconds']
+    def _prepare_build(self):
         self.module_selection.check()
-        kwargs['timeout_seconds'] = deadline - time.monotonic()
-        result = super().build(program, output, **kwargs)
+        super()._prepare_build()
+
+    def _finalize_build(self, result):
+        super()._finalize_build(result)
         result['module_installation'] = self.module_selection.identity()
-        if time.monotonic() >= deadline:
-            raise SelfhostBuildRejected('E_HIA_SELFHOST_TIMEOUT',
-                                        'module installation exhausted the original build deadline')
-        return result
 
     def check_receipt(self, receipt, program, data):
         super().check_receipt(receipt, program, data)

@@ -162,6 +162,13 @@ are synchronous: expiry is checked at operation boundaries, so this is not
 preemption of arbitrary Python or filesystem operations. Cleanup still runs
 before a failed build returns.
 
+Selected Agent producers finish their own source/pin checks inside that same
+publication transaction. A module producer also constructs its final installation
+identity there, before staging ownership is released. A refusal or deadline
+expiry in these final checks withdraws the build's still-linked object. The
+completed receipt keeps the original native capture and producer identity;
+unrelated replacement inodes remain outside the build's removal authority.
+
 The completed object is independently inspected as ELF64 for machine 62. Its
 defined symbols must exactly match the requested exports; its undefined
 symbols may only be the supported `calloc` and `free` runtime imports. The
