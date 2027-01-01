@@ -1,0 +1,95 @@
+{
+  "boundaries": {
+    "OBSERVED_CASES_SHA256": null,
+    "VM_qualification": false,
+    "default_selection_changed": false,
+    "full_reference_VM_replayed": false,
+    "later_main_commit_qualified": false,
+    "native_qualification": false,
+    "original_native_budgets_changed": false,
+    "production_changed": false,
+    "references_changed": false
+  },
+  "cleanup": {
+    "all_descendant_quiescence_asserted": false,
+    "direct_children_reaped": true
+  },
+  "commands": {
+    "per_version": {
+      "checks": 3,
+      "core_call_source_gate": 12,
+      "generators": 5,
+      "metadata_source_gate": 5
+    },
+    "total": 20
+  },
+  "evidence": {
+    "completion_sha256": "8aa47a22db7fdeb1a1050e7ccf7c823063aa5b21ccffd9969740bc45ece516e4",
+    "original_archive_bytes": 2781444,
+    "original_archive_sha256": "96063b0bbb595ba8148d4429305f98abc0b5cd66d729244da55536e5408df93c",
+    "result_bytes": 148553,
+    "result_sha256": "77c91964172f4bf52abf7b6ece04e14ee5486d9b199b3d620d872eaeb2e68ddb",
+    "retention_sha256": "14ad78c28ae945302c64afd7eacc0fa6f1eb860897372fdd7f706d14fe6f1a12",
+    "source_after_archive_equal": true
+  },
+  "forbidden_project_child_attempts": {
+    "HIA_VM": 0,
+    "native_entry": 0,
+    "native_loader": 0,
+    "subprocess": 0
+  },
+  "generated_outputs": {
+    "both_versions_byte_identical": true,
+    "call_HIA_unchanged": true,
+    "per_version": 8
+  },
+  "limits": {
+    "CPU_seconds": 90,
+    "cleanup_leader_reap_seconds": 3,
+    "nice": 15,
+    "profile": "new source-only; no VM/native qualification",
+    "stream_limit_bytes": 16777216,
+    "wall_seconds": 180
+  },
+  "methods": {
+    "compatibility_occurrences": 34,
+    "core_call": 12,
+    "errors": 0,
+    "failures": 0,
+    "metadata": 5,
+    "skipped": 0,
+    "unique": 17
+  },
+  "previous_attempts": [
+    {
+      "outcome": "failed during normal Git fetch timeout; project generators and tests did not start",
+      "scope": "initial source preparation"
+    },
+    {
+      "outcome": "Git status timeout; not a source gate failure",
+      "scope": "read-only source-location observation"
+    },
+    {
+      "outcome": "partial run terminated with SIGKILL; full VM qualification not established",
+      "scope": "prior Core-call reference VM"
+    }
+  ],
+  "python_versions": [
+    "3.14.10",
+    "3.12.16"
+  ],
+  "schema": "hepta.audit.core-call-current-main-source-integration-public.v1",
+  "source": {
+    "actually_changed_generated_json_files": 3,
+    "after_bytes": 218440310,
+    "base_commit": "2c9b23acfc4d25293797acc22221b1cf0e3e443c",
+    "base_tree": "e53d9139dc7886e9ebc45c99602843c882d52886",
+    "candidate_changed_paths": 21,
+    "candidate_files": 6452,
+    "complete_base_files": 6439,
+    "metadata_changed_files": 5,
+    "new_frozen_source_files": 13,
+    "not_a_clean_Git_native_qualification": true
+  },
+  "status": "SOURCE_INTEGRATION_PASS"
+}

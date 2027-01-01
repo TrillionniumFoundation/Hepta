@@ -1,0 +1,135 @@
+{
+  "schema": "hepta.audit.current-platform-original-log-observation.v1",
+  "status": "ORIGINAL_FOUR_JOB_SUCCESS_OBSERVED_TWO_NEW_LOGS_VERIFIED",
+  "scope": "Read-only original GitHub status and full-log review; no project, test, VM, native, or archive code execution.",
+  "repository": "TrillionniumFoundation/Hepta",
+  "run_id": 53090391271,
+  "run_url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/53090391271",
+  "observed_at_utc": "2027-01-01T06:03:30Z",
+  "source_reported_by_both_original_commands": {
+    "commit": "1865c09114f039395a7e6f9060cb10e9e8dfb91a",
+    "manifest_sha256": "6f337d7185d3d09200b4d397cb2c41f8fc022972932d5764ee9ca7b7299d8a71",
+    "tracked_files": 7399,
+    "tree": "c17f14c0c20ffe31a05d8e7677a875edb2adb210"
+  },
+  "original_status_snapshot": [
+    {
+      "id": 164400333999,
+      "name": "Linux ARM64 direct ELF resource and ABI execution",
+      "status": "completed",
+      "conclusion": "success",
+      "all_reported_steps_success": true
+    },
+    {
+      "id": 164400334314,
+      "name": "Linux x64 same-source scalar reference",
+      "status": "completed",
+      "conclusion": "success",
+      "all_reported_steps_success": true
+    },
+    {
+      "id": 164413374714,
+      "name": "Mac ARM64 actual scalar execution and loaded-byte ABI observation",
+      "status": "completed",
+      "conclusion": "success",
+      "all_reported_steps_success": true
+    },
+    {
+      "id": 164413374733,
+      "name": "Linux ARM64 same-source scalar reference",
+      "status": "completed",
+      "conclusion": "success",
+      "all_reported_steps_success": true
+    }
+  ],
+  "new_log_reviews": [
+    {
+      "job_id": 164413374714,
+      "name": "Mac ARM64 actual scalar execution and loaded-byte ABI observation",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/53090391271/job/164413374714",
+      "status": "completed",
+      "conclusion": "success",
+      "log": {
+        "utf8_bytes": 30015,
+        "sha256": "53dd437670529d494b59b286d94f20693aa54791117944508207f94dde154468",
+        "full_bytes_retained_in_session": true,
+        "recomputed_hash_matches": true
+      },
+      "actual_python": "3.14.11",
+      "original_entry": {
+        "script": "tools/hia_platform_evidence.py",
+        "mode": "macos-arm64-scalar-object-hosted",
+        "expected_commit": "1865c09114f039395a7e6f9060cb10e9e8dfb91a",
+        "explicit_fixtures_and_output": true
+      },
+      "original_reported_status": "PASS",
+      "pass_reported_at_utc": "2027-01-01T05:40:10.0294630Z",
+      "artifact_reported_by_original_upload": {
+        "id": 18382869590,
+        "bytes": 1071683,
+        "sha256": "c160fb3be869d73a0c7c345b3f50a617411cf669c58b1b90813284a394527d2f",
+        "selected_files": 52,
+        "finalized": true,
+        "independent_archive_download": false,
+        "independent_member_crc_or_payload_hash_review": false
+      }
+    },
+    {
+      "job_id": 164413374733,
+      "name": "Linux ARM64 same-source scalar reference",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/53090391271/job/164413374733",
+      "status": "completed",
+      "conclusion": "success",
+      "log": {
+        "utf8_bytes": 25214,
+        "sha256": "e57bb99969afe64e52d1eeb7619bc624dfb5e357cbe28fafe26f80c78f2acadc",
+        "full_bytes_retained_in_session": true,
+        "recomputed_hash_matches": true
+      },
+      "actual_python": "3.14.11",
+      "original_entry": {
+        "script": "tools/hia_platform_evidence.py",
+        "mode": "linux-aarch64-reference",
+        "expected_commit": "1865c09114f039395a7e6f9060cb10e9e8dfb91a",
+        "explicit_fixtures_and_output": true
+      },
+      "original_reported_status": "PASS",
+      "pass_reported_at_utc": "2027-01-01T05:38:56.7059504Z",
+      "artifact_reported_by_original_upload": {
+        "id": 18384007890,
+        "bytes": 1071942,
+        "sha256": "b03d92f7caf8501eb4028e78659610b041af44aa31f6a55530273049ff563a9b",
+        "selected_files": 52,
+        "finalized": true,
+        "independent_archive_download": false,
+        "independent_member_crc_or_payload_hash_review": false
+      }
+    }
+  ],
+  "shared_original_fixture_download": {
+    "artifact_id": 18383885829,
+    "reported_bytes": 11733,
+    "sha256": "075642fb3574928a6698f26e966b244d7971b866113f1b7443fe98c13471afb1",
+    "both_original_downloads_reported_matching_digest": true,
+    "source_run_id": 53090391271,
+    "independent_payload_download": false
+  },
+  "preservation": {
+    "jobs_snapshot_retained": true,
+    "two_new_full_logs_retained": true,
+    "old_linux_direct_and_x64_logs_redownloaded": false,
+    "archive_bytes_downloaded": 0,
+    "library_upload_performed": false
+  },
+  "boundaries": [
+    "The four status conclusions belong to exact 1865 source and this original platform run. They do not qualify later overlays or documentation commits.",
+    "Mac mode is the original scalar-object and loaded-code ABI observer. Linux AArch64 mode is the original same-input scalar functional reference.",
+    "The two logs contain frontdoor PASS and source identities, not all per-case register tuples, mapping records or loaded-byte files. No omitted payloads or old commit's 868-case result were reconstructed.",
+    "Upload counts, artifact sizes and artifact digests are original Actions declarations; the archives were not downloaded or independently expanded during this review.",
+    "The source manifest is the original command's report. No new 7399-file checkout was rehashed and no complete source-before/after payload comparison was independently performed here.",
+    "Platform PASS does not establish whole-Worker self-hosting, current-controller lifecycle, full Rust MCP/SSH qualification or production deployment.",
+    "Log timestamps are execution identifiers, not a cross-platform performance result.",
+    "Individual-job REST helper lookups returned no usable job records; status relies on the successful run-jobs response and the original logs. Those helper failures are not qualification failures.",
+    "No job was rerun, cancelled or modified."
+  ]
+}

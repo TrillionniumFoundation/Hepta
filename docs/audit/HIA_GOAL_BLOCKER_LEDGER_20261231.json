@@ -1,0 +1,261 @@
+{
+  "schema": "hepta.audit.goal-blocker-ledger.v1",
+  "language": "zh-CN",
+  "base": {
+    "Hepta": "1865c09114f039395a7e6f9060cb10e9e8dfb91a",
+    "runtime": "e8ae5b5fd2dbf8ced7c7a443581cf4556198efed"
+  },
+  "closure_policy": "只把实际代码、精确来源和完成的验收对应范围记为闭合；有限测试、形式化证明、设备安装和生产采用分别记录。",
+  "closed_scopes": [
+    {
+      "id": "LANGUAGE",
+      "scope": "独立typed SSA Core与文本语法",
+      "evidence": "独立schema/54opcode注册、checker、canonical文本与直接后端；不是8192种指令",
+      "evidence_commit": "2c9b23acfc4d25293797acc22221b1cf0e3e443c"
+    },
+    {
+      "id": "DIRECT_X64",
+      "scope": "Linux x86-64直接机器码后端",
+      "evidence": "HIA对象和受限可执行产物直接编码；独立标明外部链接与宿主种子",
+      "evidence_commit": "2c9b23acfc4d25293797acc22221b1cf0e3e443c"
+    },
+    {
+      "id": "FIXED_SELFHOST",
+      "scope": "固定Core和修改源码的后继链",
+      "evidence": "B1=B2=B3，M1不同而M2=M3；126函数8057操作，未称完整语言",
+      "evidence_commit": "2c9b23acfc4d25293797acc22221b1cf0e3e443c"
+    },
+    {
+      "id": "WRAPPER_2C9",
+      "scope": "原冻结Wrapper10组287组件入口371观察",
+      "evidence": "原来源/清理/加载字节对账，2c9已非强制快进main；目标对象调用0",
+      "evidence_commit": "2c9b23acfc4d25293797acc22221b1cf0e3e443c"
+    },
+    {
+      "id": "SOURCE_2C9",
+      "scope": "原159selectors951方法及双Python各171方法",
+      "evidence": "原ROG与独立GitHub执行分别通过；同组1074unique，不以重复次数增加覆盖",
+      "evidence_commit": "2c9b23acfc4d25293797acc22221b1cf0e3e443c"
+    },
+    {
+      "id": "RUNTIME_E8",
+      "scope": "Runtime自身集成与CI",
+      "evidence": "两配置3016/2971通过，另46/34跳过；新Hepta安装配对不继承",
+      "evidence_commit": "e8ae5b5fd2dbf8ced7c7a443581cf4556198efed"
+    },
+    {
+      "id": "SELECTED_FORMAL",
+      "scope": "当前选定Lean/SMT模型与部分实际字节",
+      "evidence": "原Lean正负控和所选模型成功；不推出全语言/全ISA",
+      "evidence_commit": "2c9b23acfc4d25293797acc22221b1cf0e3e443c"
+    },
+    {
+      "id": "A64_RUNNER",
+      "scope": "2c9 Linux AArch64有限原生场景",
+      "evidence": "原CI成功；独立原包复算48场景933案例、232命令464输出、879产物哈希及38编码对照；仅Linux ARM64 runner有限范围",
+      "evidence_commit": "2c9b23acfc4d25293797acc22221b1cf0e3e443c"
+    },
+    {
+      "id": "CORE_CALL_SOURCE_2C9",
+      "scope": "2c9加21路径Core-call源码接入",
+      "evidence_commit": "2c9b23acfc4d25293797acc22221b1cf0e3e443c",
+      "overlay_manifest_blob": "33cd5ecb71d75adc09fb007cb113dacac56ee445",
+      "evidence": "20固定命令rc0；17unique/双Python34执行；8输出双版同字节；完整186成员原包独立核对；VM/native/project subprocess尝试0；不转授1865"
+    },
+    {
+      "id": "SCALAR_PLATFORM_2C9",
+      "scope": "同一11程序868输入的Linux x64/Mac ARM64/Linux ARM64 scalar",
+      "evidence_commit": "2c9b23acfc4d25293797acc22221b1cf0e3e443c",
+      "evidence": "三个平台同域；Mac/ARM64两52成员原包完整独立核对，Mac另868返回/868ABI观察；不是2604不同输入或手机交付"
+    },
+    {
+      "id": "CURRENT_BOUNDED_COMPILER_SERVICE",
+      "scope": "1865原始有界cold/当前模块compiler/安装Worker/六固定消费者调用",
+      "evidence_commit": "1865c09114f039395a7e6f9060cb10e9e8dfb91a",
+      "evidence": "原CI53090391285/job164400334842；完整日志和steps核对，34source/cold11/38nativecalls/15checks49processes/6targetcalls；release/default/whole_worker仍false；97MB包未独立全读"
+    },
+    {
+      "id": "CURRENT_LINUX_PLATFORM_CORPORA",
+      "scope": "1865 LinuxARM64 direct和Linuxx64scalar有限原始CI域",
+      "evidence_commit": "1865c09114f039395a7e6f9060cb10e9e8dfb91a",
+      "evidence": "887+52成员全SHA/CRC，ARM64 933原案例232命令464输出879pins，x64 868真实fixture/输出；双runner7399来源map一致，非本次freshcheckout全字节复核；newproject/VM/native0",
+      "public_summary_blob": "b4fabcc7c0f6664777f10b7e0ab407611b44e79c"
+    },
+    {
+      "id": "CURRENT_FORMAL_INVENTORY",
+      "scope": "1865十抽象模型137定理的原Lean kernel和语义负控",
+      "evidence_commit": "1865c09114f039395a7e6f9060cb10e9e8dfb91a",
+      "evidence": "formal53090391261六任务SUCCESS；原主日志152668B/b7b50bd5…明确kernel_checked_abstract_models137，精确资格器含新prefix11与两个真实语义变异；非无限递归/整语言/ISA证明，原artifact内逐文件未再读",
+      "public_summary_blob": "55dbd75ce15a110ee716f0068f2314326c99435c"
+    },
+    {
+      "id": "CURRENT_CORE_CALL_SOURCE_INTEGRATION",
+      "scope": "1865加28路径当前Core-call源码接入",
+      "evidence_commit": "deeb579ca145bc07593f423b6d51eadf2fd4b5cb",
+      "qualified_source_tree": "3eae6d122abc871b2f91f39d65ad9eb6cca4e278",
+      "evidence": "A1+B14原命令全exit0；B36unique/36occurrences/0fail/error/skip，实际Python3.14.4；A真实400145B/82fn1482blocks7653ops；None/caps保持，4禁止计数0；不是完整120refresh/VM/native/安装资格",
+      "phase_A_completion_sha256": "fe9254f746a6ff0868b46a8d4176e948e01d8211191bcb500983587a5bc7ec04",
+      "phase_B_completion_sha256": "36fccc302f2502cbe963b98767251046f09db47ad6e9fd6adedd64258ae3e546",
+      "original_phase_complete_integration_plan_fields_preserved_as_false": true,
+      "qualification_base": "1865c09114f039395a7e6f9060cb10e9e8dfb91a"
+    }
+  ],
+  "open": [
+    {
+      "id": "CORE_CALL_BEHAVIOR_QUALIFICATION",
+      "priority": "P0",
+      "state": "OPEN_ORIGINAL_INTERRUPTION_PRESERVED",
+      "acceptance": "完整行为、真实原生与安装消费需各自精确来源和实际终态；源码接入不替代这些资格",
+      "current": "当前源码28路径/36方法已通过；原91543 exit137仍未完成，None guard保持；未重跑原VM或已停止扩展"
+    },
+    {
+      "id": "HOST_OBJECT_RETIREMENT",
+      "priority": "P0",
+      "state": "OPEN",
+      "acceptance": "按当前实际消费路由逐项移除宿主对象/适配器，保持owned bytes/arena、异常、部分写入、ownership和ABI",
+      "current": "历史18对象原语+4适配器清单不能因生成HIA或组件迁移推定全部退役；普通selfhost仍verify_program/as_dict/json.dumps"
+    },
+    {
+      "id": "FULL_CORE_SELFHOST",
+      "priority": "P0",
+      "state": "OPEN",
+      "acceptance": "原始输入到完整接纳/诊断、effects/resources/calls、模块/ABI/emit全由相应HIA路径实际消费",
+      "current": "完整Core接纳/body/调用/loan算法早已实现，当前增强诊断和位置绑定；缺原生实际接管、匹配源码资格及默认/明确安装消费"
+    },
+    {
+      "id": "MCP_CONTROLLER",
+      "priority": "P0",
+      "state": "OPEN_WITH_PRESERVED_UNKNOWNS",
+      "acceptance": "原26stdio、58stateful、三工具、安装/schema/discovery及最终MCP ELF各有实际终态",
+      "current": "1865 module MCP原11cold/8typed/restart等成功，但不替代旧未知owner、六module-selfhost-native方法、全MCP/SSH产品链或full62最终ELF消费"
+    },
+    {
+      "id": "CLIENT_PROJECTION",
+      "priority": "P0",
+      "state": "EXTERNAL_INTEGRATION_OPEN",
+      "acceptance": "客户端与实际服务12工具、5import格式的版本化能力投影一致",
+      "current": "实际客户端11工具且缺slot_status、只有2import格式；原因未确认，无可用刷新接口"
+    },
+    {
+      "id": "INSTALLED_IDENTITY",
+      "priority": "P0",
+      "state": "OPEN",
+      "acceptance": "按新的实际Hepta和Runtime身份完成明确selected producer安装、调用、退出、回滚",
+      "current": "默认hosted Python，producer null，生产未自动切换"
+    },
+    {
+      "id": "PLATFORM_DELIVERY",
+      "priority": "P1",
+      "state": "PARTIAL",
+      "acceptance": "按ISA/OS/ABI分别取得可安装产物、FFI/权限/生命周期/恢复；手机NPU/GPU另立后端",
+      "current": "1865四platform jobs均SUCCESS；ARM64direct933及Linuxx64scalar868原包完整核对，Mac/ARMscalar新原日志成功但新包未独立展开；2c9 Mac/A64原包资格保持旧源；手机完整交付仍open"
+    },
+    {
+      "id": "WHOLE_SEMANTIC_PROOF",
+      "priority": "P1",
+      "state": "OPEN",
+      "acceptance": "规格→Core→优化→最终指令/ABI→加载字节的精确性质和可信假设闭合",
+      "current": "选定模型与具体实现范围有效，整套语义未证明"
+    },
+    {
+      "id": "OPTIMIZATION_BENEFIT",
+      "priority": "P1",
+      "state": "OPEN",
+      "acceptance": "相同算法/输入/ISA、强Rust/C++基线与搜索/证明/编译/发布全成本下的预声明收益",
+      "current": "已存在变慢且拒绝采用的候选；直接编码不保证普遍领先"
+    },
+    {
+      "id": "SYNTAX_MODULE_CONTRACTS",
+      "priority": "P1",
+      "state": "IMPLEMENTED_SCOPES_WITH_DELIVERY_GAPS",
+      "acceptance": "稳定canonical v1，确定性sugar/source map及统一import/export/effects/return-loans/ABI；physical plan分离",
+      "current": "v2糖、模块接口/return-loans、hosted完整primitive/composite provenance、同call原生位置map、选定ET_REL映射已有实现；尚不覆盖所有target/全部机器字节/loaded地址/默认native Worker"
+    },
+    {
+      "id": "STOPPED_NATIVE_EXPANSION",
+      "priority": "P1",
+      "state": "STOPPED_AUTOMATIC_REVIEW",
+      "acceptance": "遵守实际自动审批结论；不通过其他工具/目标变相恢复",
+      "current": "新增8MiB真实native/targetABI扩展未获自动审批，保持停止"
+    },
+    {
+      "id": "NATIVE_PROOF_COORDINATOR",
+      "priority": "P0",
+      "state": "SOURCE_VM_CONTROLS_ONLY",
+      "acceptance": "真实native checked-shift协调器、原receipt消费与installed路由逐项取得同源资格",
+      "current": "39source/VM控制使用synthetic child replies；不能推成原生证明闭环"
+    },
+    {
+      "id": "SAME_VERSION_RELEASE",
+      "priority": "P1",
+      "state": "PARTIAL_SOURCE_IMPLEMENTATION",
+      "acceptance": "同版本Core/Runtime完成installation、Worker、package、upgrade、recovery",
+      "current": "三primary metadata、五角色workspace和六操作process ABI已有源；不是完整release执行结果"
+    }
+  ],
+  "unconditional_goals": [
+    {
+      "goal": "绝对安全",
+      "status": "不能从现有或一般形式验证推出无条件保证",
+      "reason": "证明始终依赖规格、检查器、ISA/ABI、调用方及执行环境等前提"
+    },
+    {
+      "goal": "所有程序严格快于Rust和C++",
+      "status": "不能作为可保证的普遍结论",
+      "reason": "同一硬件可生成相同最优机器码；现有对等实验也存在更慢结果"
+    }
+  ],
+  "all_blockers_closed": false,
+  "hourly_automation_created": false,
+  "forty_hour_uninterrupted_reasoning_guaranteed": false,
+  "prior_qualified_base": "2c9b23acfc4d25293797acc22221b1cf0e3e443c",
+  "current_ci_observation": {
+    "head": "1865c09114f039395a7e6f9060cb10e9e8dfb91a",
+    "complete_core_run": 53090391285,
+    "compiler_object_service": "SUCCESS_ORIGINAL_LOG_AND_STEPS_REVIEWED",
+    "module_mcp_run": 53090391256,
+    "module_mcp": "SUCCESS_ORIGINAL_LOG_AND_STEPS_REVIEWED",
+    "platform_run": 53090391271,
+    "linux_arm64_direct": "SUCCESS_FULL_ORIGINAL_ARCHIVE_RECONCILED",
+    "linux_x64_scalar": "SUCCESS_FULL_ORIGINAL_ARCHIVE_RECONCILED",
+    "mac_and_arm64_scalar": "SUCCESS_ORIGINAL_FULL_LOGS_REVIEWED",
+    "full_formal": "SUCCESS_SIX_ORIGINAL_LOGS_REVIEWED",
+    "prior_cancelled_runs_preserved": true,
+    "compiler_module_full_artifacts_independently_reconciled": false,
+    "formal_run": 53090391261,
+    "formal_full_artifact_independently_reconciled": false,
+    "mac_and_arm64_scalar_full_archives_independently_reconciled": false
+  },
+  "live_contract_observation": {
+    "status": "DESCRIBE_COMPLETED_SAME_PREVIOUSLY_FULLY_READ_CONTRACTS",
+    "manifest_sha256": "e9525cc95adda2b6a3600f56c1f710dad75708733dfd114104622cf754a68e53",
+    "catalog_sha256": "e2f7a2377812edd8fe500e27da70aa702ca5be16fe9510f7feb405b6e5ec84a9",
+    "client_tools": [
+      "hia_adopt",
+      "hia_artifact",
+      "hia_candidate",
+      "hia_context",
+      "hia_describe",
+      "hia_emit",
+      "hia_evaluate",
+      "hia_inspect",
+      "hia_read",
+      "hia_rollback",
+      "hia_verify"
+    ],
+    "server_tool_count_from_same_manifest": 12,
+    "client_tool_count": 11,
+    "full_contract_payload_reread": false,
+    "previous_full_payload_reused_by_exact_digest": true,
+    "production_changed": false
+  },
+  "source_repair_publication": {
+    "code_commit": "deeb579ca145bc07593f423b6d51eadf2fd4b5cb",
+    "code_tree": "3eae6d122abc871b2f91f39d65ad9eb6cca4e278",
+    "qualified_source_manifest": "evidence/core-call-source-1865/QUALIFIED_SOURCE_MANIFEST.json",
+    "source_commands": 15,
+    "source_unique_methods": 36,
+    "independent_B_archive_reconciliation": true,
+    "new_whole_CI_or_native_result_claimed": false
+  }
+}

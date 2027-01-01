@@ -1,0 +1,569 @@
+{
+  "schema": "hepta.audit.core-call-current1865-phase-b-plan.v1",
+  "status": "NOT_EXECUTED",
+  "phase": "B",
+  "base_commit": "1865c09114f039395a7e6f9060cb10e9e8dfb91a",
+  "base_tree": "c17f14c0c20ffe31a05d8e7677a875edb2adb210",
+  "python_versions": [
+    "3.14.4"
+  ],
+  "source_profile": {
+    "wall_seconds": 180,
+    "CPU_seconds": 90,
+    "cleanup_seconds": 3,
+    "nice": 15,
+    "per_stream_limit": 16777216,
+    "scope": "new source-only host author; native budgets unchanged"
+  },
+  "owner_helper": {
+    "path": "hepta/clang_capture.py",
+    "git_blob": "6b6c431c6dd5c34ccef6180906c9a4b945d5e188",
+    "sha256": "9e57d955ec8456ebee4b78148c8542faaf3142f9521b17e171749ca7349733a7"
+  },
+  "controls": {
+    "source_integration_common.py": "08fac2f521454cf56ff9caf3f3e9e0542882720fe6ea90b40fd19102ccf53836",
+    "run_source_command.py": "443fd3c15131215e5035d2bee8bfc4affc821f453ef977ff40d7db5afa0e4ac1",
+    "run_source_integration.py": "d81676f66d1784342d8e7d6ae72a7a832b9fc691ee69aaaaff6897c7f4fc55e6"
+  },
+  "candidate_and_metadata_inputs": [
+    {
+      "path": "tools/generate_hia_core_call_result.py",
+      "git_blob": "a0d4f683f0f9fa719f5c82de0b30f55537ae2cf3",
+      "bytes": 6177,
+      "sha256": "53e6d41fa81c60df3baf8528ff12240094ed2819c69dcc9ff94be608439c9e15",
+      "git_mode": "100644",
+      "role": "candidate-input"
+    },
+    {
+      "path": "hepta/hia_core_call_result.py",
+      "git_blob": "34a91e01dfa561d4a8eb31cda6ae64c9e6ffef78",
+      "bytes": 19290,
+      "sha256": "453e54ab757c3c02f09b1acc0f5a8cb3d676f3aef6808acfe62bbf33624a1ff9",
+      "git_mode": "100644",
+      "role": "candidate-input"
+    },
+    {
+      "path": "examples/hia_bootstrap/core_call_result.hepta",
+      "git_blob": "51276d15a538f2c9a1c14500ae53a82028270a14",
+      "bytes": 400145,
+      "sha256": "ec837bcb0d0c697638e0bd537228d7a6803cd810d2919e8609ded90901b2d177",
+      "git_mode": "100644",
+      "role": "actual-phase-A-generated-input"
+    },
+    {
+      "path": "tools/generate_hia_core_flow_result.py",
+      "git_blob": "a3103b0cf430fc46c63a169705e7db32db74cfec",
+      "bytes": 6045,
+      "sha256": "347453ec19b4c14b5a66fcf215f9e1d6afc81554a8920265511c700fa5eba83c",
+      "git_mode": "100644",
+      "role": "candidate-input"
+    },
+    {
+      "path": "hepta/hia_core_flow_result.py",
+      "git_blob": "90b94ab7b12f992e640101e4e5a0b4def7fc5420",
+      "bytes": 18085,
+      "sha256": "d44cde52eced31944ed1354cc5ff6eb903513bffdd2d500634cc66cff6d44370",
+      "git_mode": "100644",
+      "role": "candidate-input"
+    },
+    {
+      "path": "tools/hia_core_call_result_cases.py",
+      "git_blob": "b0897a0a8acfd37d82c3cd86cc726ac1359103f7",
+      "bytes": 15628,
+      "sha256": "c108765ba6d9b8bb76d8db62a6eec7f46bf194b83aa6f984cd65412821c04cae",
+      "git_mode": "100644",
+      "role": "candidate-input"
+    },
+    {
+      "path": "tests/test_hia_core_call_result.py",
+      "git_blob": "ed19916bed44e769104bf9641bae27cd8aae8c2b",
+      "bytes": 18339,
+      "sha256": "57ec27918d38249c776f9081d16d6f1597a70ac95e2b1fb16ad0e47348f60ff2",
+      "git_mode": "100644",
+      "role": "candidate-input"
+    },
+    {
+      "path": "tests/fixtures/hia_core_flow_result_v1.json",
+      "git_blob": "722a9e2afe0d4eb54e517d1f09ba5e7f61b2ba96",
+      "bytes": 102268,
+      "sha256": "b9cb346dbc5d6534d92593a06f10a1eb586e7a0ab3152d1c6bee498f7629a960",
+      "git_mode": "100644",
+      "role": "candidate-input"
+    },
+    {
+      "path": "tests/fixtures/hia_core_call_result_v1.json",
+      "git_blob": "e9e0c96938c13b629e3cebfad55cc0cbf3e6368b",
+      "bytes": 864699,
+      "sha256": "f7c96086f89ac6792d95302d78c9b6a3f6512364806ff0c45e569b65665d4386",
+      "git_mode": "100644",
+      "role": "candidate-input"
+    },
+    {
+      "path": "tests/test_hia_core_call_result_qualification.py",
+      "git_blob": "cbfccdcdceec452c3c0b8b2ed6e4f6235ed99590",
+      "bytes": 13487,
+      "sha256": "1cf0d410543b1898bab6ebb1bd6e925de9a2bff7f64ad0dcd5a63c32eae8e3d6",
+      "git_mode": "100644",
+      "role": "candidate-input"
+    },
+    {
+      "path": "tools/qualify_hia_core_call_result.py",
+      "git_blob": "b9f8c60f1bb51445bc204408cc9670e7d038921d",
+      "bytes": 31687,
+      "sha256": "b27003a5c0ee13058cc3d7183f84356092f6e8bc33c9248b28ffdb8045d7deea",
+      "git_mode": "100644",
+      "role": "candidate-input"
+    },
+    {
+      "path": "tools/hia_core_call_result_native_child.py",
+      "git_blob": "4a8dcdbb90d24b1e71c8dbf4082f05a7ef25e0c5",
+      "bytes": 18305,
+      "sha256": "ed2dabf6c8dc2a427000985a35d38cf07d4a4500b16dabd70ed341ff5b7dc9bd",
+      "git_mode": "100644",
+      "role": "candidate-input"
+    },
+    {
+      "path": "tools/hia_core_call_result_native_cases.py",
+      "git_blob": "5d4730fd3316292a6d1661dced52ab746f1a15da",
+      "bytes": 17132,
+      "sha256": "6baa52594149d4cc5fb78a50f56a14438bc1b2bc580ab416953d9a2fa09fdf25",
+      "git_mode": "100644",
+      "role": "candidate-input"
+    },
+    {
+      "path": "MANIFEST.in",
+      "git_blob": "ced2bf1cb2f109298ba46b3f01bebec2f6cb0016",
+      "bytes": 12963,
+      "sha256": "a921088be9310f21576bcf2bd9040435809ced496aef9168750f962b55e45d4b",
+      "git_mode": "100644",
+      "role": "additive-current-base-edit",
+      "before_blob": "15e971bfb5e1316f4f882f21797bb60b6fc81477",
+      "before_sha256": "e30d7cf6e85ebdcc4339abcd2d22ed221293b5f89b3352e33741e9a4aba82617"
+    },
+    {
+      "path": "hepta/hia_agent_contract.py",
+      "git_blob": "132f70fbf562dc675eeb86f897b1a60c434b5be4",
+      "bytes": 35778,
+      "sha256": "978350836097d7d99a985433f0a25ff6b0ba3e88c9758c4da88452f858f2352c",
+      "git_mode": "100644",
+      "role": "additive-current-base-edit",
+      "before_blob": "2a08a206f6e7e6f8b4104e85c75e7d7b5e2688cb",
+      "before_sha256": "eccaca5ff1fb71a16c933c3c2e7e72c55ef1c8174abde2148c4578b217e3cfd3"
+    },
+    {
+      "path": "tests/test_hia_agent_installed_resources.py",
+      "git_blob": "539645affab4f5a6bdff299a3689526a6ee13b91",
+      "bytes": 54890,
+      "sha256": "97865fd9b72d0a05a4656b81a56e6c2615cc4989e33597b8ec4219395fda1d17",
+      "git_mode": "100644",
+      "role": "additive-current-base-edit",
+      "before_blob": "699835a531b696ec391ae3774eb3592e15e9fa28",
+      "before_sha256": "c1082f55e8663cd1c4f22cffa07643d0c32159ad09f446f34b0d0ac81425e204"
+    },
+    {
+      "path": "tools/hia_selfhost_contract.py",
+      "git_blob": "0b0efe32d96fb2a9372b6902b3d3af561fd06c87",
+      "bytes": 241378,
+      "sha256": "2d05ba8dcf1c1056d0667287d278631e99bc44564e0b9a5cf3de6629173058b5",
+      "git_mode": "100644",
+      "role": "additive-current-base-edit",
+      "before_blob": "943c782a780a79928408e5fcb8dff86734a0cc4a",
+      "before_sha256": "236904a6f6d7f044867dfe876abf10fa72942d0072f21deb441a9556b551d0c3"
+    },
+    {
+      "path": ".github/workflows/hia-core.yml",
+      "git_blob": "8ac009c0c92721dacb2f9684edd5b11823d68077",
+      "bytes": 139056,
+      "sha256": "d87f56497b0087fabc94f4ee52ec6f3f2c2d10febfae714a342e6c9239cc198d",
+      "git_mode": "100644",
+      "role": "additive-current-base-edit",
+      "before_blob": "ef322726748aeac61af339fa31de9b1b52c9138f",
+      "before_sha256": "a46fbe7146ae7beb9adffee0c5e5ef4e74a3d8b5210cac0dbf9e4a9c3d17ca7e"
+    },
+    {
+      "path": "tools/refresh_hia_derived.py",
+      "git_blob": "e03ad49920d781da7fdf265aac247bff91b12be5",
+      "bytes": 30821,
+      "sha256": "c0e28e8f7f60d85945b956ffa52c4578c8400feed50a3296da45d5678dcee55c",
+      "git_mode": "100644",
+      "role": "additive-current-base-edit",
+      "before_blob": "1fe3cb79f82a22ee19cd7b361d9cc92fb4909986",
+      "before_sha256": "bdedcb0b3b3739af9add9b3552b8388f8236808e2f7993bce66342f45826364f"
+    },
+    {
+      "path": "tests/test_hia_derived_refresh.py",
+      "git_blob": "346b2b0985f3555a9aa2868fc5031cab80fd3235",
+      "bytes": 85781,
+      "sha256": "250aa4dc65e846f57811398e97c2c688446c45c761f9da5b071211d3a697f7e1",
+      "git_mode": "100644",
+      "role": "additive-current-base-edit",
+      "before_blob": "97561cfa5d0372b3054f1ec73554d4ea16d01c57",
+      "before_sha256": "68f87dcfcc6751777fa225e44a44126b52487b45229d85026edca7c7cabf98f4"
+    },
+    {
+      "path": "tests/test_hia_current_native_source_authority.py",
+      "git_blob": "0804c12735a90776fa5cd6849c911c2d30955ef6",
+      "bytes": 19137,
+      "sha256": "80f71cbfc203e72d0e74f2ea6a5629d0de198116b3a7acba6ff79e0f033b4369",
+      "git_mode": "100644",
+      "role": "additive-current-base-edit",
+      "before_blob": "19d7a05922bb205a0e5cfdae28907a2a7f73b28e",
+      "before_sha256": "3c99d844949244592569ba8e3673c25189d945ee45fee46682102ba89e9a3553"
+    },
+    {
+      "path": "docs/HIA_CORE_ADMISSION_NATIVE.md",
+      "git_blob": "c2d4181bfd04f60d021fbce95dd59f4d1a12b329",
+      "bytes": 2647,
+      "sha256": "becd79dcc88c2e193037aa76134e84952d04d1b0a48bb0a56d14410861475f5a",
+      "git_mode": "100644",
+      "role": "additive-current-base-edit",
+      "before_blob": "91be2ec2c6d62f15336fa9a1292f59e05c8170c6",
+      "before_sha256": "68bf79b7b7a611b17eb68f0d559740b62083cd14033bb1f95773dec0c2e4d2ae"
+    },
+    {
+      "path": "docs/HIA_CORE_ADMISSION_CLI.md",
+      "git_blob": "c34d8ee976dc57c7c858c2cd6ab11b199ad51237",
+      "bytes": 2530,
+      "sha256": "d669d12da2821aad9b8f50e936768941a494288447430c00de805f40e259ef9e",
+      "git_mode": "100644",
+      "role": "additive-current-base-edit",
+      "before_blob": "6d5f8cb26de368a8b2858808d47fd8d303856bf3",
+      "before_sha256": "ed4333f33bc96c7635dc84573a670e0387694e129ca432b37c4b264082bea55f"
+    }
+  ],
+  "generated_outputs": [
+    "examples/hia_bootstrap/core_call_result.hepta",
+    "docs/HIA_LANGUAGE_REGISTRY.json",
+    "docs/HIA_LANGUAGE_REGISTRY.md",
+    "docs/CURRENT.md",
+    "docs/HIA_MCP_SCHEMA_PROJECTION.json",
+    "docs/HIA_NATIVE_SOURCE_AUTHORITY.json",
+    "examples/hia_bootstrap/source_current_release_inventory.hepta",
+    "docs/HIA_SELFHOST_LANGUAGE_COVERAGE.json",
+    "docs/HIA_MCP_CURRENT_AUTHOR_SOURCES_V1.json",
+    "docs/HIA_SELFHOST_CORE_SUPPORT.json"
+  ],
+  "same_byte_outputs": [
+    "docs/CURRENT.md",
+    "docs/HIA_MCP_SCHEMA_PROJECTION.json"
+  ],
+  "expected_source_occurrences": 36,
+  "expected_unique_source_methods": 36,
+  "zero_attempt_counters": [
+    "HIA_VM_entry_attempts",
+    "native_loader_attempts",
+    "native_entry_attempts",
+    "subprocess_attempts"
+  ],
+  "sequence": [
+    {
+      "label": "py3144-registry",
+      "kind": "generator",
+      "python": "/usr/bin/python3",
+      "python_version": "3.14.4",
+      "command": [
+        "tools/generate_hia_language_registry.py"
+      ],
+      "target_sha256": "cd8e0b3cddd5358c40197fc30cd8bbd68ef661faecdc8f5fd7d4c25cba009435",
+      "writable": [
+        "docs/HIA_LANGUAGE_REGISTRY.json",
+        "docs/HIA_LANGUAGE_REGISTRY.md",
+        "docs/CURRENT.md",
+        "docs/HIA_MCP_SCHEMA_PROJECTION.json"
+      ]
+    },
+    {
+      "label": "py3144-native-authority-path-projection",
+      "kind": "generator",
+      "python": "/usr/bin/python3",
+      "python_version": "3.14.4",
+      "command": [
+        "-c",
+        "from tools import generate_hia_current_native_source_authority as author\nraw, _report = author.generated(author.ROOT)\ntarget = author.ROOT / author.SOURCE_PATH\nif target.exists():\n    author.captured_document(target)\n    target.unlink()\nauthor.publish(target, raw)\nauthor.main(['--root', str(author.ROOT), '--check'])\n"
+      ],
+      "target_sha256": "c0e28e8f7f60d85945b956ffa52c4578c8400feed50a3296da45d5678dcee55c",
+      "writable": [
+        "docs/HIA_NATIVE_SOURCE_AUTHORITY.json"
+      ],
+      "replay_constant": "NATIVE_AUTHORITY_REPLAY",
+      "source_path": "tools/refresh_hia_derived.py",
+      "replay_author_path": "tools/generate_hia_current_native_source_authority.py",
+      "replay_author_sha256": "6e67230fda60802aaaa32cf75e9c64c9a751488ce3bc7aa3cd0c880e89f809a6"
+    },
+    {
+      "label": "py3144-current-release-path-inventory",
+      "kind": "generator",
+      "python": "/usr/bin/python3",
+      "python_version": "3.14.4",
+      "command": [
+        "-c",
+        "from pathlib import Path\nfrom tools import generate_hia_current_release_inventory as author\nroot = str(Path.cwd())\nauthor.main(['--core-root', root])\nauthor.main(['--core-root', root, '--check'])\n"
+      ],
+      "target_sha256": "c0e28e8f7f60d85945b956ffa52c4578c8400feed50a3296da45d5678dcee55c",
+      "writable": [
+        "examples/hia_bootstrap/source_current_release_inventory.hepta"
+      ],
+      "replay_constant": "CURRENT_INVENTORY_REPLAY",
+      "source_path": "tools/refresh_hia_derived.py",
+      "replay_author_path": "tools/generate_hia_current_release_inventory.py",
+      "replay_author_sha256": "17114cf81cebc468c39a523cfdd70e090630e39f5e212910c9f1320857bfe5ac"
+    },
+    {
+      "label": "py3144-coverage-inventory",
+      "kind": "generator",
+      "python": "/usr/bin/python3",
+      "python_version": "3.14.4",
+      "command": [
+        "tests/test_hia_selfhost_language_coverage.py",
+        "--generate-inventory"
+      ],
+      "target_sha256": "54fc7214ede8b5273a4cb05562771346a99ea8819989069f92e8e111ea78b098",
+      "writable": [
+        "docs/HIA_SELFHOST_LANGUAGE_COVERAGE.json"
+      ]
+    },
+    {
+      "label": "py3144-mcp-author-manifest",
+      "kind": "generator",
+      "python": "/usr/bin/python3",
+      "python_version": "3.14.4",
+      "command": [
+        "tools/qualify_hia_mcp_author_closure.py",
+        "--update-contract"
+      ],
+      "target_sha256": "aece41357564b0826ea8ce2ceb191a2bda92503f2c5a847edbc238873beb53d3",
+      "writable": [
+        "docs/HIA_MCP_CURRENT_AUTHOR_SOURCES_V1.json"
+      ]
+    },
+    {
+      "label": "py3144-final-support-contract",
+      "kind": "generator",
+      "python": "/usr/bin/python3",
+      "python_version": "3.14.4",
+      "command": [
+        "tools/generate_hia_selfhost_contract.py"
+      ],
+      "target_sha256": "fa752ad75b91575419f6a389049f17a171abbb3647e2a4a0ad0bd334dd7ba980",
+      "writable": [
+        "docs/HIA_SELFHOST_CORE_SUPPORT.json"
+      ]
+    },
+    {
+      "label": "py3144-registry-check",
+      "kind": "generator",
+      "python": "/usr/bin/python3",
+      "python_version": "3.14.4",
+      "command": [
+        "tools/generate_hia_language_registry.py",
+        "--check"
+      ],
+      "target_sha256": "cd8e0b3cddd5358c40197fc30cd8bbd68ef661faecdc8f5fd7d4c25cba009435",
+      "writable": []
+    },
+    {
+      "label": "py3144-mcp-author-check",
+      "kind": "generator",
+      "python": "/usr/bin/python3",
+      "python_version": "3.14.4",
+      "command": [
+        "tools/qualify_hia_mcp_author_closure.py",
+        "--check-contract"
+      ],
+      "target_sha256": "aece41357564b0826ea8ce2ceb191a2bda92503f2c5a847edbc238873beb53d3",
+      "writable": []
+    },
+    {
+      "label": "py3144-support-check",
+      "kind": "generator",
+      "python": "/usr/bin/python3",
+      "python_version": "3.14.4",
+      "command": [
+        "tools/generate_hia_selfhost_contract.py",
+        "--check"
+      ],
+      "target_sha256": "fa752ad75b91575419f6a389049f17a171abbb3647e2a4a0ad0bd334dd7ba980",
+      "writable": []
+    },
+    {
+      "label": "py3144-original-call-source-12",
+      "kind": "source_gate",
+      "python": "/usr/bin/python3",
+      "python_version": "3.14.4",
+      "command": [
+        "tools/run_hia_unittest_gate.py",
+        "tests.test_hia_core_call_result.CoreCallResultSourceTests",
+        "tests.test_hia_core_call_result_qualification.CoreCallResultQualificationSourceTests"
+      ],
+      "target_sha256": "5d90f1c76ba8a3c829bb331c14701124ce7bb54b335217daf9de0302d9468a10",
+      "writable": [],
+      "selectors": [
+        "tests.test_hia_core_call_result.CoreCallResultSourceTests",
+        "tests.test_hia_core_call_result_qualification.CoreCallResultQualificationSourceTests"
+      ],
+      "expected_ids": [
+        "tests.test_hia_core_call_result.CoreCallResultSourceTests.test_01_original_algorithms_and_compiler_caps",
+        "tests.test_hia_core_call_result.CoreCallResultSourceTests.test_02_frozen_matrix_and_retained_87",
+        "tests.test_hia_core_call_result.CoreCallResultSourceTests.test_03_complete_reference_tuples_and_call_precedence",
+        "tests.test_hia_core_call_result.CoreCallResultSourceTests.test_04_fixed_input_domain",
+        "tests.test_hia_core_call_result_qualification.CoreCallResultQualificationSourceTests.test_01_all_qualification_sources_and_counters_are_bound",
+        "tests.test_hia_core_call_result_qualification.CoreCallResultQualificationSourceTests.test_02_missing_observed_fixture_refuses_before_read_or_input_policy",
+        "tests.test_hia_core_call_result_qualification.CoreCallResultQualificationSourceTests.test_03_wrong_observed_hash_refuses_before_json_or_input_policy",
+        "tests.test_hia_core_call_result_qualification.CoreCallResultQualificationSourceTests.test_04_incomplete_or_other_source_observed_record_refuses",
+        "tests.test_hia_core_call_result_qualification.CoreCallResultQualificationSourceTests.test_05_observed_row_identity_precedes_input_reference_evaluation",
+        "tests.test_hia_core_call_result_qualification.CoreCallResultQualificationSourceTests.test_06_full_matrix_protocol_and_tuple_denominators",
+        "tests.test_hia_core_call_result_qualification.CoreCallResultQualificationSourceTests.test_07_parent_refusal_prevents_execute_in_mock_checkout_context",
+        "tests.test_hia_core_call_result_qualification.CoreCallResultQualificationSourceTests.test_08_retained_source_ffi_tuple_and_owner_helpers_match_original_AST"
+      ],
+      "method_count": 12
+    },
+    {
+      "label": "py3144-installed-resource-source-5",
+      "kind": "source_gate",
+      "python": "/usr/bin/python3",
+      "python_version": "3.14.4",
+      "command": [
+        "tools/run_hia_unittest_gate.py",
+        "tests.test_hia_agent_installed_resources.AgentInstalledResourceSourceTests"
+      ],
+      "target_sha256": "5d90f1c76ba8a3c829bb331c14701124ce7bb54b335217daf9de0302d9468a10",
+      "writable": [],
+      "selectors": [
+        "tests.test_hia_agent_installed_resources.AgentInstalledResourceSourceTests"
+      ],
+      "expected_ids": [
+        "tests.test_hia_agent_installed_resources.AgentInstalledResourceSourceTests.test_actual_build_hook_uses_distinct_discovery_and_native_resource_paths",
+        "tests.test_hia_agent_installed_resources.AgentInstalledResourceSourceTests.test_complete_source_binding_map_matches_each_actual_runtime_bridge",
+        "tests.test_hia_agent_installed_resources.AgentInstalledResourceSourceTests.test_every_actual_worker_asset_is_in_source_release_and_shared_identity",
+        "tests.test_hia_agent_installed_resources.AgentInstalledResourceSourceTests.test_sdist_manifest_explicitly_preserves_every_agent_resource",
+        "tests.test_hia_agent_installed_resources.AgentInstalledResourceSourceTests.test_source_builder_roles_remain_closed_and_compiler_data_remains_packaged"
+      ],
+      "method_count": 5
+    },
+    {
+      "label": "py3144-current-layout-source-2",
+      "kind": "source_gate",
+      "python": "/usr/bin/python3",
+      "python_version": "3.14.4",
+      "command": [
+        "tools/run_hia_unittest_gate.py",
+        "tests.test_hia_core_call_result.CurrentCoreCallLayoutSourceTests"
+      ],
+      "target_sha256": "5d90f1c76ba8a3c829bb331c14701124ce7bb54b335217daf9de0302d9468a10",
+      "writable": [],
+      "selectors": [
+        "tests.test_hia_core_call_result.CurrentCoreCallLayoutSourceTests"
+      ],
+      "expected_ids": [
+        "tests.test_hia_core_call_result.CurrentCoreCallLayoutSourceTests.test_consumer_allocation_tracks_current_owner_and_keeps_none_guard",
+        "tests.test_hia_core_call_result.CurrentCoreCallLayoutSourceTests.test_current_retained_diagnostic_constants_expand_before_host_authoring"
+      ],
+      "method_count": 2
+    },
+    {
+      "label": "py3144-retained-and-new-author-source-14",
+      "kind": "source_gate",
+      "python": "/usr/bin/python3",
+      "python_version": "3.14.4",
+      "command": [
+        "tools/run_hia_unittest_gate.py",
+        "tests.test_hia_derived_refresh.CurrentStructuredResultAuthorDomainTests",
+        "tests.test_hia_derived_refresh.CurrentBackendAndValueAuthorDomainTests",
+        "tests.test_hia_derived_refresh.CurrentCheckedShiftAuthorDomainTests",
+        "tests.test_hia_derived_refresh.CurrentOwnedScalarWrapperAuthorDomainTests",
+        "tests.test_hia_derived_refresh.CurrentCoreCallAuthorDomainTests"
+      ],
+      "target_sha256": "5d90f1c76ba8a3c829bb331c14701124ce7bb54b335217daf9de0302d9468a10",
+      "writable": [],
+      "selectors": [
+        "tests.test_hia_derived_refresh.CurrentStructuredResultAuthorDomainTests",
+        "tests.test_hia_derived_refresh.CurrentBackendAndValueAuthorDomainTests",
+        "tests.test_hia_derived_refresh.CurrentCheckedShiftAuthorDomainTests",
+        "tests.test_hia_derived_refresh.CurrentOwnedScalarWrapperAuthorDomainTests",
+        "tests.test_hia_derived_refresh.CurrentCoreCallAuthorDomainTests"
+      ],
+      "expected_ids": [
+        "tests.test_hia_derived_refresh.CurrentStructuredResultAuthorDomainTests.test_all_f50_commands_are_an_exact_ordered_subsequence",
+        "tests.test_hia_derived_refresh.CurrentStructuredResultAuthorDomainTests.test_missing_reordered_or_duplicate_result_author_refuses_before_capture",
+        "tests.test_hia_derived_refresh.CurrentStructuredResultAuthorDomainTests.test_result_author_and_semantic_support_precede_their_consumers",
+        "tests.test_hia_derived_refresh.CurrentBackendAndValueAuthorDomainTests.test_complete_467_author_sequence_is_preserved_byte_for_byte",
+        "tests.test_hia_derived_refresh.CurrentBackendAndValueAuthorDomainTests.test_complete_new_authors_and_outputs_are_in_the_captured_domain",
+        "tests.test_hia_derived_refresh.CurrentBackendAndValueAuthorDomainTests.test_new_result_omission_reordering_and_duplicates_refuse_before_capture",
+        "tests.test_hia_derived_refresh.CurrentCheckedShiftAuthorDomainTests.test_complete_checked_shift_and_readmission_source_domain_is_registered",
+        "tests.test_hia_derived_refresh.CurrentCheckedShiftAuthorDomainTests.test_missing_reordered_or_duplicate_checked_shift_author_refuses_before_capture",
+        "tests.test_hia_derived_refresh.CurrentCheckedShiftAuthorDomainTests.test_one_new_author_retains_the_complete_117_command_sequence",
+        "tests.test_hia_derived_refresh.CurrentOwnedScalarWrapperAuthorDomainTests.test_complete_wrapper_and_controller_source_inputs_are_captured",
+        "tests.test_hia_derived_refresh.CurrentOwnedScalarWrapperAuthorDomainTests.test_missing_reordered_duplicate_or_retargeted_wrapper_author_refuses_before_capture",
+        "tests.test_hia_derived_refresh.CurrentOwnedScalarWrapperAuthorDomainTests.test_one_new_author_retains_the_complete_118_command_sequence",
+        "tests.test_hia_derived_refresh.CurrentCoreCallAuthorDomainTests.test_call_omission_reordering_duplicate_and_retargeting_refuse_before_capture",
+        "tests.test_hia_derived_refresh.CurrentCoreCallAuthorDomainTests.test_one_call_author_retains_exact1865_complete_119_command_sequence"
+      ],
+      "method_count": 14
+    },
+    {
+      "label": "py3144-authority-source-3",
+      "kind": "source_gate",
+      "python": "/usr/bin/python3",
+      "python_version": "3.14.4",
+      "command": [
+        "tools/run_hia_unittest_gate.py",
+        "tests.test_hia_current_native_source_authority.NativeAuthorityMaintenanceControls.test_tracked_authority_matches_the_complete_current_source_registry",
+        "tests.test_hia_current_native_source_authority.NativeAuthorityMaintenanceControls.test_complete_310_author_sequence_is_retained_before_final_support",
+        "tests.test_hia_current_native_source_authority.NativeAuthorityMaintenanceControls.test_missing_duplicate_or_retargeted_ci_check_refuses_before_capture"
+      ],
+      "target_sha256": "5d90f1c76ba8a3c829bb331c14701124ce7bb54b335217daf9de0302d9468a10",
+      "writable": [],
+      "selectors": [
+        "tests.test_hia_current_native_source_authority.NativeAuthorityMaintenanceControls.test_tracked_authority_matches_the_complete_current_source_registry",
+        "tests.test_hia_current_native_source_authority.NativeAuthorityMaintenanceControls.test_complete_310_author_sequence_is_retained_before_final_support",
+        "tests.test_hia_current_native_source_authority.NativeAuthorityMaintenanceControls.test_missing_duplicate_or_retargeted_ci_check_refuses_before_capture"
+      ],
+      "expected_ids": [
+        "tests.test_hia_current_native_source_authority.NativeAuthorityMaintenanceControls.test_tracked_authority_matches_the_complete_current_source_registry",
+        "tests.test_hia_current_native_source_authority.NativeAuthorityMaintenanceControls.test_complete_310_author_sequence_is_retained_before_final_support",
+        "tests.test_hia_current_native_source_authority.NativeAuthorityMaintenanceControls.test_missing_duplicate_or_retargeted_ci_check_refuses_before_capture"
+      ],
+      "method_count": 3,
+      "retain_generated": true
+    }
+  ],
+  "source_plan": {
+    "git_blob": "818263476700a0db5ee062e31ca4b4361d532562",
+    "bytes": 18733,
+    "sha256": "aba34cecc764691af65b49212a7c133d3b4436f40a0d707b768797c94ec6f47f",
+    "verified": true
+  },
+  "scope": {
+    "source_generators_and_selected_source_methods_only": true,
+    "VM": false,
+    "native": false,
+    "old_qualification_inherited": false,
+    "OBSERVED_CASES_SHA256": null,
+    "full_119_or_120_refresh": false,
+    "phase_A_repeated": false
+  },
+  "publication_ready": false,
+  "phase_A_actual": {
+    "status": "SOURCE_GENERATION_PASS",
+    "completion_sha256": "fe9254f746a6ff0868b46a8d4176e948e01d8211191bcb500983587a5bc7ec04",
+    "result_sha256": "45900078d549b3a734dfeb599752cf2d27e9155c0dc0af4edaa1b3ef9d1f98cd",
+    "retention_sha256": "009987ec5f37d87510baaf9beec182c3ab0ec05d4d59cea7456d4597574e8d88",
+    "generated_hia": {
+      "blob": "51276d15a538f2c9a1c14500ae53a82028270a14",
+      "bytes": 400145,
+      "sha256": "ec837bcb0d0c697638e0bd537228d7a6803cd810d2919e8609ded90901b2d177",
+      "verified": true
+    },
+    "shape": {
+      "functions": 82,
+      "blocks": 1482,
+      "operations_including_terminators": 7653,
+      "max_blocks_per_function": 217,
+      "max_function_params": 7,
+      "max_block_params": 15
+    },
+    "source_methods": 0,
+    "VM": false,
+    "native": false
+  }
+}

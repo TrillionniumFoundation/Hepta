@@ -1,0 +1,280 @@
+{
+  "schema": "hepta.audit.core-call-current1865-phase-a-plan.v1",
+  "status": "NOT_EXECUTED",
+  "phase": "A",
+  "base_commit": "1865c09114f039395a7e6f9060cb10e9e8dfb91a",
+  "base_tree": "c17f14c0c20ffe31a05d8e7677a875edb2adb210",
+  "python_versions": [
+    "3.14.4"
+  ],
+  "source_profile": {
+    "wall_seconds": 180,
+    "CPU_seconds": 90,
+    "cleanup_seconds": 3,
+    "nice": 15,
+    "per_stream_limit": 16777216,
+    "scope": "new source-only host author; native budgets unchanged"
+  },
+  "owner_helper": {
+    "path": "hepta/clang_capture.py",
+    "git_blob": "6b6c431c6dd5c34ccef6180906c9a4b945d5e188",
+    "sha256": "9e57d955ec8456ebee4b78148c8542faaf3142f9521b17e171749ca7349733a7"
+  },
+  "controls": {
+    "source_integration_common.py": "08fac2f521454cf56ff9caf3f3e9e0542882720fe6ea90b40fd19102ccf53836",
+    "run_source_command.py": "443fd3c15131215e5035d2bee8bfc4affc821f453ef977ff40d7db5afa0e4ac1",
+    "run_source_integration.py": "d81676f66d1784342d8e7d6ae72a7a832b9fc691ee69aaaaff6897c7f4fc55e6"
+  },
+  "candidate_and_metadata_inputs": [
+    {
+      "path": "tools/generate_hia_core_call_result.py",
+      "git_blob": "a0d4f683f0f9fa719f5c82de0b30f55537ae2cf3",
+      "bytes": 6177,
+      "sha256": "53e6d41fa81c60df3baf8528ff12240094ed2819c69dcc9ff94be608439c9e15",
+      "git_mode": "100644",
+      "role": "candidate-input"
+    },
+    {
+      "path": "hepta/hia_core_call_result.py",
+      "git_blob": "34a91e01dfa561d4a8eb31cda6ae64c9e6ffef78",
+      "bytes": 19290,
+      "sha256": "453e54ab757c3c02f09b1acc0f5a8cb3d676f3aef6808acfe62bbf33624a1ff9",
+      "git_mode": "100644",
+      "role": "candidate-input"
+    },
+    {
+      "path": "examples/hia_bootstrap/core_call_result.hepta",
+      "git_blob": "ec7a463f0599e8cf3f838b90869e8e3416536d2c",
+      "bytes": 399893,
+      "sha256": "6d8892dbbf4c44acb4c69490095989b684d72841ca1f942499664f6d5762ff98",
+      "git_mode": "100644",
+      "role": "historical-preimage-must-regenerate"
+    },
+    {
+      "path": "tools/generate_hia_core_flow_result.py",
+      "git_blob": "a3103b0cf430fc46c63a169705e7db32db74cfec",
+      "bytes": 6045,
+      "sha256": "347453ec19b4c14b5a66fcf215f9e1d6afc81554a8920265511c700fa5eba83c",
+      "git_mode": "100644",
+      "role": "candidate-input"
+    },
+    {
+      "path": "hepta/hia_core_flow_result.py",
+      "git_blob": "90b94ab7b12f992e640101e4e5a0b4def7fc5420",
+      "bytes": 18085,
+      "sha256": "d44cde52eced31944ed1354cc5ff6eb903513bffdd2d500634cc66cff6d44370",
+      "git_mode": "100644",
+      "role": "candidate-input"
+    },
+    {
+      "path": "tools/hia_core_call_result_cases.py",
+      "git_blob": "b0897a0a8acfd37d82c3cd86cc726ac1359103f7",
+      "bytes": 15628,
+      "sha256": "c108765ba6d9b8bb76d8db62a6eec7f46bf194b83aa6f984cd65412821c04cae",
+      "git_mode": "100644",
+      "role": "candidate-input"
+    },
+    {
+      "path": "tests/test_hia_core_call_result.py",
+      "git_blob": "21cbba243b7a76e4284005360567417a322e2b39",
+      "bytes": 18339,
+      "sha256": "06dbb9eb84cccffa9477855924d06f7063c1abc583fc2e17b232d1b3b726127e",
+      "git_mode": "100644",
+      "role": "candidate-input"
+    },
+    {
+      "path": "tests/fixtures/hia_core_flow_result_v1.json",
+      "git_blob": "722a9e2afe0d4eb54e517d1f09ba5e7f61b2ba96",
+      "bytes": 102268,
+      "sha256": "b9cb346dbc5d6534d92593a06f10a1eb586e7a0ab3152d1c6bee498f7629a960",
+      "git_mode": "100644",
+      "role": "candidate-input"
+    },
+    {
+      "path": "tests/fixtures/hia_core_call_result_v1.json",
+      "git_blob": "e9e0c96938c13b629e3cebfad55cc0cbf3e6368b",
+      "bytes": 864699,
+      "sha256": "f7c96086f89ac6792d95302d78c9b6a3f6512364806ff0c45e569b65665d4386",
+      "git_mode": "100644",
+      "role": "candidate-input"
+    },
+    {
+      "path": "tests/test_hia_core_call_result_qualification.py",
+      "git_blob": "1b12f82754fec7bf55cc3947ca8ae49264a028e1",
+      "bytes": 13487,
+      "sha256": "2d0d59dcb3dc7cfaec8801c25f419419d153ff7d5d78fa8cb841122b95d2c205",
+      "git_mode": "100644",
+      "role": "candidate-input"
+    },
+    {
+      "path": "tools/qualify_hia_core_call_result.py",
+      "git_blob": "b9f8c60f1bb51445bc204408cc9670e7d038921d",
+      "bytes": 31687,
+      "sha256": "b27003a5c0ee13058cc3d7183f84356092f6e8bc33c9248b28ffdb8045d7deea",
+      "git_mode": "100644",
+      "role": "candidate-input"
+    },
+    {
+      "path": "tools/hia_core_call_result_native_child.py",
+      "git_blob": "4a8dcdbb90d24b1e71c8dbf4082f05a7ef25e0c5",
+      "bytes": 18305,
+      "sha256": "ed2dabf6c8dc2a427000985a35d38cf07d4a4500b16dabd70ed341ff5b7dc9bd",
+      "git_mode": "100644",
+      "role": "candidate-input"
+    },
+    {
+      "path": "tools/hia_core_call_result_native_cases.py",
+      "git_blob": "466ad36cf9f0686a0ca55a2fe853d65407c375d6",
+      "bytes": 17132,
+      "sha256": "2095d139db38fda34873929e43a7648ba06aeb299cb1645030b4581452b36664",
+      "git_mode": "100644",
+      "role": "candidate-input"
+    },
+    {
+      "path": "MANIFEST.in",
+      "git_blob": "ced2bf1cb2f109298ba46b3f01bebec2f6cb0016",
+      "bytes": 12963,
+      "sha256": "a921088be9310f21576bcf2bd9040435809ced496aef9168750f962b55e45d4b",
+      "git_mode": "100644",
+      "role": "additive-current-base-edit",
+      "before_blob": "15e971bfb5e1316f4f882f21797bb60b6fc81477",
+      "before_sha256": "e30d7cf6e85ebdcc4339abcd2d22ed221293b5f89b3352e33741e9a4aba82617"
+    },
+    {
+      "path": "hepta/hia_agent_contract.py",
+      "git_blob": "132f70fbf562dc675eeb86f897b1a60c434b5be4",
+      "bytes": 35778,
+      "sha256": "978350836097d7d99a985433f0a25ff6b0ba3e88c9758c4da88452f858f2352c",
+      "git_mode": "100644",
+      "role": "additive-current-base-edit",
+      "before_blob": "2a08a206f6e7e6f8b4104e85c75e7d7b5e2688cb",
+      "before_sha256": "eccaca5ff1fb71a16c933c3c2e7e72c55ef1c8174abde2148c4578b217e3cfd3"
+    },
+    {
+      "path": "tests/test_hia_agent_installed_resources.py",
+      "git_blob": "539645affab4f5a6bdff299a3689526a6ee13b91",
+      "bytes": 54890,
+      "sha256": "97865fd9b72d0a05a4656b81a56e6c2615cc4989e33597b8ec4219395fda1d17",
+      "git_mode": "100644",
+      "role": "additive-current-base-edit",
+      "before_blob": "699835a531b696ec391ae3774eb3592e15e9fa28",
+      "before_sha256": "c1082f55e8663cd1c4f22cffa07643d0c32159ad09f446f34b0d0ac81425e204"
+    },
+    {
+      "path": "tools/hia_selfhost_contract.py",
+      "git_blob": "0b0efe32d96fb2a9372b6902b3d3af561fd06c87",
+      "bytes": 241378,
+      "sha256": "2d05ba8dcf1c1056d0667287d278631e99bc44564e0b9a5cf3de6629173058b5",
+      "git_mode": "100644",
+      "role": "additive-current-base-edit",
+      "before_blob": "943c782a780a79928408e5fcb8dff86734a0cc4a",
+      "before_sha256": "236904a6f6d7f044867dfe876abf10fa72942d0072f21deb441a9556b551d0c3"
+    },
+    {
+      "path": ".github/workflows/hia-core.yml",
+      "git_blob": "8ac009c0c92721dacb2f9684edd5b11823d68077",
+      "bytes": 139056,
+      "sha256": "d87f56497b0087fabc94f4ee52ec6f3f2c2d10febfae714a342e6c9239cc198d",
+      "git_mode": "100644",
+      "role": "additive-current-base-edit",
+      "before_blob": "ef322726748aeac61af339fa31de9b1b52c9138f",
+      "before_sha256": "a46fbe7146ae7beb9adffee0c5e5ef4e74a3d8b5210cac0dbf9e4a9c3d17ca7e"
+    },
+    {
+      "path": "tools/refresh_hia_derived.py",
+      "git_blob": "e03ad49920d781da7fdf265aac247bff91b12be5",
+      "bytes": 30821,
+      "sha256": "c0e28e8f7f60d85945b956ffa52c4578c8400feed50a3296da45d5678dcee55c",
+      "git_mode": "100644",
+      "role": "additive-current-base-edit",
+      "before_blob": "1fe3cb79f82a22ee19cd7b361d9cc92fb4909986",
+      "before_sha256": "bdedcb0b3b3739af9add9b3552b8388f8236808e2f7993bce66342f45826364f"
+    },
+    {
+      "path": "tests/test_hia_derived_refresh.py",
+      "git_blob": "346b2b0985f3555a9aa2868fc5031cab80fd3235",
+      "bytes": 85781,
+      "sha256": "250aa4dc65e846f57811398e97c2c688446c45c761f9da5b071211d3a697f7e1",
+      "git_mode": "100644",
+      "role": "additive-current-base-edit",
+      "before_blob": "97561cfa5d0372b3054f1ec73554d4ea16d01c57",
+      "before_sha256": "68f87dcfcc6751777fa225e44a44126b52487b45229d85026edca7c7cabf98f4"
+    },
+    {
+      "path": "tests/test_hia_current_native_source_authority.py",
+      "git_blob": "0804c12735a90776fa5cd6849c911c2d30955ef6",
+      "bytes": 19137,
+      "sha256": "80f71cbfc203e72d0e74f2ea6a5629d0de198116b3a7acba6ff79e0f033b4369",
+      "git_mode": "100644",
+      "role": "additive-current-base-edit",
+      "before_blob": "19d7a05922bb205a0e5cfdae28907a2a7f73b28e",
+      "before_sha256": "3c99d844949244592569ba8e3673c25189d945ee45fee46682102ba89e9a3553"
+    },
+    {
+      "path": "docs/HIA_CORE_ADMISSION_NATIVE.md",
+      "git_blob": "c2d4181bfd04f60d021fbce95dd59f4d1a12b329",
+      "bytes": 2647,
+      "sha256": "becd79dcc88c2e193037aa76134e84952d04d1b0a48bb0a56d14410861475f5a",
+      "git_mode": "100644",
+      "role": "additive-current-base-edit",
+      "before_blob": "91be2ec2c6d62f15336fa9a1292f59e05c8170c6",
+      "before_sha256": "68bf79b7b7a611b17eb68f0d559740b62083cd14033bb1f95773dec0c2e4d2ae"
+    },
+    {
+      "path": "docs/HIA_CORE_ADMISSION_CLI.md",
+      "git_blob": "c34d8ee976dc57c7c858c2cd6ab11b199ad51237",
+      "bytes": 2530,
+      "sha256": "d669d12da2821aad9b8f50e936768941a494288447430c00de805f40e259ef9e",
+      "git_mode": "100644",
+      "role": "additive-current-base-edit",
+      "before_blob": "6d5f8cb26de368a8b2858808d47fd8d303856bf3",
+      "before_sha256": "ed4333f33bc96c7635dc84573a670e0387694e129ca432b37c4b264082bea55f"
+    }
+  ],
+  "generated_outputs": [
+    "examples/hia_bootstrap/core_call_result.hepta"
+  ],
+  "same_byte_outputs": [],
+  "expected_source_occurrences": 0,
+  "expected_unique_source_methods": 0,
+  "zero_attempt_counters": [
+    "HIA_VM_entry_attempts",
+    "native_loader_attempts",
+    "native_entry_attempts",
+    "subprocess_attempts"
+  ],
+  "sequence": [
+    {
+      "label": "py3144-call-generation",
+      "kind": "generator",
+      "python": "/usr/bin/python3",
+      "python_version": "3.14.4",
+      "command": [
+        "-m",
+        "tools.generate_hia_core_call_result"
+      ],
+      "target_sha256": "53e6d41fa81c60df3baf8528ff12240094ed2819c69dcc9ff94be608439c9e15",
+      "writable": [
+        "examples/hia_bootstrap/core_call_result.hepta"
+      ],
+      "retain_generated": true,
+      "capture_hia_shape": true
+    }
+  ],
+  "source_plan": {
+    "git_blob": "818263476700a0db5ee062e31ca4b4361d532562",
+    "bytes": 18733,
+    "sha256": "aba34cecc764691af65b49212a7c133d3b4436f40a0d707b768797c94ec6f47f",
+    "verified": true
+  },
+  "scope": {
+    "source_generation_only": true,
+    "test_methods_executed": false,
+    "VM": false,
+    "native": false,
+    "old_qualification_inherited": false,
+    "OBSERVED_CASES_SHA256": null,
+    "full_119_or_120_refresh": false
+  },
+  "publication_ready": false
+}
