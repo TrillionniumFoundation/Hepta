@@ -1,0 +1,338 @@
+{
+  "schema": "hepta.audit.direct-proof-component-harness-projection.v1",
+  "basis": {
+    "commit": "bc06147f5c03f514af371fc24f6c6ba242e7d57b",
+    "run": {
+      "git_blob": "f92251a78a42958a1cc663e9763e4a0d1a4462c1",
+      "bytes": 10891,
+      "sha256": "2312a64daa85843e3f968cc56de4bbd01a5e1298110d2520ceeeb47a3aada56a"
+    },
+    "preparation": {
+      "git_blob": "22d862931e14df36decdd5c350f6c98a913a9742",
+      "bytes": 18452,
+      "sha256": "f8cc442166287e43b0fd98b21972ddd2ee09351eaec2a77f319d922c87535cfb"
+    },
+    "workflow": {
+      "git_blob": "4c4b4747e2f7451f5961338b54ac181dab38f410",
+      "bytes": 4213,
+      "sha256": "7a257d49f9311ac46e293698105e5f0661803ac5ed11c014ee4dff899d27e317"
+    }
+  },
+  "projections": [
+    {
+      "path": "run.py",
+      "before": {
+        "bytes": 10891,
+        "sha256": "2312a64daa85843e3f968cc56de4bbd01a5e1298110d2520ceeeb47a3aada56a"
+      },
+      "after": {
+        "bytes": 9964,
+        "sha256": "abdb96e3c4747e07dd972320a8f7984252ac8919d3ad9309593b39f53e847e16"
+      },
+      "edits": [
+        {
+          "offset_chars": 440,
+          "offset_utf8": 440,
+          "old": "hepta.audit.json-traversal-component-owner.v1",
+          "replacement": "hepta.audit.direct-proof-consumer-component-owner.v1"
+        },
+        {
+          "offset_chars": 706,
+          "offset_utf8": 706,
+          "old": "boundaries-and-abba",
+          "replacement": "source"
+        },
+        {
+          "offset_chars": 4679,
+          "offset_utf8": 4679,
+          "old": "boundaries-and-abba",
+          "replacement": "source"
+        },
+        {
+          "offset_chars": 7106,
+          "offset_utf8": 7106,
+          "old": "boundaries-and-abba",
+          "replacement": "source"
+        },
+        {
+          "offset_chars": 7151,
+          "offset_utf8": 7151,
+          "old": "boundaries-and-abba",
+          "replacement": "source"
+        },
+        {
+          "offset_chars": 7612,
+          "offset_utf8": 7612,
+          "old": "boundaries-and-abba",
+          "replacement": "source"
+        },
+        {
+          "offset_chars": 715,
+          "offset_utf8": 715,
+          "old": "authors-and-shapes",
+          "replacement": "native"
+        },
+        {
+          "offset_chars": 5016,
+          "offset_utf8": 5016,
+          "old": "authors-and-shapes",
+          "replacement": "native"
+        },
+        {
+          "offset_chars": 7061,
+          "offset_utf8": 7061,
+          "old": "authors-and-shapes",
+          "replacement": "native"
+        },
+        {
+          "offset_chars": 7124,
+          "offset_utf8": 7124,
+          "old": "authors-and-shapes",
+          "replacement": "native"
+        },
+        {
+          "offset_chars": 7621,
+          "offset_utf8": 7621,
+          "old": "authors-and-shapes",
+          "replacement": "native"
+        },
+        {
+          "offset_chars": 2215,
+          "offset_utf8": 2215,
+          "old": "cfg['baseline_program']['path']",
+          "replacement": "label"
+        },
+        {
+          "offset_chars": 4629,
+          "offset_utf8": 4629,
+          "old": " if label=='source':\n  require(result['status']=='PASS_JSON_TRAVERSAL_CONTROLS' and result['tests_completed']==74\n          and result['documents_started']==result['documents_completed']==114\n          and result['direct_calls_completed']==912\n          and result['performance_threshold'] is None,'complete controls and natural ABBA')\n else:\n  require(label=='native' and result['status']=='PASS_JSON_TRAVERSAL_AUTHORS'\n          and result['tests_completed']==0 and result['groups_completed']==4\n          and result['calls_started']==result['calls_completed']==result['compaction_calls']==114\n          and result['outputs_completed']==116\n          and result['mcp_shapes_started']==result['mcp_shapes_completed']==63\n          and result['shape_verify_calls']==189,'complete four authors and63 canonical shapes')\n",
+          "replacement": " require(label in ('source','native') and result['status']=='PASS_DIRECT_PROOF_CONSUMER_TESTS'\n         and result['stage']==label\n         and result['tests_completed']==(13 if label=='source' else 23),\n         'complete original strict natural method domain')\n"
+        },
+        {
+          "offset_chars": 5585,
+          "offset_utf8": 5585,
+          "old": "293403533",
+          "replacement": "293383364"
+        },
+        {
+          "offset_chars": 6181,
+          "offset_utf8": 6181,
+          "old": "READY_JSON_TRAVERSAL_COMPONENT",
+          "replacement": "READY_DIRECT_PROOF_CONSUMER_COMPONENT"
+        },
+        {
+          "offset_chars": 6659,
+          "offset_utf8": 6659,
+          "old": "('baseline_program','common','run')",
+          "replacement": "('common','run')"
+        },
+        {
+          "offset_chars": 7037,
+          "offset_utf8": 7037,
+          "old": " report['tests_completed']=first['tests_completed']\n report['documents_completed']=first['documents_completed']\n report['abba_call_counts']=first['direct_call_counts'];report['abba_timings_ns']=first['timing_totals_ns']\n report['author_groups']=second['author_groups'];report['compaction_calls']=second['compaction_calls']\n report['outputs_completed']=second['outputs_completed'];report['mcp_shapes_completed']=second['mcp_shapes_completed']\n report['shape_verify_calls']=second['shape_verify_calls']\n report['source_author_complete_gate_qualified']=False\n report['component_scope']='five original test modules plus11 controls and two-function natural ABBA; four complete author groups and63 canonical shapes'\n report['status']='PASS_JSON_TRAVERSAL_COMPONENT'\n",
+          "replacement": " report['source_tests_completed']=first['tests_completed']\n report['native_tests_completed']=second['tests_completed']\n report['tests_completed']=first['tests_completed']+second['tests_completed']\n require(report['tests_completed']==36,'complete original32 plus4 natural methods')\n report['source_author_complete_gate_qualified']=False\n report['component_scope']='direct single-function consumer contract; original32 plus4 natural source/native methods'\n report['status']='PASS_DIRECT_PROOF_CONSUMER_COMPONENT'\n"
+        },
+        {
+          "offset_chars": 7589,
+          "offset_utf8": 7589,
+          "old": "FAIL_JSON_TRAVERSAL_COMPONENT",
+          "replacement": "FAIL_DIRECT_PROOF_CONSUMER_COMPONENT"
+        },
+        {
+          "offset_chars": 9200,
+          "offset_utf8": 9200,
+          "old": "FAIL_JSON_TRAVERSAL_COMPONENT",
+          "replacement": "FAIL_DIRECT_PROOF_CONSUMER_COMPONENT"
+        },
+        {
+          "offset_chars": 9292,
+          "offset_utf8": 9292,
+          "old": "PASS_JSON_TRAVERSAL_COMPONENT",
+          "replacement": "PASS_DIRECT_PROOF_CONSUMER_COMPONENT"
+        },
+        {
+          "offset_chars": 9492,
+          "offset_utf8": 9492,
+          "old": "'compaction_calls':report.get('compaction_calls'),",
+          "replacement": "'native_tests_completed':report.get('native_tests_completed'),"
+        }
+      ],
+      "complete_inverse": true
+    },
+    {
+      "path": "prepare.py",
+      "before": {
+        "bytes": 18452,
+        "sha256": "f8cc442166287e43b0fd98b21972ddd2ee09351eaec2a77f319d922c87535cfb"
+      },
+      "after": {
+        "bytes": 19627,
+        "sha256": "749c189eee47ebf98fb00536ad7c725efafd7a9756caf21e2b934ab6b508654f"
+      },
+      "edits": [
+        {
+          "offset_chars": 3,
+          "offset_utf8": 3,
+          "old": "Prepare one complete fixed57 view with five explicit traversal component overlays.",
+          "replacement": "Prepare one complete fixed57 view with three explicit direct-proof consumer overlays."
+        },
+        {
+          "offset_chars": 742,
+          "offset_utf8": 742,
+          "old": "hepta.audit.json-traversal-component-preparation.v1",
+          "replacement": "hepta.audit.direct-proof-consumer-component-preparation.v1"
+        },
+        {
+          "offset_chars": 6074,
+          "offset_utf8": 6074,
+          "old": " report['tool_files']=put(META/'TOOLS.json',wire(tools))",
+          "replacement": " # Capture the actual GNU linker startup loader and dependency files as well\n # as the executable. This is metadata observation, not a native test result.\n linker=Path('/usr/bin/ld').resolve(strict=True);linker_raw,linker_ref=read(linker)\n require(linker_raw[:6]==b'\\x7fELF\\x02\\x01' and int.from_bytes(linker_raw[18:20],'little')==62,\n         'actual ELF64 x86-64 linker required')\n phoff=int.from_bytes(linker_raw[32:40],'little')\n phsize=int.from_bytes(linker_raw[54:56],'little');phcount=int.from_bytes(linker_raw[56:58],'little')\n require(phsize==56 and 0<phcount<=128 and phoff+phsize*phcount<=len(linker_raw),'linker program headers')\n interpreters=[]\n for index in range(phcount):\n  header=linker_raw[phoff+index*phsize:phoff+(index+1)*phsize]\n  if int.from_bytes(header[:4],'little')==3:\n   offset=int.from_bytes(header[8:16],'little');size=int.from_bytes(header[32:40],'little')\n   require(1<size<=4096 and offset+size<=len(linker_raw),'linker interpreter range')\n   value=linker_raw[offset:offset+size]\n   require(value[-1:]==b'\\0' and b'\\0' not in value[:-1],'linker interpreter bytes')\n   interpreters.append(Path(value[:-1].decode('ascii')))\n require(len(interpreters)==1 and interpreters[0].is_absolute(),'one actual linker interpreter')\n interpreter=interpreters[0].resolve(strict=True)\n tools[str(interpreter)]=read(interpreter)[1]\n dependency_raw=execute('ld-startup-dependencies',[str(interpreter),'--list',str(linker)],20,env=clean)\n dependency_paths={interpreters[0]}\n for line in dependency_raw.decode('utf-8').splitlines():\n  fields=line.split()\n  if not fields:continue\n  if fields[0]=='linux-vdso.so.1':continue\n  if '=>' in fields:\n   require(len(fields)==4 and fields[1]=='=>','linker dependency record')\n   dependency=fields[2]\n  else:\n   require(len(fields)==2,'linker loader record');dependency=fields[0]\n  require(Path(dependency).is_absolute(),'linker dependency must resolve to an actual file')\n  dependency_paths.add(Path(dependency))\n require(len(dependency_paths)>1,'nonempty complete linker startup dependency set')\n for original in sorted(dependency_paths):\n  resolved=original.resolve(strict=True);tools[str(resolved)]=read(resolved)[1]\n  aliases[str(original)]={'lstat':stamp(original.lstat()),'resolved':str(resolved),\n                         'link':os.readlink(original) if original.is_symlink() else None}\n version=execute('ld-version',[str(linker),'--version'],20,env=clean)\n require(version.startswith(b'GNU ld '),'actual GNU linker required')\n report['linker_startup']={'executable':linker_ref,'interpreter':read(interpreter)[1],\n  'dependency_count':len(dependency_paths),'full_ld_startup_dependencies_captured':True,\n  'native_qualification':False}\n report['tool_files']=put(META/'TOOLS.json',wire(tools))"
+        },
+        {
+          "offset_chars": 11541,
+          "offset_utf8": 11541,
+          "old": "hepta.audit.json-traversal-joint-candidate.v1",
+          "replacement": "hepta.p1.direct-single-function-consumer-component.v1"
+        },
+        {
+          "offset_chars": 11706,
+          "offset_utf8": 11706,
+          "old": "         {'tools/generate_hia_selfhost.py','tests/test_hia_authoring_cfg.py','hepta/hia_program.py',\n          'tests/test_hia_structure_traversal.py','tools/qualify_hia_mcp_author_closure.py'} and len(patches['entries'])==5,",
+          "replacement": "         {'hepta/hia_optimization.py','tests/test_hia_optimization_scalar_cfg.py',\n          'docs/HIA_V89_COMPOSITIONAL_OPTIMIZATION.md'} and len(patches['entries'])==3,"
+        },
+        {
+          "offset_chars": 13043,
+          "offset_utf8": 13043,
+          "old": "  if row['path'].endswith('generate_hia_selfhost.py'):\n   a=ast.parse(before);b=ast.parse(after)\n   require(len(a.body)==len(b.body),'production top-level node domain')\n   for left,right in zip(a.body,b.body,strict=True):\n    if isinstance(left,ast.FunctionDef) and left.name=='compact_authoring_cfg':\n     require(isinstance(right,ast.FunctionDef) and right.name==left.name,'production changed function')\n    else:require(ast.dump(left,include_attributes=False)==ast.dump(right,include_attributes=False),\n                 'unrelated production AST changed')\n  elif row['path']=='tests/test_hia_authoring_cfg.py':\n   old_methods={(node.name,method.name):ast.dump(method,include_attributes=False)\n    for node in ast.parse(before).body if isinstance(node,ast.ClassDef)\n    for method in node.body if isinstance(method,ast.FunctionDef) and method.name.startswith('test_')}\n   new_methods={(node.name,method.name):ast.dump(method,include_attributes=False)\n    for node in ast.parse(after).body if isinstance(node,ast.ClassDef)\n    for method in node.body if isinstance(method,ast.FunctionDef) and method.name.startswith('test_')}\n   require(len(old_methods)==10 and len(new_methods)==28\n           and all(new_methods.get(k)==v for k,v in old_methods.items()),'original test AST changed')\n   retained=row['retained_component'];e=retained['from_base_edit'];offset=e['offset_utf8']\n   prior=before[:offset]+e['replacement'].encode()+before[offset+len(e['old'].encode()):]\n   require(source_pin(prior)==retained['pin'],'complete retained27 source pin')\n   retained_methods={(node.name,method.name):ast.dump(method,include_attributes=False)\n    for node in ast.parse(prior).body if isinstance(node,ast.ClassDef)\n    for method in node.body if isinstance(method,ast.FunctionDef) and method.name.startswith('test_')}\n   require(len(retained_methods)==19 and all(new_methods.get(k)==v for k,v in retained_methods.items()),\n           'retained27 test AST changed')\n  elif row['path'] in ('hepta/hia_program.py','tools/qualify_hia_mcp_author_closure.py'):\n   a=ast.parse(before);b=ast.parse(after)\n   require(len(a.body)==len(b.body),'traversal top-level node domain')\n   changed_functions=set()\n   for left,right in zip(a.body,b.body,strict=True):\n    if ast.dump(left,include_attributes=False)!=ast.dump(right,include_attributes=False):\n     require(isinstance(left,ast.FunctionDef) and isinstance(right,ast.FunctionDef)\n             and left.name==right.name and left.name in row['allowed_functions'],\n             'unrelated production AST changed')\n     changed_functions.add(left.name)\n   require(changed_functions==set(row['allowed_functions']),'precise changed production functions')\n  else:\n   require(row['path']=='tests/test_hia_structure_traversal.py','unexpected candidate test')\n   old_methods={(node.name,method.name):ast.dump(method,include_attributes=False)\n    for node in ast.parse(before).body if isinstance(node,ast.ClassDef)\n    for method in node.body if isinstance(method,ast.FunctionDef) and method.name.startswith('test_')}\n   new_methods={(node.name,method.name):ast.dump(method,include_attributes=False)\n    for node in ast.parse(after).body if isinstance(node,ast.ClassDef)\n    for method in node.body if isinstance(method,ast.FunctionDef) and method.name.startswith('test_')}\n   require(len(old_methods)==10 and len(new_methods)==21\n           and all(new_methods.get(k)==v for k,v in old_methods.items()),\n           'original10 traversal controls or complete2400 corpus changed')\n",
+          "replacement": "  if row['path']=='hepta/hia_optimization.py':\n   left_tree=ast.parse(before);right_tree=ast.parse(after)\n   require(len(left_tree.body)==len(right_tree.body),'complete production node domain')\n   changed_functions=set()\n   for left,right in zip(left_tree.body,right_tree.body,strict=True):\n    if ast.dump(left,include_attributes=False)!=ast.dump(right,include_attributes=False):\n     require(isinstance(left,ast.FunctionDef) and isinstance(right,ast.FunctionDef)\n             and left.name==right.name=='build_optimized_direct','unrelated production AST changed')\n     changed_functions.add(left.name)\n   require(changed_functions=={'build_optimized_direct'},'single production consumer change')\n  elif row['path']=='tests/test_hia_optimization_scalar_cfg.py':\n   old_methods={(node.name,method.name):ast.dump(method,include_attributes=False)\n    for node in ast.parse(before).body if isinstance(node,ast.ClassDef)\n    for method in node.body if isinstance(method,ast.FunctionDef) and method.name.startswith('test_')}\n   new_methods={(node.name,method.name):ast.dump(method,include_attributes=False)\n    for node in ast.parse(after).body if isinstance(node,ast.ClassDef)\n    for method in node.body if isinstance(method,ast.FunctionDef) and method.name.startswith('test_')}\n   require(len(old_methods)==32 and len(new_methods)==36\n           and all(new_methods.get(k)==v for k,v in old_methods.items()),'original32 test bodies changed')\n   require(set(new_methods)-set(old_methods)=={\n    ('ModernScalarOptimizationTests','test_modern_selected_function_receipts_cannot_cross_the_legacy_profile'),\n    ('ModernScalarOptimizationTests','test_abort_projection_does_not_erase_first_trap_at_core_publication'),\n    ('OptimizedDirectBuildTests','test_same_final_elf_can_refine_distinct_core_trap_codes_without_equivalence'),\n    ('OptimizedDirectBuildTests','test_single_function_publication_rebinds_the_complete_fresh_machine_relation')},\n    'complete four new method identities')\n  else:\n   require(row['path']=='docs/HIA_V89_COMPOSITIONAL_OPTIMIZATION.md','unexpected candidate path')\n"
+        },
+        {
+          "offset_chars": 16033,
+          "offset_utf8": 16033,
+          "old": "293403533",
+          "replacement": "293383364"
+        },
+        {
+          "offset_chars": 18624,
+          "offset_utf8": 18624,
+          "old": "293403533",
+          "replacement": "293383364"
+        },
+        {
+          "offset_chars": 16080,
+          "offset_utf8": 16080,
+          "old": "42545",
+          "replacement": "22376"
+        },
+        {
+          "offset_chars": 17737,
+          "offset_utf8": 17737,
+          "old": "READY_JSON_TRAVERSAL_COMPONENT",
+          "replacement": "READY_DIRECT_PROOF_CONSUMER_COMPONENT"
+        },
+        {
+          "offset_chars": 18231,
+          "offset_utf8": 18231,
+          "old": "('boundaries-and-abba','controls.py'),('authors-and-shapes','authors.py'))},\n  'baseline_program':read(H/'BASELINE_PROGRAM.py')[1],",
+          "replacement": "('source','child.py'),('native','child.py'))},"
+        },
+        {
+          "offset_chars": 18834,
+          "offset_utf8": 18834,
+          "old": "FAIL_JSON_TRAVERSAL_PREPARATION",
+          "replacement": "FAIL_DIRECT_PROOF_CONSUMER_PREPARATION"
+        }
+      ],
+      "complete_inverse": true
+    },
+    {
+      "path": "WORKFLOW.yml",
+      "before": {
+        "bytes": 4213,
+        "sha256": "7a257d49f9311ac46e293698105e5f0661803ac5ed11c014ee4dff899d27e317"
+      },
+      "after": {
+        "bytes": 4104,
+        "sha256": "59285f6b5cc62ca47e1569adc9563c32409331910df23bb54be7161363941ca3"
+      },
+      "edits": [
+        {
+          "old": "Fixed57 JSON traversal controls and complete authors",
+          "replacement": "Fixed57 direct proof consumer and trap observation boundary",
+          "count": 1
+        },
+        {
+          "old": "codex/hia-json-traversal-component-a79e-r1",
+          "replacement": "codex/hia-direct-proof-consumer-a79e-r1",
+          "count": 1
+        },
+        {
+          "old": "fixed57-json-traversal-component",
+          "replacement": "fixed57-direct-proof-consumer",
+          "count": 29
+        },
+        {
+          "old": ".github/hia-json-traversal-controls",
+          "replacement": ".github/hia-direct-proof-controls",
+          "count": 3
+        },
+        {
+          "old": "Two sequential traversal component owners, each 180 plus 3, whole 570",
+          "replacement": "Original natural source13 and native23, each 180 plus 3, whole 570",
+          "count": 1
+        },
+        {
+          "old": "Preserve every control, ABBA sample, complete authored output and both original owners",
+          "replacement": "Preserve complete natural test events, failures and both original owners",
+          "count": 1
+        },
+        {
+          "old": "json-traversal-component-${{ github.run_id }}",
+          "replacement": "direct-proof-consumer-${{ github.run_id }}",
+          "count": 1
+        }
+      ],
+      "complete_inverse": true
+    }
+  ],
+  "strict_gate": {
+    "path": "tools/run_hia_unittest_gate.py",
+    "git_blob": "235603e28602761b7406f7a50dc3b07b9e2bc752",
+    "bytes": 1474,
+    "sha256": "5d90f1c76ba8a3c829bb331c14701124ce7bb54b335217daf9de0302d9468a10",
+    "implementation_changed": false
+  },
+  "new_child": {
+    "bytes": 5353,
+    "sha256": "acd58c09c682a22f64b1a674263171bbd72799518410c9d3e1d2770346f90518",
+    "strict_suite_runner": "gate.run_suite",
+    "strict_result": "gate.complete_result",
+    "natural_source_methods": 13,
+    "natural_native_methods": 23,
+    "original_methods": 32,
+    "added_methods": 4
+  },
+  "bounds": {
+    "stage_order": [
+      "source",
+      "native"
+    ],
+    "qualification_seconds_each": 180,
+    "cleanup_seconds_each": 3,
+    "whole_seconds": 570,
+    "default_solver_linker_budgets_changed": false
+  },
+  "relation": {
+    "full_source_files": 7197,
+    "base_source_bytes": 293360988,
+    "candidate_source_bytes": 293383364,
+    "source_Git_tool_finally_retained": true,
+    "owner_schema_unchanged": true,
+    "qualification_inherited": false
+  },
+  "tooling": {
+    "linker_startup_executable_and_dependencies": "actual ELF PT_INTERP plus loader --list; complete file pins and native9 before/after",
+    "metadata_does_not_claim_native_qualification": true
+  },
+  "status": "READY_FOR_SYNTAX_AND_ACTUAL_COMPONENT_NOT_EXECUTED"
+}
