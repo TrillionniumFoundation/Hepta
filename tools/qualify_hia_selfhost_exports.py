@@ -18,6 +18,11 @@ def independent_reference():
     result=[]
     for name,doc in programs:
         source=assembly(doc);checked=assemble_program(source);machine=emit_program_machine(checked)
+        # This is untrusted input to each ordinary public VM invocation, not a
+        # cached VerifiedProgram. Every call takes a new bounded detached copy
+        # and completely verifies it. Retaining the source-derived document
+        # avoids serializing and preflighting the same JSON wire for each call.
+        reference_document=checked.as_dict()
         calls=[]
         def observe(function,raw,typ):
             args=list(raw);semantic=list(raw)
@@ -29,7 +34,7 @@ def independent_reference():
                     value&=(1<<bits)-1
                     if scalar.startswith('i') and value&(1<<(bits-1)):value-=1<<bits
                     semantic.append(bool(value) if scalar=='bool' else value)
-            actual=execute_program(checked,function,semantic)
+            actual=execute_program(reference_document,function,semantic)
             if actual['status']!='returned' or actual['resources']['live_owners'] or actual['resources']['live_local_loans']:
                 raise AssertionError(actual)
             expected=None if typ=='void' else 0 if typ=='unit' else int(actual['values'][0])

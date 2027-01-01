@@ -125,14 +125,46 @@ end
     return result
 
 
+def _compiler_word_document():
+    """Construct the actual word helpers without lowering unrelated bodies.
+
+    The original global source order, signatures and total-call analysis still
+    supply their symbol identities. Both original authoring passes independently
+    verify the complete selected document; no verified authority is retained.
+    """
+    import ast
+    from tools.generate_hia_selfhost import (AUTHORING_SCHEMA, Builder,
+        _source_function_names, source_program, total_scalar_functions,
+        compact_authoring_cfg, fold_authoring_constants)
+
+    nodes = ast.parse(source_program()).body
+    names = _source_function_names(nodes)
+    signatures = {node.name: ([arg.annotation.id for arg in node.args.args],
+                             node.returns.id) for node in nodes}
+    total_calls = total_scalar_functions(nodes)
+    selected = [node for node in nodes if node.name in ('get', 'put')]
+    if len(selected) != 2 or {node.name for node in selected} != {'get', 'put'}:
+        raise ValueError('compiler word helper inventory differs')
+    functions = []
+    for node in selected:
+        builder = Builder(node, names, signatures, total_calls)
+        builder.statements(node.body)
+        functions.append({'name': names[node.name],
+            'params': [builder.param(param) for param in builder.params],
+            'returns': [builder.returns], 'effects': ['read', 'write', 'trap'],
+            'entry': 'b0', 'blocks': builder.blocks})
+    document = {'schema': AUTHORING_SCHEMA, 'module': 'selfhost',
+                'functions': functions}
+    return fold_authoring_constants(compact_authoring_cfg(document)), names
+
+
 def compiler_word_cases():
     """Exercise the actual authored word helpers, including ordered partial writes.
 
     Not a separately reimplemented optimized algorithm: helper bodies below are
     selected from the exact compiler document before any successor is executed.
     """
-    from tools.generate_hia_selfhost import document as compiler_document
-    compiler,names=compiler_document()
+    compiler,names=_compiler_word_document()
     helpers=[copy.deepcopy(f) for f in compiler['functions'] if f['name'] in (names['get'],names['put'])]
     helper_wire=assembly({'schema':compiler['schema'],'module':'selfhost','functions':helpers})
     helper_wire=helper_wire[helper_wire.index(b'fn '):]
