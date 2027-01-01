@@ -3,7 +3,13 @@ from __future__ import annotations
 
 from copy import deepcopy
 
-from .hia_agent_macro_policy import ACTIONS, COMPARISON_SCHEMA, PHASES, STATE_SCHEMA
+# Canonical discovery declarations. The executable controller re-exports
+# these same immutable objects; describing the controller does not load it.
+STATE_SCHEMA = "hepta.hia.agent.macro-state.v1"
+COMPARISON_SCHEMA = "hepta.hia.agent.macro-comparison.v1"
+PHASES = frozenset({"setup", "discovery", "model", "search", "verification",
+                    "emission", "evaluation", "adoption", "rollback", "future_use", "controller"})
+ACTIONS = frozenset({"discover", "propose", "verify", "emit", "evaluate", "adopt", "use", "rollback", "keep_existing", "no_adopt", "stop"})
 
 
 def macro_policy_guidance(installation):

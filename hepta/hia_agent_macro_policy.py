@@ -17,15 +17,11 @@ from .hia_bounded_wire import WireBudgetExceeded, checked_utf8_wire
 from .hia_json_preflight import preflight_hia_json
 from .hia_ndu_optimizer import OptimizationRejected, _native_rank, ns_to_ms_q32
 from .hia_ndu_scalar_selection import resolve_scalar_selection
+from .hia_agent_macro_discovery import STATE_SCHEMA, COMPARISON_SCHEMA, PHASES, ACTIONS
 
-STATE_SCHEMA = "hepta.hia.agent.macro-state.v1"
-COMPARISON_SCHEMA = "hepta.hia.agent.macro-comparison.v1"
 MAX_INPUT_BYTES = 1_048_576
 MAX_NS = 1_000_000_000_000_000
 MAX_TOKENS = 100_000_000
-PHASES = frozenset({"setup", "discovery", "model", "search", "verification",
-                    "emission", "evaluation", "adoption", "rollback", "future_use", "controller"})
-ACTIONS = frozenset({"discover", "propose", "verify", "emit", "evaluate", "adopt", "use", "rollback", "keep_existing", "no_adopt", "stop"})
 ARMS = frozenset({"fixed", "greedy", "ordinary", "ndu"})
 ATTEMPT_STATUSES = frozenset({"completed", "failed", "rejected", "timed_out", "cancelled", "unknown"})
 _HEX = re.compile(r"[0-9a-f]{64}\Z")

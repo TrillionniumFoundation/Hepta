@@ -259,5 +259,116 @@ class EquivalenceTests(unittest.TestCase):
         schema = next(t["outputSchema"] for t in catalog["tools"] if t["name"] == "hia_verify")
         Draft202012Validator(schema).validate(response)
 
+
+class EquivalenceDeclarationTests(unittest.TestCase):
+    def test_checker_and_agent_share_the_existing_immutable_declarations(self):
+        from hepta import hia_scalar_proof_contract as scope
+        from hepta import hia_proof_contract as contract
+        for name in ("METHOD", "PROFILE", "CHECKER", "DOMAIN", "PROPERTY"):
+            with self.subTest(name=name):
+                value = getattr(scope, "SCALAR_CORE_" + name)
+                self.assertIs(type(value), str)
+                self.assertIs(getattr(eq, name), value)
+                self.assertIs(getattr(contract, "SCALAR_CORE_" + name), value)
+        self.assertEqual(contract._CHECKERS[eq.METHOD], eq.CHECKER)
+        self.assertEqual(contract._PROPERTIES[eq.METHOD], eq.PROPERTY)
+
+    def test_fresh_ordinary_and_selected_discovery_do_not_import_the_smt_encoder(self):
+        import subprocess
+        import sys
+        script = r"""
+import importlib.abc, json, pathlib, sys, tempfile
+sys.path.insert(0, sys.argv[1])
+blocked = {'hepta.hia_scalar_call_equivalence', 'hepta.hia_scalar_call_validation',
+           'hepta.hia_translation_validation', 'hepta.hia_agent_macro_policy',
+           'hepta.hia_ndu_optimizer'}
+class NoEncoder(importlib.abc.MetaPathFinder):
+    def find_spec(self, fullname, path=None, target=None):
+        if fullname in blocked:
+            raise AssertionError('discovery imported an executable SMT encoder: ' + fullname)
+sys.meta_path.insert(0, NoEncoder())
+from hepta.hia_agent_service import HIAAgentService
+from hepta.hia_scalar_call_execution_scope import PROFILE, scalar_call_execution_scope
+from hepta.hia_scalar_proof_contract import SCALAR_CORE_METHOD, SCALAR_CORE_DOMAIN
+rows = []
+with tempfile.TemporaryDirectory(prefix='eq-declarations-') as temporary:
+    for selected in (False, True):
+        from contextlib import nullcontext
+        with scalar_call_execution_scope(PROFILE) if selected else nullcontext():
+            service = HIAAgentService(pathlib.Path(temporary) / str(selected))
+            try:
+                body = json.loads(service.store.get(service.profile_artifacts['validation'])[0])
+                if selected:
+                    description = body['scalar_call_core_equivalence']
+                    assert description['method'] == SCALAR_CORE_METHOD
+                    assert description['domain'] == SCALAR_CORE_DOMAIN
+                    assert description['machine_refinement_is_separate'] is True
+                else:
+                    assert 'scalar_call_core_equivalence' not in body
+                rows.append({'selected': selected, 'loaded': sorted(blocked.intersection(sys.modules))})
+            finally:
+                service.close()
+assert all(row['loaded'] == [] for row in rows)
+print(json.dumps(rows, sort_keys=True))
+"""
+        result = subprocess.run([sys.executable, "-I", "-B", "-c", script,
+            str(Path(__file__).resolve().parents[1])], capture_output=True, timeout=30)
+        self.assertEqual(result.returncode, 0, result.stderr.decode())
+        self.assertEqual(result.stderr, b"")
+        self.assertEqual(json.loads(result.stdout), [
+            {"selected": False, "loaded": []}, {"selected": True, "loaded": []}])
+
+    def test_macro_guidance_and_controller_share_all_existing_scope_declarations(self):
+        from hepta import hia_agent_macro_discovery as discovery
+        from hepta import hia_agent_macro_policy as controller
+        installation = {name + "_sha256": str(index) * 64
+                        for index, name in enumerate(("worker", "backend", "catalog"), 1)}
+        guidance = discovery.macro_policy_guidance(installation)
+        for name in ("STATE_SCHEMA", "COMPARISON_SCHEMA", "PHASES", "ACTIONS"):
+            self.assertIs(getattr(discovery, name), getattr(controller, name))
+        self.assertEqual(guidance["state_schema"], controller.STATE_SCHEMA)
+        self.assertEqual(guidance["comparison_schema"], controller.COMPARISON_SCHEMA)
+        self.assertEqual(guidance["macro_actions"], sorted(controller.ACTIONS))
+        self.assertEqual(guidance["cost_phases"], sorted(controller.PHASES))
+        self.assertEqual(guidance["installation"], installation)
+        self.assertIsNot(guidance["installation"], installation)
+        self.assertFalse(guidance["execution_authorized"])
+        self.assertFalse(guidance["implicit_compiler_optimization"])
+
+    def test_relocated_declaration_bytes_still_rebind_every_consumed_proof(self):
+        from hashlib import sha256
+        from hepta import hia_scalar_proof_contract as scope
+        baseline, _ = programs()
+        proof = eq.validate_equivalence(baseline, baseline)
+        self.assertEqual(proof["outcome"], "proved", proof)
+        subject = {"kind": "core", "base_program": {"id": "base", "sha256": baseline.sha256},
+                   "base_core_sha256": baseline.sha256, "candidate_core_sha256": baseline.sha256}
+        path = Path(scope.__file__)
+        raw = path.read_bytes()
+        self.assertEqual(proof["source_identity"]["call_encoder"][path.name], sha256(raw).hexdigest())
+        self.assertEqual(eq.consume("proved", subject, proof), eq.METHOD)
+        original = Path.read_bytes
+        reads = []
+        def changed(file):
+            data = original(file)
+            if file == path:
+                reads.append(str(file))
+                return data + b"\n# changed declaration source\n"
+            return data
+        with patch.object(Path, "read_bytes", changed):
+            with self.assertRaisesRegex(AgentRejected, "checker source differs"):
+                eq.consume("proved", subject, proof)
+        self.assertTrue(reads)
+
+    def test_declaration_only_discovery_does_not_relax_explicit_selection_rejection(self):
+        from hepta.hia_scalar_call_execution_scope import scalar_call_execution_scope
+        for key in ("HEPTA_HIA_JSON_WIRE_MANIFEST", "HEPTA_HIA_AGENT_BINARY64_MANIFEST",
+                    "HEPTA_HIA_CORE_LOWERING_MANIFEST"):
+            with self.subTest(key=key), patch.dict(os.environ, {key: "/not-an-installed-selection"}):
+                with self.assertRaisesRegex(ValueError,
+                        "scalar-call execution requires the unselected reference checker and direct producer"):
+                    with scalar_call_execution_scope(EXECUTION_PROFILE):
+                        self.fail("invalid explicit selection entered the service scope")
+
 if __name__ == "__main__":
     unittest.main()

@@ -14,17 +14,10 @@ from .hia_scalar_proof_contract import _source_identity as scalar_source_identit
 from .hia_safe_core import _scalar_call_profile, _checker_source_identity, SCALAR_CALL_LIMITS, SafeCoreRejected
 from .hia_optimization import PINNED_Z3_VERSION, _solver_identity
 
-METHOD = "independent_scalar_call_core_equivalence"
-PROFILE = "hia.agent.nontrapping-scalar-call-core-equivalence.v1"
-CHECKER = "hepta.hia_scalar_call_equivalence.validate_equivalence"
-DOMAIN = (PROFILE + ": exact primitive v8/v9 base and candidate Core; one common exported "
-          "unsigned scalar ABI, two to four reachable straight-line functions per side, "
-          "acyclic direct calls, pure wrapping operations, no resources or traps. "
-          "Every well-typed ABI argument tuple is compared using shared symbolic inputs.")
-PROPERTY = ("All inputs to the exact common exported Core ABI reach normal returns with "
-            "identical complete returned values in both nontrapping call closures. "
-            "This relates candidate Core to the retained baseline Core; it does not "
-            "establish a human specification, machine refinement, performance or execution authority.")
+from .hia_scalar_proof_contract import (SCALAR_CORE_METHOD as METHOD,
+    SCALAR_CORE_PROFILE as PROFILE, SCALAR_CORE_CHECKER as CHECKER,
+    SCALAR_CORE_DOMAIN as DOMAIN, SCALAR_CORE_PROPERTY as PROPERTY)
+
 OBLIGATIONS = (
     ("well_typed_input_domain_nonempty", "sat"),
     ("both_call_closures_return_for_all_inputs", "unsat"),

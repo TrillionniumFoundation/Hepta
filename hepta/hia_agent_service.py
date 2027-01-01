@@ -766,7 +766,8 @@ class HIAAgentService:
         if self.scalar_call_execution is not None:
             from .hia_safe_core import SCALAR_CALL_OPERATIONS, SCALAR_CALL_LIMITS
             from .hia_scalar_call_execution_scope import checked_encoding_identity
-            from .hia_scalar_call_equivalence import METHOD as CORE_EQ_METHOD, DOMAIN as CORE_EQ_DOMAIN
+            from .hia_scalar_proof_contract import (SCALAR_CORE_METHOD as CORE_EQ_METHOD,
+                SCALAR_CORE_DOMAIN as CORE_EQ_DOMAIN)
             encoding = checked_encoding_identity()
             if encoding is not None:
                 bodies["backend"]["machine_encoding"] = encoding
