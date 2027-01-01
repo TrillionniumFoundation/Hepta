@@ -14,7 +14,7 @@ import tempfile
 import unittest
 
 from tools.hia_native_store_contract import (
-    IDENTITY, PLAN, ROOT, _original_helper_ast_dump, digest, validate_original_sources,
+    IDENTITY, PLAN, ROOT, _helper_ast_dump, digest, validate_original_sources,
 )
 
 
@@ -47,7 +47,7 @@ class NativeStoreAstContractTests(unittest.TestCase):
                     node = nodes[function]
                     before = ast.dump(node, include_attributes=True)
                     field_names = tuple(tuple(vars(child)) for child in ast.walk(node))
-                    rendered = _original_helper_ast_dump(node)
+                    rendered = _helper_ast_dump(node)
                     self.assertEqual(digest(rendered.encode()), wanted)
                     self.assertEqual(ast.dump(node, include_attributes=True), before)
                     self.assertEqual(tuple(tuple(vars(child)) for child in ast.walk(node)), field_names)

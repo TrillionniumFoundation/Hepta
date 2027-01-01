@@ -55,13 +55,11 @@ def _prefix():
     cls = next(n for n in module.body if isinstance(n, ast.ClassDef) and n.name == '_Emitter')
     render = copy.deepcopy(next(n for n in cls.body if n.name == 'render'))
     render.body = render.body[:2]
-    # The original digest includes every empty list field (CPython 3.12's
-    # representation). Since 3.13 ast.dump omits those fields by default.
-    # Keep the complete original representation and digest on both versions.
+    # Python 3.13+ hides empty list fields by default. The retained pin is
+    # the complete, pre-3.13 dump, so keep those fields explicit.
     dump_options = {'show_empty': True} if sys.version_info >= (3, 13) else {}
     expected = digest(ast.dump(ast.Module(body=render.body, type_ignores=[]),
-                              annotate_fields=True, include_attributes=False,
-                              indent=None, **dump_options).encode())
+                               **dump_options).encode())
     if expected != PREFIX_AST_SHA256:
         raise ValueError('retained prefix AST differs')
     render.name = 'retained_render_prefix'

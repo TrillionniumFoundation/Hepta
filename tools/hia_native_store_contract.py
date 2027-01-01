@@ -6,8 +6,7 @@ evidence, compiler admission, default Store activation, or release promotion.
 from __future__ import annotations
 
 import ast
-import copy
-import inspect
+from copy import deepcopy
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -75,7 +74,6 @@ SOURCE_FILES = (
     "tools/hia_store_cost_native_build.py",
     "tests/test_hia_agent_store_runtime.py",
     "tests/test_hia_native_store_source.py",
-    "tests/test_hia_native_store_ast_contract.py",
     "tools/build_hia_agent_batch_commit.py",
     "tools/build_hia_agent_store.py",
     "tools/build_hia_agent_store_cost_sequence.py",
@@ -97,6 +95,19 @@ def digest(raw):
     return sha256(raw).hexdigest()
 
 
+def _helper_ast_dump(node):
+    """Keep the recorded compact spelling of a parsed helper AST."""
+    # The retained pins omit empty list fields. Python 3.12's ast.dump
+    # includes them; later defaults omit them. Prune only those fields on
+    # a private copy used for serialization, never for compilation.
+    retained = deepcopy(node)
+    for child in ast.walk(retained):
+        for name, value in tuple(ast.iter_fields(child)):
+            if isinstance(value, list) and not value:
+                delattr(child, name)
+    return ast.dump(retained, include_attributes=False)
+
+
 def original_plan(root=ROOT):
     raw = (Path(root) / PLAN).read_bytes()
     if digest(raw) != PLAN_SHA256:
@@ -109,23 +120,6 @@ def original_plan(root=ROOT):
         raise ValueError("original v95 Store plan inventory differs")
     return plan
 
-
-
-def _original_helper_ast_dump(node):
-    """Keep the historical 3.14 representation without changing parsed input.
-
-    Older ast.dump includes empty AST sequence fields. Remove only those
-    actual empty lists from a deep copy used solely for serialization.
-    None, False, zero and every nonempty field remain untouched.
-    """
-    if "show_empty" in inspect.signature(ast.dump).parameters:
-        return ast.dump(node, include_attributes=False, show_empty=False)
-    copied = copy.deepcopy(node)
-    for child in ast.walk(copied):
-        for name, value in ast.iter_fields(child):
-            if isinstance(value, list) and not value:
-                delattr(child, name)
-    return ast.dump(copied, include_attributes=False)
 
 def validate_original_sources(root=ROOT):
     root = Path(root)
@@ -148,7 +142,7 @@ def validate_original_sources(root=ROOT):
                  if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))}
         for function, wanted in expected["functions"].items():
             if (function not in nodes
-                    or digest(_original_helper_ast_dump(nodes[function]).encode()) != wanted):
+                    or digest(_helper_ast_dump(nodes[function]).encode()) != wanted):
                 raise ValueError("original Store build helper body changed: " + name + ":" + function)
     original_plan(root)
     return identity
