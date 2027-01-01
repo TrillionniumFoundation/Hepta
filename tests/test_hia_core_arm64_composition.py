@@ -604,6 +604,16 @@ class CoreArm64CompositionSourceTests(unittest.TestCase):
         formats.remove("module-workspace-json.v1")
         self.assertEqual(sha256(canonical(original_inputs)).hexdigest(),
                          "b0ac42f38b9ec81cb55e95fc1f7ae3c4c61482494ee9ac815b3a710b1f9e815b")
+        # Retain the reviewed scalar leaf shape alongside the current
+        # twelve-tool catalog and stronger agent-plan admission.
+        leaf_inputs = deepcopy(original_inputs)
+        choices = leaf_inputs["hia_emit"]["properties"]["codegen"]["oneOf"]
+        self.assertEqual([choice["properties"]["kind"]["const"] for choice in choices],
+                         ["canonical", "agent_plan", "explicit_scalar_leaf"])
+        leaf = choices.pop()
+        self.assertEqual(set(leaf["properties"]), {"kind", "plan_profile", "plan"})
+        self.assertEqual(leaf["required"], ["kind", "plan_profile", "plan"])
+        self.assertIs(leaf["additionalProperties"], False)
         caller_bytes = canonical(inputs).decode()
         for field in FIELDS:
             self.assertNotIn(field.replace("-", "_"), caller_bytes)
