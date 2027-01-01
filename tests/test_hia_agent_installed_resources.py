@@ -15,6 +15,8 @@ SDIST_SUPPORT_FILES=(
     'experiments/hia_owned_scalar_wrappers/fixed-wrapper-cases.v1.json.gz',
     'experiments/hia_owned_scalar_wrappers/source-vm-protocol-observation.v2.json.gz',
     'tests/fixtures/hia_core_value_result_v1.json',
+    'tests/fixtures/hia_core_flow_result_v1.json',
+    'tests/fixtures/hia_core_call_result_v1.json',
     'tests/fixtures/hia_core_backend_support_v1.jsonl.gz',
     'docs/HIA_FIXED_COMPILER_OBJECT_SERVICE_V1.md',
     'tests/fixtures/hia_compiler_rename_reference.json.gz',
@@ -41,6 +43,7 @@ DYNAMIC_SOURCE_BINDINGS={
     'program_admission_result':'hepta.hia_program_admission_result',
     'core_backend_support_result':'hepta.hia_core_backend_support_result',
     'core_value_result':'hepta.hia_core_value_result',
+    'core_call_result':'hepta.hia_core_call_result',
     'owned_scalar_wrappers':'hepta.hia_owned_scalar_wrappers',
 }
 BUNDLED_SOURCE_BINDINGS={

@@ -103,6 +103,7 @@ NATIVE_SOURCE_FILES = (
     'examples/hia_bootstrap/program_admission_result.hepta',
     'examples/hia_bootstrap/core_backend_support_result.hepta',
     'examples/hia_bootstrap/core_value_result.hepta',
+    'examples/hia_bootstrap/core_call_result.hepta',
     'examples/hia_bootstrap/owned_scalar_wrappers.hepta',
     'examples/hia_bootstrap/instruction_policy.hepta',
     'examples/hia_bootstrap/json_canonical.hepta',

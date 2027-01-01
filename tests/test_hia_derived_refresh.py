@@ -551,15 +551,25 @@ class CurrentDocumentMaintenanceTests(unittest.TestCase):
 
 
 
+def _pre_call_maintenance_commands():
+    """Project only the new call author away for unchanged historical pins."""
+    return tuple(row for row in refresh.maintenance_commands()
+                 if row[0] != 'core:core_call_result')
+
+
+def _pre_call_core_authors():
+    return tuple(name for name in refresh.CORE_AUTHORS if name != 'core_call_result')
+
+
 class CurrentStructuredResultAuthorDomainTests(unittest.TestCase):
     def test_result_author_and_semantic_support_precede_their_consumers(self):
         refresh.check_author_domain(ROOT)
-        authors = refresh.CORE_AUTHORS
+        authors = _pre_call_core_authors()
         start = authors.index('function_shape')
         self.assertEqual(authors[start:start + 6], (
             'function_shape', 'core_admission_result', 'program_admission_result',
             'core_backend_support_result', 'core_value_result', 'artifact_publication'))
-        commands = tuple(refresh.maintenance_commands())
+        commands = tuple(_pre_call_maintenance_commands())
         labels = [label for label, _ in commands]
         self.assertEqual(dict(commands)['core:core_admission_result'],
                          ('-m', 'tools.generate_hia_core_admission_result'))
@@ -584,7 +594,7 @@ class CurrentStructuredResultAuthorDomainTests(unittest.TestCase):
                      'selfhost:semantic-contract', 'authority:current-native-source',
                      'core:core_backend_support_result', 'core:core_value_result',
                      'inventory:current-core-paths', 'core:checked_shift_proof'}
-        complete = tuple(row for row in refresh.maintenance_commands()
+        complete = tuple(row for row in _pre_call_maintenance_commands()
                          if row[0] != 'core:owned_scalar_wrappers')
         self.assertEqual(sum(label in additions for label, _ in complete), 8)
         retained = tuple(row for row in complete if row[0] not in additions)
@@ -596,14 +606,14 @@ class CurrentStructuredResultAuthorDomainTests(unittest.TestCase):
 
     def test_missing_reordered_or_duplicate_result_author_refuses_before_capture(self):
         original = (ROOT / '.github/workflows/hia-core.yml').read_text()
-        before = 'function_shape core_admission_result program_admission_result core_backend_support_result core_value_result artifact_publication'
+        before = 'function_shape core_admission_result program_admission_result core_backend_support_result core_value_result core_call_result artifact_publication'
         self.assertEqual(original.count(before), 1)
-        for after in ('function_shape program_admission_result core_backend_support_result core_value_result artifact_publication',
-                      'core_admission_result function_shape program_admission_result core_backend_support_result core_value_result artifact_publication',
-                      'function_shape core_admission_result core_admission_result program_admission_result core_backend_support_result core_value_result artifact_publication',
-                      'function_shape core_admission_result core_backend_support_result core_value_result artifact_publication',
-                      'function_shape program_admission_result core_admission_result core_backend_support_result core_value_result artifact_publication',
-                      'function_shape core_admission_result program_admission_result program_admission_result core_backend_support_result core_value_result artifact_publication'):
+        for after in ('function_shape program_admission_result core_backend_support_result core_value_result core_call_result artifact_publication',
+                      'core_admission_result function_shape program_admission_result core_backend_support_result core_value_result core_call_result artifact_publication',
+                      'function_shape core_admission_result core_admission_result program_admission_result core_backend_support_result core_value_result core_call_result artifact_publication',
+                      'function_shape core_admission_result core_backend_support_result core_value_result core_call_result artifact_publication',
+                      'function_shape program_admission_result core_admission_result core_backend_support_result core_value_result core_call_result artifact_publication',
+                      'function_shape core_admission_result program_admission_result program_admission_result core_backend_support_result core_value_result core_call_result artifact_publication'):
             with self.subTest(declaration=after), tempfile.TemporaryDirectory(
                     prefix='hia-result-author-domain-') as directory:
                 root = Path(directory)
@@ -627,7 +637,7 @@ class CurrentStructuredResultAuthorDomainTests(unittest.TestCase):
 class CurrentBackendAndValueAuthorDomainTests(unittest.TestCase):
     def test_complete_new_authors_and_outputs_are_in_the_captured_domain(self):
         refresh.check_author_domain(ROOT)
-        commands = tuple(refresh.maintenance_commands())
+        commands = tuple(_pre_call_maintenance_commands())
         labels = [label for label, _ in commands]
         start = labels.index('core:program_admission_result')
         self.assertEqual(labels[start:start + 4], [
@@ -647,7 +657,7 @@ class CurrentBackendAndValueAuthorDomainTests(unittest.TestCase):
         import json
         additions = {'core:core_backend_support_result', 'core:core_value_result',
                      'inventory:current-core-paths', 'core:checked_shift_proof'}
-        commands = tuple(row for row in refresh.maintenance_commands()
+        commands = tuple(row for row in _pre_call_maintenance_commands()
                          if row[0] != 'core:owned_scalar_wrappers')
         self.assertEqual(sum(label in additions for label, _ in commands), 4)
         original = tuple(row for row in commands if row[0] not in additions)
@@ -659,15 +669,15 @@ class CurrentBackendAndValueAuthorDomainTests(unittest.TestCase):
 
     def test_new_result_omission_reordering_and_duplicates_refuse_before_capture(self):
         original = (ROOT / '.github/workflows/hia-core.yml').read_text()
-        before = 'program_admission_result core_backend_support_result core_value_result artifact_publication'
+        before = 'program_admission_result core_backend_support_result core_value_result core_call_result artifact_publication'
         self.assertEqual(original.count(before), 1)
         for after in (
-                'program_admission_result core_value_result artifact_publication',
-                'program_admission_result core_backend_support_result artifact_publication',
-                'program_admission_result artifact_publication',
-                'program_admission_result core_value_result core_backend_support_result artifact_publication',
-                'program_admission_result core_backend_support_result core_backend_support_result core_value_result artifact_publication',
-                'program_admission_result core_backend_support_result core_value_result core_value_result artifact_publication'):
+                'program_admission_result core_value_result core_call_result artifact_publication',
+                'program_admission_result core_backend_support_result core_call_result artifact_publication',
+                'program_admission_result core_call_result artifact_publication',
+                'program_admission_result core_value_result core_backend_support_result core_call_result artifact_publication',
+                'program_admission_result core_backend_support_result core_backend_support_result core_value_result core_call_result artifact_publication',
+                'program_admission_result core_backend_support_result core_value_result core_value_result core_call_result artifact_publication'):
             with self.subTest(declaration=after), tempfile.TemporaryDirectory(
                     prefix='hia-backend-value-author-domain-') as directory:
                 root = Path(directory)
@@ -693,7 +703,7 @@ class CurrentCheckedShiftAuthorDomainTests(unittest.TestCase):
         import hashlib
         import json
         refresh.check_author_domain(ROOT)
-        commands = tuple(row for row in refresh.maintenance_commands()
+        commands = tuple(row for row in _pre_call_maintenance_commands()
                          if row[0] != 'core:owned_scalar_wrappers')
         labels = [label for label, _ in commands]
         added = ('core:checked_shift_proof',
@@ -701,7 +711,7 @@ class CurrentCheckedShiftAuthorDomainTests(unittest.TestCase):
         self.assertEqual(tuple(row for row in commands if row[0] == added[0]), (added,))
         self.assertEqual(len(commands), 118)
         self.assertEqual(len(set(labels)), 118)
-        self.assertEqual(refresh.CORE_AUTHORS[-2:], ('fd_transfer', 'checked_shift_proof'))
+        self.assertEqual(_pre_call_core_authors()[-2:], ('fd_transfer', 'checked_shift_proof'))
         self.assertEqual(labels[labels.index('core:fd_transfer') + 1], added[0])
         self.assertEqual(labels[labels.index(added[0]) + 1], 'mcp:64-roles-and-http')
         retained = tuple(row for row in commands if row[0] != added[0])
@@ -731,10 +741,10 @@ class CurrentCheckedShiftAuthorDomainTests(unittest.TestCase):
                 self.assertTrue((ROOT / name).is_file())
         self.assertIn('examples/hia_bootstrap/supplied_safe_core_proof.hepta', paths)
         self.assertTrue(refresh.generated('examples/hia_bootstrap/supplied_checked_shift_proof.hepta'))
-        self.assertEqual(len(tuple(name for name in refresh.CORE_AUTHORS
+        self.assertEqual(len(tuple(name for name in _pre_call_core_authors()
                                    if name != 'owned_scalar_wrappers')), 99)
         for name in ('current_contract', 'readmit_current', 'discovery_current'):
-            self.assertNotIn(name, refresh.CORE_AUTHORS)
+            self.assertNotIn(name, _pre_call_core_authors())
         workflow = (ROOT / '.github/workflows/hia-core.yml').read_text()
         self.assertEqual(workflow.count('python -B -m tools.generate_hia_checked_shift_proof --check'), 1)
         self.assertEqual(workflow.count('python -B tools/run_hia_unittest_gate.py tests.test_hia_checked_shift_native_proof'), 1)
@@ -777,14 +787,14 @@ class CurrentOwnedScalarWrapperAuthorDomainTests(unittest.TestCase):
         import hashlib
         import json
         refresh.check_author_domain(ROOT)
-        commands = tuple(refresh.maintenance_commands())
+        commands = tuple(_pre_call_maintenance_commands())
         labels = [label for label, _ in commands]
         added = ('core:owned_scalar_wrappers',
                  ('-m', 'tools.generate_hia_owned_scalar_wrappers'))
         self.assertEqual(tuple(row for row in commands if row[0] == added[0]), (added,))
         self.assertEqual(len(commands), 119)
         self.assertEqual(len(set(labels)), 119)
-        self.assertEqual(len(refresh.CORE_AUTHORS), 100)
+        self.assertEqual(len(_pre_call_core_authors()), 100)
         start = labels.index('core:machine_encoding')
         self.assertEqual(labels[start:start + 3],
                          ['core:machine_encoding', added[0], 'core:arm64_encoding'])
@@ -826,7 +836,7 @@ class CurrentOwnedScalarWrapperAuthorDomainTests(unittest.TestCase):
             self.assertIn(name, paths)
         self.assertTrue(refresh.generated('examples/hia_bootstrap/owned_scalar_wrappers.hepta'))
         for name in ('assemble_current', 'current_controller', 'qualify_current'):
-            self.assertNotIn(name, refresh.CORE_AUTHORS)
+            self.assertNotIn(name, _pre_call_core_authors())
 
     def test_missing_reordered_duplicate_or_retargeted_wrapper_author_refuses_before_capture(self):
         original = (ROOT / '.github/workflows/hia-core.yml').read_text()
@@ -842,6 +852,67 @@ class CurrentOwnedScalarWrapperAuthorDomainTests(unittest.TestCase):
         for after in changes:
             with self.subTest(declaration=after), tempfile.TemporaryDirectory(
                     prefix='hia-owned-wrapper-author-domain-') as directory:
+                root = Path(directory)
+                workflow = root / '.github/workflows/hia-core.yml'
+                workflow.parent.mkdir(parents=True)
+                workflow.write_text(original.replace(before, after, 1))
+                workflow.chmod(0o644)
+                observed = (workflow.read_bytes(), refresh.stamp(workflow))
+                for check in (True, False):
+                    records = []
+                    with (patch.object(refresh, 'capture') as capture,
+                          patch.object(refresh.tempfile, 'TemporaryDirectory') as temporary,
+                          patch.object(refresh, 'run_stage') as replay):
+                        with self.assertRaisesRegex(ValueError, 'original CI author domain differs'):
+                            refresh.refresh(root, check=check, records=records)
+                        capture.assert_not_called()
+                        temporary.assert_not_called()
+                        replay.assert_not_called()
+                        self.assertEqual(records, [])
+                    self.assertEqual((workflow.read_bytes(), refresh.stamp(workflow)), observed)
+
+
+class CurrentCoreCallAuthorDomainTests(unittest.TestCase):
+    def test_one_call_author_retains_exact1865_complete_119_command_sequence(self):
+        import hashlib
+        import json
+        refresh.check_author_domain(ROOT)
+        complete = tuple(refresh.maintenance_commands())
+        addition = ('core:core_call_result', ('-m', 'tools.generate_hia_core_call_result'))
+        self.assertEqual(tuple(row for row in complete if row[0] == addition[0]), (addition,))
+        self.assertEqual((len(refresh.CORE_AUTHORS), len(complete)), (101, 120))
+        self.assertEqual(len({label for label, _ in complete}), 120)
+        labels = [label for label, _ in complete]
+        at = labels.index('core:core_value_result')
+        self.assertEqual(labels[at:at + 3],
+                         ['core:core_value_result', addition[0], 'core:artifact_publication'])
+        retained = _pre_call_maintenance_commands()
+        self.assertEqual((len(_pre_call_core_authors()), len(retained)), (100, 119))
+        raw = (json.dumps(retained, sort_keys=True, separators=(',', ':')) + '\n').encode()
+        self.assertEqual(hashlib.sha256(raw).hexdigest(),
+                         '9e18df20f7b3c35d8341d7387da03d758a0312310c7214a0aa79d4823424ca4b')
+        paths = set(refresh.input_paths(ROOT))
+        for name in ('tools/generate_hia_core_call_result.py',
+                     'tools/generate_hia_core_flow_result.py',
+                     'hepta/hia_core_call_result.py', 'hepta/hia_core_flow_result.py',
+                     'examples/hia_bootstrap/core_call_result.hepta',
+                     'tests/fixtures/hia_core_flow_result_v1.json',
+                     'tests/fixtures/hia_core_call_result_v1.json'):
+            self.assertIn(name, paths)
+        self.assertNotIn('core_flow_result', refresh.CORE_AUTHORS)
+        self.assertTrue(refresh.generated('examples/hia_bootstrap/core_call_result.hepta'))
+
+    def test_call_omission_reordering_duplicate_and_retargeting_refuse_before_capture(self):
+        original = (ROOT / '.github/workflows/hia-core.yml').read_text()
+        before = 'core_value_result core_call_result artifact_publication'
+        self.assertEqual(original.count(before), 1)
+        for after in ('core_value_result artifact_publication',
+                      'core_call_result core_value_result artifact_publication',
+                      'core_value_result artifact_publication core_call_result',
+                      'core_value_result core_call_result core_call_result artifact_publication',
+                      'core_value_result core_flow_result artifact_publication'):
+            with self.subTest(declaration=after), tempfile.TemporaryDirectory(
+                    prefix='hia-current-call-author-domain-') as directory:
                 root = Path(directory)
                 workflow = root / '.github/workflows/hia-core.yml'
                 workflow.parent.mkdir(parents=True)

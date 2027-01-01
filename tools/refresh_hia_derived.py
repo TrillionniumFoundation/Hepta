@@ -43,7 +43,7 @@ CORE_AUTHORS = (
     'assembly_v2_frontend', 'assembly_core_frontend', 'assembly_renderer', 'selfhost',
     'selfhost_keyword_modules', 'agent_binary64', 'agent_data_json', 'instruction_policy',
     'program_shape', 'function_shape', 'core_admission_result', 'program_admission_result',
-    'core_backend_support_result', 'core_value_result', 'artifact_publication', 'core_admission_cli',
+    'core_backend_support_result', 'core_value_result', 'core_call_result', 'artifact_publication', 'core_admission_cli',
     'core_admission', 'agent_binary64_format', 'core_patch', 'core_patch_cli',
     'core_patch_result_cli', 'composite_types', 'task_helpers', 'composite_functions',
     'composite_constructor', 'composite_outer', 'worker_request', 'subprocess',
