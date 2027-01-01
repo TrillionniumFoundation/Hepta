@@ -14,6 +14,8 @@ python -m tools.hia_source_locations "$src" --expected-sha256 "$digest"
 
 For an accepted program the status is `accepted`. For a rejected program the JSON contains the original diagnostic. A unique location has status `located` and a `primary` range. For example, a second definition of the same SSA value in a block can point to the new definition, with the first in `related`. An ambiguous or unsupported diagnostic returns `unknown` and may still identify related ranges. A changed source returns `stale` and exit status 2. The command reports the checker result in JSON; use its status field to distinguish accepted and rejected inputs.
 
+The checker diagnostic may already include a source-bound span and Core context. The optional projection preserves that complete diagnostic. Its advisory primary range follows the standalone tool’s own supported cases, so an ambiguous supplement can remain `unknown` while the checker supplies an exact structural location.
+
 Lines and UTF-8 byte columns are one-based. Absolute byte offsets are zero-based and half-open. CRLF contributes two bytes to the offset of the next line. Keep the original bytes when applying ranges.
 
 When the caller already has the original v1 diagnostic, add `--format compact` for its location supplement. The first line contains the status and full source SHA-256. Each subsequent line gives the role, line, column and byte range of one location. The default JSON output includes the original diagnostic.

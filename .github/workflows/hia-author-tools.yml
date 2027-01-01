@@ -4,6 +4,11 @@ on:
     paths:
       - '.github/workflows/hia-author-tools.yml'
       - 'tools/hia_source_locations.py'
+      - 'hepta/hia_agent_assembly.py'
+      - 'hepta/hia_source_map.py'
+      - 'hepta/hia_diagnostics.py'
+      - 'hepta/hia_program*.py'
+      - 'tools/run_hia_unittest_gate.py'
       - 'tools/hia_c_header.py'
       - 'tests/test_hia_source_locations.py'
       - 'tests/test_hia_compact_locations.py'
@@ -18,6 +23,11 @@ on:
     paths:
       - '.github/workflows/hia-author-tools.yml'
       - 'tools/hia_source_locations.py'
+      - 'hepta/hia_agent_assembly.py'
+      - 'hepta/hia_source_map.py'
+      - 'hepta/hia_diagnostics.py'
+      - 'hepta/hia_program*.py'
+      - 'tools/run_hia_unittest_gate.py'
       - 'tools/hia_c_header.py'
       - 'tests/test_hia_source_locations.py'
       - 'tests/test_hia_compact_locations.py'
@@ -52,7 +62,7 @@ jobs:
           clang --version
           ld --version
           python -B tools/run_hia_unittest_gate.py tests.test_hia_source_locations tests.test_hia_compact_locations tests.test_hia_c_header tests.test_hia_author_corpus_replay
-      - name: Replay the frozen repairs and the original Core, object and C header identities
+      - name: Replay historical packets with current checks and original Core, object and header identities
         run: |
           python -B experiments/hia_author_tools/repair/replay.py
           python -B experiments/hia_author_tools/replay_compatibility.py --corpus-source ../frozen-author-inputs --cc gcc --cc clang
