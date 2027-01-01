@@ -555,5 +555,32 @@ class ModernResourceAgentTests(AgentToolCase):
         self.assertEqual(self._outer_journal_record(arguments)[0], record)
 
 
+    def test_cached_noncompleted_objects_keep_the_original_reference_domain(self):
+        import json
+        import hepta.hia_agent_service as hosted
+        from tests.test_hia_agent_journal_native import rows
+        payloads = ['{}', '{"opaque":1}', '{"status":null,"opaque":true}',
+                    '{"status":false}', '{"status":0}', '{"status":""}',
+                    '{"status":"rejected","opaque":[1,"雪"]}',
+                    '{"status":"unknown","opaque":-0.0}']
+        for index, payload in enumerate(payloads):
+            with self.subTest(payload=payload):
+                arguments = {"request_key": "opaque-reference-" + str(index)}
+                key = hosted.digest({"tool": "hia_verify", "key": arguments["request_key"]})
+                binding = hosted.digest(self.service._journal_request_binding("hia_verify", arguments))
+                self.service.store.db.execute("INSERT INTO requests VALUES (?,?,?,?,?,?)",
+                    (key, binding, "hia_verify", "completed", payload, "1"))
+                original = rows(self.service)
+                with patch.object(self.service, "_hia_verify",
+                                  side_effect=AssertionError("ordinary cache reexecuted verification")), \
+                     patch.object(self.service, "_remaining_ms",
+                                  side_effect=AssertionError("ordinary cache acquired a proof deadline")), \
+                     patch.object(self.service, "_replay_verification",
+                                  side_effect=AssertionError("ordinary cache acquired proof replay authority")):
+                    self.assertEqual(self.service._reference_call("hia_verify", arguments),
+                                     json.loads(payload))
+                self.assertEqual(rows(self.service), original)
+
+
 if __name__ == "__main__":
     unittest.main()

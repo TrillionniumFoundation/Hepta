@@ -1462,7 +1462,7 @@ class HIAAgentService:
             # and replay must also fit its frozen context after all journal work.
             publication = response if response is not None else replayed_response
             if (tool == "hia_verify" and publication is not None
-                    and publication["status"] == "completed"
+                    and publication.get("status") == "completed"
                     and any(check["claim"] == "behavior_equivalence"
                             and check["status"] in {"proved", "refuted"}
                             for check in publication["result"]["checks"])):
