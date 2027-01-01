@@ -51,6 +51,7 @@ CORE_AUTHORS = (
     'agent_journal', 'execution_budget', 'candidate_budget', 'source_build',
     'nominal_json', 'slot_ledger', 'slot_result', 'cli_control',
     'cli_format', 'json_wire', 'worker_report', 'machine_encoding',
+    'owned_scalar_wrappers',
     'arm64_encoding', 'arm64_object_container', 'arm64_scalar_packet', 'machine_state',
     'machine_instructions', 'machine_plan', 'core_lowering', 'core_emitter',
     'byte_wrapper', 'machine_object', 'execution_observation', 'continuation',

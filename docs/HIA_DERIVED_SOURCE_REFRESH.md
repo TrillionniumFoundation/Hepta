@@ -47,7 +47,7 @@ explicitly after temporary-directory creation; neither check runs an author.
 The entry first checks its explicit `CORE_AUTHORS` tuple against the actual
 source-CI loop in `.github/workflows/hia-core.yml`. A missing, added, reordered or
 duplicated author requires an explicit update; it cannot silently escape this
-entry. The current tuple has 99 authors. `agent_schema` runs immediately after the
+entry. The current tuple has 100 authors. `agent_schema` runs immediately after the
 catalog and rewrites all five current input, response, verify, payload and plan
 schema sources. All 96 authors from commit `4674035adabe4377de6556ba0cd76153fc16a6b5`
 retain their order. The incoming `core_backend_support_result` and
@@ -103,6 +103,15 @@ enter the complete source inventory together with the current MCP readmission
 sources and controls. These Python readmission entries are source inputs,
 not additional HIA authors. Native execution and installed Worker qualification
 remain separate gates.
+
+The owned scalar wrapper author runs immediately after `machine_encoding`,
+before `arm64_encoding`, for 100 Core authors and 119 maintenance commands.
+Removing only `core:owned_scalar_wrappers` restores all 118 predecessor
+commands byte for byte and in order (SHA256
+`ad06a9324f57e6aedd7afc0722cb4182204e9c8b8549917d394539a74b17e63e`).
+The three current controller entrypoints, their original source controls and
+qualification document also enter the complete captured inventory. They are
+source inputs; the single new HIA author is `owned_scalar_wrappers`.
 
 Each domain has its own exact CI declaration, checked independently before any
 generation. The original hundred commands and original installation pair remain

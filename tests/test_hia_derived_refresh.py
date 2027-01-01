@@ -584,7 +584,8 @@ class CurrentStructuredResultAuthorDomainTests(unittest.TestCase):
                      'selfhost:semantic-contract', 'authority:current-native-source',
                      'core:core_backend_support_result', 'core:core_value_result',
                      'inventory:current-core-paths', 'core:checked_shift_proof'}
-        complete = tuple(refresh.maintenance_commands())
+        complete = tuple(row for row in refresh.maintenance_commands()
+                         if row[0] != 'core:owned_scalar_wrappers')
         self.assertEqual(sum(label in additions for label, _ in complete), 8)
         retained = tuple(row for row in complete if row[0] not in additions)
         self.assertEqual(len(retained), 110)
@@ -646,7 +647,8 @@ class CurrentBackendAndValueAuthorDomainTests(unittest.TestCase):
         import json
         additions = {'core:core_backend_support_result', 'core:core_value_result',
                      'inventory:current-core-paths', 'core:checked_shift_proof'}
-        commands = tuple(refresh.maintenance_commands())
+        commands = tuple(row for row in refresh.maintenance_commands()
+                         if row[0] != 'core:owned_scalar_wrappers')
         self.assertEqual(sum(label in additions for label, _ in commands), 4)
         original = tuple(row for row in commands if row[0] not in additions)
         self.assertEqual(len(original), 114)
@@ -691,7 +693,8 @@ class CurrentCheckedShiftAuthorDomainTests(unittest.TestCase):
         import hashlib
         import json
         refresh.check_author_domain(ROOT)
-        commands = tuple(refresh.maintenance_commands())
+        commands = tuple(row for row in refresh.maintenance_commands()
+                         if row[0] != 'core:owned_scalar_wrappers')
         labels = [label for label, _ in commands]
         added = ('core:checked_shift_proof',
                  ('-m', 'tools.generate_hia_checked_shift_proof'))
@@ -728,7 +731,8 @@ class CurrentCheckedShiftAuthorDomainTests(unittest.TestCase):
                 self.assertTrue((ROOT / name).is_file())
         self.assertIn('examples/hia_bootstrap/supplied_safe_core_proof.hepta', paths)
         self.assertTrue(refresh.generated('examples/hia_bootstrap/supplied_checked_shift_proof.hepta'))
-        self.assertEqual(len(refresh.CORE_AUTHORS), 99)
+        self.assertEqual(len(tuple(name for name in refresh.CORE_AUTHORS
+                                   if name != 'owned_scalar_wrappers')), 99)
         for name in ('current_contract', 'readmit_current', 'discovery_current'):
             self.assertNotIn(name, refresh.CORE_AUTHORS)
         workflow = (ROOT / '.github/workflows/hia-core.yml').read_text()
@@ -747,6 +751,97 @@ class CurrentCheckedShiftAuthorDomainTests(unittest.TestCase):
         for after in changes:
             with self.subTest(declaration=after), tempfile.TemporaryDirectory(
                     prefix='hia-checked-shift-author-domain-') as directory:
+                root = Path(directory)
+                workflow = root / '.github/workflows/hia-core.yml'
+                workflow.parent.mkdir(parents=True)
+                workflow.write_text(original.replace(before, after, 1))
+                workflow.chmod(0o644)
+                observed = (workflow.read_bytes(), refresh.stamp(workflow))
+                for check in (True, False):
+                    records = []
+                    with (patch.object(refresh, 'capture') as capture,
+                          patch.object(refresh.tempfile, 'TemporaryDirectory') as temporary,
+                          patch.object(refresh, 'run_stage') as replay):
+                        with self.assertRaisesRegex(ValueError, 'original CI author domain differs'):
+                            refresh.refresh(root, check=check, records=records)
+                        capture.assert_not_called()
+                        temporary.assert_not_called()
+                        replay.assert_not_called()
+                        self.assertEqual(records, [])
+                    self.assertEqual((workflow.read_bytes(), refresh.stamp(workflow)), observed)
+
+
+
+class CurrentOwnedScalarWrapperAuthorDomainTests(unittest.TestCase):
+    def test_one_new_author_retains_the_complete_118_command_sequence(self):
+        import hashlib
+        import json
+        refresh.check_author_domain(ROOT)
+        commands = tuple(refresh.maintenance_commands())
+        labels = [label for label, _ in commands]
+        added = ('core:owned_scalar_wrappers',
+                 ('-m', 'tools.generate_hia_owned_scalar_wrappers'))
+        self.assertEqual(tuple(row for row in commands if row[0] == added[0]), (added,))
+        self.assertEqual(len(commands), 119)
+        self.assertEqual(len(set(labels)), 119)
+        self.assertEqual(len(refresh.CORE_AUTHORS), 100)
+        start = labels.index('core:machine_encoding')
+        self.assertEqual(labels[start:start + 3],
+                         ['core:machine_encoding', added[0], 'core:arm64_encoding'])
+        retained = tuple(row for row in commands if row[0] != added[0])
+        self.assertEqual(len(retained), 118)
+        raw = (json.dumps(retained, sort_keys=True, separators=(',', ':')) + '\n').encode()
+        self.assertEqual(hashlib.sha256(raw).hexdigest(),
+                         'ad06a9324f57e6aedd7afc0722cb4182204e9c8b8549917d394539a74b17e63e')
+
+    def test_complete_wrapper_and_controller_source_inputs_are_captured(self):
+        from tools import hia_selfhost_contract as contract
+        paths = set(refresh.input_paths(ROOT))
+        required = (
+            'tools/generate_hia_owned_scalar_wrappers.py',
+            'tools/check_hia_owned_scalar_wrapper_vm.py',
+            'tools/qualify_hia_owned_scalar_wrappers.py',
+            'tools/hia_owned_scalar_wrapper_cases.py',
+            'tools/hia_owned_scalar_wrapper_native_cases.py',
+            'tools/hia_owned_scalar_wrapper_native_child.py',
+            'examples/hia_bootstrap/owned_scalar_wrappers.hepta',
+            'experiments/hia_owned_scalar_wrappers/fixed-wrapper-cases.v1.json.gz',
+            'experiments/hia_owned_scalar_wrappers/source-vm-protocol-observation.v2.json.gz',
+            'tests/test_hia_owned_scalar_wrappers.py',
+            'tests/test_hia_owned_scalar_wrapper_native_qualification.py',
+            'docs/HIA_OWNED_SCALAR_WRAPPERS_V1.md',
+            'experiments/hia_controller_components/assemble_current.py',
+            'experiments/hia_controller_components/current_controller.py',
+            'experiments/hia_schema_controller/qualify_current.py',
+            'tests/test_hia_controller_current.py',
+            'docs/HIA_CURRENT_CONTROLLER_QUALIFICATION.md',
+        )
+        for name in required:
+            with self.subTest(path=name):
+                self.assertIn(name, contract.SOURCE_FILES)
+                self.assertIn(name, paths)
+                self.assertTrue((ROOT / name).is_file())
+        for name in ('hepta/hia_owned_scalar_wrappers.py',
+                     'hepta/hia_owned_scalar_wrapper_selection.py'):
+            self.assertIn(name, paths)
+        self.assertTrue(refresh.generated('examples/hia_bootstrap/owned_scalar_wrappers.hepta'))
+        for name in ('assemble_current', 'current_controller', 'qualify_current'):
+            self.assertNotIn(name, refresh.CORE_AUTHORS)
+
+    def test_missing_reordered_duplicate_or_retargeted_wrapper_author_refuses_before_capture(self):
+        original = (ROOT / '.github/workflows/hia-core.yml').read_text()
+        before = 'machine_encoding owned_scalar_wrappers arm64_encoding'
+        self.assertEqual(original.count(before), 1)
+        changes = (
+            'machine_encoding arm64_encoding',
+            'owned_scalar_wrappers machine_encoding arm64_encoding',
+            'machine_encoding arm64_encoding owned_scalar_wrappers',
+            'machine_encoding owned_scalar_wrappers owned_scalar_wrappers arm64_encoding',
+            'machine_encoding another_wrapper arm64_encoding',
+        )
+        for after in changes:
+            with self.subTest(declaration=after), tempfile.TemporaryDirectory(
+                    prefix='hia-owned-wrapper-author-domain-') as directory:
                 root = Path(directory)
                 workflow = root / '.github/workflows/hia-core.yml'
                 workflow.parent.mkdir(parents=True)
@@ -874,9 +969,10 @@ class CurrentInstallationSourceRefreshTests(unittest.TestCase):
 
     def test_original_hundred_commands_remain_in_order_before_final_support(self):
         original = tuple(row for row in refresh.commands()
-                         if row[0] != 'core:checked_shift_proof')
+                         if row[0] not in {'core:checked_shift_proof', 'core:owned_scalar_wrappers'})
         complete = tuple(row for row in refresh.maintenance_commands()
-                         if row[0] not in {'inventory:current-core-paths', 'core:checked_shift_proof'})
+                         if row[0] not in {'inventory:current-core-paths', 'core:checked_shift_proof',
+                                           'core:owned_scalar_wrappers'})
         additions = {'core:core_admission_result', 'core:program_admission_result',
                      'selfhost:semantic-contract', 'authority:current-native-source',
                      'core:core_backend_support_result', 'core:core_value_result'}

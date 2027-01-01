@@ -1,0 +1,78 @@
+{
+  "schema": "hepta.audit.current-controller-v4-interface-independent-review.v1",
+  "status": "APPROVE_FOR_EXACT_SOURCE_GATES",
+  "reviewed_by": "backend_selfhost",
+  "execution": {
+    "local_commands": 0,
+    "remote_commands": 0,
+    "source_tests": 0,
+    "vm_calls": 0,
+    "native_calls": 0,
+    "ci_triggered": false
+  },
+  "baseline": {
+    "scope": "Previously reviewed Controller V3; the three original production bodies and 28 source controls remain byte-identical after reversing the explicitly listed additions.",
+    "prior_review_sha256": "a266c6674f2ec3edc44f5d8ed1ff149ff46aa29a26a7245f65f69c0fd85952dd"
+  },
+  "files": [
+    {
+      "path": "experiments/hia_controller_components/current_controller.py",
+      "git_blob": "f120a25f3683bb0bccac9b7b41c1b0efadc21fd3",
+      "bytes": 24662,
+      "sha256": "311b953e5a4f0074f497b90cd6bbc6ca50eff14245b3144ad1a4fd9bcb86cf32"
+    },
+    {
+      "path": "experiments/hia_controller_components/assemble_current.py",
+      "git_blob": "80cc4ff4ce24cfbf99bda0d576596c64ff026be1",
+      "bytes": 22739,
+      "sha256": "a20059b57c477d063608863db17b49a58c7ac7b50efd10af7a71b1826791e08d"
+    },
+    {
+      "path": "experiments/hia_schema_controller/qualify_current.py",
+      "git_blob": "30e4f9040547c7d9e74915e3db1cfcc986a30817",
+      "bytes": 18739,
+      "sha256": "e3417a221cafccc504844aa2e88067325b8f7a554953189ddb2dc83ab5d68ac6"
+    },
+    {
+      "path": "tests/test_hia_controller_current.py",
+      "git_blob": "d2fc294dfe2ba5271b919f50b084d97f3213caa9",
+      "bytes": 43786,
+      "sha256": "067949fd158cf9bda4807bffecb01bae6cbd62ced960bb246239537ce44b4086"
+    }
+  ],
+  "observed_static_checks": [
+    "All four orphan Git blobs were independently read in full and their UTF-8 lengths and SHA256 values recomputed.",
+    "Reversing only common's argparse import and the added CLI marker/parser/run_cli block reproduces the prior common file byte for byte.",
+    "Each entrypoint differs only by ArgumentParser -> h.ExplicitArgumentParser and main() -> h.run_cli(main); all source captures, admissions, original commands, budgets, role inventories and final rechecks are unchanged.",
+    "Removing only contextlib/io/selectors imports and the new CurrentCLIInterfaceControls class reproduces the prior 28-control test file byte for byte; the new class contains exactly nine test methods."
+  ],
+  "parser_findings": [
+    "allow_abbrev=False is forced. Complete long option spelling remains required and ambiguous or unique abbreviations do not gain authorization.",
+    "The added actions record destinations, so repeated split/equals spellings and parser-fixture aliases to the same destination cannot silently replace an earlier value.",
+    "Duplicate tracking is held in the Namespace created by each normal parse_args call, not in parser/global state. The actual mains create a fresh parser and Namespace; the fixture also parses repeatedly without supplying a Namespace.",
+    "The store_true replacement uses nargs=0, preserves an explicit default if supplied, and otherwise defaults to False. Omitting private-operation authorization therefore remains rejected before SourceCapture or command dispatch.",
+    "Required options, type conversion, positional action choices, unknown options and ordinary argparse help/SystemExit behavior remain delegated to argparse. The new rejection of abbreviations and duplicate options is deliberate; equivalence for those formerly accepted inputs is not claimed."
+  ],
+  "failure_findings": [
+    "run_cli returns the original successful result. SystemExit objects are re-raised without a new failure event.",
+    "For other BaseException objects raised by entry(), the wrapper attempts one fixed-marker, canonical-JSON stderr event and flush, then re-raises the original object. Event construction/write/flush errors are caught so they do not replace the original exception.",
+    "The event explicitly denies qualification PASS, allows that execution may have occurred and marks subtree cleanup unestablished. It does not send signals, kill or wait for children, alter deadlines or perform retries.",
+    "The event is a separate marked record within stderr, not a promise that all stderr is JSON. The original traceback remains observable. Module-import failures before the wrapper, SystemExit, hard termination and broken stderr need not produce this event.",
+    "The live-child test explicitly performs its own bounded cleanup after verifying that run_cli did not do so; this test cleanup must not be attributed to the product wrapper."
+  ],
+  "tests": {
+    "prior_methods_preserved": 28,
+    "new_methods": 9,
+    "total_planned_methods": 37,
+    "new_version_actual_result": "NOT_EXECUTED",
+    "fixtures": "Argument parsing and ordinary Python/file fixtures only; no HIA VM/native admission is performed by the added controls.",
+    "coverage": "Exact options, repeat parse, abbreviations, duplicate split/equals/aliases, absent authorization, missing/unknown/action errors, help/SystemExit/success, exception object preservation, broken stderr, live ordinary child, real missing-source CLI traceback, and existing evidence-directory refusal."
+  },
+  "boundaries": [
+    "Approval is for running the exact new source gates. Prior V3 28-test PASS does not qualify V4's planned 37 methods.",
+    "No new whole-controller, installer, schema-native, Worker, Rust MCP, default-deployment or product authority qualification is established.",
+    "The explicit parser is reviewed for the two actual CLI entrypoints using fresh normal parse_args Namespaces. Reusing an already populated caller-supplied Namespace is not claimed to reset its private duplicate-tracking set.",
+    "No original historical pin, native budget, component count or default service is changed by this delta."
+  ],
+  "mandatory_changes": []
+}

@@ -11,6 +11,9 @@ RESOURCES=(tuple('docs/'+n for n in DISCOVERY_FILES)+NATIVE_SOURCE_FILES+SOURCE_
 SDIST_SUPPORT_FILES=(
     'docs/HIA_CORE_BACKEND_SUPPORT_RESULT_V1.md',
     'docs/HIA_CORE_VALUE_RESULT_V1.md',
+    'docs/HIA_OWNED_SCALAR_WRAPPERS_V1.md',
+    'experiments/hia_owned_scalar_wrappers/fixed-wrapper-cases.v1.json.gz',
+    'experiments/hia_owned_scalar_wrappers/source-vm-protocol-observation.v2.json.gz',
     'tests/fixtures/hia_core_value_result_v1.json',
     'tests/fixtures/hia_core_backend_support_v1.jsonl.gz',
     'docs/HIA_FIXED_COMPILER_OBJECT_SERVICE_V1.md',
@@ -38,6 +41,7 @@ DYNAMIC_SOURCE_BINDINGS={
     'program_admission_result':'hepta.hia_program_admission_result',
     'core_backend_support_result':'hepta.hia_core_backend_support_result',
     'core_value_result':'hepta.hia_core_value_result',
+    'owned_scalar_wrappers':'hepta.hia_owned_scalar_wrappers',
 }
 BUNDLED_SOURCE_BINDINGS={
     'borrowed_module_object':('hepta.hia_borrowed_module_native','borrowed-object'),
