@@ -74,6 +74,7 @@ SOURCE_FILES = (
     "tools/hia_store_cost_native_build.py",
     "tests/test_hia_agent_store_runtime.py",
     "tests/test_hia_native_store_source.py",
+    "tests/test_hia_native_store_ast_contract.py",
     "tools/build_hia_agent_batch_commit.py",
     "tools/build_hia_agent_store.py",
     "tools/build_hia_agent_store_cost_sequence.py",
