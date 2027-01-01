@@ -48,7 +48,7 @@ jobs:
       - name: Private M3 JSON and Core composition source controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_module_compiler_v9_generation_json
       - name: Fixed complete compiler-object service and original issuer source controls
-        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_compiler_object_service tests.test_hia_compiler_object_service_qualification
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_compiler_object_service tests.test_hia_compiler_object_service_qualification tests.test_hia_compiler_object_service_m3_qualification
       - name: Canonical owned scalar wrapper source and retained recipe controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_owned_scalar_wrappers tests.test_hia_owned_scalar_wrapper_native_qualification
       - name: Frozen caller inventory controls without native execution
@@ -498,7 +498,7 @@ jobs:
           set -euo pipefail
           umask 077
           mkdir "$RUNNER_TEMP/hia-fixed-compiler-service"
-          python -I -B tools/run_hia_unittest_gate.py tests.test_hia_compiler_object_service tests.test_hia_compiler_object_service_qualification \
+          python -I -B tools/run_hia_unittest_gate.py tests.test_hia_compiler_object_service tests.test_hia_compiler_object_service_qualification tests.test_hia_compiler_object_service_m3_qualification \
             2>&1 | tee "$RUNNER_TEMP/hia-fixed-compiler-service/source-controls.log"
       - name: Run the original complete B3 cold replay
         run: |
@@ -544,6 +544,61 @@ jobs:
         with:
           name: hia-fixed-compiler-object-service
           path: ${{ runner.temp }}/hia-fixed-compiler-service/
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 7
+
+  compiler_object_service_m3_json:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+      - name: Install original cold seed prerequisites
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y binutils gcc
+          python -m pip install jsonschema==4.26.0
+      - name: Prepare private evidence directory and source controls
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir "$RUNNER_TEMP/hia-fixed-m3-compiler-service"
+          python -I -B tools/run_hia_unittest_gate.py tests.test_hia_compiler_object_service tests.test_hia_compiler_object_service_qualification tests.test_hia_compiler_object_service_m3_qualification \
+            2>&1 | tee "$RUNNER_TEMP/hia-fixed-m3-compiler-service/source-controls.log"
+      - name: Run the complete original fourteen-step M3 installation and Worker chain
+        run: |
+          set -euo pipefail
+          python -I -B tools/qualify_hia_m3_chain.py \
+            --root "$GITHUB_WORKSPACE" --expected-head "$GITHUB_SHA" \
+            --output "$RUNNER_TEMP/hia-fixed-m3-compiler-service/m3-chain" \
+            2>&1 | tee "$RUNNER_TEMP/hia-fixed-m3-compiler-service/m3-chain.log"
+      - name: Execute the original M3 JSON Core issued compiler and all six fixed calls
+        run: |
+          set -euo pipefail
+          manifest="$RUNNER_TEMP/hia-fixed-m3-compiler-service/m3-chain/json/installation-files/module-generation-json-core-manifest.json"
+          issuer="$RUNNER_TEMP/hia-fixed-m3-compiler-service/m3-chain/json-worker/report.json"
+          manifest_sha=$(sha256sum "$manifest" | cut -d' ' -f1)
+          issuer_sha=$(sha256sum "$issuer" | cut -d' ' -f1)
+          python -I -B tools/qualify_hia_compiler_object_service.py \
+            --expected-commit "$GITHUB_SHA" \
+            --operator-profile hepta.hia.operator.fixed-current-compiler-object-service.v1 \
+            --issuer-profile module-built-classic-v9-generational-native-json-core-object-development-v1 \
+            --module-manifest "$manifest" --module-manifest-sha256 "$manifest_sha" \
+            --issuer-report "$issuer" --issuer-report-sha256 "$issuer_sha" \
+            --output "$RUNNER_TEMP/hia-fixed-m3-compiler-service/consumer" \
+            2>&1 | tee "$RUNNER_TEMP/hia-fixed-m3-compiler-service/consumer.log"
+      - name: Preserve original compiler-service execution records
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hia-fixed-m3-json-compiler-object-service
+          path: ${{ runner.temp }}/hia-fixed-m3-compiler-service/
           if-no-files-found: error
           include-hidden-files: true
           retention-days: 7

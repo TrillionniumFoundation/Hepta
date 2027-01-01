@@ -10,8 +10,11 @@ The original object has eight scalar public exports. Its borrowed `f0` remains
 private. The service uses that original private entry under its existing
 two-pointer ABI; it neither adds an export nor rewrites the object. Ordinary
 `hia_evaluate`, `hia_adopt`, Worker selectors and MCP tools gain no new authority
-from this module. This first qualification is a repository-based
-local M0 service, with no installed-wheel, M3, Rust MCP or SSH qualification.
+from this module. The repository-based local qualifier selects either the
+original M0 issuer or an explicitly selected M3 JSON/Core issuer. Each route
+requires its own current installation, original issuer records and actual
+six-call execution. The local report does not qualify installed wheels or
+Rust MCP/SSH transport.
 
 ## Selection and source binding
 
@@ -64,11 +67,17 @@ refinement or sandbox arbitrary native code.
 
 `tools/qualify_hia_compiler_object_service.py` requires a clean, complete,
 non-promisor checkout at an exact committed SHA. It binds all tracked Git bytes,
-modes and physical identities before and after qualification. All five service,
+modes and physical identities before and after qualification. All six service,
 child, qualification and test files must already be committed.
 
-The CLI consumes the original completed M0 installed-Worker qualification
-report, exact module-manifest digest and original agent-state directory. It
+The default CLI selection consumes the original completed M0 installed-Worker
+qualification report, exact module-manifest digest and original agent-state
+directory. An explicit
+`--issuer-profile module-built-classic-v9-generational-native-json-core-object-development-v1`
+selects the completed M3 JSON/Core Worker report and its outer manifest. That
+route verifies the live generation, native Core and private JSON installation
+identities against all three original report fields before opening the service.
+It
 reconciles the actual emitted and replayed artifact references against the
 original Worker request, response and process-owner records. These are matched
 by request-byte digest, rather than a guessed correspondence between tool and
@@ -78,6 +87,14 @@ The dedicated `compiler_object_service` job in `.github/workflows/hia-core.yml`
 runs the source controls, full original B3 cold replay, current M0 build,
 original installed-Worker issuer and finally this six-call consumer. Reports,
 native inputs/outputs and owner records are retained even when a step fails.
+
+The additional `compiler_object_service_m3_json` job runs the original complete
+fourteen-step M3 chain, including the controlled interruption checks and all
+three installed Worker profiles. It then consumes the original M3 JSON/Core
+issuer object through the explicit selector. Both jobs retain the original
+45-second issuer owner and the six original 20-second native-call budgets,
+with three-second cleanup at each owner boundary.
+
 The CLI reports `FIXED_CURRENT_COMPILER_OBJECT_SERVICE_QUALIFIED` only after the
 six actual entries, scope cleanup and final source/issuer readback all succeed.
 
