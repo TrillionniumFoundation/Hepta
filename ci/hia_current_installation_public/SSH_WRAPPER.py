@@ -6,6 +6,8 @@
 This separate operator profile owns one original rootless PrivateLocalSSH fixture
 using the official-origin strict Python3.14.10 transport and a copied Cargo seed.
 The original GitHub V4 wrapper and all product budgets remain separate.
+Operator plan v2 separately binds the actual AI395 v3 dependency constructor.
+Operator plan v1 retains its original constructor and complete guards.
 This external, opt-in driver owns that one explicitly selected SSH fixture
 across the unchanged nine-phase Core installation driver and a new Runtime
 debug-build/MCP observation. Runtime build plus MCP share 2700 seconds. The
@@ -39,6 +41,13 @@ PLAN_SCHEMA_V2 = "hepta.audit.current-installed-rust-mcp-plan.v2"
 PLAN_SCHEMA_V3 = "hepta.audit.current-installed-rust-mcp-plan.v3"
 PLAN_SCHEMA_V4 = "hepta.audit.current-installed-rust-mcp-plan.v4"
 PLAN_SCHEMA_OPERATOR = "hepta.audit.current-installed-rust-mcp-operator-official-python-plan.v1"
+PLAN_SCHEMA_OPERATOR_AI = "hepta.audit.current-installed-rust-mcp-operator-official-python-plan.v2"
+CARGO_SEED_PROFILES = {
+    PLAN_SCHEMA_OPERATOR: ("hepta.audit.locked-cargo-private-seed.v1", 10052,
+        "a1775be83a533ec6b01ce21846e86617d6ea912a0c9ad81f32f659bd9345e53b"),
+    PLAN_SCHEMA_OPERATOR_AI: ("hepta.audit.ai395-locked-cargo-private-seed.v3", 18846,
+        "e38e9cd885019b3ee39128ce9654e055c5712a50a39da47ea2f135bed5935eea"),
+}
 OFFICIAL_PYTHON_PROFILE = "actions-python-versions-3.14.10-40336797752-linux-26.04-x64"
 RUNTIME_API_PROFILE_MODULE_SELFHOST = "hepta.hia.agent.module-selfhost-object.v1"
 OWNER_SCHEMA = "hepta.audit.current-installed-rust-mcp-owner.v1"
@@ -313,7 +322,7 @@ def runtime_source_maps(schema):
         return RUNTIME_LEAVES, MAIN_ROUTER_PINS
     if schema == PLAN_SCHEMA_V3:
         return RUNTIME_MODULE_SELFHOST_LEAVES, MAIN_ROUTER_PINS
-    require(schema in (PLAN_SCHEMA_V4, PLAN_SCHEMA_OPERATOR), "explicit supported SSH plan schema required")
+    require(schema in (PLAN_SCHEMA_V4, PLAN_SCHEMA_OPERATOR, PLAN_SCHEMA_OPERATOR_AI), "explicit supported SSH plan schema required")
     require(type(RUNTIME_MERGED_LEAVES) is dict
             and set(RUNTIME_MERGED_LEAVES) == set(RUNTIME_LEAVES)
             and type(RUNTIME_MERGED_MAIN_ROUTER_PINS) is dict
@@ -334,7 +343,7 @@ def runtime_source_maps(schema):
 def runtime_identity_schema(schema):
     if schema == SCHEMA:
         return d.SCHEMA
-    require(schema in (PLAN_SCHEMA_V2, PLAN_SCHEMA_V3, PLAN_SCHEMA_V4, PLAN_SCHEMA_OPERATOR), "explicit supported SSH plan schema required")
+    require(schema in (PLAN_SCHEMA_V2, PLAN_SCHEMA_V3, PLAN_SCHEMA_V4, PLAN_SCHEMA_OPERATOR, PLAN_SCHEMA_OPERATOR_AI), "explicit supported SSH plan schema required")
     return d.PLAN_SCHEMA_V3
 
 
@@ -345,19 +354,19 @@ def selected_runtime_checkout(runtime, plan, output, environment, held):
 
 
 def plan_shape(value):
-    require(type(value) is dict and value.get("schema") == PLAN_SCHEMA_OPERATOR,
+    require(type(value) is dict and value.get("schema") in (PLAN_SCHEMA_OPERATOR, PLAN_SCHEMA_OPERATOR_AI),
             "this distinct operator transport requires its explicit versioned plan")
     fields = {"schema", "ready", "expected_runtime", "required_main_router",
         "core_plan_sha256", "budgets", "source_format", "environment_profile",
         "rust_version", "final_runtime_tuple", "operator_root", "python_transport_profile", "cargo_seed"}
-    if type(value) is dict and value.get("schema") in (PLAN_SCHEMA_V3, PLAN_SCHEMA_V4, PLAN_SCHEMA_OPERATOR):
+    if type(value) is dict and value.get("schema") in (PLAN_SCHEMA_V3, PLAN_SCHEMA_V4, PLAN_SCHEMA_OPERATOR, PLAN_SCHEMA_OPERATOR_AI):
         fields.add("runtime_api_profile")
     d.exact(value, fields, "closed SSH plan required")
-    if value["schema"] in (PLAN_SCHEMA_V3, PLAN_SCHEMA_V4, PLAN_SCHEMA_OPERATOR):
+    if value["schema"] in (PLAN_SCHEMA_V3, PLAN_SCHEMA_V4, PLAN_SCHEMA_OPERATOR, PLAN_SCHEMA_OPERATOR_AI):
         require(type(value["runtime_api_profile"]) is str
                 and value["runtime_api_profile"] == RUNTIME_API_PROFILE_MODULE_SELFHOST,
                 "explicit supported Runtime API profile required")
-    require(value["schema"] == PLAN_SCHEMA_OPERATOR and value["ready"] is True
+    require(value["schema"] in (PLAN_SCHEMA_OPERATOR, PLAN_SCHEMA_OPERATOR_AI) and value["ready"] is True
             and value["final_runtime_tuple"] is None
             and value["source_format"] == "hia-asm.v2"
             and value["environment_profile"] == "private-local-ssh-v1"
@@ -381,7 +390,7 @@ def plan_shape(value):
     _, router_pins = runtime_source_maps(value["schema"])
     require(d.same(value["required_main_router"], router_pins),
             "exact reconciled merged Runtime router bytes are required"
-            if value["schema"] in (PLAN_SCHEMA_V4, PLAN_SCHEMA_OPERATOR) else "exact reconciled main41091 router bytes are required")
+            if value["schema"] in (PLAN_SCHEMA_V4, PLAN_SCHEMA_OPERATOR, PLAN_SCHEMA_OPERATOR_AI) else "exact reconciled main41091 router bytes are required")
     d.exact(value["cargo_seed"], {"path", "bytes", "sha256"}, "explicit complete dependency seed report required")
     require(type(value["cargo_seed"]["path"]) is str and Path(value["cargo_seed"]["path"]).is_absolute()
             and type(value["cargo_seed"]["bytes"]) is int and 0 < value["cargo_seed"]["bytes"] <= 4 << 20
@@ -701,7 +710,7 @@ def close_fixture_capture_imports(state, held):
 
 
 def original_fixture(helper, data, private, evidence):
-    require(data["plan_value"]["schema"] == PLAN_SCHEMA_OPERATOR
+    require(data["plan_value"]["schema"] in (PLAN_SCHEMA_OPERATOR, PLAN_SCHEMA_OPERATOR_AI)
             and helper.PRIVATE_LOCAL_ENVIRONMENT == data["plan_value"]["environment_profile"]
             == "private-local-ssh-v1", "explicit original private-local fixture profile required")
     root = Path(data["plan_value"]["operator_root"])
@@ -982,6 +991,9 @@ def copy_private_cargo_seed(data, held, cargo_home, output, deadline):
                 "immutable seed native9 changed")
         return raw
     reference = data["plan_value"]["cargo_seed"]
+    schema = data["plan_value"]["schema"]
+    require(schema in CARGO_SEED_PROFILES, "explicit reviewed dependency constructor profile required")
+    seed_schema, source_bytes, source_sha256 = CARGO_SEED_PROFILES[schema]
     seed_raw = held.pinned(reference, 4 << 20)
     seed = d.document(seed_raw)
     d.exact(seed, {"actual_python", "archives", "cargo_calls", "closure", "copies",
@@ -990,7 +1002,7 @@ def copy_private_cargo_seed(data, held, cargo_home, output, deadline):
         "seed_after", "seed_before", "seed_root", "source", "source_group_write_policy",
         "source_witness", "sparse_indices", "status", "whole_seconds"},
         "entire dependency-only seed observation required")
-    require(seed["schema"] == "hepta.audit.locked-cargo-private-seed.v1"
+    require(seed["schema"] == seed_schema
             and seed["status"] == "PASS_COMPLETE_LOCKED_PRIVATE_SEED"
             and seed["closure"] == [] and seed["error"] is None and seed["final_runtime"] is None
             and seed["cargo_calls"] == seed["project_executions"] == 0
@@ -999,8 +1011,8 @@ def copy_private_cargo_seed(data, held, cargo_home, output, deadline):
             and 0 <= seed["elapsed_seconds"] < 300,
             "complete dependency-only seed status or scope differs")
     source = pinned_native(seed["source"])
-    require(len(source) == 10052
-            and d.digest(source) == "a1775be83a533ec6b01ce21846e86617d6ea912a0c9ad81f32f659bd9345e53b",
+    require(len(source) == source_bytes
+            and d.digest(source) == source_sha256,
             "complete reviewed dependency seed preparation differs")
     lock = pinned_native(seed["lock"])
     require(lock == held.read(Path(data["runtime_root"]) / "Cargo.lock"),
