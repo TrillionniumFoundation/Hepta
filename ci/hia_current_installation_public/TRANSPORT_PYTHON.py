@@ -19,15 +19,54 @@ def require(v,m):
 def stamp(s):return {k:getattr(s,k) for k in FIELDS}
 def sha(b):return hashlib.sha256(b).hexdigest()
 def wire(v):return (json.dumps(v,sort_keys=True,indent=2)+'\n').encode()
-def ordinary(p):
+
+# This explicit AI395 profile reads only the listed root-owned system files.
+# All private/source inputs retain the original single-link rule.
+SYSTEM_TOOL_PROFILE = 'hepta.audit.ai395-root-owned-system-tool-pins.v1'
+SYSTEM_TOOL_PINS = {'/usr/lib/x86_64-linux-gnu/libcrypto.so.3': {'bytes': 6390624, 'sha256': 'd4e13113857c082b6b514a32e32e88eb160a4cfb654478f3fcb2078db8cc2622', 'mode': 420, 'uid': 0, 'gid': 0, 'nlink': 2}}
+SYSTEM_CAPTURES = {}
+
+def system_tool_pin(path, before):
+    expected = SYSTEM_TOOL_PINS.get(str(path))
+    if expected is None:
+        return None
+    require(stat.S_ISREG(before['st_mode'])
+         and before['st_uid'] == expected['uid'] == 0
+         and before['st_gid'] == expected['gid'] == 0
+         and stat.S_IMODE(before['st_mode']) == expected['mode']
+         and before['st_nlink'] == expected['nlink'] == 2
+         and before['st_size'] == expected['bytes'],
+         'explicit AI395 system-tool native identity differs: ' + str(path))
+    return expected
+
+def system_tool_bytes(reference):
+    expected = system_tool_pin(reference['path'], reference['native9'])
+    require(expected is not None
+         and reference['bytes'] == expected['bytes']
+         and reference['sha256'] == expected['sha256'],
+         'explicit AI395 complete system-tool bytes differ: ' + reference['path'])
+    return expected
+
+def ordinary(p,*,system_tool=False):
  p=Path(p);require(p.resolve(strict=True)==p,'private path alias')
  fd=os.open(p,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK)
  try:
-  a=os.fstat(fd);require(stat.S_ISREG(a.st_mode) and a.st_nlink==1 and a.st_uid in (0,os.geteuid()) and not a.st_mode&0o022,'private ordinary guard')
+  a=os.fstat(fd);tool=system_tool_pin(p,stamp(a)) if system_tool else None
+  require(stat.S_ISREG(a.st_mode) and (a.st_nlink==1 or tool is not None) and a.st_uid in (0,os.geteuid()) and not a.st_mode&0o022,'private ordinary guard')
   with os.fdopen(fd,'rb',closefd=False) as f:b=f.read(a.st_size+1)
   require(len(b)==a.st_size and stamp(a)==stamp(os.fstat(fd))==stamp(p.stat()),'private file changed')
  finally:os.close(fd)
- return b,{'path':str(p),'bytes':len(b),'sha256':sha(b),'native9':stamp(a)}
+ reference={'path':str(p),'bytes':len(b),'sha256':sha(b),'native9':stamp(a)}
+ if tool is not None:
+  system_tool_bytes(reference);require(SYSTEM_CAPTURES.setdefault(str(p),reference)==reference,'captured system-tool identity changed')
+ return b,reference
+def system_tools_recheck():
+ after={};errors=[]
+ for path,expected in tuple(SYSTEM_CAPTURES.items()):
+  try:
+   _,actual=ordinary(Path(path),system_tool=True);require(actual==expected,'system-tool tail differs');after[path]=actual
+  except BaseException as error:errors.append({'path':path,'error':repr(error)})
+ return after,errors
 def save(p,b,mode=0o600,mtime_ns=None):
  p.parent.mkdir(mode=0o700,parents=True,exist_ok=True)
  fd=os.open(p,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,mode)
@@ -205,7 +244,10 @@ def admit_origin():
  raw,reference=ordinary(ORIGIN_REPORT)
  require(len(raw)==ORIGIN_BYTES and sha(raw)==ORIGIN_SHA256,'explicit official dependency report pin differs')
  origin=json.loads(raw)
- require(origin['schema']=='hepta.audit.official-python31410-fixed-dependencies.v1'
+ require(origin['schema']=='hepta.audit.ai395-official-python31410-fixed-dependencies.v1'
+         and origin['system_tool_profile']==SYSTEM_TOOL_PROFILE
+         and set(origin['system_tools_before'])==set(SYSTEM_TOOL_PINS)
+         and origin['system_tools_before']==origin['system_tools_after']
          and origin['status']=='PASS_FIXED_PYTHON31410_DEPENDENCIES' and origin['closure']==[]
          and origin['project_executions']==0 and origin['shared_mutations']==0
          and origin['original_source_mutations']==0 and origin['source_prefix']==str(SOURCE)
@@ -216,7 +258,10 @@ def admit_origin():
                                        'setuptools':'78.1.1','wheel':'0.46.3'},
          'original four fixed dependency versions required')
  extraction=json.loads(admitted_record(origin['origin_report'],1<<20))
- require(extraction['schema']=='hepta.audit.official-python31410-source-extraction.v1'
+ require(extraction['schema']=='hepta.audit.ai395-official-python31410-source-extraction.v1'
+         and extraction['system_tool_profile']==SYSTEM_TOOL_PROFILE
+         and set(extraction['system_tools_before'])==set(SYSTEM_TOOL_PINS)
+         and extraction['system_tools_before']==extraction['system_tools_after']
          and extraction['status']=='PASS_OFFICIAL_PYTHON31410_SOURCE' and extraction['closure']==[]
          and extraction['project_executions']==0 and extraction['official_installer_executions']==0
          and extraction['probe']['observed']['version']==[3,14,10]
@@ -224,6 +269,9 @@ def admit_origin():
          and extraction['archive_before']['sha256']=='a4b03a22c609f6dd69228aee1b40d245d8b904724d7311d1c4d84c9cc38247cd'
          and extraction['archive_after']==extraction['archive_before'],
          'complete actual official archive source relation differs')
+ for record in (origin,extraction):
+  for path,expected in record['system_tools_before'].items():
+   system_tool_bytes(expected);require(ordinary(Path(path),system_tool=True)[1]==expected,'official system-library origin differs')
  manifest=admitted_record(origin['source_after'])
  captured={'report':reference,'source_manifest':origin['source_after'],'manifest_raw':manifest,
            'extraction_report':origin['origin_report']}
@@ -240,16 +288,20 @@ def mapped_observations(names):
     canonical=p.is_absolute() and real==p,regular=stat.S_ISREG(s.st_mode),
     single_link=s.st_nlink==1,owner_admitted=s.st_uid in (0,os.geteuid()),
     group_other_write_clear=not bool(s.st_mode&0o022))
-   for key in ('canonical','regular','single_link','owner_admitted','group_other_write_clear'):
+   tool=system_tool_pin(p,stamp(s))
+   row['system_tool_profile']=SYSTEM_TOOL_PROFILE if tool is not None else None
+   row['link_admitted']=row['single_link'] or tool is not None
+   for key in ('canonical','regular','link_admitted','owner_admitted','group_other_write_clear'):
     if not row[key]:reasons.append(key)
    if real.is_relative_to(SOURCE):reasons.append('original_public_prefix')
   except BaseException as e:reasons.append('physical_observation');row['error']=repr(e)
   rows[name]=row
  return rows
-report={'schema':'hepta.audit.official-python-private-transport.v1','source_origin_profile':ORIGIN_PROFILE,'status':'STARTED','source':str(SOURCE),'destination':str(DEST),'project_executions':0,'source_mutations':0,'public_permissions_changed':False,'public_source_qualification_transferred':False,'metadata_whole_seconds':180,'closure':[]}
+report={'schema':'hepta.audit.ai395-official-python-private-transport.v1','system_tool_profile':SYSTEM_TOOL_PROFILE,'source_origin_profile':ORIGIN_PROFILE,'status':'STARTED','source':str(SOURCE),'destination':str(DEST),'project_executions':0,'source_mutations':0,'public_permissions_changed':False,'public_source_qualification_transferred':False,'metadata_whole_seconds':180,'closure':[]}
 before=None;origin_capture=None
 try:
  require(sys.version_info[:3]==(3,14,10),'public Python version differs')
+ report['system_tools_before']={path:ordinary(Path(path),system_tool=True)[1] for path in SYSTEM_TOOL_PINS}
  origin_capture=admit_origin()
  report['origin_report']=origin_capture['report'];report['origin_source_manifest']=origin_capture['source_manifest']
  report['origin_extraction_report']=origin_capture['extraction_report']
@@ -301,7 +353,7 @@ try:
  require(not refusals,'one or more complete mapped-file physical checks refused')
  loaded={}
  for name in observed['mapped_files']:
-  p=Path(name).resolve(strict=True);loaded[str(p)]=ordinary(p)[1]
+  p=Path(name).resolve(strict=True);loaded[str(p)]=ordinary(p,system_tool=True)[1]
   require(not p.is_relative_to(SOURCE),'private Python loaded original public prefix')
  require(any('libpython3.14' in Path(p).name and Path(p).is_relative_to(DEST) for p in loaded),'private libpython not observed')
  for name,ref in copied.items():require(ordinary(DEST/name)[1]==ref,'private copied tool changed')
@@ -311,6 +363,8 @@ try:
  report['copied_files']=save(META/'PRIVATE_FILES.json',wire(copied))
  report['actual_loader_files']=loaded;report['executable']=copied['bin/python3.14'];report['file_count']=len(copied);report['bytes']=sum(x['bytes'] for x in copied.values())
  report['official_origin_after']=origin_source_recheck(origin_capture)
+ report['system_tools_after'],system_errors=system_tools_recheck()
+ report['closure'].extend(system_errors);require(not system_errors,'system-tool tail failed')
  report['elapsed_seconds']=time.monotonic()-BEGAN;require(report['elapsed_seconds']<=180,'metadata publication deadline')
  report['status']='PASS_PRIVATE_PYTHON_RELOCATION'
  save(META/'REPORT.json',wire(report))
@@ -325,5 +379,6 @@ except BaseException:
    after=source_snapshot();report['source_failed_after']=save(META/'SOURCE_FAILED_AFTER.json',wire(after))
    if after!=before:report['closure'].append('public source changed')
   except BaseException as e:report['closure'].append(repr(e))
+ report['system_tools_after'],system_errors=system_tools_recheck();report['closure'].extend(system_errors)
  if not (META/'REPORT.json').exists():save(META/'REPORT.json',wire(report))
  raise

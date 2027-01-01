@@ -23,7 +23,7 @@ import traceback
 BUNDLE=Path(__file__).resolve().parent
 SCHEMA="hepta.audit.bounded-checkout-git-transport.v1"
 SCHEMA_V2="hepta.audit.bounded-checkout-git-transport.v2"
-DRIVER_SHA="9a4cb1bdeb9980760483d88872e584001c112f9b914e199dc8446d0c11f3a651"
+DRIVER_SHA="155f5589cd2fbe9c6e918f89853fa9f5e9b48c00262aacfcccca6adbac063370"
 OWNER_SHA="415fc329ce3feae64dc6d3dc10aa1863a992d7b6ac1e83bc0df6a4fbaf72ceea"
 OWNER_SCHEMA="hepta.hia.selfhost-process-owner.v1"
 SECONDS,CLEANUP,WHOLE=180,3,240

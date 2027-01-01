@@ -44,7 +44,7 @@ SECONDS, CLEANUP = 10800, 3
 FIELDS = ("st_dev", "st_ino", "st_mode", "st_uid", "st_gid", "st_nlink",
           "st_size", "st_mtime_ns", "st_ctime_ns")
 FILES_LIMIT, TOTAL_LIMIT = 65536, 16 << 30
-PRIVATE_PYTHON_SHA256 = "8664facc3515fec8a050fd7f493f1c77ee2a7f272efc5dd4f952f365c2fca108"
+PRIVATE_PYTHON_SHA256 = "f4fc2d64391d5060983e9552b1f7e3df375017bd8eddab38fefb14590b3e21cd"
 PLANNER_SHA256 = "48d768643c19e972d3a923eaa16be6c71dedd2b9c501280fe132fc719fc556b6"
 CARGO_CAPTURE_SHA256 = "7bcaee9f9483c018c3711306c04e8c4d8c3c6b0f8440269d44083f4eb1c84f47"
 OWNER_SHA256 = "2b78912ef1f2f76a6176fbbcadbbfde965c03933f7cfa379dfe8702c09cf63b8"
@@ -112,6 +112,34 @@ def check_time(deadline_ns, reserve_seconds=0):
     require(time.monotonic_ns() + int(reserve_seconds * 1e9) < deadline_ns,
             "complete original child budget does not fit the shared coordination deadline")
 
+
+# This explicit AI395 profile reads only the listed root-owned system files.
+# All private/source inputs retain the original single-link rule.
+SYSTEM_TOOL_PROFILE = 'hepta.audit.ai395-root-owned-system-tool-pins.v1'
+SYSTEM_TOOL_PINS = {'/usr/lib/x86_64-linux-gnu/libcrypto.so.3': {'bytes': 6390624, 'sha256': 'd4e13113857c082b6b514a32e32e88eb160a4cfb654478f3fcb2078db8cc2622', 'mode': 420, 'uid': 0, 'gid': 0, 'nlink': 2}, '/usr/bin/git': {'bytes': 4551864, 'sha256': 'd568b97d259381d6dc350a67339e62f1043b8136a08783e1a956e0b80907aac7', 'mode': 493, 'uid': 0, 'gid': 0, 'nlink': 2}}
+SYSTEM_CAPTURES = {}
+
+def system_tool_pin(path, before):
+    expected = SYSTEM_TOOL_PINS.get(str(path))
+    if expected is None:
+        return None
+    require(stat.S_ISREG(before['st_mode'])
+         and before['st_uid'] == expected['uid'] == 0
+         and before['st_gid'] == expected['gid'] == 0
+         and stat.S_IMODE(before['st_mode']) == expected['mode']
+         and before['st_nlink'] == expected['nlink'] == 2
+         and before['st_size'] == expected['bytes'],
+         'explicit AI395 system-tool native identity differs: ' + str(path))
+    return expected
+
+def system_tool_bytes(reference):
+    expected = system_tool_pin(reference['path'], reference['native9'])
+    require(expected is not None
+         and reference['bytes'] == expected['bytes']
+         and reference['sha256'] == expected['sha256'],
+         'explicit AI395 complete system-tool bytes differ: ' + reference['path'])
+    return expected
+
 class Held:
     """Complete no-follow reads; native identity is never rebased."""
     def __init__(self):
@@ -119,7 +147,8 @@ class Held:
     def read(self, value, maximum=64 << 20, expected=None):
         path = canonical(value)
         before = native9(path.lstat())
-        require(stat.S_ISREG(before["st_mode"]) and before["st_nlink"] == 1
+        system_tool = system_tool_pin(path, before)
+        require(stat.S_ISREG(before["st_mode"]) and (before["st_nlink"] == 1 or system_tool is not None)
                 and before["st_uid"] in (0, os.geteuid())
                 and not stat.S_IMODE(before["st_mode"]) & 0o7022
                 and 0 <= before["st_size"] <= maximum, "ordinary bounded input required: " + str(path))
@@ -140,6 +169,8 @@ class Held:
         finally:
             os.close(fd)
         reference = pin(raw, path)
+        if system_tool is not None:
+            system_tool_bytes({**reference, "native9": before})
         if expected is not None:
             require(reference == expected, "complete input pin differs")
         row = {**reference, "native9": before}
@@ -462,7 +493,7 @@ def transported_record(held, reference, maximum=64 << 20):
 
 def python_admission(reference, plan, held):
     report = document(held.pinned(reference))
-    require(report["schema"] == "hepta.audit.official-python-private-transport.v1"
+    require(report["schema"] == "hepta.audit.ai395-official-python-private-transport.v1"
             and report["source_origin_profile"] == "actions-python-versions-3.14.10-40336797752-linux-26.04-x64"
             and report["status"] == "PASS_PRIVATE_PYTHON_RELOCATION" and report["closure"] == []
             and report["project_executions"] == 0 and report["source_mutations"] == 0,
@@ -471,7 +502,7 @@ def python_admission(reference, plan, held):
     public = canonical(report["source"])
     origin = document(transported_record(held, report["origin_report"]))
     extraction = document(transported_record(held, report["origin_extraction_report"]))
-    require(origin["schema"] == "hepta.audit.official-python31410-fixed-dependencies.v1"
+    require(origin["schema"] == "hepta.audit.ai395-official-python31410-fixed-dependencies.v1"
             and origin["status"] == "PASS_FIXED_PYTHON31410_DEPENDENCIES"
             and origin["closure"] == [] and origin["project_executions"] == 0
             and origin["shared_mutations"] == 0 and origin["original_source_mutations"] == 0
@@ -483,7 +514,7 @@ def python_admission(reference, plan, held):
             and same(origin["source_after"], report["origin_source_manifest"])
             and same(origin["origin_report"], report["origin_extraction_report"]),
             "complete explicit official dependency origin differs")
-    require(extraction["schema"] == "hepta.audit.official-python31410-source-extraction.v1"
+    require(extraction["schema"] == "hepta.audit.ai395-official-python31410-source-extraction.v1"
             and extraction["status"] == "PASS_OFFICIAL_PYTHON31410_SOURCE"
             and extraction["closure"] == [] and extraction["project_executions"] == 0
             and extraction["official_installer_executions"] == 0
@@ -492,6 +523,15 @@ def python_admission(reference, plan, held):
             and extraction["archive_before"]["sha256"] == "a4b03a22c609f6dd69228aee1b40d245d8b904724d7311d1c4d84c9cc38247cd"
             and same(extraction["archive_before"], extraction["archive_after"]),
             "actual official Python archive origin differs")
+    for original in (report, origin, extraction):
+        require(original["system_tool_profile"] == SYSTEM_TOOL_PROFILE
+                and set(original["system_tools_before"]) == {"/usr/lib/x86_64-linux-gnu/libcrypto.so.3"}
+                and same(original["system_tools_before"], original["system_tools_after"]),
+                "complete explicit AI395 system-library origin required")
+        for system_path, system_reference in original["system_tools_before"].items():
+            require(system_reference["path"] == system_path, "system-library path relation differs")
+            system_tool_bytes(system_reference)
+            transported_record(held, system_reference, 512 << 20)
     origin_manifest = document(transported_record(held, report["origin_source_manifest"], 16 << 20))
     require(type(origin_manifest) is dict and 1 <= len(origin_manifest) <= 50000,
             "bounded complete official origin manifest required")
