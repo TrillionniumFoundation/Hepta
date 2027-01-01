@@ -1,0 +1,17 @@
+{
+  "schema": "hepta.audit.root-reader-corrections.v1",
+  "scope": "Root-only request reader, before publication or any product dispatch",
+  "corrections": [
+    {
+      "status": "ROOT_READER_FAILED_BEFORE_PUBLICATION",
+      "error": "Whitespace escape in the root-only raw JSON field scanner prevented parsing; original packet and product request were unchanged.",
+      "product_dispatches": 0
+    },
+    {
+      "status": "ROOT_READER_FAILED_BEFORE_PUBLICATION",
+      "error": "Root comparator initially treated JSON object key order as semantic. Corrected to recursive field equality; the held native9 objects continue to use exact raw JSON byte equality.",
+      "product_dispatches": 0
+    }
+  ],
+  "originals_edited": false
+}
