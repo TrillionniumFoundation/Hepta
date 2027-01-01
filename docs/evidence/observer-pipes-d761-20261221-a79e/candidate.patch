@@ -1,0 +1,588 @@
+diff --git a/.github/workflows/hia-core.yml b/.github/workflows/hia-core.yml
+index e8ecc38..30d7940 100644
+--- a/.github/workflows/hia-core.yml
++++ b/.github/workflows/hia-core.yml
+@@ -374,6 +374,8 @@ jobs:
+           git diff --exit-code -- rust/hia-core-shadow/Cargo.toml rust/hia-core-shadow/Cargo.lock
+       - name: Execute locked Rust shadow and v9 word-memory semantics
+         run: cargo test --locked --manifest-path rust/hia-core-shadow/Cargo.toml
++      - name: Native observer input transport and byte-stream cleanup controls
++        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_selfhost_native_observer.NativeObserverTests
+       - run: python -B tools/replay_hia_selfhost_cold.py --output "$RUNNER_TEMP/hia-cold.json"
+       - name: Current-cold actual compiler workspace observation
+         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_selfhost_compiler_observation.CompilerFunctionObservationNativeTests
+diff --git a/tests/test_hia_selfhost_native_observer.py b/tests/test_hia_selfhost_native_observer.py
+index 598b87a..08066f2 100644
+--- a/tests/test_hia_selfhost_native_observer.py
++++ b/tests/test_hia_selfhost_native_observer.py
+@@ -180,10 +180,338 @@ class NativeObserverTests(unittest.TestCase):
+         for values in ((b'',b'',0,0,0),(b'x',b'',True,0,0),(b'x',b'',0,0,256)):
+             with self.assertRaises(ValueError):frame(*values)
+ 
++    def test_large_input_preserves_every_response_byte_and_small_pipe_route(self):
++        import json
++        from unittest.mock import patch
++        from tools import hia_selfhost_native_observer as observer
++        source = bytes(range(256)) * 257
++        request = frame(bytes.fromhex('b8 2a 00 00 00 c3'), source, 257, 1032, 90)
++        actual = execute(self.executable.read_bytes(), request, cwd=self.root)
++        with patch.object(observer, 'LARGE_FRAME_BYTES', len(request) + 1):
++            original = execute(self.executable.read_bytes(), request, cwd=self.root)
++        self.assertEqual((actual.returncode, actual.stderr), (0, b''))
++        self.assertEqual(actual.stdout[:16] + actual.stdout[24:], original.stdout[:16] + original.stdout[24:])
++        self.assertEqual(actual.stdio_transport, 'sealed-input-pipe-output')
++        self.assertEqual(original.stdio_transport, 'pipes')
++        self.assertEqual(set(actual.pipe_capacity_bytes), {'stdout', 'stderr'})
++        small, _ = self.call('small-transport', bytes.fromhex('31 c0 c3'))
++        large, _ = self.call('large-transport', bytes.fromhex('31 c0 c3'), source)
++        self.assertEqual(small['stdio_transport'], 'pipes')
++        self.assertNotIn('pipe_capacity_bytes', small)
++        self.assertEqual(large['stdio_transport'], actual.stdio_transport)
++        request_json = json.loads((self.root/'large-transport.request.json').read_text())
++        self.assertEqual(request_json['stdio_transport'], actual.stdio_transport)
++
++    def test_large_stdin_is_really_immutable_and_sealed(self):
++        # fcntl(0,F_GET_SEALS), retaining the real result through the byte ABI.
++        code = bytes.fromhex('41 54 49 89 d4 31 ff be 0a 04 00 00 b8 48 00 00 00 0f 05'
++                             ' 49 89 04 24 31 c0 41 5c c3')
++        result, output = self.call('input-seals', code, b'S' * (64 << 10), capacity=8, workspace_size=0)
++        self.assertEqual(result['status'], 'returned')
++        self.assertEqual(int.from_bytes(output, 'little'), 15)
++
++    def test_large_stdout_and_stderr_cannot_erase_written_bytes(self):
++        from unittest.mock import patch
++        from tools import hia_selfhost_native_observer as observer
++        source = bytes(range(256)) * 257
++        for descriptor in (1, 2):
++            # write(fd,source,n); ftruncate(fd,0); lseek(fd,0,0); return 42.
++            # A seekable capture file erases the evidence and falsely passes.
++            code = bytes.fromhex('48 89 f2 48 89 fe bf') + descriptor.to_bytes(4, 'little')
++            code += bytes.fromhex('b8 01 00 00 00 0f 05 b8 4d 00 00 00 31 f6 0f 05'
++                                  ' b8 08 00 00 00 31 f6 31 d2 0f 05 b8 2a 00 00 00 c3')
++            for threshold in (0, 1 << 30):
++                name = 'cannot-erase-' + str(descriptor) + '-' + str(threshold)
++                with patch.object(observer, 'LARGE_FRAME_BYTES', threshold):
++                    result, output = self.call(name, code, source)
++                self.assertEqual((result['status'], output), ('protocol_failed', b''))
++                raw = (self.root/(name+'.failure-stdout.raw')).read_bytes()
++                stderr = (self.root/(name+'.stderr.log')).read_bytes()
++                if descriptor == 1:
++                    self.assertTrue(raw.startswith(source + b'HIAOBR02'))
++                    self.assertEqual(len(raw), len(source) + 24 + len(source) + 32 + 128)
++                    self.assertEqual(stderr, b'')
++                else:
++                    self.assertTrue(raw.startswith(b'HIAOBR02'))
++                    self.assertEqual(stderr, source)
++
++    @staticmethod
++    def _stream_then_loop(close_streams=False):
++        code = bytes.fromhex('41 54 41 55 49 89 fc 49 89 f5')
++        for descriptor in (1, 2):
++            code += bytes.fromhex('bf') + descriptor.to_bytes(4, 'little')
++            code += bytes.fromhex('4c 89 e6 4c 89 ea b8 01 00 00 00 0f 05')
++        if close_streams:
++            for descriptor in (1, 2):
++                code += bytes.fromhex('bf') + descriptor.to_bytes(4, 'little')
++                code += bytes.fromhex('b8 03 00 00 00 0f 05')
++        return code + bytes.fromhex('eb fe')
++
++    def test_large_timeout_reaps_original_child_and_keeps_complete_partial_streams(self):
++        import fcntl, os, subprocess
++        from unittest.mock import patch
++        from tools import hia_selfhost_native_observer as observer
++        source = bytes(range(256)) * 257
++        image = self.root/'large-timeout.image.bin'; image.write_bytes(self._stream_then_loop())
++        before = len(list(Path('/proc/self/fd').iterdir()))
++        original_execute, original_fcntl = observer.execute, fcntl.fcntl
++        failures = []
++        def bounded(*args, **kwargs):
++            try:
++                return original_execute(*args, timeout=0.15, **kwargs)
++            except subprocess.TimeoutExpired as error:
++                failures.append(error)
++                raise
++        def refuse_resize(descriptor, command, *args):
++            if command == fcntl.F_SETPIPE_SZ:
++                raise PermissionError('injected kernel refusal to enlarge pipe')
++            return original_fcntl(descriptor, command, *args)
++        with patch.object(observer, 'execute', side_effect=bounded), \
++             patch.object(fcntl, 'fcntl', side_effect=refuse_resize):
++            result, output = native_invoke(self.root, 'large-timeout', self.executable, image, source,
++                capacity=0, workspace_size=0, workspace_fill=0)
++        self.assertEqual((result['status'], output), ('timeout', b''))
++        self.assertTrue(result['partial_capture_complete'])
++        self.assertEqual((self.root/'large-timeout.failure-stdout.raw').read_bytes(), source)
++        self.assertEqual((self.root/'large-timeout.stderr.log').read_bytes(), source)
++        self.assertEqual(len(failures), 1)
++        self.assertEqual(failures[0].timeout, 0.15)
++        self.assertTrue(failures[0].child_reaped)
++        self.assertEqual((failures[0].stdout, failures[0].stderr), (source, source))
++        with self.assertRaises(ChildProcessError):
++            os.waitpid(failures[0].child_pid, os.WNOHANG)
++        self.assertEqual(len(list(Path('/proc/self/fd').iterdir())), before)
++
++    def test_unexpected_wait_error_reaps_original_child_and_persists_all_streams(self):
++        import json, os, subprocess
++        from unittest.mock import patch
++        source = bytes(range(256)) * 257
++        image = self.root/'large-wait-error.image.bin'; image.write_bytes(self._stream_then_loop(True))
++        original_wait, interrupted, held = subprocess.Popen.wait, [], []
++        before = len(list(Path('/proc/self/fd').iterdir()))
++        def fail_first_wait(process, *args, **kwargs):
++            if not interrupted:
++                interrupted.append(True); held.append(process)
++                raise RuntimeError('injected wait failure after real native writes')
++            return original_wait(process, *args, **kwargs)
++        with patch.object(subprocess.Popen, 'wait', fail_first_wait):
++            with self.assertRaisesRegex(RuntimeError, 'injected wait failure') as caught:
++                native_invoke(self.root, 'large-wait-error', self.executable, image, source,
++                    capacity=0, workspace_size=0, workspace_fill=0)
++        self.assertTrue(caught.exception.child_reaped)
++        self.assertTrue(caught.exception.capture_complete)
++        self.assertEqual(held[0].returncode, -9)
++        self.assertEqual((caught.exception.stdout, caught.exception.stderr), (source, source))
++        self.assertEqual((self.root/'large-wait-error.failure-stdout.raw').read_bytes(), source)
++        self.assertEqual((self.root/'large-wait-error.stderr.log').read_bytes(), source)
++        record = json.loads((self.root/'large-wait-error.transport-error.json').read_text())
++        self.assertEqual(record['status'], 'transport_failed')
++        self.assertTrue(record['capture_complete'] and record['child_reaped'])
++        with self.assertRaises(ChildProcessError):
++            os.waitpid(held[0].pid, os.WNOHANG)
++        self.assertEqual(len(list(Path('/proc/self/fd').iterdir())), before)
++
++
++    def test_large_real_trap_keeps_shared_writes_and_custom_preimage(self):
++        from unittest.mock import patch
++        from tools import hia_selfhost_native_observer as observer
++        source = b'trap-source' * 7000
++        image = self.root/'large-prior-store-UD2.bin'; image.write_bytes(bytes.fromhex('c6 02 63 0f 0b'))
++        records = []
++        for threshold in (0, 1 << 30):
++            with patch.object(observer, 'LARGE_FRAME_BYTES', threshold):
++                result, output = native_invoke(self.root, 'large-trap-'+str(threshold), self.executable,
++                    image, source, capacity=3, workspace_size=0, workspace_fill=0,
++                    output_initial=b'XYZ', observe_trap_writes=True)
++            self.assertEqual((result['status'], result['returncode'], output), ('child_failed', -4, b'cYZ'))
++            self.assertTrue(result['shared_output_observation']['available'])
++            records.append(result['shared_output_observation'])
++        self.assertEqual(records[0], records[1])
++
++    def test_large_execution_rechecks_actual_source_image_and_observer_bytes(self):
++        from unittest.mock import patch
++        from tools import hia_selfhost_native_observer as observer
++        original_execute = observer.execute
++        source = b'bound-source' * 6000
++        for subject in ('source', 'image', 'observer'):
++            name = 'large-late-'+subject
++            image = self.root/(name+'.image.bin'); image.write_bytes(bytes.fromhex('31 c0 c3'))
++            executable = self.root/(name+'.elf'); executable.write_bytes(self.executable.read_bytes())
++            target = {'source':self.root/(name+'.input.bin'), 'image':image, 'observer':executable}[subject]
++            def execute_and_change(*args, **kwargs):
++                result = original_execute(*args, **kwargs)
++                target.write_bytes(target.read_bytes()+b'changed-after-actual-child')
++                return result
++            with patch.object(observer, 'execute', side_effect=execute_and_change):
++                with self.assertRaisesRegex(AssertionError, 'immutable inputs changed'):
++                    native_invoke(self.root, name, executable, image, source,
++                        capacity=3, workspace_size=0, workspace_fill=0)
++
++    def test_image_and_large_input_seal_failures_close_fds_before_launch(self):
++        import fcntl, os
++        from unittest.mock import patch
++        from tools import hia_selfhost_native_observer as observer
++        original = fcntl.fcntl
++        request = frame(bytes.fromhex('31 c0 c3'), b'S' * (64 << 10), 0, 0, 0)
++        for name in ('hia-native-observer', 'hia-native-input'):
++            for failure in ('set', 'readback'):
++                with self.subTest(memfd=name, failure=failure):
++                    before = len(list(Path('/proc/self/fd').iterdir()))
++                    def refuse(fd, command, *args):
++                        selected = name in os.readlink('/proc/self/fd/'+str(fd))
++                        if selected and command == getattr(fcntl, 'F_ADD_SEALS', 1033) and failure == 'set':
++                            raise OSError('injected seal failure')
++                        if selected and command == getattr(fcntl, 'F_GET_SEALS', 1034) and failure == 'readback':
++                            return 0
++                        return original(fd, command, *args)
++                    with patch.object(fcntl, 'fcntl', side_effect=refuse), \
++                         patch.object(observer.subprocess, 'Popen') as child:
++                        with self.assertRaises(OSError):
++                            observer.execute(self.executable.read_bytes(), request, cwd=self.root)
++                        child.assert_not_called()
++                    self.assertEqual(len(list(Path('/proc/self/fd').iterdir())), before)
++
+ 
+ class NativeObserverFrameSourceTests(unittest.TestCase):
+     """Wire and prelaunch controls; no native image is executed here."""
+ 
++    def test_large_frame_boundary_and_pipe_enlargement_failure_keep_original_capacity(self):
++        import fcntl
++        from unittest.mock import Mock, patch
++        from tools import hia_selfhost_native_observer as observer
++        self.assertEqual(observer._stdio_transport(b'x' * 65535), 'pipes')
++        self.assertEqual(observer._stdio_transport(b'x' * 65536), 'sealed-input-pipe-output')
++        self.assertEqual(observer._stdio_transport(b'x' * (observer.MAX_FRAME_BYTES + 1)), 'pipes')
++        for denied in (False, True):
++            process = Mock()
++            process.stdout.fileno.return_value = 11
++            process.stderr.fileno.return_value = 12
++            capacities = {11:8192, 12:2 << 20}
++            requested = []
++            def resize(fd, command, *args):
++                if command == fcntl.F_GETPIPE_SZ:
++                    return capacities[fd]
++                self.assertEqual(command, fcntl.F_SETPIPE_SZ)
++                requested.append((fd, args[0]))
++                if denied:
++                    raise PermissionError('kernel pipe capacity policy')
++                capacities[fd] = args[0]
++                return capacities[fd]
++            with patch.object(fcntl, 'fcntl', side_effect=resize):
++                actual = observer._enlarge_pipes(process)
++            self.assertEqual(requested, [(11, 1 << 20)])
++            self.assertEqual(actual, {'stdout':8192 if denied else 1 << 20, 'stderr':2 << 20})
++
++    def test_large_pipe_completion_after_original_deadline_stays_timeout(self):
++        from contextlib import contextmanager
++        import subprocess
++        from unittest.mock import Mock, patch
++        from tools import hia_selfhost_native_observer as observer
++        now = [10.0]
++        @contextmanager
++        def no_native_file(*args):
++            now[0] += 0.25
++            yield 17
++        process = Mock(pid=123, returncode=0)
++        def finish_late(**kwargs):
++            now[0] = 31.0
++            return b'complete\0stdout', b'complete\xffstderr'
++        process.communicate.side_effect = finish_late
++        with patch.object(observer, '_sealed_bytes', no_native_file), \
++             patch.object(observer.subprocess, 'Popen', return_value=process), \
++             patch.object(observer, '_enlarge_pipes', return_value={}), \
++             patch.object(observer.time, 'monotonic', side_effect=lambda:now[0]):
++            with self.assertRaises(subprocess.TimeoutExpired) as caught:
++                observer._execute_input_file(['fixture-only'], b'fixture', cwd='.', timeout=20,
++                    pass_fds=(), environment={})
++        self.assertEqual(caught.exception.timeout, 20)
++        self.assertEqual(process.communicate.call_args_list[0].kwargs, {'timeout':19.75})
++        self.assertEqual(process.communicate.call_args_list[1].kwargs, {'timeout':3.0})
++        process.kill.assert_called_once()
++        process.wait.assert_called_once()
++        self.assertTrue(caught.exception.capture_complete and caught.exception.child_reaped)
++        self.assertEqual((caught.exception.stdout, caught.exception.stderr),
++                         (b'complete\0stdout', b'complete\xffstderr'))
++
++    def test_slow_input_spooling_cannot_start_a_child_after_the_deadline(self):
++        from contextlib import contextmanager
++        import subprocess
++        from unittest.mock import patch
++        from tools import hia_selfhost_native_observer as observer
++        now, closed = [10.0], []
++        @contextmanager
++        def slow_seal(*args):
++            now[0] += 21
++            try:
++                yield 17
++            finally:
++                closed.append(True)
++        with patch.object(observer, '_sealed_bytes', slow_seal), \
++             patch.object(observer.time, 'monotonic', side_effect=lambda:now[0]), \
++             patch.object(observer.subprocess, 'Popen') as child:
++            with self.assertRaises(subprocess.TimeoutExpired) as caught:
++                observer._execute_input_file(['fixture-only'], b'fixture', cwd='.', timeout=20,
++                    pass_fds=(), environment={})
++        self.assertEqual(caught.exception.timeout, 20)
++        child.assert_not_called()
++        self.assertEqual(closed, [True])
++
++    def test_kill_and_wait_errors_cannot_replace_original_cause_or_claim_cleanup(self):
++        from contextlib import contextmanager
++        from unittest.mock import Mock, patch
++        from tools import hia_selfhost_native_observer as observer
++        @contextmanager
++        def no_native_file(*args):
++            yield 17
++        failure = RuntimeError('original process observation failed')
++        process = Mock(pid=123, returncode=None)
++        process.communicate.side_effect = [failure, (b'complete\0stdout', b'complete\xffstderr')]
++        process.kill.side_effect = OSError('kill failed')
++        process.wait.side_effect = OSError('wait failed')
++        process.poll.return_value = None
++        with patch.object(observer, '_sealed_bytes', no_native_file), \
++             patch.object(observer.subprocess, 'Popen', return_value=process), \
++             patch.object(observer, '_enlarge_pipes', return_value={}):
++            with self.assertRaises(RuntimeError) as caught:
++                observer._execute_input_file(['fixture-only'], b'fixture', cwd='.', timeout=20,
++                    pass_fds=(), environment={})
++        self.assertIs(caught.exception, failure)
++        self.assertFalse(failure.child_reaped or failure.cleanup_complete)
++        self.assertTrue(failure.capture_complete)
++        self.assertEqual((failure.stdout, failure.stderr), (b'complete\0stdout', b'complete\xffstderr'))
++        self.assertEqual([(row['stage'], row['message']) for row in failure.cleanup_errors],
++                         [('kill', 'kill failed'), ('wait', 'wait failed')])
++        self.assertLessEqual(process.communicate.call_args_list[-1].kwargs['timeout'], 3.0)
++        self.assertLessEqual(process.wait.call_args.kwargs['timeout'], 3.0)
++
++    def test_partial_capture_error_remains_explicit_failure_and_reaps_child(self):
++        from contextlib import contextmanager
++        from unittest.mock import Mock, patch
++        from tools import hia_selfhost_native_observer as observer
++        @contextmanager
++        def no_native_file(*args):
++            yield 17
++        failure = RuntimeError('original wait failed')
++        failure.stdout, failure.stderr = b'known\0stdout', b'known\xffstderr'
++        process = Mock(pid=123, returncode=-9)
++        process.communicate.side_effect = [failure, OSError('capture pipe failed')]
++        process.__enter__ = Mock(return_value=process)
++        process.__exit__ = Mock(return_value=False)
++        with patch.object(observer, '_sealed_bytes', no_native_file), \
++             patch.object(observer.subprocess, 'Popen', return_value=process), \
++             patch.object(observer, '_enlarge_pipes', return_value={}):
++            with self.assertRaisesRegex(RuntimeError, 'original wait failed') as caught:
++                observer._execute_input_file(['fixture-only'], b'fixture', cwd='.', timeout=20,
++                    pass_fds=(), environment={})
++        self.assertIs(caught.exception, failure)
++        self.assertFalse(failure.capture_complete)
++        self.assertTrue(failure.child_reaped)
++        self.assertEqual((failure.stdout, failure.stderr), (b'known\0stdout', b'known\xffstderr'))
++        self.assertFalse(failure.cleanup_complete)
++        self.assertEqual(failure.capture_errors, [{'stage':'capture', 'type':'OSError', 'message':'capture pipe failed'}])
++        process.kill.assert_called_once()
++        process.wait.assert_called_once()
++
+     def test_wire_bytes_and_parameter_boundaries_are_unchanged(self):
+         from unittest.mock import patch
+         from tools import hia_selfhost_native_observer as observer
+diff --git a/tools/hia_selfhost_native_observer.py b/tools/hia_selfhost_native_observer.py
+index cf3ea8a..bd05792 100644
+--- a/tools/hia_selfhost_native_observer.py
++++ b/tools/hia_selfhost_native_observer.py
+@@ -19,6 +19,10 @@ import time
+ ROOT = Path(__file__).resolve().parents[1]
+ PACKER = ROOT/'examples/hia_bootstrap/native_observer_packer.hepta'
+ LIMIT = 1 << 20
++LARGE_FRAME_BYTES = 64 << 10
++MAX_FRAME_BYTES = 56 + 5 * LIMIT
++PIPE_TARGET_BYTES = 1 << 20
++FAILURE_RETIRE_SECONDS = 3.0
+ WORKSPACE_FIELDS = (0,8,16,24,40,48,56,64,72,80,88,96,104,112,224,248,1024)
+ 
+ 
+@@ -106,26 +110,143 @@ def frame(image, source, capacity, workspace_size, workspace_fill, output_fd=Non
+         (1<<64)-1 if output_fd is None else output_fd)+image+source
+ 
+ 
+-def execute(executable_bytes, request, *, cwd, timeout=20, arguments=(), output_fd=None):
+-    """Exec exact sealed bytes, with binary stdin/stdout; never interpret them."""
+-    fd = os.memfd_create('hia-native-observer', os.MFD_ALLOW_SEALING)
++def _stdio_transport(request):
++    return ('sealed-input-pipe-output' if LARGE_FRAME_BYTES <= len(request) <= MAX_FRAME_BYTES
++            else 'pipes')
++
++
++@contextmanager
++def _sealed_bytes(name, raw):
++    fd = os.memfd_create(name, os.MFD_ALLOW_SEALING)
+     try:
+-        view = memoryview(executable_bytes)
++        view = memoryview(raw)
+         while view:
+             written = os.write(fd, view)
+             if written <= 0:
+-                raise OSError('short observer image write')
++                raise OSError('short immutable observer input write')
+             view = view[written:]
+         fcntl.fcntl(fd, getattr(fcntl,'F_ADD_SEALS',1033), 15)
+         if fcntl.fcntl(fd, getattr(fcntl,'F_GET_SEALS',1034)) & 15 != 15:
+-            raise OSError('observer image sealing failed')
+-        return subprocess.run(['/proc/self/fd/'+str(fd), *arguments], input=request,
+-            cwd=cwd, capture_output=True, timeout=timeout, pass_fds=(fd,) if output_fd is None else (fd,output_fd),
+-            env={'PATH':'/usr/bin:/bin','LANG':'C.UTF-8','LC_ALL':'C.UTF-8','TZ':'UTC'})
++            raise OSError('immutable observer input sealing failed')
++        os.lseek(fd, 0, os.SEEK_SET)
++        yield fd
+     finally:
+         os.close(fd)
+ 
+ 
++def _enlarge_pipes(process):
++    """Use only a kernel-permitted capacity; never change a host pipe policy."""
++    capacities = {}
++    for name in ('stdout', 'stderr'):
++        fd = getattr(process, name).fileno()
++        if not hasattr(fcntl, 'F_GETPIPE_SZ') or not hasattr(fcntl, 'F_SETPIPE_SZ'):
++            capacities[name] = None
++            continue
++        if fcntl.fcntl(fd, fcntl.F_GETPIPE_SZ) < PIPE_TARGET_BYTES:
++            try:
++                fcntl.fcntl(fd, fcntl.F_SETPIPE_SZ, PIPE_TARGET_BYTES)
++            except OSError:
++                pass  # Original pipe capacity remains a valid transport.
++        capacities[name] = fcntl.fcntl(fd, fcntl.F_GETPIPE_SZ)
++    return capacities
++
++
++def _retire_input_process(process, cause):
++    """Stop the held child, with bounded failure drainage and no success claim.
++
++    Foreign code can leave descendants holding pipes. Missing EOF or a failed
++    kill/reap stays a cleanup failure. Retirement is not accepted run time.
++    """
++    started = time.monotonic()
++    deadline = started + FAILURE_RETIRE_SECONDS
++    remaining = lambda: max(0, deadline - time.monotonic())
++    errors, complete = [], False
++    stdout, stderr = getattr(cause, 'stdout', b'') or b'', getattr(cause, 'stderr', b'') or b''
++    def failed(stage, error):
++        errors.append({'stage':stage, 'type':type(error).__name__, 'message':str(error)})
++    try:
++        process.kill()
++    except BaseException as error:
++        failed('kill', error)
++    try:
++        stdout, stderr = process.communicate(timeout=remaining())
++        complete = True
++    except BaseException as error:
++        stdout = getattr(error, 'stdout', None) or stdout
++        stderr = getattr(error, 'stderr', None) or stderr
++        failed('capture', error)
++    try:
++        process.wait(timeout=remaining())
++    except BaseException as error:
++        failed('wait', error)
++    if process.returncode is None:
++        try:
++            process.poll()
++        except BaseException as error:
++            failed('poll', error)
++    for name in ('stdout', 'stderr'):
++        try:
++            getattr(process, name).close()
++        except BaseException as error:
++            failed('close_'+name, error)
++    return {'stdout':stdout, 'stderr':stderr, 'output':stdout,
++        'capture_complete':complete, 'capture_errors':[row for row in errors if row['stage']=='capture'],
++        'cleanup_errors':errors, 'child_pid':process.pid, 'child_reaped':process.returncode is not None,
++        'cleanup_complete':complete and process.returncode is not None and not errors,
++        'retirement_after_failure_seconds':time.monotonic()-started,
++        'stdio_transport':'sealed-input-pipe-output', 'exit_wait':'pipe-communicate'}
++
++
++def _execute_input_file(command, request, *, cwd, timeout, pass_fds, environment):
++    # The original timeout includes input spooling, pipe setup and observation.
++    deadline = None if timeout is None else time.monotonic() + timeout
++    def remaining():
++        if deadline is None:
++            return None
++        value = deadline - time.monotonic()
++        if value <= 0:
++            raise subprocess.TimeoutExpired(command, timeout)
++        return value
++    remaining()
++    # Output stays a stream: foreign code must not be able to erase old bytes.
++    with _sealed_bytes('hia-native-input', request) as input_fd:
++        remaining()  # Copying/sealing cannot give a late child a new budget.
++        process = subprocess.Popen(command, stdin=input_fd, stdout=subprocess.PIPE,
++            stderr=subprocess.PIPE, cwd=cwd, pass_fds=pass_fds, env=environment)
++        try:
++            capacities = _enlarge_pipes(process)
++            stdout, stderr = process.communicate(timeout=remaining())
++            remaining()
++            process.stdout.close(); process.stderr.close()
++        except BaseException as cause:
++            error = (subprocess.TimeoutExpired(command, timeout)
++                     if isinstance(cause, subprocess.TimeoutExpired) else cause)
++            for name, value in _retire_input_process(process, cause).items():
++                setattr(error, name, value)
++            if error is cause:
++                raise
++            raise error from cause
++        result = subprocess.CompletedProcess(command, process.returncode, stdout, stderr)
++        result.stdio_transport, result.exit_wait = 'sealed-input-pipe-output', 'pipe-communicate'
++        result.pipe_capacity_bytes = capacities
++        return result
++
++
++def execute(executable_bytes, request, *, cwd, timeout=20, arguments=(), output_fd=None):
++    """Exec fresh sealed bytes; spool large inputs while retaining output pipes."""
++    with _sealed_bytes('hia-native-observer', executable_bytes) as fd:
++        command = ['/proc/self/fd/'+str(fd), *arguments]
++        pass_fds = (fd,) if output_fd is None else (fd, output_fd)
++        environment = {'PATH':'/usr/bin:/bin','LANG':'C.UTF-8','LC_ALL':'C.UTF-8','TZ':'UTC'}
++        if _stdio_transport(request) != 'pipes':
++            return _execute_input_file(command, request, cwd=cwd, timeout=timeout,
++                                       pass_fds=pass_fds, environment=environment)
++        result = subprocess.run(command, input=request, cwd=cwd, capture_output=True,
++            timeout=timeout, pass_fds=pass_fds, env=environment)
++        result.stdio_transport, result.exit_wait = 'pipes', 'pipe-communicate'
++        return result
++
++
+ @contextmanager
+ def shared_output(initial, enabled):
+     if not enabled:
+@@ -175,6 +296,7 @@ def invoke(directory, label, observer, image, source, *, capacity, workspace_siz
+         output_path = directory/(label+'.output.bin')
+         input_path.write_bytes(source)
+         request = {'format':'flat-x86-64', 'transport':'HIA-emitted-static-ELF-observer-v2',
++            'stdio_transport':_stdio_transport(payload),
+             'image':str(image.resolve()), 'image_sha256':digest(image_bytes),
+             'source':str(input_path.resolve()), 'source_sha256':digest(source),
+             'capacity':capacity, 'workspace_size':workspace_size, 'workspace_fill':workspace_fill,
+@@ -187,6 +309,7 @@ def invoke(directory, label, observer, image, source, *, capacity, workspace_siz
+         (directory/(label+'.request.json')).write_text(request_raw.decode())
+         began = time.monotonic_ns()
+         output = b''
++        exit_wait, pipe_capacity = None, None
+         try:
+             try:
+                 process = execute(executable,payload,cwd=directory,output_fd=capture_fd)
+@@ -195,8 +318,34 @@ def invoke(directory, label, observer, image, source, *, capacity, workspace_siz
+                 if exc.stdout:
+                     (directory/(label+'.failure-stdout.raw')).write_bytes(exc.stdout)
+                 result = {'status':'timeout','wall_limit_seconds':20}
++                exit_wait = getattr(exc, 'exit_wait', None)
++                if hasattr(exc, 'capture_complete'):
++                    result['partial_capture_complete'] = exc.capture_complete
++                    result['capture_errors'] = getattr(exc, 'capture_errors', [])
++                    result['cleanup_complete'] = getattr(exc, 'cleanup_complete', False)
++                    result['cleanup_errors'] = getattr(exc, 'cleanup_errors', [])
++                    result['child_reaped'] = getattr(exc, 'child_reaped', False)
++                    result['retirement_after_failure_seconds'] = getattr(exc, 'retirement_after_failure_seconds', None)
++            except BaseException as exc:
++                if hasattr(exc, 'stdout'):
++                    (directory/(label+'.failure-stdout.raw')).write_bytes(exc.stdout or b'')
++                if hasattr(exc, 'stderr'):
++                    (directory/(label+'.stderr.log')).write_bytes(exc.stderr or b'')
++                (directory/(label+'.transport-error.json')).write_text(json.dumps({
++                    'status':'transport_failed', 'type':type(exc).__name__, 'message':str(exc),
++                    'stdio_transport':request['stdio_transport'],
++                    'capture_complete':getattr(exc,'capture_complete',False),
++                    'capture_errors':getattr(exc,'capture_errors',[]),
++                    'cleanup_complete':getattr(exc,'cleanup_complete',False),
++                    'cleanup_errors':getattr(exc,'cleanup_errors',[]),
++                    'retirement_after_failure_seconds':getattr(exc,'retirement_after_failure_seconds',None),
++                    'child_pid':getattr(exc,'child_pid',None),
++                    'child_reaped':getattr(exc,'child_reaped',False)},sort_keys=True)+'\n')
++                raise
+             else:
+                 stderr = process.stderr
++                exit_wait = getattr(process, 'exit_wait', None)
++                pipe_capacity = getattr(process, 'pipe_capacity_bytes', None)
+                 if process.returncode:
+                     if process.stdout:
+                         (directory/(label+'.failure-stdout.raw')).write_bytes(process.stdout)
+@@ -257,7 +406,12 @@ def invoke(directory, label, observer, image, source, *, capacity, workspace_siz
+         result.update(case=label,input_sha256=request['source_sha256'],input_bytes=len(source),
+             artifact_sha256=request['image_sha256'],format='flat-x86-64',runner_sha256=request['observer_sha256'],
+             wall_elapsed_ns=time.monotonic_ns()-began,transport=request['transport'],
++            stdio_transport=request['stdio_transport'],
+             fresh_native_exec=True,successor_process_reuse=False)
++        if exit_wait is not None:
++            result['child_exit_wait'] = exit_wait
++        if pipe_capacity is not None:
++            result['pipe_capacity_bytes'] = pipe_capacity
+         if observer.read_bytes()!=executable or image.read_bytes()!=image_bytes or input_path.read_bytes()!=source:
+             raise AssertionError('native observer or immutable inputs changed')
+         (directory/(label+'.stdout.log')).write_text(json.dumps(result,sort_keys=True)+'\n')
