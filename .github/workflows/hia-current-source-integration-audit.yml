@@ -1,0 +1,1287 @@
+name: One-time exact combined source preparation and historical forensics
+on:
+  push:
+    branches:
+      - audit/current-source-integration-e6a067-v1
+permissions:
+  contents: read
+concurrency:
+  group: hia-current-source-integration-e6a067-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  prepare:
+    name: Export actual generated metadata before the longer source gates
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          path: candidate
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Create fresh preparation evidence outside the worktree
+        shell: bash
+        run: |
+          set -euo pipefail
+          HIA_SOURCE_EVIDENCE="$RUNNER_TEMP/hia-combined-preparation-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          test ! -e "$HIA_SOURCE_EVIDENCE"
+          mkdir -m 700 "$HIA_SOURCE_EVIDENCE"
+          printf 'HIA_SOURCE_EVIDENCE=%s\n' "$HIA_SOURCE_EVIDENCE" >> "$GITHUB_ENV"
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        id: py314
+        with:
+          python-version: '3.14.10'
+      - name: Install the original schema dependency
+        shell: bash
+        env:
+          HIA_PYTHON_314: ${{ steps.py314.outputs.python-path }}
+        run: |
+          set -euo pipefail
+          "$HIA_PYTHON_314" -m pip install jsonschema==4.26.0 > "$HIA_SOURCE_EVIDENCE/pip314.stdout" 2> "$HIA_SOURCE_EVIDENCE/pip314.stderr"
+      - name: Preserve the reviewed source pins and preparation observer
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > "$HIA_SOURCE_EVIDENCE/reviewed-source-pins.json" <<'HIA_PINS'
+          {
+            "hepta/hia_owned_scalar_wrappers.py": {
+              "bytes": 23646,
+              "sha256": "46c3952c70a703219160867199c395d27ef11e79a652196a0eb9034e833b0c0b",
+              "git_blob": "9b16db44ccddc95a11757855afd6cce9edf2bfef"
+            },
+            "hepta/hia_owned_scalar_wrapper_selection.py": {
+              "bytes": 8430,
+              "sha256": "c8d696285dfb60e30ed3f371248453442084c22edfa7b49f7f294d23914a4dd0",
+              "git_blob": "f2ecf126fd50f7354abd1327db2a714af014c8f0"
+            },
+            "tests/test_hia_owned_scalar_wrappers.py": {
+              "bytes": 17270,
+              "sha256": "d2726b6a74905783ae305854606cff58509bc7dc33dbbd58680ad996edd3eedd",
+              "git_blob": "b3d9e4618f3a6297557e2038649dde5f0de16c96"
+            },
+            "tools/check_hia_owned_scalar_wrapper_vm.py": {
+              "bytes": 14113,
+              "sha256": "c6b69ad1a3dd454af34d7b7509634e8ef93246bd2f48ee703755fb91d0aa1737",
+              "git_blob": "2e38c6ea31ecd403c7867797f8ef90f60f584d76"
+            },
+            "tools/hia_owned_scalar_wrapper_cases.py": {
+              "bytes": 10163,
+              "sha256": "93ea49963d970673b93ccbc8699c1d031cd03333b2eef5455f61d28032f5a550",
+              "git_blob": "8ae7690bc29403e060a056ae30b3d3f39d9d887f"
+            },
+            "tools/generate_hia_owned_scalar_wrappers.py": {
+              "bytes": 18727,
+              "sha256": "da9f555bc1a507aeeebdeb6d51f0f6b41520596e66bd075e41fedf8f9004779c",
+              "git_blob": "d21dbbf084a863bdfd4cd0ab2380209be28e5bdc"
+            },
+            "hepta/hia_program_native.py": {
+              "bytes": 61843,
+              "sha256": "45e6929e2086ea642043d0f2de890b8784c0bb19d6d0d86a52d90345f64d4da2",
+              "git_blob": "0162b2d636d90d2c54dcf109e381c425b0f42bfc"
+            },
+            "tools/hia_owned_scalar_wrapper_native_cases.py": {
+              "bytes": 12960,
+              "sha256": "f20acb16626c2bf488b1539aecfa6f1cca7ed3f282c6580f278df144d5288d8b",
+              "git_blob": "2bc041e79a712cc9a02066cbd78c7a0c2172c8b8"
+            },
+            "tools/hia_owned_scalar_wrapper_native_child.py": {
+              "bytes": 38346,
+              "sha256": "10f3054490c7b37afb78403d8aaa318f013c6b0aa23c4403ac631471878a7931",
+              "git_blob": "311764e03f4062de176a7ad786c0b1b4ba4df20d"
+            },
+            "tools/qualify_hia_owned_scalar_wrappers.py": {
+              "bytes": 40870,
+              "sha256": "8fc5d5dca94e400c183981d706706b23ab52efe43b2401946f86a949e77d8463",
+              "git_blob": "5ce467e33529119b687e154a91eb4f8d5b13c813"
+            },
+            "tests/test_hia_owned_scalar_wrapper_native_qualification.py": {
+              "bytes": 10955,
+              "sha256": "2500ecce5da0955b81f9fbc69be2a40a46a84ba6e3b9a652dd53498b37476da8",
+              "git_blob": "bd4a9b4ec92f7e434af4ed51d25ba3fea7cbe25e"
+            },
+            "docs/HIA_OWNED_SCALAR_WRAPPERS_V1.md": {
+              "bytes": 15557,
+              "sha256": "029306e2b4041efa1e01c14e59b36fc83c7932c05953796ce1cd83303b9f16f1",
+              "git_blob": "3a52dacd4030cc9188b181078b119ecf9656ddf2"
+            },
+            "examples/hia_bootstrap/owned_scalar_wrappers.hepta": {
+              "bytes": 195843,
+              "sha256": "122cf25ac7b5ef307904ce4d99772100eeec7aba050be95ebbe0170cd6d0f24b",
+              "git_blob": "64cfeff74b1b3e02bf36c8b3cd1fdcf4e364fa2f"
+            },
+            "experiments/hia_owned_scalar_wrappers/fixed-wrapper-cases.v1.json.gz": {
+              "bytes": 174855,
+              "sha256": "200a374a6148da025755d5b1fedd0598af775b111b95f5436eda49ae68699cfc",
+              "git_blob": "bcb131db86a566968d595e003e0f2c355ead0989"
+            },
+            "experiments/hia_owned_scalar_wrappers/source-vm-protocol-observation.v2.json.gz": {
+              "bytes": 1589,
+              "sha256": "d1e9e57970cc5606c796b742a95375fda60889c27e19b2e58cf490c05d97586e",
+              "git_blob": "bfcd7dc7545d55e17cd286e51e5778abd48ce977"
+            },
+            "MANIFEST.in": {
+              "bytes": 12509,
+              "sha256": "f84236d4d871cfbbaf8b01cd4256babee451c801aef66aca12b2cfcd479e5af1",
+              "git_blob": "61a2395021763f12c74367d02afe432e45d29878"
+            },
+            "hepta/hia_agent_contract.py": {
+              "bytes": 31757,
+              "sha256": "68a4f82870359ec16217cbba48035003a433df8650d5f7253826a02061ffdd70",
+              "git_blob": "be1e499cd2979b3b342a7d7f99af49833c6c4340"
+            },
+            "tests/test_hia_agent_installed_resources.py": {
+              "bytes": 54654,
+              "sha256": "9b6eb211ead559db5bafa83f462dd1f4d6296edb972ce0559aa6a162cc570776",
+              "git_blob": "bcdbd950c813cf517f3f613cdcda41152ff89093"
+            },
+            "tools/hia_selfhost_contract.py": {
+              "bytes": 202295,
+              "sha256": "f4845891983cfb530538dbe23bcdc3c3b12fb1cae01ab0b29b91f52a6cab7d36",
+              "git_blob": "335cccb5ed141cce3d22152a66866b1ec131c522"
+            },
+            ".github/workflows/hia-core.yml": {
+              "bytes": 127695,
+              "sha256": "630fc195a7f78f8bf0960f2dd4ee4f887bc4e7427103c0e88d4a435d66d479a4",
+              "git_blob": "0c7950e20255958b09b03e433d0f83104d96d1b9"
+            },
+            "experiments/hia_controller_components/current_controller.py": {
+              "bytes": 24662,
+              "sha256": "311b953e5a4f0074f497b90cd6bbc6ca50eff14245b3144ad1a4fd9bcb86cf32",
+              "git_blob": "f120a25f3683bb0bccac9b7b41c1b0efadc21fd3"
+            },
+            "experiments/hia_controller_components/assemble_current.py": {
+              "bytes": 22739,
+              "sha256": "a20059b57c477d063608863db17b49a58c7ac7b50efd10af7a71b1826791e08d",
+              "git_blob": "80cc4ff4ce24cfbf99bda0d576596c64ff026be1"
+            },
+            "experiments/hia_schema_controller/qualify_current.py": {
+              "bytes": 18739,
+              "sha256": "e3417a221cafccc504844aa2e88067325b8f7a554953189ddb2dc83ab5d68ac6",
+              "git_blob": "30e4f9040547c7d9e74915e3db1cfcc986a30817"
+            },
+            "tests/test_hia_controller_current.py": {
+              "bytes": 43786,
+              "sha256": "067949fd158cf9bda4807bffecb01bae6cbd62ced960bb246239537ce44b4086",
+              "git_blob": "d2fc294dfe2ba5271b919f50b084d97f3213caa9"
+            },
+            "tools/hia_core_backend_support_cases.py": {
+              "bytes": 19149,
+              "sha256": "458c749e32e1c924c04aec9d4f0118b0f13387e55276b6525409d3cb9f0176c4",
+              "git_blob": "aeb28e50ed69149d3d410b50fef2f373a4c8965a"
+            },
+            "tests/test_hia_core_backend_support_result.py": {
+              "bytes": 25963,
+              "sha256": "2c6595b7f9051df5bfdd28ba9fc7b7a97814c03b4a4119a337f075d92e1ffde0",
+              "git_blob": "191aeee6c3dc97dbe908ab0a24a8483b8d1f9ea7"
+            },
+            "tools/hia_native_store_contract.py": {
+              "bytes": 7306,
+              "sha256": "4112304659684c49be34dbe0c1928c9b48abd0e6c6866f1e9aecc5609b79cdb9",
+              "git_blob": "bd680aa987f3d458189995152014d9e53f934ede"
+            },
+            "tests/test_hia_native_store_source.py": {
+              "bytes": 12076,
+              "sha256": "7c90e25682e4cce8a869099fbef805e08cc4ddcdba255b4ac314c4925ed59ad9",
+              "git_blob": "5328c8039c30982c1c524c4caa96b8000c504b9b"
+            },
+            "docs/HIA_CURRENT_CONTROLLER_QUALIFICATION.md": {
+              "git_blob": "fb1246ca12062cba475ac1105cc997ad38488581",
+              "bytes": 18463,
+              "sha256": "bc8d23dc817b503f3f182523228c3dfd67efeafe2b9d3260a5928c36f21c3b90"
+            },
+            "docs/audit/HIA_CURRENT_CONTROLLER_SOURCE_CONTROLS_V3.json": {
+              "git_blob": "e39148124dbf3b00808b70e75bc28c622c1f9bc5",
+              "bytes": 7229,
+              "sha256": "4b18c5784f2e77fd4d836d93e73c37e1c4584cc5ad17c37d335181523cd86a18"
+            },
+            "docs/audit/HIA_CURRENT_CONTROLLER_SOURCE_CONTROLS_V4_R2.json": {
+              "git_blob": "0de41a06bff298f5abec638652543775167c9641",
+              "bytes": 8035,
+              "sha256": "8b1897102dff6d74928f5e2ff4e8870f2f137378cd9cb1454ed702e56ddf580c"
+            },
+            "docs/audit/HIA_CURRENT_CONTROLLER_V4_R2_INDEPENDENT_SOURCE_REVIEW.json": {
+              "git_blob": "c5ecf2d44ab157559b2d169d5517567b65144e17",
+              "bytes": 5836,
+              "sha256": "365e266f57b8475ea632b64c9a603d407d8e2fa941aeed4c7679ec2ee43a7a49"
+            }
+          }
+          HIA_PINS
+          cat > "$HIA_SOURCE_EVIDENCE/source-observer.py" <<'HIA_SOURCE_PY'
+          """Run original generators and source gates; distinguish generated bytes from exact Git HEAD."""
+          from __future__ import annotations
+          import ast,base64,hashlib,json,os,re,stat,subprocess,sys,time
+          from pathlib import Path
+          E=Path(os.environ["HIA_SOURCE_EVIDENCE"])
+          ROOT=Path(os.environ["GITHUB_WORKSPACE"])/"candidate"
+          HEAD=os.environ["GITHUB_SHA"]
+          BASE="83f8b04d36a14875a027b8694a0ee1e03d01a175"
+          GENERATED={"docs/HIA_LANGUAGE_REGISTRY.json","docs/HIA_LANGUAGE_REGISTRY.md",
+           "docs/HIA_SELFHOST_LANGUAGE_COVERAGE.json","docs/HIA_MCP_CURRENT_AUTHOR_SOURCES_V1.json",
+           "docs/HIA_SELFHOST_CORE_SUPPORT.json"}
+          PHYSICAL_REWRITES={"docs/HIA_MCP_SCHEMA_PROJECTION.json","docs/CURRENT.md"}
+          GROUPS={
+           "p0":["tests.test_hia_core_backend_support_result.BackendSupportSelectionSourceTests"],
+           "store":["tests.test_hia_native_store_source","tests.test_hia_store_v95_compiler"],
+           "controller":["tests.test_hia_controller_current"],
+           "wrapper":["tests.test_hia_owned_scalar_wrappers","tests.test_hia_owned_scalar_wrapper_native_qualification"],
+           "current-mcp":["tests.test_hia_mcp_native_current"],
+           "compatibility":["tests.test_hia_agent_installed_resources.AgentInstalledResourceSourceTests",
+            "tests.test_hia_selfhost_contract.SelfhostContractTests",
+            "tests.test_hia_core_lowering_native.CoreLoweringSourceTests",
+            "tests.test_hia_core_emitter_native.CoreEmitterSourceTests",
+            "tests.test_hia_mcp_author_closure",
+            "tests.test_hia_selfhost_language_coverage.SelfhostLanguageSourceTests.test_inventory_matches_supported_features_actual_hia_and_source_closure",
+            "tests.test_hia_selfhost_language_coverage.SelfhostLanguageSourceTests.test_language_inventory_does_not_claim_unavailable_whole_v8_or_formal_proof"]}
+          PINS=json.loads((E/"reviewed-source-pins.json").read_bytes())
+          env=dict(os.environ)
+          for key in list(env):
+           if key.startswith(("HEPTA_","HIA_")):del env[key]
+          env.update(PYTHONDONTWRITEBYTECODE="1",TMPDIR=str(E/"temporary"),
+           HIA_COMPILER_MODULE_V4_OUTPUT=str(E/"module-v4"),
+           HIA_COMPILER_MODULE_V5_OUTPUT=str(E/"module-v5"))
+          BASE_PATH=env.get("PATH","")
+          for name in ("temporary","module-v4","module-v5"):(E/name).mkdir(mode=0o700)
+          def sha(raw):return hashlib.sha256(raw).hexdigest()
+          def put(name,value):
+           with (E/name).open("x") as f:json.dump(value,f,indent=2,sort_keys=True);f.write("\n")
+          def git(*args):return subprocess.check_output(["git","-C",str(ROOT),*args],env=env,timeout=120)
+          def physical(s):return [getattr(s,k) for k in
+           ("st_dev","st_ino","st_mode","st_uid","st_gid","st_nlink","st_size","st_mtime_ns","st_ctime_ns")]
+          def capture(*,generated=False):
+           assert git("rev-parse","HEAD").decode().strip()==HEAD
+           status=git("status","--porcelain=v1","--untracked-files=all","-z").split(b"\0")
+           for line in status:
+            if line:
+             assert generated and line[:3] in (b" M ",b"M  ",b"MM ") and line[3:].decode() in GENERATED,line
+           rows={}
+           for entry in git("ls-tree","-rz","--full-tree","HEAD").split(b"\0"):
+            if not entry:continue
+            header,name=entry.split(b"\t",1);mode,kind,oid=header.decode().split();name=name.decode()
+            assert kind=="blob" and mode in ("100644","100755","120000")
+            path=ROOT/name;s=path.lstat()
+            raw=os.fsencode(os.readlink(path)) if mode=="120000" else path.read_bytes()
+            assert (stat.S_ISLNK(s.st_mode) if mode=="120000" else stat.S_ISREG(s.st_mode))
+            if mode!="120000":assert bool(s.st_mode&stat.S_IXUSR)==(mode=="100755")
+            actual_oid=hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest()
+            assert actual_oid==oid or (generated and name in GENERATED),name
+            assert physical(s)==physical(path.lstat()),name
+            rows[name]={"bytes":len(raw),"sha256":sha(raw),"git_blob":actual_oid,"head_git_blob":oid,"git_mode":mode,"physical":physical(s)}
+           return rows
+          def run(label,command,*,data=None,seconds=900):
+           put(label+".intent.json",{"argv":command,"cwd":str(ROOT),"stdin_bytes":None if data is None else len(data),
+            "stdin_sha256":None if data is None else sha(data),"new_source_wall_seconds":seconds,
+            "native_budgets_modified":False,"owned_native_cleanup_or_ECHILD_claimed":False,
+            "selected_environment":{k:env[k] for k in ("PATH","TMPDIR","PYTHONDONTWRITEBYTECODE","HIA_COMPILER_MODULE_V4_OUTPUT","HIA_COMPILER_MODULE_V5_OUTPUT")}})
+           start=time.monotonic();result={"returncode":None}
+           try:
+            with (E/(label+".stdout")).open("xb") as out,(E/(label+".stderr")).open("xb") as err:
+             child=subprocess.run(command,input=data,cwd=ROOT,env=env,stdout=out,stderr=err,timeout=seconds)
+            result["returncode"]=child.returncode
+           except BaseException as error:
+            result["exception"]={"type":type(error).__name__,"message":str(error)}
+           finally:
+            result["elapsed_seconds"]=time.monotonic()-start
+            for stream in ("stdout","stderr"):
+             p=E/(label+"."+stream)
+             if p.exists():
+              raw=p.read_bytes();result[stream]={"bytes":len(raw),"sha256":sha(raw)}
+            put(label+".result.json",result)
+            print(json.dumps({"label":label,**result},sort_keys=True),flush=True)
+           assert result["returncode"]==0,(label,result)
+           return result
+          
+          
+          def original_body():
+           text=(ROOT/".github/workflows/hia-core.yml").read_text()
+           start=text.index("      - name: Core source and independent reference controls\n")
+           end=text.index("      - name:",start+10);step=text[start:end]
+           start=step.index("          import unittest\n");end=step.index("\n          PY",start)
+           body="\n".join(x[10:] if x.startswith("          ") else x for x in step[start:end].split("\n"))+"\n"
+           assert sha(body.encode())=="f7cad05c780d0fc97daed11f58e3012e08af9da7b859877bca42aed4c5974d25"
+           tree=ast.parse(body)
+           node=next(n for n in tree.body if isinstance(n,ast.Assign) and
+            any(isinstance(t,ast.Name) and t.id=="names" for t in n.targets))
+           names=ast.literal_eval(node.value)
+           assert type(names) is tuple and len(names)==159 and all(type(x) is str for x in names)
+           return body.encode(),list(names)
+          def load_ids(py,version,group,names):
+           target=E/("loaded-"+group+"-"+version+".json")
+           code=("import json,sys,unittest\nsys.path.insert(0,"+repr(str(ROOT))+")\n"
+            "names="+repr(names)+"\nloader=unittest.TestLoader()\n"
+            "suite=loader.loadTestsFromNames(names)\n"
+            "def ids(s):\n r=[]\n for x in s:r.extend(ids(x) if isinstance(x,unittest.TestSuite) else [x.id()])\n return r\n"
+            "result={'selectors':names,'ids':ids(suite),'errors':loader.errors,'occurrences':suite.countTestCases()}\n"
+            "with open("+repr(str(target))+",'x') as f:json.dump(result,f,sort_keys=True,indent=2)\n"
+            "assert not loader.errors and result['ids'] and len(result['ids'])==result['occurrences']\n").encode()
+           run("load-"+group+"-"+version,[py,"-I","-B","-"],data=code)
+           return json.loads(target.read_bytes())["ids"]
+          def gate(py,version,group,names,body=None):
+           ids=load_ids(py,version,group,names)
+           label="gate-"+group+"-"+version
+           command=[py,"-B","-"] if body is not None else [py,"-B","tools/run_hia_unittest_gate.py",*names]
+           run(label,command,data=body,seconds=5400 if body is not None else 900)
+           stderr=(E/(label+".stderr")).read_bytes()
+           counts=re.findall(rb"\bRan\s+(\d+)\s+tests?\s+in\s+",stderr)
+           assert counts and int(counts[-1])==len(ids) and stderr.rstrip().endswith(b"\nOK")
+           put(label+".verified.json",{"status":"ORIGINAL_STRICT_SOURCE_GATE_PASS",
+            "loaded_ids":ids,"occurrences":len(ids),"unique_ids":len(set(ids)),"selectors":names})
+           return ids
+          def check_physical(before,after,exceptions=(),physical_rewrites=()):
+           assert set(before)==set(after)
+           for name in before:
+            if name in exceptions:
+             assert before[name]["head_git_blob"]==after[name]["head_git_blob"] and before[name]["git_mode"]==after[name]["git_mode"],name
+            elif name in physical_rewrites:
+             assert {k:v for k,v in before[name].items() if k!="physical"}=={k:v for k,v in after[name].items() if k!="physical"},name
+            else:assert before[name]==after[name],name
+          
+          def generated_copy(label):
+           rows={}
+           for name in sorted(GENERATED):
+            raw=(ROOT/name).read_bytes();target=E/"generated"/label/name
+            target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(raw)
+            rows[name]={"bytes":len(raw),"sha256":sha(raw),"git_blob":hashlib.sha1(
+             b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest()}
+           put("generated-"+label+".json",rows)
+           return rows
+          def emit_generated(label,manifest):
+           for name in sorted(GENERATED):
+            raw=(E/"generated"/label/name).read_bytes()
+            pin=manifest[name]
+            assert len(raw)==pin["bytes"] and sha(raw)==pin["sha256"]
+            total=(len(raw)+35999)//36000
+            print("HIA_GENERATED_FILE_V1 "+json.dumps({"record":"manifest","path":name,
+             **pin,"chunks":total,"encoding":"base64","max_base64_chunk_chars":48000},sort_keys=True),flush=True)
+            for index,offset in enumerate(range(0,len(raw),36000)):
+             chunk=raw[offset:offset+36000];encoded=base64.b64encode(chunk).decode("ascii")
+             assert len(encoded)<=48000
+             print("HIA_GENERATED_FILE_V1 "+json.dumps({"record":"chunk","path":name,
+              "file_sha256":pin["sha256"],"index":index,"chunks":total,"offset":offset,
+              "bytes":len(chunk),"sha256":sha(chunk),"data":encoded},sort_keys=True),flush=True)
+            print("HIA_GENERATED_FILE_V1 "+json.dumps({"record":"complete","path":name,
+             **pin,"chunks":total},sort_keys=True),flush=True)
+          
+          def runtime_identity(py,version):
+           code=(b"import importlib.metadata as m,json,platform,sys\n"
+            b"print(json.dumps({'version':sys.version,'executable':sys.executable,'platform':platform.platform(),"
+            b"'dependencies':{k:m.version(k) for k in ['jsonschema','attrs','referencing','rpds-py','jsonschema-specifications']}},sort_keys=True))\n")
+           run("python-identity-"+version,[py,"-I","-B","-"],data=code)
+           result=json.loads((E/("python-identity-"+version+".stdout")).read_bytes())
+           assert result["version"].startswith(version+" ")
+           assert result["dependencies"]["jsonschema"]=="4.26.0"
+           resolved=Path(py).resolve();raw=resolved.read_bytes()
+           result["resolved_binary"]={"path":str(resolved),"bytes":len(raw),"sha256":sha(raw)}
+           put("python-identity-"+version+".json",result)
+           return result
+          def main():
+           summary={"schema":"hepta.audit.generated-source-integration.v2","status":"HOLD",
+            "commit":HEAD,"baseline_ancestor":BASE,"whole_original_Core_workflow":False,
+            "native_qualification":False,"VM_qualification":False,"native_limits_modified":False,
+            "reference_VM_and_GNU_template_tools_may_execute":True,
+            "source_deadlines_are_not_native_owner_proof":True,
+            "owned_native_cleanup_or_ECHILD_claimed":False,"clean_native_ready":False}
+           with open(os.environ["GITHUB_OUTPUT"],"a") as output:output.write("clean_native_ready=false\n")
+           try:
+            phase=os.environ.get("HIA_SOURCE_PHASE","source")
+            assert phase in ("prepare","source")
+            summary["phase"]=phase
+            assert os.environ["GITHUB_REF"]=="refs/heads/audit/current-source-integration-e6a067-v1"
+            assert git("rev-parse","--is-shallow-repository").strip()==b"false"
+            gd=Path(git("rev-parse","--absolute-git-dir").decode().strip())
+            assert not any((gd/x).exists() for x in ("objects/info/alternates","objects/info/http-alternates","info/grafts"))
+            assert not list((gd/"objects/pack").glob("*.promisor"))
+            assert not git("for-each-ref","refs/replace").strip()
+            config=git("config","--local","--no-includes","--list").decode().lower()
+            assert not any(x in config for x in ("promisor","partialclone","include.path"))
+            git("merge-base","--is-ancestor",BASE,HEAD)
+            declared=set(PINS)|GENERATED|{".github/workflows/hia-current-source-integration-audit.yml"}
+            changed={x.decode() for x in git("diff","--name-only","--no-renames","-z",BASE,HEAD).split(b"\0") if x}
+            assert changed<=declared,sorted(changed-declared)
+            put("declared-source-change-domain.json",{"baseline":BASE,"head":HEAD,
+             "allowed_paths":sorted(declared),"actual_changed_paths":sorted(changed)})
+            run("original-strict-fsck",["git","fsck","--full","--strict"])
+            for kind,ref in (("commit","HEAD"),("tree","HEAD^{tree}")):
+             oid=git("rev-parse",ref).decode().strip();raw=git("cat-file",kind,ref)
+             assert hashlib.sha1(kind.encode()+b" "+str(len(raw)).encode()+b"\0"+raw).hexdigest()==oid
+             (E/(kind+".raw")).write_bytes(raw);summary[kind+"_raw_sha256"]=sha(raw)
+            summary["tree"]=git("rev-parse","HEAD^{tree}").decode().strip()
+            initial=capture();put("source-before.json",initial)
+            for path,pin in PINS.items():
+             assert initial[path]["sha256"]==pin["sha256"] and initial[path]["bytes"]==pin["bytes"]
+             assert initial[path]["git_blob"]==pin["git_blob"],path
+            body,names=original_body();(E/"original-159-body.py").write_bytes(body)
+            put("original-159-selectors.json",names)
+            results={};generated={};identities={};full_ids=None;unchanged=True
+          
+            versions=(("3.14.10","HIA_PYTHON_314"),) if phase=="prepare" else (("3.14.10","HIA_PYTHON_314"),("3.12.16","HIA_PYTHON_312"))
+            for version,key in versions:
+             py=os.environ[key]
+             env["PATH"]=str(Path(py).parent)+os.pathsep+BASE_PATH
+             identities[version]=runtime_identity(py,version)
+             phase_before=capture(generated=True)
+             commands=[
+              ("wrapper-author-check",["-m","tools.generate_hia_owned_scalar_wrappers","--check"]),
+              ("language-registry",["tools/generate_hia_language_registry.py"]),
+              ("language-inventory",["tests/test_hia_selfhost_language_coverage.py","--generate-inventory"]),
+              ("current-author-contract",["tools/qualify_hia_mcp_author_closure.py","--update-contract"]),
+              ("selfhost-contract",["tools/generate_hia_selfhost_contract.py"])]
+             for label,args in commands:run(label+"-"+version,[py,"-B",*args],seconds=1800)
+             phase_after=capture(generated=True);check_physical(phase_before,phase_after,GENERATED,PHYSICAL_REWRITES)
+             put("original-producer-physical-rewrites-"+version+".json",{n:{"before":phase_before[n],"after":phase_after[n],"content_unchanged":True} for n in sorted(PHYSICAL_REWRITES)})
+             generated[version]=generated_copy(version)
+             (E/("generated-"+version+".patch")).write_bytes(git("diff","--binary","--",*sorted(GENERATED)))
+             changed=[n for n in GENERATED if phase_after[n]["git_blob"]!=initial[n]["head_git_blob"]]
+             unchanged=unchanged and not changed
+             put("generated-view-"+version+".json",{"git_head":HEAD,"git_tree":summary["tree"],
+              "generated_paths":sorted(changed),"clean_git_source":not changed,
+              "scope":"Actual generated source bytes; a dirty view is not a new Git commit or native source qualification."})
+             for label,args in (
+              ("language-registry-check",["tools/generate_hia_language_registry.py","--check"]),
+              ("selfhost-contract-check",["tools/generate_hia_selfhost_contract.py","--check"]),
+              ("current-author-contract-check",["tools/qualify_hia_mcp_author_closure.py","--check-contract"])):
+              run(label+"-"+version,[py,"-B",*args],seconds=1800)
+             if phase=="prepare":
+              after=capture(generated=True);check_physical(phase_after,after)
+              check_physical(initial,after,GENERATED,PHYSICAL_REWRITES);put("source-final.json",after)
+              assert sha(Path(py).resolve().read_bytes())==identities[version]["resolved_binary"]["sha256"]
+              summary.update(status="ACTUAL_GENERATION_PREPARATION_COMPLETE",
+               generated_files=generated[version],generated_view_is_clean_head=unchanged,
+               source_gates_executed=False,original_159_executed=False,clean_native_ready=False)
+              put("SOURCE_RESULT.json",summary)
+              emit_generated(version,generated[version])
+              print("HIA_PREPARATION_RESULT "+json.dumps(summary,sort_keys=True),flush=True)
+              return
+             results[version]={}
+             for group,selectors in GROUPS.items():
+              results[version][group]=gate(py,version,group,selectors)
+             if version=="3.14.10":
+              run("complete-core-only",[py,"-B","tools/check_hia_core_only.py"],seconds=1800)
+              run("complete-current-author-replay",[py,"-B","tools/qualify_hia_mcp_author_closure.py",
+               "--output",str(E/"current-author-replay")],seconds=1800)
+             after=capture(generated=True);check_physical(phase_after,after)
+             put("source-after-"+version+".json",after)
+             actual=Path(py).resolve().read_bytes()
+             assert sha(actual)==identities[version]["resolved_binary"]["sha256"]
+            assert results["3.14.10"]==results["3.12.16"]
+            assert generated["3.14.10"]==generated["3.12.16"]
+            env["PATH"]=str(Path(os.environ["HIA_PYTHON_314"]).parent)+os.pathsep+BASE_PATH
+            before_full=capture(generated=True)
+            full_ids=gate(os.environ["HIA_PYTHON_314"],"3.14.10","original-159",names,body)
+            check_physical(before_full,capture(generated=True))
+            ids=[i for group in results["3.14.10"].values() for i in group]
+            union=set(ids);full=set(full_ids)
+            put("actual-method-domain.json",{"per_version":results,"unique_focused_ids":sorted(union),
+             "focused_occurrences_per_python":len(ids),"focused_unique_per_python":len(union),
+             "two_python_runs_are_compatibility_repeats":True,
+             "original_159_selector_occurrences":len(full_ids),"original_159_unique":len(full),
+             "original_159_ids":full_ids,"intersection_with_focused":sorted(union&full)})
+            final=capture(generated=True);check_physical(initial,final,GENERATED,PHYSICAL_REWRITES)
+            put("source-final.json",final)
+            if unchanged:run("exact-head-final-diff",["git","diff","--exit-code"])
+            summary.update(status="ORIGINAL_SOURCE_GATES_PASS",focused_unique=len(union),
+             focused_occurrences=len(ids),original_159_selectors=len(names),original_159_methods=len(full_ids),
+             generated_files=generated["3.14.10"],generated_files_equal_across_pythons=True,
+             generated_view_is_clean_head=unchanged,clean_native_ready=unchanged)
+            with open(os.environ["GITHUB_OUTPUT"],"a") as output:
+             output.write("clean_native_ready="+str(unchanged).lower()+"\n")
+           except BaseException as error:
+            summary["failure"]={"type":type(error).__name__,"message":str(error)}
+            try:summary["partial_generated_observation"]=generated_copy("partial-on-hold")
+            except BaseException as secondary:summary["partial_capture_error"]=type(secondary).__name__
+            try:put("source-on-hold.json",capture(generated=True))
+            except BaseException as secondary:summary["source_capture_error"]=type(secondary).__name__
+            put("SOURCE_RESULT.json",summary)
+            raise
+           put("SOURCE_RESULT.json",summary)
+           print("HIA_COMBINED_SOURCE_RESULT "+json.dumps(summary,sort_keys=True),flush=True)
+          if __name__=="__main__":main()
+          HIA_SOURCE_PY
+      - name: Generate and export all five actual files with size, SHA256 and Git blob identity
+        shell: bash
+        env:
+          HIA_PYTHON_314: ${{ steps.py314.outputs.python-path }}
+          HIA_SOURCE_PHASE: prepare
+        run: |
+          set -euo pipefail
+          "$HIA_PYTHON_314" -I -B "$HIA_SOURCE_EVIDENCE/source-observer.py"
+      - name: Immediately preserve preparation records and actual generated files
+        if: ${{ always() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hia-combined-preparation-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ env.HIA_SOURCE_EVIDENCE }}
+          if-no-files-found: error
+          include-hidden-files: true
+          compression-level: 6
+          retention-days: 14
+  source:
+    name: Original generators, dual-Python controls and original 159-selector step
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    permissions:
+      contents: read
+    outputs:
+      clean_native_ready: ${{ steps.source.outputs.clean_native_ready }}
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          path: candidate
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Create fresh source evidence outside the worktree
+        shell: bash
+        run: |
+          set -euo pipefail
+          HIA_SOURCE_EVIDENCE="$RUNNER_TEMP/hia-combined-source-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          test ! -e "$HIA_SOURCE_EVIDENCE"
+          mkdir -m 700 "$HIA_SOURCE_EVIDENCE"
+          printf 'HIA_SOURCE_EVIDENCE=%s\n' "$HIA_SOURCE_EVIDENCE" >> "$GITHUB_ENV"
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        id: py314
+        with:
+          python-version: '3.14.10'
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        id: py312
+        with:
+          python-version: '3.12.16'
+      - name: Install the original independent schema dependency for both interpreters
+        shell: bash
+        env:
+          HIA_PYTHON_314: ${{ steps.py314.outputs.python-path }}
+          HIA_PYTHON_312: ${{ steps.py312.outputs.python-path }}
+        run: |
+          set -euo pipefail
+          "$HIA_PYTHON_314" -m pip install jsonschema==4.26.0 > "$HIA_SOURCE_EVIDENCE/pip314.stdout" 2> "$HIA_SOURCE_EVIDENCE/pip314.stderr"
+          "$HIA_PYTHON_312" -m pip install jsonschema==4.26.0 > "$HIA_SOURCE_EVIDENCE/pip312.stdout" 2> "$HIA_SOURCE_EVIDENCE/pip312.stderr"
+      - name: Preserve reviewed source pins and the actual source observer
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > "$HIA_SOURCE_EVIDENCE/reviewed-source-pins.json" <<'HIA_PINS'
+          {
+            "hepta/hia_owned_scalar_wrappers.py": {
+              "bytes": 23646,
+              "sha256": "46c3952c70a703219160867199c395d27ef11e79a652196a0eb9034e833b0c0b",
+              "git_blob": "9b16db44ccddc95a11757855afd6cce9edf2bfef"
+            },
+            "hepta/hia_owned_scalar_wrapper_selection.py": {
+              "bytes": 8430,
+              "sha256": "c8d696285dfb60e30ed3f371248453442084c22edfa7b49f7f294d23914a4dd0",
+              "git_blob": "f2ecf126fd50f7354abd1327db2a714af014c8f0"
+            },
+            "tests/test_hia_owned_scalar_wrappers.py": {
+              "bytes": 17270,
+              "sha256": "d2726b6a74905783ae305854606cff58509bc7dc33dbbd58680ad996edd3eedd",
+              "git_blob": "b3d9e4618f3a6297557e2038649dde5f0de16c96"
+            },
+            "tools/check_hia_owned_scalar_wrapper_vm.py": {
+              "bytes": 14113,
+              "sha256": "c6b69ad1a3dd454af34d7b7509634e8ef93246bd2f48ee703755fb91d0aa1737",
+              "git_blob": "2e38c6ea31ecd403c7867797f8ef90f60f584d76"
+            },
+            "tools/hia_owned_scalar_wrapper_cases.py": {
+              "bytes": 10163,
+              "sha256": "93ea49963d970673b93ccbc8699c1d031cd03333b2eef5455f61d28032f5a550",
+              "git_blob": "8ae7690bc29403e060a056ae30b3d3f39d9d887f"
+            },
+            "tools/generate_hia_owned_scalar_wrappers.py": {
+              "bytes": 18727,
+              "sha256": "da9f555bc1a507aeeebdeb6d51f0f6b41520596e66bd075e41fedf8f9004779c",
+              "git_blob": "d21dbbf084a863bdfd4cd0ab2380209be28e5bdc"
+            },
+            "hepta/hia_program_native.py": {
+              "bytes": 61843,
+              "sha256": "45e6929e2086ea642043d0f2de890b8784c0bb19d6d0d86a52d90345f64d4da2",
+              "git_blob": "0162b2d636d90d2c54dcf109e381c425b0f42bfc"
+            },
+            "tools/hia_owned_scalar_wrapper_native_cases.py": {
+              "bytes": 12960,
+              "sha256": "f20acb16626c2bf488b1539aecfa6f1cca7ed3f282c6580f278df144d5288d8b",
+              "git_blob": "2bc041e79a712cc9a02066cbd78c7a0c2172c8b8"
+            },
+            "tools/hia_owned_scalar_wrapper_native_child.py": {
+              "bytes": 38346,
+              "sha256": "10f3054490c7b37afb78403d8aaa318f013c6b0aa23c4403ac631471878a7931",
+              "git_blob": "311764e03f4062de176a7ad786c0b1b4ba4df20d"
+            },
+            "tools/qualify_hia_owned_scalar_wrappers.py": {
+              "bytes": 40870,
+              "sha256": "8fc5d5dca94e400c183981d706706b23ab52efe43b2401946f86a949e77d8463",
+              "git_blob": "5ce467e33529119b687e154a91eb4f8d5b13c813"
+            },
+            "tests/test_hia_owned_scalar_wrapper_native_qualification.py": {
+              "bytes": 10955,
+              "sha256": "2500ecce5da0955b81f9fbc69be2a40a46a84ba6e3b9a652dd53498b37476da8",
+              "git_blob": "bd4a9b4ec92f7e434af4ed51d25ba3fea7cbe25e"
+            },
+            "docs/HIA_OWNED_SCALAR_WRAPPERS_V1.md": {
+              "bytes": 15557,
+              "sha256": "029306e2b4041efa1e01c14e59b36fc83c7932c05953796ce1cd83303b9f16f1",
+              "git_blob": "3a52dacd4030cc9188b181078b119ecf9656ddf2"
+            },
+            "examples/hia_bootstrap/owned_scalar_wrappers.hepta": {
+              "bytes": 195843,
+              "sha256": "122cf25ac7b5ef307904ce4d99772100eeec7aba050be95ebbe0170cd6d0f24b",
+              "git_blob": "64cfeff74b1b3e02bf36c8b3cd1fdcf4e364fa2f"
+            },
+            "experiments/hia_owned_scalar_wrappers/fixed-wrapper-cases.v1.json.gz": {
+              "bytes": 174855,
+              "sha256": "200a374a6148da025755d5b1fedd0598af775b111b95f5436eda49ae68699cfc",
+              "git_blob": "bcb131db86a566968d595e003e0f2c355ead0989"
+            },
+            "experiments/hia_owned_scalar_wrappers/source-vm-protocol-observation.v2.json.gz": {
+              "bytes": 1589,
+              "sha256": "d1e9e57970cc5606c796b742a95375fda60889c27e19b2e58cf490c05d97586e",
+              "git_blob": "bfcd7dc7545d55e17cd286e51e5778abd48ce977"
+            },
+            "MANIFEST.in": {
+              "bytes": 12509,
+              "sha256": "f84236d4d871cfbbaf8b01cd4256babee451c801aef66aca12b2cfcd479e5af1",
+              "git_blob": "61a2395021763f12c74367d02afe432e45d29878"
+            },
+            "hepta/hia_agent_contract.py": {
+              "bytes": 31757,
+              "sha256": "68a4f82870359ec16217cbba48035003a433df8650d5f7253826a02061ffdd70",
+              "git_blob": "be1e499cd2979b3b342a7d7f99af49833c6c4340"
+            },
+            "tests/test_hia_agent_installed_resources.py": {
+              "bytes": 54654,
+              "sha256": "9b6eb211ead559db5bafa83f462dd1f4d6296edb972ce0559aa6a162cc570776",
+              "git_blob": "bcdbd950c813cf517f3f613cdcda41152ff89093"
+            },
+            "tools/hia_selfhost_contract.py": {
+              "bytes": 202295,
+              "sha256": "f4845891983cfb530538dbe23bcdc3c3b12fb1cae01ab0b29b91f52a6cab7d36",
+              "git_blob": "335cccb5ed141cce3d22152a66866b1ec131c522"
+            },
+            ".github/workflows/hia-core.yml": {
+              "bytes": 127695,
+              "sha256": "630fc195a7f78f8bf0960f2dd4ee4f887bc4e7427103c0e88d4a435d66d479a4",
+              "git_blob": "0c7950e20255958b09b03e433d0f83104d96d1b9"
+            },
+            "experiments/hia_controller_components/current_controller.py": {
+              "bytes": 24662,
+              "sha256": "311b953e5a4f0074f497b90cd6bbc6ca50eff14245b3144ad1a4fd9bcb86cf32",
+              "git_blob": "f120a25f3683bb0bccac9b7b41c1b0efadc21fd3"
+            },
+            "experiments/hia_controller_components/assemble_current.py": {
+              "bytes": 22739,
+              "sha256": "a20059b57c477d063608863db17b49a58c7ac7b50efd10af7a71b1826791e08d",
+              "git_blob": "80cc4ff4ce24cfbf99bda0d576596c64ff026be1"
+            },
+            "experiments/hia_schema_controller/qualify_current.py": {
+              "bytes": 18739,
+              "sha256": "e3417a221cafccc504844aa2e88067325b8f7a554953189ddb2dc83ab5d68ac6",
+              "git_blob": "30e4f9040547c7d9e74915e3db1cfcc986a30817"
+            },
+            "tests/test_hia_controller_current.py": {
+              "bytes": 43786,
+              "sha256": "067949fd158cf9bda4807bffecb01bae6cbd62ced960bb246239537ce44b4086",
+              "git_blob": "d2fc294dfe2ba5271b919f50b084d97f3213caa9"
+            },
+            "tools/hia_core_backend_support_cases.py": {
+              "bytes": 19149,
+              "sha256": "458c749e32e1c924c04aec9d4f0118b0f13387e55276b6525409d3cb9f0176c4",
+              "git_blob": "aeb28e50ed69149d3d410b50fef2f373a4c8965a"
+            },
+            "tests/test_hia_core_backend_support_result.py": {
+              "bytes": 25963,
+              "sha256": "2c6595b7f9051df5bfdd28ba9fc7b7a97814c03b4a4119a337f075d92e1ffde0",
+              "git_blob": "191aeee6c3dc97dbe908ab0a24a8483b8d1f9ea7"
+            },
+            "tools/hia_native_store_contract.py": {
+              "bytes": 7306,
+              "sha256": "4112304659684c49be34dbe0c1928c9b48abd0e6c6866f1e9aecc5609b79cdb9",
+              "git_blob": "bd680aa987f3d458189995152014d9e53f934ede"
+            },
+            "tests/test_hia_native_store_source.py": {
+              "bytes": 12076,
+              "sha256": "7c90e25682e4cce8a869099fbef805e08cc4ddcdba255b4ac314c4925ed59ad9",
+              "git_blob": "5328c8039c30982c1c524c4caa96b8000c504b9b"
+            },
+            "docs/HIA_CURRENT_CONTROLLER_QUALIFICATION.md": {
+              "git_blob": "fb1246ca12062cba475ac1105cc997ad38488581",
+              "bytes": 18463,
+              "sha256": "bc8d23dc817b503f3f182523228c3dfd67efeafe2b9d3260a5928c36f21c3b90"
+            },
+            "docs/audit/HIA_CURRENT_CONTROLLER_SOURCE_CONTROLS_V3.json": {
+              "git_blob": "e39148124dbf3b00808b70e75bc28c622c1f9bc5",
+              "bytes": 7229,
+              "sha256": "4b18c5784f2e77fd4d836d93e73c37e1c4584cc5ad17c37d335181523cd86a18"
+            },
+            "docs/audit/HIA_CURRENT_CONTROLLER_SOURCE_CONTROLS_V4_R2.json": {
+              "git_blob": "0de41a06bff298f5abec638652543775167c9641",
+              "bytes": 8035,
+              "sha256": "8b1897102dff6d74928f5e2ff4e8870f2f137378cd9cb1454ed702e56ddf580c"
+            },
+            "docs/audit/HIA_CURRENT_CONTROLLER_V4_R2_INDEPENDENT_SOURCE_REVIEW.json": {
+              "git_blob": "c5ecf2d44ab157559b2d169d5517567b65144e17",
+              "bytes": 5836,
+              "sha256": "365e266f57b8475ea632b64c9a603d407d8e2fa941aeed4c7679ec2ee43a7a49"
+            }
+          }
+          HIA_PINS
+          cat > "$HIA_SOURCE_EVIDENCE/source-observer.py" <<'HIA_SOURCE_PY'
+          """Run original generators and source gates; distinguish generated bytes from exact Git HEAD."""
+          from __future__ import annotations
+          import ast,base64,hashlib,json,os,re,stat,subprocess,sys,time
+          from pathlib import Path
+          E=Path(os.environ["HIA_SOURCE_EVIDENCE"])
+          ROOT=Path(os.environ["GITHUB_WORKSPACE"])/"candidate"
+          HEAD=os.environ["GITHUB_SHA"]
+          BASE="83f8b04d36a14875a027b8694a0ee1e03d01a175"
+          GENERATED={"docs/HIA_LANGUAGE_REGISTRY.json","docs/HIA_LANGUAGE_REGISTRY.md",
+           "docs/HIA_SELFHOST_LANGUAGE_COVERAGE.json","docs/HIA_MCP_CURRENT_AUTHOR_SOURCES_V1.json",
+           "docs/HIA_SELFHOST_CORE_SUPPORT.json"}
+          PHYSICAL_REWRITES={"docs/HIA_MCP_SCHEMA_PROJECTION.json","docs/CURRENT.md"}
+          GROUPS={
+           "p0":["tests.test_hia_core_backend_support_result.BackendSupportSelectionSourceTests"],
+           "store":["tests.test_hia_native_store_source","tests.test_hia_store_v95_compiler"],
+           "controller":["tests.test_hia_controller_current"],
+           "wrapper":["tests.test_hia_owned_scalar_wrappers","tests.test_hia_owned_scalar_wrapper_native_qualification"],
+           "current-mcp":["tests.test_hia_mcp_native_current"],
+           "compatibility":["tests.test_hia_agent_installed_resources.AgentInstalledResourceSourceTests",
+            "tests.test_hia_selfhost_contract.SelfhostContractTests",
+            "tests.test_hia_core_lowering_native.CoreLoweringSourceTests",
+            "tests.test_hia_core_emitter_native.CoreEmitterSourceTests",
+            "tests.test_hia_mcp_author_closure",
+            "tests.test_hia_selfhost_language_coverage.SelfhostLanguageSourceTests.test_inventory_matches_supported_features_actual_hia_and_source_closure",
+            "tests.test_hia_selfhost_language_coverage.SelfhostLanguageSourceTests.test_language_inventory_does_not_claim_unavailable_whole_v8_or_formal_proof"]}
+          PINS=json.loads((E/"reviewed-source-pins.json").read_bytes())
+          env=dict(os.environ)
+          for key in list(env):
+           if key.startswith(("HEPTA_","HIA_")):del env[key]
+          env.update(PYTHONDONTWRITEBYTECODE="1",TMPDIR=str(E/"temporary"),
+           HIA_COMPILER_MODULE_V4_OUTPUT=str(E/"module-v4"),
+           HIA_COMPILER_MODULE_V5_OUTPUT=str(E/"module-v5"))
+          BASE_PATH=env.get("PATH","")
+          for name in ("temporary","module-v4","module-v5"):(E/name).mkdir(mode=0o700)
+          def sha(raw):return hashlib.sha256(raw).hexdigest()
+          def put(name,value):
+           with (E/name).open("x") as f:json.dump(value,f,indent=2,sort_keys=True);f.write("\n")
+          def git(*args):return subprocess.check_output(["git","-C",str(ROOT),*args],env=env,timeout=120)
+          def physical(s):return [getattr(s,k) for k in
+           ("st_dev","st_ino","st_mode","st_uid","st_gid","st_nlink","st_size","st_mtime_ns","st_ctime_ns")]
+          def capture(*,generated=False):
+           assert git("rev-parse","HEAD").decode().strip()==HEAD
+           status=git("status","--porcelain=v1","--untracked-files=all","-z").split(b"\0")
+           for line in status:
+            if line:
+             assert generated and line[:3] in (b" M ",b"M  ",b"MM ") and line[3:].decode() in GENERATED,line
+           rows={}
+           for entry in git("ls-tree","-rz","--full-tree","HEAD").split(b"\0"):
+            if not entry:continue
+            header,name=entry.split(b"\t",1);mode,kind,oid=header.decode().split();name=name.decode()
+            assert kind=="blob" and mode in ("100644","100755","120000")
+            path=ROOT/name;s=path.lstat()
+            raw=os.fsencode(os.readlink(path)) if mode=="120000" else path.read_bytes()
+            assert (stat.S_ISLNK(s.st_mode) if mode=="120000" else stat.S_ISREG(s.st_mode))
+            if mode!="120000":assert bool(s.st_mode&stat.S_IXUSR)==(mode=="100755")
+            actual_oid=hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest()
+            assert actual_oid==oid or (generated and name in GENERATED),name
+            assert physical(s)==physical(path.lstat()),name
+            rows[name]={"bytes":len(raw),"sha256":sha(raw),"git_blob":actual_oid,"head_git_blob":oid,"git_mode":mode,"physical":physical(s)}
+           return rows
+          def run(label,command,*,data=None,seconds=900):
+           put(label+".intent.json",{"argv":command,"cwd":str(ROOT),"stdin_bytes":None if data is None else len(data),
+            "stdin_sha256":None if data is None else sha(data),"new_source_wall_seconds":seconds,
+            "native_budgets_modified":False,"owned_native_cleanup_or_ECHILD_claimed":False,
+            "selected_environment":{k:env[k] for k in ("PATH","TMPDIR","PYTHONDONTWRITEBYTECODE","HIA_COMPILER_MODULE_V4_OUTPUT","HIA_COMPILER_MODULE_V5_OUTPUT")}})
+           start=time.monotonic();result={"returncode":None}
+           try:
+            with (E/(label+".stdout")).open("xb") as out,(E/(label+".stderr")).open("xb") as err:
+             child=subprocess.run(command,input=data,cwd=ROOT,env=env,stdout=out,stderr=err,timeout=seconds)
+            result["returncode"]=child.returncode
+           except BaseException as error:
+            result["exception"]={"type":type(error).__name__,"message":str(error)}
+           finally:
+            result["elapsed_seconds"]=time.monotonic()-start
+            for stream in ("stdout","stderr"):
+             p=E/(label+"."+stream)
+             if p.exists():
+              raw=p.read_bytes();result[stream]={"bytes":len(raw),"sha256":sha(raw)}
+            put(label+".result.json",result)
+            print(json.dumps({"label":label,**result},sort_keys=True),flush=True)
+           assert result["returncode"]==0,(label,result)
+           return result
+          
+          
+          def original_body():
+           text=(ROOT/".github/workflows/hia-core.yml").read_text()
+           start=text.index("      - name: Core source and independent reference controls\n")
+           end=text.index("      - name:",start+10);step=text[start:end]
+           start=step.index("          import unittest\n");end=step.index("\n          PY",start)
+           body="\n".join(x[10:] if x.startswith("          ") else x for x in step[start:end].split("\n"))+"\n"
+           assert sha(body.encode())=="f7cad05c780d0fc97daed11f58e3012e08af9da7b859877bca42aed4c5974d25"
+           tree=ast.parse(body)
+           node=next(n for n in tree.body if isinstance(n,ast.Assign) and
+            any(isinstance(t,ast.Name) and t.id=="names" for t in n.targets))
+           names=ast.literal_eval(node.value)
+           assert type(names) is tuple and len(names)==159 and all(type(x) is str for x in names)
+           return body.encode(),list(names)
+          def load_ids(py,version,group,names):
+           target=E/("loaded-"+group+"-"+version+".json")
+           code=("import json,sys,unittest\nsys.path.insert(0,"+repr(str(ROOT))+")\n"
+            "names="+repr(names)+"\nloader=unittest.TestLoader()\n"
+            "suite=loader.loadTestsFromNames(names)\n"
+            "def ids(s):\n r=[]\n for x in s:r.extend(ids(x) if isinstance(x,unittest.TestSuite) else [x.id()])\n return r\n"
+            "result={'selectors':names,'ids':ids(suite),'errors':loader.errors,'occurrences':suite.countTestCases()}\n"
+            "with open("+repr(str(target))+",'x') as f:json.dump(result,f,sort_keys=True,indent=2)\n"
+            "assert not loader.errors and result['ids'] and len(result['ids'])==result['occurrences']\n").encode()
+           run("load-"+group+"-"+version,[py,"-I","-B","-"],data=code)
+           return json.loads(target.read_bytes())["ids"]
+          def gate(py,version,group,names,body=None):
+           ids=load_ids(py,version,group,names)
+           label="gate-"+group+"-"+version
+           command=[py,"-B","-"] if body is not None else [py,"-B","tools/run_hia_unittest_gate.py",*names]
+           run(label,command,data=body,seconds=5400 if body is not None else 900)
+           stderr=(E/(label+".stderr")).read_bytes()
+           counts=re.findall(rb"\bRan\s+(\d+)\s+tests?\s+in\s+",stderr)
+           assert counts and int(counts[-1])==len(ids) and stderr.rstrip().endswith(b"\nOK")
+           put(label+".verified.json",{"status":"ORIGINAL_STRICT_SOURCE_GATE_PASS",
+            "loaded_ids":ids,"occurrences":len(ids),"unique_ids":len(set(ids)),"selectors":names})
+           return ids
+          def check_physical(before,after,exceptions=(),physical_rewrites=()):
+           assert set(before)==set(after)
+           for name in before:
+            if name in exceptions:
+             assert before[name]["head_git_blob"]==after[name]["head_git_blob"] and before[name]["git_mode"]==after[name]["git_mode"],name
+            elif name in physical_rewrites:
+             assert {k:v for k,v in before[name].items() if k!="physical"}=={k:v for k,v in after[name].items() if k!="physical"},name
+            else:assert before[name]==after[name],name
+          
+          def generated_copy(label):
+           rows={}
+           for name in sorted(GENERATED):
+            raw=(ROOT/name).read_bytes();target=E/"generated"/label/name
+            target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(raw)
+            rows[name]={"bytes":len(raw),"sha256":sha(raw),"git_blob":hashlib.sha1(
+             b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest()}
+           put("generated-"+label+".json",rows)
+           return rows
+          def emit_generated(label,manifest):
+           for name in sorted(GENERATED):
+            raw=(E/"generated"/label/name).read_bytes()
+            pin=manifest[name]
+            assert len(raw)==pin["bytes"] and sha(raw)==pin["sha256"]
+            total=(len(raw)+35999)//36000
+            print("HIA_GENERATED_FILE_V1 "+json.dumps({"record":"manifest","path":name,
+             **pin,"chunks":total,"encoding":"base64","max_base64_chunk_chars":48000},sort_keys=True),flush=True)
+            for index,offset in enumerate(range(0,len(raw),36000)):
+             chunk=raw[offset:offset+36000];encoded=base64.b64encode(chunk).decode("ascii")
+             assert len(encoded)<=48000
+             print("HIA_GENERATED_FILE_V1 "+json.dumps({"record":"chunk","path":name,
+              "file_sha256":pin["sha256"],"index":index,"chunks":total,"offset":offset,
+              "bytes":len(chunk),"sha256":sha(chunk),"data":encoded},sort_keys=True),flush=True)
+            print("HIA_GENERATED_FILE_V1 "+json.dumps({"record":"complete","path":name,
+             **pin,"chunks":total},sort_keys=True),flush=True)
+          
+          def runtime_identity(py,version):
+           code=(b"import importlib.metadata as m,json,platform,sys\n"
+            b"print(json.dumps({'version':sys.version,'executable':sys.executable,'platform':platform.platform(),"
+            b"'dependencies':{k:m.version(k) for k in ['jsonschema','attrs','referencing','rpds-py','jsonschema-specifications']}},sort_keys=True))\n")
+           run("python-identity-"+version,[py,"-I","-B","-"],data=code)
+           result=json.loads((E/("python-identity-"+version+".stdout")).read_bytes())
+           assert result["version"].startswith(version+" ")
+           assert result["dependencies"]["jsonschema"]=="4.26.0"
+           resolved=Path(py).resolve();raw=resolved.read_bytes()
+           result["resolved_binary"]={"path":str(resolved),"bytes":len(raw),"sha256":sha(raw)}
+           put("python-identity-"+version+".json",result)
+           return result
+          def main():
+           summary={"schema":"hepta.audit.generated-source-integration.v2","status":"HOLD",
+            "commit":HEAD,"baseline_ancestor":BASE,"whole_original_Core_workflow":False,
+            "native_qualification":False,"VM_qualification":False,"native_limits_modified":False,
+            "reference_VM_and_GNU_template_tools_may_execute":True,
+            "source_deadlines_are_not_native_owner_proof":True,
+            "owned_native_cleanup_or_ECHILD_claimed":False,"clean_native_ready":False}
+           with open(os.environ["GITHUB_OUTPUT"],"a") as output:output.write("clean_native_ready=false\n")
+           try:
+            phase=os.environ.get("HIA_SOURCE_PHASE","source")
+            assert phase in ("prepare","source")
+            summary["phase"]=phase
+            assert os.environ["GITHUB_REF"]=="refs/heads/audit/current-source-integration-e6a067-v1"
+            assert git("rev-parse","--is-shallow-repository").strip()==b"false"
+            gd=Path(git("rev-parse","--absolute-git-dir").decode().strip())
+            assert not any((gd/x).exists() for x in ("objects/info/alternates","objects/info/http-alternates","info/grafts"))
+            assert not list((gd/"objects/pack").glob("*.promisor"))
+            assert not git("for-each-ref","refs/replace").strip()
+            config=git("config","--local","--no-includes","--list").decode().lower()
+            assert not any(x in config for x in ("promisor","partialclone","include.path"))
+            git("merge-base","--is-ancestor",BASE,HEAD)
+            declared=set(PINS)|GENERATED|{".github/workflows/hia-current-source-integration-audit.yml"}
+            changed={x.decode() for x in git("diff","--name-only","--no-renames","-z",BASE,HEAD).split(b"\0") if x}
+            assert changed<=declared,sorted(changed-declared)
+            put("declared-source-change-domain.json",{"baseline":BASE,"head":HEAD,
+             "allowed_paths":sorted(declared),"actual_changed_paths":sorted(changed)})
+            run("original-strict-fsck",["git","fsck","--full","--strict"])
+            for kind,ref in (("commit","HEAD"),("tree","HEAD^{tree}")):
+             oid=git("rev-parse",ref).decode().strip();raw=git("cat-file",kind,ref)
+             assert hashlib.sha1(kind.encode()+b" "+str(len(raw)).encode()+b"\0"+raw).hexdigest()==oid
+             (E/(kind+".raw")).write_bytes(raw);summary[kind+"_raw_sha256"]=sha(raw)
+            summary["tree"]=git("rev-parse","HEAD^{tree}").decode().strip()
+            initial=capture();put("source-before.json",initial)
+            for path,pin in PINS.items():
+             assert initial[path]["sha256"]==pin["sha256"] and initial[path]["bytes"]==pin["bytes"]
+             assert initial[path]["git_blob"]==pin["git_blob"],path
+            body,names=original_body();(E/"original-159-body.py").write_bytes(body)
+            put("original-159-selectors.json",names)
+            results={};generated={};identities={};full_ids=None;unchanged=True
+          
+            versions=(("3.14.10","HIA_PYTHON_314"),) if phase=="prepare" else (("3.14.10","HIA_PYTHON_314"),("3.12.16","HIA_PYTHON_312"))
+            for version,key in versions:
+             py=os.environ[key]
+             env["PATH"]=str(Path(py).parent)+os.pathsep+BASE_PATH
+             identities[version]=runtime_identity(py,version)
+             phase_before=capture(generated=True)
+             commands=[
+              ("wrapper-author-check",["-m","tools.generate_hia_owned_scalar_wrappers","--check"]),
+              ("language-registry",["tools/generate_hia_language_registry.py"]),
+              ("language-inventory",["tests/test_hia_selfhost_language_coverage.py","--generate-inventory"]),
+              ("current-author-contract",["tools/qualify_hia_mcp_author_closure.py","--update-contract"]),
+              ("selfhost-contract",["tools/generate_hia_selfhost_contract.py"])]
+             for label,args in commands:run(label+"-"+version,[py,"-B",*args],seconds=1800)
+             phase_after=capture(generated=True);check_physical(phase_before,phase_after,GENERATED,PHYSICAL_REWRITES)
+             put("original-producer-physical-rewrites-"+version+".json",{n:{"before":phase_before[n],"after":phase_after[n],"content_unchanged":True} for n in sorted(PHYSICAL_REWRITES)})
+             generated[version]=generated_copy(version)
+             (E/("generated-"+version+".patch")).write_bytes(git("diff","--binary","--",*sorted(GENERATED)))
+             changed=[n for n in GENERATED if phase_after[n]["git_blob"]!=initial[n]["head_git_blob"]]
+             unchanged=unchanged and not changed
+             put("generated-view-"+version+".json",{"git_head":HEAD,"git_tree":summary["tree"],
+              "generated_paths":sorted(changed),"clean_git_source":not changed,
+              "scope":"Actual generated source bytes; a dirty view is not a new Git commit or native source qualification."})
+             for label,args in (
+              ("language-registry-check",["tools/generate_hia_language_registry.py","--check"]),
+              ("selfhost-contract-check",["tools/generate_hia_selfhost_contract.py","--check"]),
+              ("current-author-contract-check",["tools/qualify_hia_mcp_author_closure.py","--check-contract"])):
+              run(label+"-"+version,[py,"-B",*args],seconds=1800)
+             if phase=="prepare":
+              after=capture(generated=True);check_physical(phase_after,after)
+              check_physical(initial,after,GENERATED,PHYSICAL_REWRITES);put("source-final.json",after)
+              assert sha(Path(py).resolve().read_bytes())==identities[version]["resolved_binary"]["sha256"]
+              summary.update(status="ACTUAL_GENERATION_PREPARATION_COMPLETE",
+               generated_files=generated[version],generated_view_is_clean_head=unchanged,
+               source_gates_executed=False,original_159_executed=False,clean_native_ready=False)
+              put("SOURCE_RESULT.json",summary)
+              emit_generated(version,generated[version])
+              print("HIA_PREPARATION_RESULT "+json.dumps(summary,sort_keys=True),flush=True)
+              return
+             results[version]={}
+             for group,selectors in GROUPS.items():
+              results[version][group]=gate(py,version,group,selectors)
+             if version=="3.14.10":
+              run("complete-core-only",[py,"-B","tools/check_hia_core_only.py"],seconds=1800)
+              run("complete-current-author-replay",[py,"-B","tools/qualify_hia_mcp_author_closure.py",
+               "--output",str(E/"current-author-replay")],seconds=1800)
+             after=capture(generated=True);check_physical(phase_after,after)
+             put("source-after-"+version+".json",after)
+             actual=Path(py).resolve().read_bytes()
+             assert sha(actual)==identities[version]["resolved_binary"]["sha256"]
+            assert results["3.14.10"]==results["3.12.16"]
+            assert generated["3.14.10"]==generated["3.12.16"]
+            env["PATH"]=str(Path(os.environ["HIA_PYTHON_314"]).parent)+os.pathsep+BASE_PATH
+            before_full=capture(generated=True)
+            full_ids=gate(os.environ["HIA_PYTHON_314"],"3.14.10","original-159",names,body)
+            check_physical(before_full,capture(generated=True))
+            ids=[i for group in results["3.14.10"].values() for i in group]
+            union=set(ids);full=set(full_ids)
+            put("actual-method-domain.json",{"per_version":results,"unique_focused_ids":sorted(union),
+             "focused_occurrences_per_python":len(ids),"focused_unique_per_python":len(union),
+             "two_python_runs_are_compatibility_repeats":True,
+             "original_159_selector_occurrences":len(full_ids),"original_159_unique":len(full),
+             "original_159_ids":full_ids,"intersection_with_focused":sorted(union&full)})
+            final=capture(generated=True);check_physical(initial,final,GENERATED,PHYSICAL_REWRITES)
+            put("source-final.json",final)
+            if unchanged:run("exact-head-final-diff",["git","diff","--exit-code"])
+            summary.update(status="ORIGINAL_SOURCE_GATES_PASS",focused_unique=len(union),
+             focused_occurrences=len(ids),original_159_selectors=len(names),original_159_methods=len(full_ids),
+             generated_files=generated["3.14.10"],generated_files_equal_across_pythons=True,
+             generated_view_is_clean_head=unchanged,clean_native_ready=unchanged)
+            with open(os.environ["GITHUB_OUTPUT"],"a") as output:
+             output.write("clean_native_ready="+str(unchanged).lower()+"\n")
+           except BaseException as error:
+            summary["failure"]={"type":type(error).__name__,"message":str(error)}
+            try:summary["partial_generated_observation"]=generated_copy("partial-on-hold")
+            except BaseException as secondary:summary["partial_capture_error"]=type(secondary).__name__
+            try:put("source-on-hold.json",capture(generated=True))
+            except BaseException as secondary:summary["source_capture_error"]=type(secondary).__name__
+            put("SOURCE_RESULT.json",summary)
+            raise
+           put("SOURCE_RESULT.json",summary)
+           print("HIA_COMBINED_SOURCE_RESULT "+json.dumps(summary,sort_keys=True),flush=True)
+          if __name__=="__main__":main()
+          HIA_SOURCE_PY
+      - name: Run original generators and source gates without promoting a dirty view to native custody
+        id: source
+        shell: bash
+        env:
+          HIA_PYTHON_314: ${{ steps.py314.outputs.python-path }}
+          HIA_PYTHON_312: ${{ steps.py312.outputs.python-path }}
+        run: |
+          set -euo pipefail
+          "$HIA_PYTHON_314" -I -B "$HIA_SOURCE_EVIDENCE/source-observer.py"
+      - name: Preserve complete original logs and actual generated bytes even on HOLD
+        if: ${{ always() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hia-combined-source-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ env.HIA_SOURCE_EVIDENCE }}
+          if-no-files-found: error
+          include-hidden-files: true
+          compression-level: 6
+          retention-days: 14
+  original_9a_forensics:
+    name: Read four original 9a preparation records without executing archived code
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - name: Create fresh bounded forensic output
+        shell: bash
+        run: |
+          set -euo pipefail
+          HIA_FORENSIC_EVIDENCE="$RUNNER_TEMP/hia-9a-forensics-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          test ! -e "$HIA_FORENSIC_EVIDENCE"
+          mkdir -m 700 "$HIA_FORENSIC_EVIDENCE"
+          printf 'HIA_FORENSIC_EVIDENCE=%s\n' "$HIA_FORENSIC_EVIDENCE" >> "$GITHUB_ENV"
+      - name: Verify the fixed archive and preserve only four selected records
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cat > "$HIA_FORENSIC_EVIDENCE/forensic-reader.py" <<'HIA_FORENSIC_PY'
+          """Read one fixed Actions ZIP; preserve four records without executing archive code."""
+          from __future__ import annotations
+          import hashlib
+          import json
+          import os
+          from pathlib import Path, PurePosixPath
+          import shutil
+          import stat
+          import time
+          import urllib.error
+          import urllib.parse
+          import urllib.request
+          import zipfile
+          import zlib
+          REPO = "TrillionniumFoundation/Hepta"
+          ARTIFACT = 18367446831
+          SIZE = 1261002506
+          SHA = "d93e03b7832e2ea6a4957035762406b853f52a519e5eb5f4e00bd2279b5db88a"
+          HEAD = "9a26894ff9da20a9da97e616205b28c9f58c65ad"
+          TARGETS = {
+              "fixture-preparation.stdout.log": "hia-core-backend-support-result/qualification/fixture-preparation.stdout.log",
+              "fixture-preparation.stderr.log": "hia-core-backend-support-result/qualification/fixture-preparation.stderr.log",
+              "fixture-preparation-owner.json": "hia-core-backend-support-result/qualification/fixture-preparation-owner.json",
+              "remote-storage-plan.json": "hia-core-backend-support-result/qualification/remote-storage-plan.json",
+          }
+          def require(value, message):
+              if not value:
+                  raise ValueError(message)
+          def put(path, value):
+              raw = (json.dumps(value, indent=2, sort_keys=True, allow_nan=False) + "\n").encode()
+              with path.open("xb") as f:
+                  f.write(raw)
+                  f.flush()
+                  os.fsync(f.fileno())
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, request, fp, code, message, headers, newurl):
+                  return None
+          def api(path, token):
+              request = urllib.request.Request("https://api.github.com/repos/" + REPO + path,
+                  headers={"Accept": "application/vnd.github+json", "Authorization": "Bearer " + token,
+                           "X-GitHub-Api-Version": "2026-03-10",
+                           "User-Agent": "hepta-fixed-artifact-read-only-audit"})
+              return urllib.request.build_opener(NoRedirect()).open(request, timeout=30)
+          def select(infos):
+              answer = {}
+              for name, tail in TARGETS.items():
+                  found = []
+                  for item in infos:
+                      p = PurePosixPath(item.filename)
+                      if item.is_dir() or p.name != name:
+                          continue
+                      if tail and item.filename != tail and not item.filename.endswith("/" + tail):
+                          continue
+                      found.append(item)
+                  require(len(found) == 1, "target missing or ambiguous: " + name)
+                  item = found[0]
+                  p = PurePosixPath(item.filename)
+                  require(not p.is_absolute() and ".." not in p.parts and "\\" not in item.filename,
+                          "noncanonical selected name")
+                  require(stat.S_IFMT(item.external_attr >> 16) in (0, stat.S_IFREG),
+                          "nonregular selected member")
+                  require(not item.flag_bits & 1 and 0 <= item.file_size <= 16 << 20,
+                          "encrypted or oversized selected member")
+                  answer[name] = item
+              require(sum(x.file_size for x in answer.values()) <= 64 << 20, "selected total exceeds bound")
+              return answer
+          
+          def main():
+              os.umask(0o077)
+              evidence = Path(os.environ["HIA_FORENSIC_EVIDENCE"])
+              archive = Path(os.environ["RUNNER_TEMP"]) / "hia-9a-original-18367446831.zip"
+              token = os.environ["GH_TOKEN"]
+              require(evidence.is_dir() and token, "evidence directory or token is absent")
+              started = time.monotonic()
+              state = {"schema": "hepta.audit.fixed-9a-artifact-extraction.v1", "status": "HOLD",
+                       "repository": REPO, "artifact_id": ARTIFACT, "expected_head": HEAD,
+                       "expected_archive_bytes": SIZE, "expected_archive_sha256": SHA,
+                       "new_HIA_native_calls": 0, "new_HIA_VM_calls": 0,
+                       "archive_code_executed": False, "whole_archive_extracted": False,
+                       "original_native_qualification_claimed": False, "selected_members": []}
+              stage = "metadata"
+              try:
+                  with api("/actions/artifacts/" + str(ARTIFACT), token) as response:
+                      require(response.status == 200, "metadata status differs")
+                      raw = response.read((2 << 20) + 1)
+                  require(len(raw) <= 2 << 20, "metadata exceeds bound")
+                  with (evidence / "original-artifact-metadata.json").open("xb") as f:
+                      f.write(raw)
+                  meta = json.loads(raw)
+                  require(meta["id"] == ARTIFACT and meta["size_in_bytes"] == SIZE
+                          and meta["expired"] is False, "artifact metadata differs")
+                  require(meta["workflow_run"]["head_sha"] == HEAD, "artifact source differs")
+                  require(meta.get("digest") in (None, "sha256:" + SHA), "server digest differs")
+                  state["metadata_sha256"] = hashlib.sha256(raw).hexdigest()
+                  state["original_run_id"] = meta["workflow_run"]["id"]
+                  require(shutil.disk_usage(archive.parent).free >= SIZE + (256 << 20),
+                          "insufficient archive storage")
+                  stage = "archive-redirect"
+                  try:
+                      response = api("/actions/artifacts/" + str(ARTIFACT) + "/zip", token)
+                  except urllib.error.HTTPError as redirect:
+                      require(redirect.code == 302, "unexpected redirect status")
+                      location = redirect.headers["Location"]
+                      redirect.close()
+                  else:
+                      response.close()
+                      raise ValueError("expected the documented artifact redirect")
+                  url = urllib.parse.urlsplit(location)
+                  require(url.scheme == "https" and url.hostname
+                          and url.username is None and url.password is None, "non-HTTPS storage URL")
+                  require(url.hostname.endswith((".blob.core.windows.net", ".githubusercontent.com",
+                                                 ".amazonaws.com")), "unexpected storage host")
+                  stage = "archive-stream"
+                  # No GitHub authorization header is forwarded to the storage host.
+                  request = urllib.request.Request(location, headers={
+                      "User-Agent": "hepta-fixed-artifact-read-only-audit"})
+                  total = 0
+                  digest = hashlib.sha256()
+                  with urllib.request.build_opener(NoRedirect()).open(request, timeout=60) as response:
+                      require(response.status == 200, "archive status differs")
+                      size = response.headers.get("Content-Length")
+                      require(size is None or int(size) == SIZE, "Content-Length differs")
+                      with archive.open("xb") as destination:
+                          while True:
+                              chunk = response.read(1 << 20)
+                              if not chunk:
+                                  break
+                              total += len(chunk)
+                              require(total <= SIZE, "archive exceeded byte bound")
+                              destination.write(chunk)
+                              digest.update(chunk)
+                          destination.flush()
+                          os.fsync(destination.fileno())
+                  state.update(actual_archive_bytes=total, actual_archive_sha256=digest.hexdigest())
+                  require(total == SIZE and digest.hexdigest() == SHA, "archive identity differs")
+                  state["whole_archive_size_and_sha256_verified"] = True
+          
+                  stage = "complete-index"
+                  with zipfile.ZipFile(archive) as package:
+                      infos = package.infolist()
+                      require(len(infos) <= 500000, "member count exceeds bound")
+                      size = 0
+                      with (evidence / "all-original-member-names.jsonl").open("xb") as stream:
+                          for item in infos:
+                              row = (json.dumps({"name": item.filename, "bytes": item.file_size,
+                                  "compressed_bytes": item.compress_size, "crc32": item.CRC},
+                                  sort_keys=True) + "\n").encode()
+                              size += len(row)
+                              require(size <= 64 << 20, "member index exceeds bound")
+                              stream.write(row)
+                      state.update(original_members=len(infos), complete_name_index_bytes=size,
+                                   complete_name_index_written=True)
+                      stage = "selected-members"
+                      selected = select(infos)
+                      folder = evidence / "selected"
+                      folder.mkdir(mode=0o700)
+                      for name, item in selected.items():
+                          size = 0
+                          crc = 0
+                          digest = hashlib.sha256()
+                          partial = folder / (name + ".partial")
+                          with package.open(item) as original, partial.open("xb") as destination:
+                              while True:
+                                  chunk = original.read(1 << 16)
+                                  if not chunk:
+                                      break
+                                  size += len(chunk)
+                                  require(size <= 16 << 20, "selected stream exceeds bound")
+                                  destination.write(chunk)
+                                  crc = zlib.crc32(chunk, crc)
+                                  digest.update(chunk)
+                              destination.flush()
+                              os.fsync(destination.fileno())
+                          require(size == item.file_size and crc & 0xffffffff == item.CRC,
+                                  "selected size or ZIP CRC differs")
+                          partial.rename(folder / name)
+                          state["selected_members"].append({
+                              "original_name": item.filename, "retained_name": "selected/" + name,
+                              "bytes": size, "sha256": digest.hexdigest(),
+                              "original_zip_crc32": item.CRC, "crc32_verified": True})
+                  state.update(status="ORIGINAL_ARTIFACT_FOUR_RECORDS_PRESERVED",
+                               selected_record_count=len(state["selected_members"]),
+                               original_gate_outcome="NOT_INFERRED_BY_THIS_EXTRACTION")
+                  raw = (evidence / "selected/fixture-preparation.stderr.log").read_bytes()
+                  text = raw.decode("utf-8", errors="backslashreplace")
+                  print("HIA_9A_ORIGINAL_STDERR_PREVIEW " + json.dumps({
+                      "bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest(),
+                      "maximum_preview_characters": 12000, "preview_truncated": len(text) > 12000,
+                      "text": text[:12000]}, sort_keys=True), flush=True)
+              except BaseException as error:
+                  # Never include authorization or a signed storage URL in a failure event.
+                  state["failure"] = {"stage": stage, "type": type(error).__name__,
+                      "http_status": error.code if isinstance(error, urllib.error.HTTPError) else None}
+                  state["elapsed_seconds"] = time.monotonic() - started
+                  if isinstance(error, ValueError):
+                      state["failure"]["reason"] = str(error)
+                  try:
+                      put(evidence / "FORENSIC_RESULT.json", state)
+                  except BaseException:
+                      state["failure"]["receipt_write_failed"] = True
+                  print("HIA_9A_FORENSIC_HOLD " + json.dumps(state["failure"], sort_keys=True), flush=True)
+                  return 1
+              state["elapsed_seconds"] = time.monotonic() - started
+              put(evidence / "FORENSIC_RESULT.json", state)
+              print("HIA_9A_FORENSIC_COMPLETE " + json.dumps({
+                  "artifact_id": ARTIFACT, "sha256": SHA,
+                  "selected_records": state["selected_record_count"]}, sort_keys=True), flush=True)
+              return 0
+          if __name__ == "__main__":
+              raise SystemExit(main())
+          HIA_FORENSIC_PY
+          python3 -I -B "$HIA_FORENSIC_EVIDENCE/forensic-reader.py"
+      - name: Preserve small forensic evidence independently of source qualification
+        if: ${{ always() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hia-9a-four-original-records-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.HIA_FORENSIC_EVIDENCE }}
+          if-no-files-found: error
+          include-hidden-files: true
+          compression-level: 6
+          retention-days: 14
