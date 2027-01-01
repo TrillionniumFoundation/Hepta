@@ -352,6 +352,33 @@ existing complete finite-domain equivalence checker. Neither method establishes
 that the baseline implements a human specification or proves machine refinement.
 See [HIA_AGENT_SCALAR_CALL_EXECUTION_V1.md](HIA_AGENT_SCALAR_CALL_EXECUTION_V1.md).
 
+### Ordinary executable-image observation
+
+The ordinary Linux x86-64 shared-image runner preserves its original loader
+and symbol-refusal cleanup. Under that same sealed-descriptor owner, it checks
+the exact retained ELF layout and observes
+the complete file-backed executable pages, including page padding, immediately
+before the batch's first invocation and after its last normal return. Both
+observations bind the sealed file, resolved export addresses, actual load bias,
+complete nonwritable RX ranges and the bytes read from the worker's own memory.
+The parent requires both matching observations before accepting a normal native
+report. The direct borrowed-byte invocation helper uses the same loading owner
+and checks its owned child's report; its capture API does not separately expose
+a child PID attestation.
+
+The supported observation is bounded to the existing Linux x86-64 ELF shared
+ABI, 4 KiB pages and a 64 MiB image. Unsupported layouts, changed bytes or
+permissions, incomplete mappings and missing after-observations are refused.
+Observation and report consumption remain within the original invocation wall
+budget. Traps, timeouts and failed cleanup retain their existing failure
+semantics and never gain a complete before/after success report.
+
+These are observations at the two recorded boundaries, not continuous memory
+monitoring, independent Core refinement or an adversarial-host guarantee.
+Serialized observations grant no execution or adoption authority. The default
+proof requirements and the separately selected checked execution profiles keep
+their existing scopes and required claims.
+
 Useful tool errors identify a stale base, unsupported profile, invalid type/loan,
 failed assumption, counterexample or exhausted budget. They do not tell the Agent
 to blindly repeat an unchanged request. An error response is distinct from an
