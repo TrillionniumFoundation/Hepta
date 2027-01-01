@@ -1,4 +1,4 @@
-"""Official candidate source refresh, followed by four complete regression modules.
+"""Official candidate refresh, four complete regression modules and one original method.
 This hosted observation grants no final release, full-source, formal, ARM,
 Android, or current installed-pair qualification.
 """
@@ -13,13 +13,15 @@ CARRIER=ROOT/".github/hia-current-derived-seed"
 E=OUT/"evidence";TMP=OUT/"tmp"
 BASE="d311f0179b122c96494b069c2f390804e805a217"
 BASE_TREE="a78668e68c6d95d1cdaf6e5d2efb58040193a55d"
+SEED_PARENT="8077f158f177b886db007399ecde8c1ee369291b"
+SEED_PARENT_TREE="12d4cd29c7eb2c56632bce554108dbfaf03af739"
 OWNER180_SHA="415fc329ce3feae64dc6d3dc10aa1863a992d7b6ac1e83bc0df6a4fbaf72ceea"
 OWNER300_SHA="6e90eff85e3798cea3e2e366c433292ae088e9d7a68a092b8f25209d4e58c6d4"
 VERSIONS={"setuptools":"78.1.1","wheel":"0.46.3","z3-solver":"4.15.4.0","jsonschema":"4.26.0"}
 FIELDS=("dev","ino","mode","uid","gid","nlink","size","mtime_ns","ctime_ns")
 FILE_LIMIT=8*1024*1024*1024
 report={"schema":"hepta.audit.current-derived-seed-observation.v1","status":"FAIL",
- "scope":"candidate official authors and explicitly selected complete modules",
+ "scope":"candidate official authors, four complete modules and one original method",
  "qualification":{"final_release":False,"complete_source_gate":False,"formal":False,"installed_pair":False,"ARM":False,"Android":False},
  "budgets":{"author_seconds":300,"controls_seconds":180,"cleanup_seconds":3,"whole_seconds":570},
  "phases":{},"closure":[],"failure":None}
@@ -256,7 +258,9 @@ def main():
  try:
   input_raw=exact_read(CARRIER/"INPUT.json");INPUT=json.loads(input_raw);create(E/"INPUT.json",input_raw)
   require(INPUT["schema"]=="hepta.audit.current-derived-seed-input.v1" and INPUT["ready"] is True,"ready source input required")
-  require(INPUT["base_commit"]==BASE and INPUT["base_tree"]==BASE_TREE and INPUT["versions"]==VERSIONS,"fixed parent and dependencies")
+  require(INPUT["base_commit"]==BASE and INPUT["base_tree"]==BASE_TREE and
+          INPUT["seed_parent"]==SEED_PARENT and INPUT["seed_parent_tree"]==SEED_PARENT_TREE and
+          INPUT["versions"]==VERSIONS,"fixed product baseline, seed parent and dependencies")
   require(os.environ.get("GITHUB_REPOSITORY")=="TrillionniumFoundation/Hepta" and
           os.environ.get("GITHUB_REF")=="refs/heads/codex/hia-current-derived-seed-a79e-r1" and
           os.environ.get("GITHUB_EVENT_NAME")=="push","explicit unique source-only carrier push")
@@ -270,19 +274,25 @@ def main():
   headers=raw.split(b"\n\n",1)[0].splitlines()
   parents=[line[7:].decode() for line in headers if line.startswith(b"parent ")]
   trees=[line[5:].decode() for line in headers if line.startswith(b"tree ")]
-  require(parents==[BASE] and len(trees)==1,"fixed sole C3 parent and actual tree")
+  require(parents==[SEED_PARENT] and len(trees)==1,"fixed sole seed parent and actual tree")
+  seed_raw=git("cat-file","commit",SEED_PARENT);create(E/"SEED_PARENT_COMMIT.bin",seed_raw)
+  require(object_sha("commit",seed_raw)==SEED_PARENT,"complete previous seed commit")
+  seed_headers=seed_raw.split(b"\n\n",1)[0].splitlines()
+  require([line[7:].decode() for line in seed_headers if line.startswith(b"parent ")]==[BASE] and
+          [line[5:].decode() for line in seed_headers if line.startswith(b"tree ")]==[SEED_PARENT_TREE],
+          "previous seed remains bound to exact C3 product baseline")
   require(git("rev-parse","HEAD").strip().decode()==head and git("rev-parse","HEAD^{tree}").strip().decode()==trees[0],"actual head/tree checkout")
-  require(git("rev-parse",BASE+"^{tree}").strip().decode()==BASE_TREE,"exact C3 parent tree")
+  require(git("rev-parse",BASE+"^{tree}").strip().decode()==BASE_TREE,"exact C3 product baseline tree")
   require(git("status","--porcelain=v1","--untracked-files=all")==b"","initial clean ordinary source")
   git("fsck","--full","--strict",seconds=90)
   head_raw=git("ls-tree","-r","-z",head);base_raw=git("ls-tree","-r","-z",BASE)
   create(E/"HEAD_TREE.z",head_raw);create(E/"BASE_TREE.z",base_raw)
   head_rows=parse_tree(head_raw);base_rows=parse_tree(base_raw)
-  require(len(base_rows)==7303,"complete C3 source parent")
+  require(len(base_rows)==7303,"complete C3 product baseline")
   carrier=set(INPUT["carrier_paths"])
   require(len(carrier)==len(INPUT["carrier_paths"]) and carrier.isdisjoint(base_rows),"create-only carrier domain")
   primary={x["path"]:x for x in INPUT["primary"]}
-  require(len(primary)==8 and len(primary)==len(INPUT["primary"]) and set(primary)<=set(base_rows),"eight closed reviewed primary leaves")
+  require(len(primary)==9 and len(primary)==len(INPUT["primary"]) and set(primary)<=set(base_rows),"nine closed reviewed primary leaves")
   require(set(head_rows)==set(base_rows)|carrier,"only complete product source and explicit carrier")
   for name,old in base_rows.items():
    if name in primary:
@@ -305,7 +315,9 @@ def main():
   prefix=Path(sys.prefix).resolve(strict=True);prefix_before=tree_snapshot(prefix);create(E/"PYTHON_BEFORE.json",wire(prefix_before))
   tools_before=tool_snapshot();create(E/"TOOLS_BEFORE.json",wire(tools_before))
   maps_before=mapped_snapshot();create(E/"MAPPED_BEFORE.json",wire(maps_before))
-  report.update({"head":head,"tree":trees[0],"ordered_parents":parents,"product_before":logical_tree(product_before)["tree"],
+  report.update({"head":head,"tree":trees[0],"ordered_parents":parents,
+                 "base_commit":BASE,"base_tree":BASE_TREE,"seed_parent":SEED_PARENT,"seed_parent_tree":SEED_PARENT_TREE,
+                 "product_before":logical_tree(product_before)["tree"],
                  "source_files":len(before),"product_files":len(product_before),"python":sys.version,
                  "tool_scope":"fresh hosted full prefix and selected tools"})
   sys.path.insert(0,str(ROOT))

@@ -1,4 +1,4 @@
-"""Run four complete candidate modules through the original strict unittest gate.
+"""Run four complete modules and one original method through the strict gate.
 The original modules and their native prerequisites are not replaced or
 filtered. Complete natural IDs, start/stop events, failures and skips are
 retained. This is a candidate component observation, not whole-product CI.
@@ -49,7 +49,7 @@ def main(data):
  out.mkdir(mode=0o700);start=time.monotonic_ns()
  report={"schema":"hepta.audit.current-derived-candidate-controls-result.v1","status":"FAIL",
   "head":data["head"],"modules":data["modules"],"discovered":[],"started":[],"completed":[],
-  "closure":[],"failure":None,"scope":"four complete candidate modules; real native cases retain their original prerequisite",
+  "closure":[],"failure":None,"scope":"four complete modules plus one original method; real native cases retain their original prerequisite",
   "whole_product_qualification":False,"python":sys.version}
  before=None;saved_resultclass=None;results=[];passed=False
  events=(out/"EVENTS.jsonl").open("x",encoding="utf-8")
@@ -61,15 +61,16 @@ def main(data):
   require(len(rows_raw)==data["expected_rows"]["bytes"] and digest(rows_raw)==data["expected_rows"]["sha256"],"full generated source rows")
   rows=json.loads(rows_raw);before=snapshot(root,rows);(out/"SOURCE_BEFORE.json").write_bytes(wire(before))
   require(data["modules"]==["tests.test_hia_optimization","tests.test_hia_optimization_contract",
-          "tests.test_hia_module_interface","tests.test_hia_agent_module_selfhost"],"four complete original modules")
-  require(len(data["expected_ids"])==99 and len(set(data["expected_ids"]))==99,"explicit complete natural 99 IDs")
+          "tests.test_hia_module_interface","tests.test_hia_agent_module_selfhost",
+          "tests.test_hia_complete_pipeline_agent.CompletePipelineAgentSourceTests.test_public_profiles_and_twelve_caller_schemas_are_preserved"],"four complete original modules and one complete original method")
+  require(len(data["expected_ids"])==100 and len(set(data["expected_ids"]))==100,"explicit complete natural 100 IDs")
   gate_raw,_=ordinary(root/"tools/run_hia_unittest_gate.py")
   require(digest(gate_raw)==data["gate_sha256"],"unchanged original strict gate")
   sys.path.insert(0,str(root))
   loader=unittest.defaultTestLoader
   suite=loader.loadTestsFromNames(data["modules"])
   ids=[test.id() for test in flat(suite)];report["discovered"]=ids
-  require(not loader.errors and ids==data["expected_ids"] and suite.countTestCases()==99,"complete natural discovery and order")
+  require(not loader.errors and ids==data["expected_ids"] and suite.countTestCases()==100,"complete natural discovery and order")
   from tools.run_hia_unittest_gate import run_suite
   saved_resultclass=unittest.TextTestRunner.resultclass
   class Observe(saved_resultclass):

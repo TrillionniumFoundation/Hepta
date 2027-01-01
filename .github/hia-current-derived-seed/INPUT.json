@@ -1,7 +1,9 @@
 {
   "schema": "hepta.audit.current-derived-seed-input.v1",
   "ready": true,
-  "profile": "hosted-source-author300-candidate99-v1",
+  "profile": "hosted-source-author300-candidate100-v2",
+  "seed_parent": "8077f158f177b886db007399ecde8c1ee369291b",
+  "seed_parent_tree": "12d4cd29c7eb2c56632bce554108dbfaf03af739",
   "base_commit": "d311f0179b122c96494b069c2f390804e805a217",
   "base_tree": "a78668e68c6d95d1cdaf6e5d2efb58040193a55d",
   "base_files": 7303,
@@ -124,12 +126,26 @@
         "sha256": "c4a4ff068a77888ff8b858874d6d1a0da0660a6f669d8048e033a99df2e8cc24",
         "git_blob": "d0b540537e4be344ba4bd2ffd7dd5c38db631437"
       }
+    },
+    {
+      "path": "tests/test_hia_complete_pipeline_agent.py",
+      "mode": "100644",
+      "before": {
+        "bytes": 68197,
+        "sha256": "5150598c1d7d5d124fee7e16858003e37d6d49c26da3f62381f6f9aed700457f",
+        "git_blob": "88ba00a006ee555a2f374aecf924b8e99391f74d"
+      },
+      "after": {
+        "bytes": 68671,
+        "sha256": "7f2b51357d912c0204f3ad8ea0bbddfc23137a70f5c55bed9c2297276d92cbee",
+        "git_blob": "8240ac7cf4d96d725496e162e8312ceb36313a5e"
+      }
     }
   ],
   "primary_review": {
-    "git_blob": "80f007b4762ec131ccc2ee275daa45a8a5963158",
-    "bytes": 4989,
-    "sha256": "8ef33a61be3ad2edc22d5a5df23c0b39e3eaff810f6becbd205f4a22b037adb7"
+    "bytes": 5231,
+    "sha256": "15a749e0b4b39c3c5e08c6b62deac0f24f21ff00e6382dd6aaada75a5dc4a139",
+    "git_blob": "40c985def119e2156bc433e1e2acb6c87f4cd407"
   },
   "carrier_paths": [
     ".github/hia-current-derived-seed/RUN.py",
@@ -924,7 +940,8 @@
     "tests.test_hia_optimization",
     "tests.test_hia_optimization_contract",
     "tests.test_hia_module_interface",
-    "tests.test_hia_agent_module_selfhost"
+    "tests.test_hia_agent_module_selfhost",
+    "tests.test_hia_complete_pipeline_agent.CompletePipelineAgentSourceTests.test_public_profiles_and_twelve_caller_schemas_are_preserved"
   ],
   "control_ids": [
     "tests.test_hia_optimization.OptimizationNativeTests.test_candidate_dictionary_is_frozen_before_proof_and_build",
@@ -1025,7 +1042,8 @@
     "tests.test_hia_agent_module_selfhost.ModuleSelfhostProducerSourceTests.test_unknown_profile_and_bad_manifest_pin_refuse_before_loader",
     "tests.test_hia_agent_module_selfhost.ModuleSelfhostWorkerSourceTests.test_all_five_fields_are_forwarded_only_to_the_selected_original_worker",
     "tests.test_hia_agent_module_selfhost.ModuleSelfhostWorkerSourceTests.test_each_partial_selection_refuses_before_source_or_state_effects",
-    "tests.test_hia_agent_module_selfhost.ModuleSelfhostWorkerSourceTests.test_other_producer_delivery_and_helper_selections_refuse_before_dispatch"
+    "tests.test_hia_agent_module_selfhost.ModuleSelfhostWorkerSourceTests.test_other_producer_delivery_and_helper_selections_refuse_before_dispatch",
+    "tests.test_hia_complete_pipeline_agent.CompletePipelineAgentSourceTests.test_public_profiles_and_twelve_caller_schemas_are_preserved"
   ],
   "strict_gate_sha256": "5d90f1c76ba8a3c829bb331c14701124ce7bb54b335217daf9de0302d9468a10",
   "budgets": {
