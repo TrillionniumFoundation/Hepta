@@ -1,0 +1,190 @@
+{
+  "schema": "hepta.audit.current-controller-source-controls.v1",
+  "status": "V3_SOURCE_CONTROLS_PASS_PENDING_INDEPENDENT_REVIEW_AND_NATIVE",
+  "base_product_reference": "9a26894ff9da20a9da97e616205b28c9f58c65ad",
+  "custody_contract_reference": "83f8b04d36a14875a027b8694a0ee1e03d01a175",
+  "source_test_environment": {
+    "python": "3.12.16",
+    "complete_repository_checkout": false,
+    "fixture": "Minimal private copy of four new source files and unchanged custody/test-entry dependencies; real temporary Git/files/process controls, explicitly mocked native admission/installer data."
+  },
+  "candidate_files": [
+    {
+      "path": "experiments/hia_controller_components/current_controller.py",
+      "git_blob": "04d88568291a4b82098771286176f0bc8ae29501",
+      "bytes": 22351,
+      "sha256": "3927537ee6915f28bcc2bc358b5aa5f8b2336be54010b9312b45d1d60a159873",
+      "identical_to_v2": true
+    },
+    {
+      "path": "experiments/hia_controller_components/assemble_current.py",
+      "git_blob": "899e4627edf3a5bb3d5fddfd7fc8b1773d13b017",
+      "bytes": 22729,
+      "sha256": "c5445e73483501ffb5350706566f612d23fbd1527aaa4d6fa0546b490bbc4550",
+      "identical_to_v2": true
+    },
+    {
+      "path": "experiments/hia_schema_controller/qualify_current.py",
+      "git_blob": "8ea737ecbaa4911105d493f0b0984d1b418c52cc",
+      "bytes": 18729,
+      "sha256": "2446e32135415d02c32d68591f24cec011bac05c055a53ce73a923692e2bb061"
+    },
+    {
+      "path": "tests/test_hia_controller_current.py",
+      "git_blob": "223854b94fc34a1d7905a180fea9bd441cb5d0b3",
+      "bytes": 30261,
+      "sha256": "313317e8fb1e7bcd13df381f0fe1fd96e3503d6e8ac8cfd9fa39ae54e3e90881"
+    }
+  ],
+  "original_gate": {
+    "relative_path": "tools/run_hia_unittest_gate.py",
+    "bytes": 1474,
+    "sha256": "5d90f1c76ba8a3c829bb331c14701124ce7bb54b335217daf9de0302d9468a10",
+    "command": "python -B tools/run_hia_unittest_gate.py tests.test_hia_controller_current"
+  },
+  "observations": [
+    {
+      "version": "V1",
+      "source_control_methods": 25,
+      "unittest_seconds": 7.358,
+      "exit_code": 0,
+      "failed": 0,
+      "errors": 0,
+      "skips": 0,
+      "expected_red": false,
+      "candidate_before_after_equal": true,
+      "stderr": {
+        "bytes": 3801,
+        "sha256": "017cf363a056ca4ebfa43a02f096b1b9bc67a6ccd685b8e3ba16b9ae09afcf01"
+      },
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "raw_api_json": {
+        "bytes": 6353,
+        "sha256": "e87acbe0188c6671c24eb6b22b705633917ab9639026edd2f9bc2994542e3c67"
+      }
+    },
+    {
+      "version": "V2",
+      "source_control_methods": 27,
+      "unittest_seconds": 8.185,
+      "exit_code": 0,
+      "failed": 0,
+      "errors": 0,
+      "skips": 0,
+      "expected_red": false,
+      "candidate_before_after_equal": true,
+      "stderr": {
+        "bytes": 4125,
+        "sha256": "d8d0f9e9e609ea63cd73510f485dab0ab74ef47c89877f5793fc0c405969a9da"
+      },
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "raw_api_json": {
+        "bytes": 6680,
+        "sha256": "21bce6057fd4d423875225207dffb0efbe719296888076d2b38b552601608f3a"
+      }
+    },
+    {
+      "version": "V3_RED",
+      "source_control_methods": 1,
+      "unittest_seconds": 0.274,
+      "exit_code": 1,
+      "failed": 1,
+      "errors": 0,
+      "skips": 0,
+      "expected_red": true,
+      "candidate_before_after_equal": true,
+      "stderr": {
+        "bytes": 993,
+        "sha256": "ea8ba33ea7e8da2009d44955007641c68409d2510c84cb5c197697bb65251237"
+      },
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "raw_api_json": {
+        "bytes": 3637,
+        "sha256": "67c574f8f6843fad73fa3dc35acf9c18a66f645e275a028a327930c564f3e349"
+      }
+    },
+    {
+      "version": "V3",
+      "source_control_methods": 28,
+      "unittest_seconds": 8.359,
+      "exit_code": 0,
+      "failed": 0,
+      "errors": 0,
+      "skips": 0,
+      "expected_red": false,
+      "candidate_before_after_equal": true,
+      "stderr": {
+        "bytes": 4286,
+        "sha256": "c606689374ca10e6b62b1c90291dea2c764f2aa984adf34f271130e4f411824c"
+      },
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "raw_api_json": {
+        "bytes": 6848,
+        "sha256": "3db093d6ebb1e25e5d381e2aa5fa6714183844cefb7f9f585ed97afcb3053d0d"
+      }
+    },
+    {
+      "version": "V3_ORIGINAL_ENTRY",
+      "source_control_methods": 28,
+      "unittest_seconds": 8.152,
+      "exit_code": 0,
+      "failed": 0,
+      "errors": 0,
+      "skips": 0,
+      "expected_red": false,
+      "candidate_before_after_equal": true,
+      "stderr": {
+        "bytes": 4986,
+        "sha256": "7102f718079b08fc68ee4a6c8f8fe146a3be313daf726f6c2e13afb6c9a8d4e5"
+      },
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "raw_api_json": {
+        "bytes": 8207,
+        "sha256": "030621a1d049bb70395aa6889138c85517c6e0eb885942ab05008d6ba88e2a07"
+      }
+    }
+  ],
+  "corrections": [
+    {
+      "issue": "Schema qualifier was imported before its own identity was captured by assembly.",
+      "fixed_in": "V2",
+      "controls": "Capture extra qualifier before complete source preflight; recheck before and after import; real content and same-byte inode drift; reject uncaptured import before loading."
+    },
+    {
+      "issue": "Explicit object directory was not compared with the directory actually used by the original consumer report.",
+      "fixed_in": "V3",
+      "controls": "Copy actual report bytes to another private directory; original V2 accepts the mismatched declaration and the negative control fails; V3 refuses it before advancing beyond the first schema admission."
+    }
+  ],
+  "reference_boundaries": {
+    "historical_pins_modified": false,
+    "default_or_service_changed": false,
+    "borrowed_f0_execution_authority_changed": false,
+    "original_native_checks_removed": false,
+    "original_budgets_increased": false,
+    "new_hia_native_executions": 0,
+    "new_hia_vm_executions": 0,
+    "component_constructed": false,
+    "controller19_qualified": false,
+    "discovery_qualified": false,
+    "repository_ci_run": false
+  },
+  "method_count_note": "V3 direct and original test-entry runs exercise the same 28 methods; they are not 56 independent controls. V1 and V2 remain separately versioned historical observations.",
+  "preparation_observation": "An initial dependency-copy attempt stopped before tests because the selected source profile omitted empty tests/__init__.py; the exact existing empty Git blob was fetched and retained before the successful original-entry run.",
+  "evidence_note": "V1 original tool result is retained in full; original temporary files were lost at environment reset. Its stderr was recovered verbatim and hash-checked, without reconstructing original physical custody. Later V2/V3 logs are their actual files."
+}

@@ -90,6 +90,7 @@ def _implementation_hash():
         "hia_machine_state_native.py", "hia_machine_instructions_native.py", "hia_machine_plan_native.py",
         "hia_core_lowering_native.py", "hia_core_lowering_selection.py",
         "hia_core_emitter_native.py", "hia_core_emitter_selection.py",
+        "hia_owned_scalar_wrappers.py", "hia_owned_scalar_wrapper_selection.py",
         "hia_host_import.py", "hia_byte_wrapper_native.py", "hia_byte_wrapper_selection.py",
         "hia_machine_object_native.py", "hia_machine_object_selection.py",
         "hia_json_wire_native.py", "hia_instruction_policy_native.py",
@@ -118,6 +119,10 @@ def _implementation_hash():
     from .hia_machine_object_selection import native_implementation_identity as object_identity
     digest.update(b'machine-object-abi\0' + _source_resource_path('docs/HIA_MACHINE_OBJECT_ABI.json').read_bytes() + b'\0')
     digest.update(b'native-machine-object\0' + object_identity(vars(elf)) + b'\0')
+    from .hia_owned_scalar_wrapper_selection import implementation_identity as wrapper_identity
+    selected_wrapper_identity = wrapper_identity()
+    if selected_wrapper_identity is not None:
+        digest.update(b'owned-scalar-wrapper\0' + selected_wrapper_identity + b'\0')
     return digest.hexdigest()
 
 
@@ -797,6 +802,9 @@ def _emit_program_machine_scoped(program, *, target=TARGET, machine_plan=None,
                                  binary64_sse2=None):
     if target != TARGET:
         _reject("direct machine backend supports only x86_64 Linux", "E_HIA_PROGRAM_TARGET")
+    from .hia_owned_scalar_wrapper_selection import require_selected_profile
+    require_selected_profile(machine_plan=machine_plan, foreign_buffer_exports=foreign_buffer_exports,
+                             scan_simd=scan_simd, binary64_sse2=binary64_sse2)
     from .hia_machine_x64 import native_encoding_scope
     from .hia_core_lowering_selection import native_core_lowering_scope
     from .hia_core_emitter_selection import native_core_emitter_scope
@@ -877,15 +885,18 @@ def _emit_program_machine_with_encoding(program, *, target=TARGET, machine_plan=
         plan, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")).hexdigest()
     emitter = _Emitter(checked.as_dict(), checked.scalar_entrypoints,
                        None if plan is None else plan["block_order"], byte_exports, plan)
-    try:
-        if _source_capture is not None:
-            _source_capture.bind(checked, emitter)
-        text, obj = emitter.render()
-        if _source_capture is not None:
-            _source_capture.capture_finalization(emitter, text, obj)
-    finally:
-        if _source_capture is not None:
-            _source_capture.detach(emitter)
+    from .hia_owned_scalar_wrapper_selection import bind_selected_wrappers
+    with bind_selected_wrappers(emitter, checked, machine_plan=plan,
+                                foreign_buffer_exports=byte_exports, source_capture=_source_capture):
+        try:
+            if _source_capture is not None:
+                _source_capture.bind(checked, emitter)
+            text, obj = emitter.render()
+            if _source_capture is not None:
+                _source_capture.capture_finalization(emitter, text, obj)
+        finally:
+            if _source_capture is not None:
+                _source_capture.detach(emitter)
     if len(obj) > MAX_ARTIFACT_BYTES:
         _reject("object exceeds artifact byte budget", "E_HIA_PROGRAM_LIMIT")
     if plan is not None and plan["schema"] == "hepta.hia.agent.machine-plan.v5":
