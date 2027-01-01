@@ -1,0 +1,161 @@
+{
+  "schema": "hepta.hia.arm64-cli-adapter-host-qualification.v1",
+  "status": "PASS_FOR_RECORDED_LINUX_AND_DARWIN_SCOPE",
+  "observed_utc": "2026-12-13 09:02:53 UTC",
+  "source": {
+    "head": "837f428583b8c2c781385220b2e18531b9cfc2ed",
+    "tree": "a776963e320ae41b522c78125d241a101bed17a2",
+    "parent": "e857745f58af1d253158047b5130b1995ccaef57",
+    "branch": "fix/hia-arm64-object-cli-e857-20261213-38b4",
+    "tracked_files": 3231,
+    "source_map_sha256": "d2be0b3bc27498e190f2c9faebb822e429842440ed1e93e92fa1ba56dc1ecad6",
+    "all_source_before_after_unchanged": true
+  },
+  "scope": "Repair the public supplied-object proof CLI and its Agent adapter across Linux and Darwin; retained source and modeled proof outputs only.",
+  "gates": {
+    "linux_cli": {
+      "tests": 21,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "wall_seconds": 10.382961640018038
+    },
+    "linux_agent_adapter": {
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "wall_seconds": 16.741630334057845
+    },
+    "mac_cli_focused": {
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "wall_seconds": 0.6596974586136639
+    },
+    "mac_cli_actual": [
+      {
+        "target": "arm64-apple-macos13",
+        "wall_seconds": 0.2757022911682725,
+        "all_checks_passed": true,
+        "receipt_sha256": "7dea28c02c280a7051c8f7ff8d6e9ecd36c1be0ef07a81c58cea0d20099c0fcb"
+      },
+      {
+        "target": "aarch64-linux-android",
+        "wall_seconds": 0.2792394575662911,
+        "all_checks_passed": true,
+        "receipt_sha256": "808e4f3a41ac74b86c31f93f09d0cf388764c6d1ca317d1081b9e2bd2d6528d5"
+      }
+    ],
+    "mac_agent_adapter": {
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "wall_seconds": 7.6853498332202435
+    }
+  },
+  "original_bounds": {
+    "cli_max_timeout_ms": 15000,
+    "capture_cleanup_seconds": 3,
+    "obligations": [
+      "caller SAT",
+      "initialized bounded private stack UNSAT",
+      "saved integer state and SP UNSAT",
+      "normal restored-LR return UNSAT",
+      "full zero-extended x0/Core refinement UNSAT"
+    ],
+    "timeouts_or_scopes_relaxed": false
+  },
+  "owner_identity": {
+    "linux_roles": [
+      "tool",
+      "process_capture",
+      "validation_owner_helpers"
+    ],
+    "darwin_extra_role": "platform_process_capture",
+    "darwin_helper": {
+      "file": "darwin_capture.py",
+      "bytes": 7394,
+      "sha256": "e7d081c40a9f85c7b77e7d46ed16177e82a05c424f15507f968238b0e250699c"
+    },
+    "exact_dictionary_equality_preserved": true,
+    "unknown_role_and_helper_tamper_refused": true
+  },
+  "hosts": {
+    "linux": {
+      "machine": "x86_64",
+      "python": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]",
+      "system": "Linux"
+    },
+    "mac_cli": {
+      "machine": "arm64",
+      "python": "3.14.3 (main, Feb  3 2026, 15:32:20) [Clang 17.0.0 (clang-1700.6.3.2)]",
+      "python_executable_sha256": "cebfcc4ac431ff7a2179bc6eff7e5c6bdae48b564eeab2d504bef6173a2cfc13",
+      "system": "Darwin"
+    },
+    "mac_adapter": {
+      "machine": "arm64",
+      "python": "3.14.3 (main, Feb  3 2026, 15:32:20) [Clang 17.0.0 (clang-1700.6.3.2)]",
+      "system": "Darwin"
+    }
+  },
+  "qualification_limits": {
+    "windows_executed": false,
+    "arm_target_code_executed": false,
+    "new_cold_or_full_native_chain_qualification": false,
+    "prior_qualification_transferred": false,
+    "linked_or_live_image_proof": false,
+    "complete_ISA_ABI_or_absolute_safety_claim": false,
+    "performance_claim": false,
+    "proof_model_and_solver_remain_trusted": true
+  },
+  "official_full_CI": {
+    "observed_utc": "2026-12-13 09:02:53 UTC",
+    "checks": [
+      {
+        "name": "source",
+        "id": 150998035006,
+        "status": "queued",
+        "conclusion": null,
+        "url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/49088056935/job/150998035006"
+      },
+      {
+        "name": "formal",
+        "id": 150998034733,
+        "status": "queued",
+        "conclusion": null,
+        "url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/49088056986/job/150998034733"
+      },
+      {
+        "name": "native",
+        "id": 150998034655,
+        "status": "queued",
+        "conclusion": null,
+        "url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/49088056935/job/150998034655"
+      }
+    ],
+    "qualification_established": false
+  },
+  "retention": {
+    "common_source_map": "SOURCE_SHA256.json",
+    "readable_integrity_index": "RETENTION_INDEX.json",
+    "archive_manifest": "ARCHIVES.json",
+    "linux_archive_members": 519,
+    "mac_archive_members": 171,
+    "each_host": {
+      "proof_evidence_documents": 7,
+      "accepted_original_proof_owners": 4,
+      "unknown_control_evidence_documents": 3
+    },
+    "public_text_paths_redacted_with_original_hashes_retained": true,
+    "SMT_bytes_unchanged": true,
+    "binary_objects_hex_encoded_without_byte_changes": true,
+    "all_originals_retained_privately": true
+  },
+  "related_immutable_evidence": {
+    "e857_source_and_original_CI_audit": "2ff6e331929f9c2ed7350924402d05f1124b16bb",
+    "earlier_B11_recovered_local_evidence": "7d8703df0ef456f9005219e9064a4d89b982737d"
+  }
+}

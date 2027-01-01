@@ -1,0 +1,140 @@
+{
+  "commands": [
+    {
+      "argv": [
+        "<BASE_MAC_PROOF_ENV_ROOT>/venv/bin/python",
+        "-B",
+        "<MAC_AUDIT_ROOT>/Hepta-v2/tools/check_hia_arm64_scalar_object.py",
+        "--source",
+        "<MAC_AUDIT_ROOT>/mac-cli-837f4285-v1/identity.core.json",
+        "--object",
+        "<MAC_AUDIT_ROOT>/mac-cli-837f4285-v1/identity-0.o",
+        "--target",
+        "arm64-apple-macos13",
+        "--output",
+        "<MAC_AUDIT_ROOT>/mac-cli-837f4285-v1/cli-0",
+        "--source-sha256",
+        "3cd73b6f816684c96209a00d26fbda7c24b5f034a49cb1e1308c7066ffaf4b50",
+        "--object-sha256",
+        "ccf80a8801c907d2f771ebc936d57ceac8c36b58809c45f2d8f6f9d709cf56a8"
+      ],
+      "checks": {
+        "actual_command_exit_zero": true,
+        "five_obligations": true,
+        "no_activation": true,
+        "no_compiler": true,
+        "no_linker": true,
+        "no_native_execution": true,
+        "original_15000ms_owner_budget": true,
+        "original_sat_and_four_unsat": true,
+        "owned_cleanup_confirmed": true,
+        "owned_leader_reaped": true,
+        "owned_worker_exit_zero": true,
+        "owner_identity_unchanged": true,
+        "owner_on_time": true,
+        "receipt_input_object_sha_matches": true,
+        "receipt_input_source_sha_matches": true,
+        "receipt_ok": true,
+        "terminal_ok": true,
+        "terminal_receipt_sha256_matches": true
+      },
+      "elapsed_seconds": 0.2757022911682725,
+      "object_sha256": "ccf80a8801c907d2f771ebc936d57ceac8c36b58809c45f2d8f6f9d709cf56a8",
+      "platform_process_capture": {
+        "bytes": 7394,
+        "file": "darwin_capture.py",
+        "sha256": "e7d081c40a9f85c7b77e7d46ed16177e82a05c424f15507f968238b0e250699c"
+      },
+      "receipt_path": "<MAC_AUDIT_ROOT>/mac-cli-837f4285-v1/cli-0/attempt.json",
+      "receipt_sha256": "7dea28c02c280a7051c8f7ff8d6e9ecd36c1be0ef07a81c58cea0d20099c0fcb",
+      "returncode": 0,
+      "source_sha256": "3cd73b6f816684c96209a00d26fbda7c24b5f034a49cb1e1308c7066ffaf4b50",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "f9b83a79bfbc6a1ea6f8cf59fdd546bcfd524ab5927d1c777507ffebd4dd32e7",
+      "target": "arm64-apple-macos13"
+    },
+    {
+      "argv": [
+        "<BASE_MAC_PROOF_ENV_ROOT>/venv/bin/python",
+        "-B",
+        "<MAC_AUDIT_ROOT>/Hepta-v2/tools/check_hia_arm64_scalar_object.py",
+        "--source",
+        "<MAC_AUDIT_ROOT>/mac-cli-837f4285-v1/identity.core.json",
+        "--object",
+        "<MAC_AUDIT_ROOT>/mac-cli-837f4285-v1/identity-1.o",
+        "--target",
+        "aarch64-linux-android",
+        "--output",
+        "<MAC_AUDIT_ROOT>/mac-cli-837f4285-v1/cli-1",
+        "--source-sha256",
+        "3cd73b6f816684c96209a00d26fbda7c24b5f034a49cb1e1308c7066ffaf4b50",
+        "--object-sha256",
+        "fbfd35b78291a3ab90b8d1090c6aa13bb9f3aa0736fa69a01645ecc2505f0d6f"
+      ],
+      "checks": {
+        "actual_command_exit_zero": true,
+        "five_obligations": true,
+        "no_activation": true,
+        "no_compiler": true,
+        "no_linker": true,
+        "no_native_execution": true,
+        "original_15000ms_owner_budget": true,
+        "original_sat_and_four_unsat": true,
+        "owned_cleanup_confirmed": true,
+        "owned_leader_reaped": true,
+        "owned_worker_exit_zero": true,
+        "owner_identity_unchanged": true,
+        "owner_on_time": true,
+        "receipt_input_object_sha_matches": true,
+        "receipt_input_source_sha_matches": true,
+        "receipt_ok": true,
+        "terminal_ok": true,
+        "terminal_receipt_sha256_matches": true
+      },
+      "elapsed_seconds": 0.2792394575662911,
+      "object_sha256": "fbfd35b78291a3ab90b8d1090c6aa13bb9f3aa0736fa69a01645ecc2505f0d6f",
+      "platform_process_capture": {
+        "bytes": 7394,
+        "file": "darwin_capture.py",
+        "sha256": "e7d081c40a9f85c7b77e7d46ed16177e82a05c424f15507f968238b0e250699c"
+      },
+      "receipt_path": "<MAC_AUDIT_ROOT>/mac-cli-837f4285-v1/cli-1/attempt.json",
+      "receipt_sha256": "808e4f3a41ac74b86c31f93f09d0cf388764c6d1ca317d1081b9e2bd2d6528d5",
+      "returncode": 0,
+      "source_sha256": "3cd73b6f816684c96209a00d26fbda7c24b5f034a49cb1e1308c7066ffaf4b50",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "70c5d0bbb98b587b3a1fe7a5272af137870588bbfd2d241001e7f1685e3e3b38",
+      "target": "aarch64-linux-android"
+    }
+  ],
+  "git_clean_after": true,
+  "host": {
+    "machine": "arm64",
+    "python": "3.14.3 (main, Feb  3 2026, 15:32:20) [Clang 17.0.0 (clang-1700.6.3.2)]",
+    "python_executable_sha256": "cebfcc4ac431ff7a2179bc6eff7e5c6bdae48b564eeab2d504bef6173a2cfc13",
+    "system": "Darwin"
+  },
+  "native_execution_observed": false,
+  "schema": "hepta.hia.arm64-object-cli-host-controls.v1",
+  "source_bytes_unchanged": true,
+  "source_commit": "837f428583b8c2c781385220b2e18531b9cfc2ed",
+  "source_tree": "a776963e320ae41b522c78125d241a101bed17a2",
+  "status": "PASS",
+  "tracked_files": 3231,
+  "unit_tests": {
+    "elapsed_seconds": 0.6596974586136639,
+    "errors": 0,
+    "failures": 0,
+    "log_sha256": "afa36906f460a9eba717b2f35b9cff8e8c8acf2ad9b49f3965e7f898081c147f",
+    "names": [
+      "test_public_command_retains_actual_inputs_queries_and_owned_terminal",
+      "test_command_inherits_native_helper_selection_and_refuses_it",
+      "test_command_pin_failure_preserves_capture_and_original_reason",
+      "test_capture_failure_retains_prefix_and_does_not_invent_cleanup",
+      "test_command_final_publication_is_inside_the_original_owner_deadline",
+      "test_fresh_validator_import_does_not_load_a_producer"
+    ],
+    "skipped": 0,
+    "tests": 6
+  }
+}
