@@ -1,0 +1,86 @@
+{
+  "forward_inverse": "PASS",
+  "spans": 2,
+  "complete_original_files": 18,
+  "complete_original_bytes": 79950,
+  "consumer_qualified": false,
+  "source": {
+    "before": {
+      "bytes": 50934,
+      "sha256": "cb886c02061d2d64f28b10a65ed50e5cf5e4d14ff70340cc48a523025f1f5919"
+    },
+    "after": {
+      "bytes": 50952,
+      "sha256": "e775a590040ab354d6828adcee756f62a4342fb2b3c119baa7fb021ebea4c781"
+    }
+  },
+  "original_failure": {
+    "job": "1a2d0425103-17916-b83",
+    "original_protocol_scope": "900 seconds / 90 cleanup",
+    "original_exit": 1,
+    "whole_elapsed": 37.94312733318657,
+    "device_elapsed": 16.58657049993053,
+    "device_request_count": 32,
+    "known_mutations": "Only acknowledged task-stage mkdir; no APK install or trial.",
+    "actual_failed_argv": [
+      "adb",
+      "-t",
+      "1",
+      "shell",
+      "stat",
+      "-c",
+      "%F|%u|%a|%i|%d",
+      "/data/local/tmp/hia-private-restore-a7016452c623a17d3d9bec21"
+    ],
+    "returncode": 127,
+    "stderr": "/system/bin/sh: %d: inaccessible or not found\n/system/bin/sh: %i: inaccessible or not found\n/system/bin/sh: %a: inaccessible or not found\n/system/bin/sh: %u: inaccessible or not found\nstat: Needs 1 argument (see \"stat --help\")\n",
+    "zip": {
+      "bytes": 776167,
+      "sha256": "ec2decaa3c69e18c27a25ccf607f7ec11f4c84c923d6c84bb2b1276747e2c748",
+      "parts": [
+        {
+          "index": 0,
+          "blob": "a75972e48e60fad2cb24047ccf0b9416437e27d3",
+          "raw_bytes": 400000,
+          "bytes": 533625,
+          "sha256": "4530837fd1a0ba20c2d2874797b57309902cfbd47cef79766f164d38c60fe645"
+        },
+        {
+          "index": 1,
+          "blob": "ee42ee19d0d677c81193c9eb1b5d963d9efa72fa",
+          "raw_bytes": 376167,
+          "bytes": 501850,
+          "sha256": "e65d520132dfc1bea346983e0b0162fd617b66e8775ebcb74d10d46a904fd062"
+        }
+      ],
+      "local_path": "/tmp/hia-core-c7-android-preparation-a79e-r1/B83_ORIGINALS.zip",
+      "all_members": 431,
+      "expanded_bytes": 4728149,
+      "full_local_CRC_SHA_verified": true
+    }
+  },
+  "actual_original69": {
+    "dont_write_bytecode": true,
+    "elapsed": 3.095608693000031,
+    "errors": 0,
+    "expectedFailures": 0,
+    "failures": 0,
+    "isolated": true,
+    "metadata_only": true,
+    "modules": {
+      "test_aapt2_sdk34_profile": 16,
+      "test_private_restore": 36,
+      "test_publication_boundary": 17
+    },
+    "project_or_device_qualification": false,
+    "python_executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "python_version": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+    "schema": "hepta.audit.android-publication-metadata-controls.v1",
+    "skipped": 0,
+    "status": "PASS_METADATA_ONLY",
+    "testsRun": 69,
+    "unexpectedSuccesses": 0
+  },
+  "unchanged_qualification_seconds": 900,
+  "unchanged_cleanup_reserve_seconds": 90
+}
