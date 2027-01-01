@@ -56,21 +56,54 @@ class SourceLocationTests(unittest.TestCase):
                     allowed = [coordinates(span) for span in case["labels"]["allow"]]
                     self.assertIn(coordinates(proposed), allowed)
 
+    def assert_bound_span(self, source, span):
+        start, end = span["byte_start"], span["byte_end"]
+        self.assertGreaterEqual(start, 0)
+        self.assertLess(start, end)
+        self.assertLessEqual(end, len(source))
+        for offset, line_key, column_key in (
+                (start, "line", "column"), (end, "end_line", "end_column")):
+            self.assertEqual(span[line_key], source.count(b"\n", 0, offset) + 1)
+            line_start = source.rfind(b"\n", 0, offset) + 1
+            self.assertEqual(span[column_key],
+                             len(source[line_start:offset].decode("utf-8")) + 1)
+
     def test_core_diagnostics_and_corrected_inputs_remain_unchanged(self):
         for case in CASES:
             with self.subTest(case=case["id"]):
                 source = case["source"].encode()
-                old = diagnose_assembly(source)
-                self.assertEqual(old["diagnostic"]["code"], case["v1_code"])
-                self.assertEqual(old["diagnostic"]["phase"], "core_verification")
-                self.assertIsNone(old["diagnostic"]["line"])
-                self.assertEqual(projection(case["source"])["diagnostic"], old["diagnostic"])
+                current = diagnose_assembly(source)
+                diagnostic = current["diagnostic"]
+                self.assertFalse(current["accepted"])
+                self.assertEqual(diagnostic["code"], case["v1_code"])
+                self.assertEqual(diagnostic["phase"], "core_verification")
+                self.assertEqual(diagnostic["source_sha256"], sha256(source).hexdigest())
+                self.assertEqual(diagnostic["source_bytes"], len(source))
+                self.assertEqual(diagnostic["line"], diagnostic["span"]["line"])
+                self.assertEqual(diagnostic["column"], diagnostic["span"]["column"])
+                self.assert_bound_span(source, diagnostic["span"])
+                for span in diagnostic["related"]:
+                    self.assert_bound_span(source, span)
+                self.assertEqual(projection(case["source"])["diagnostic"], diagnostic)
                 corrected = diagnose_assembly(case["corrected"].encode())
                 self.assertTrue(corrected["accepted"])
                 good = projection(case["corrected"])
                 self.assertEqual(good["status"], "accepted")
                 self.assertIsNone(good["primary"])
                 self.assertFalse(good["related"])
+
+    def test_checker_context_survives_an_ambiguous_advisory_projection(self):
+        for case in CASES:
+            if case["id"] not in {"A01", "A12"}:
+                continue
+            with self.subTest(case=case["id"]):
+                result = projection(case["source"])
+                self.assertEqual(result["status"], "unknown")
+                self.assertIsNone(result["primary"])
+                diagnostic = result["diagnostic"]
+                self.assertEqual(diagnostic["line"], case["labels"]["allow"][0]["line"])
+                self.assertTrue(diagnostic["span"]["path"].startswith("/functions/0/"))
+                self.assert_bound_span(case["source"].encode(), diagnostic["span"])
 
     def test_changed_source_bytes_invalidate_positions(self):
         case = next(case for case in CASES if case["id"] == "D6")

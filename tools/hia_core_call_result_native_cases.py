@@ -11,7 +11,7 @@ sys.dont_write_bytecode=True
 ROOT=Path(__file__).resolve().parents[1]
 if __package__ in {None,''}:sys.path.insert(0,str(ROOT))
 FROZEN_CASES_SHA256='f7c96086f89ac6792d95302d78c9b6a3f6512364806ff0c45e569b65665d4386'
-OBSERVED_CASES_SHA256=None
+OBSERVED_CASES_SHA256='0110b1337f26a2f7777caacc9165b43a5dd4e34415798c6ebb2098995143b4da'
 HIA_SHA256='ec837bcb0d0c697638e0bd537228d7a6803cd810d2919e8609ded90901b2d177'
 MUTATIONS=('nonce','echo','scope','version','input','reserved','wrong-reason-status',
  'unknown-reason','unprojected-with-fields','false-accepted','location','terminator-with-args',

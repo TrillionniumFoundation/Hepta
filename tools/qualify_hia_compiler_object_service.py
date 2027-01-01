@@ -1,6 +1,7 @@
 """Consume one actual issued complete compiler under an explicit local operator.
 
-This CLI accepts only the completed original current-v9 M0 Worker qualification.
+This CLI selects the completed original M0 or explicitly selected M3 JSON/Core
+Worker qualification. Each selection retains its own original producer identity.
 It does not build an installation, emit a substitute object, register an MCP
 tool, enable evaluate/adopt, or claim a fully self-hosted Worker. Private output
 contains original references and paths; publish a separately reviewed summary.
@@ -31,12 +32,55 @@ SCHEMA = "hepta.audit.fixed-current-compiler-object-service-qualification.v1"
 ISSUER_SCHEMA = "hepta.audit.current-v9-module-installed-worker-local.v1"
 ISSUER_STATUS = "ACTUAL_INSTALLED_CURRENT_V9_MODULE_WORKER_TOOL_PATH_PASS"
 ISSUER_SCRIPT = "experiments/hia_compiler_modules_v9_worker/run_worker_qualification.py"
+M0_ISSUER_PROFILE = module.WORKER_PROFILE
+M3_JSON_ISSUER_PROFILE = "module-built-classic-v9-generational-native-json-core-object-development-v1"
+ISSUER_PROFILES = (M0_ISSUER_PROFILE, M3_JSON_ISSUER_PROFILE)
+
+
+def issuer_contract(issuer_profile):
+    """Select one complete original issuer without reinterpreting its report."""
+    require(type(issuer_profile) is str and issuer_profile in ISSUER_PROFILES,
+            "an explicit supported original issuer profile is required")
+    if issuer_profile == M0_ISSUER_PROFILE:
+        return ISSUER_SCHEMA, ISSUER_STATUS
+    return ("hepta.audit.current-v9-generation-native-json-core-installed-worker-local.v1",
+            "ACTUAL_INSTALLED_CURRENT_V9_GENERATION_NATIVE_JSON_CORE_WORKER_TOOL_PATH_PASS")
+
+
+def issuer_scope(issuer_profile, manifest, manifest_sha256):
+    issuer_contract(issuer_profile)
+    if issuer_profile == M0_ISSUER_PROFILE:
+        return module.module_compiler_v9_scope(manifest, manifest_sha256)
+    from hepta import hia_module_compiler_v9_generation_json_producer as policy
+    require(policy.WORKER_PROFILE == issuer_profile, "selected producer profile changed")
+    return policy.module_compiler_v9_generation_json_scope(manifest, manifest_sha256)
+
+
+def check_issuer_binding(producer, report, expected_commit, issuer_profile):
+    """Rebind the selected live producer to every original outer installation."""
+    issuer_contract(issuer_profile)
+    if issuer_profile == M0_ISSUER_PROFILE:
+        require(producer.module_selection.proof["head"] == expected_commit,
+                "actual M0 installation belongs to a different source commit")
+        return
+    require(producer.module_selection.checkout["head"] == expected_commit,
+            "actual M3 installation belongs to a different source commit")
+    identities = (
+        ("generation_installation", producer.module_selection.identity()),
+        ("native_core_installation", producer.composition.identity()),
+        ("native_json_installation", producer.json_composition.identity()),
+    )
+    require(all(type(report.get(key)) is dict and wire(report[key]) == wire(value)
+                for key, value in identities),
+            "original M3, Core or JSON installation identity changed")
+
 QUALIFIED_SOURCE_FILES = (
     "hepta/hia_compiler_object_service.py",
     "tools/hia_compiler_object_child.py",
     "tools/qualify_hia_compiler_object_service.py",
     "tests/test_hia_compiler_object_service.py",
     "tests/test_hia_compiler_object_service_qualification.py",
+    "tests/test_hia_compiler_object_service_m3_qualification.py",
 )
 
 
@@ -100,14 +144,15 @@ def pairs(items):
     return result
 
 
-def extract_issuer(report, manifest_pin):
+def extract_issuer(report, manifest_pin, *, issuer_profile=M0_ISSUER_PROFILE):
     """Read original returned references, never synthesize an artifact receipt."""
-    require(type(report) is dict and report.get("schema") == ISSUER_SCHEMA
-            and report.get("status") == ISSUER_STATUS
+    issuer_schema, issuer_status = issuer_contract(issuer_profile)
+    require(type(report) is dict and report.get("schema") == issuer_schema
+            and report.get("status") == issuer_status
             and report.get("manifest_sha256") == manifest_pin
             and type(report.get("checks")) is dict and report["checks"]
             and all(value is True for value in report["checks"].values()),
-            "completed original M0 Worker qualification and exact manifest pin required")
+            "completed selected original Worker qualification and exact manifest pin required")
     scope = report.get("scope", {})
     expected_scope = {"actual_installed_worker": True, "rust_mcp_exercised": False,
         "ssh_exercised": False, "generated_object_invocations": 0,
@@ -121,7 +166,7 @@ def extract_issuer(report, manifest_pin):
             "original object-only Worker limits or scope differ")
     profile = report.get("local_observer_profile", {})
     require(profile.get("schema") == "hepta.audit.local-owned-module-worker-profile.v1"
-            and profile.get("profile") == module.WORKER_PROFILE
+            and profile.get("profile") == issuer_profile
             and profile.get("module_manifest_sha256") == manifest_pin
             and wire(profile.get("installation")) == wire(report.get("installation")),
             "original issuer profile or installation differs")
@@ -251,6 +296,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--expected-commit", required=True)
     parser.add_argument("--operator-profile", required=True, choices=(PROFILE,))
+    parser.add_argument("--issuer-profile", choices=ISSUER_PROFILES, default=M0_ISSUER_PROFILE)
     parser.add_argument("--module-manifest", required=True, type=Path)
     parser.add_argument("--module-manifest-sha256", required=True)
     parser.add_argument("--issuer-report", required=True, type=Path)
@@ -277,7 +323,8 @@ def main(argv=None):
     output.mkdir(mode=0o700)
     directory = _OutputDirectory(output)
     record = {"schema": SCHEMA, "status": "HOLD", "expected_commit": args.expected_commit,
-        "operator_profile": PROFILE, "issuer_report_sha256": args.issuer_report_sha256,
+        "operator_profile": PROFILE, "issuer_profile": args.issuer_profile,
+        "issuer_report_sha256": args.issuer_report_sha256,
         "module_manifest_sha256": args.module_manifest_sha256,
         "new_target_calls_expected": 6, "consumer_result": None,
         "rust_mcp_exercised": False, "ssh_exercised": False,
@@ -300,7 +347,7 @@ def main(argv=None):
         report = json.loads(report_raw, object_pairs_hook=pairs)
         require(report.get("harness_sha256") == digest(take(ROOT / ISSUER_SCRIPT, 1 << 20)),
                 "original Worker harness is not the current complete source")
-        subject = extract_issuer(report, args.module_manifest_sha256)
+        subject = extract_issuer(report, args.module_manifest_sha256, issuer_profile=args.issuer_profile)
         state = args.issuer_report.parent / "agent-state"
         inputs = args.issuer_report.parent / "inputs"
         require(subject["observer_profile"]["state_root"] == str(state)
@@ -311,9 +358,8 @@ def main(argv=None):
         record["original_subject"] = subject
         _json(output / "start.json", record)
         from hepta.hia_agent_service import HIAAgentService
-        with module.module_compiler_v9_scope(args.module_manifest, args.module_manifest_sha256) as producer:
-            require(producer.module_selection.proof["head"] == args.expected_commit,
-                    "actual M0 installation belongs to a different source commit")
+        with issuer_scope(args.issuer_profile, args.module_manifest, args.module_manifest_sha256) as producer:
+            check_issuer_binding(producer, report, args.expected_commit, args.issuer_profile)
             actual = HIAAgentService(state, artifact_roots=(inputs,))
             try:
                 require(wire(actual.identities) == wire(subject["installation"]),

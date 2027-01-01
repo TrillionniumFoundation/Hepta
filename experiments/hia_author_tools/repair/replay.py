@@ -83,15 +83,54 @@ def judge(task, edit, cohort):
     return True, True, fixed.sha256 == reference.sha256, observed
 
 
+def verify_recorded_diagnostic(task):
+    """Check current refusal semantics before reconstructing a historical packet.
+
+    The frozen v1 packets predate source-bound spans. Their four recorded fields
+    remain immutable; current coordinates are checked separately and are never
+    substituted into the historical participant's bytes or cost measurements.
+    """
+    source = task["source"].encode("utf-8")
+    origin = task.get("source_sha256") or task.get("sha256")
+    require(sha256(source).hexdigest() == origin, "original source hash differs")
+    recorded = task["diagnostic"]
+    require(type(recorded) is dict and set(recorded) == {"code", "message", "phase", "line"},
+            "frozen diagnostic structure differs")
+    current = diagnose_assembly(source)
+    require(current.get("schema") == "hepta.hia.assembly-diagnostic.v1"
+            and current.get("accepted") is False
+            and all(current.get(key) is False for key in (
+                "deployment_authority", "safety_certificate", "native_artifact_created")),
+            "current refusal authority differs")
+    diagnostic = current["diagnostic"]
+    require(all(diagnostic.get(key) == recorded[key] for key in ("code", "message", "phase")),
+            "current refusal semantics differ")
+    require(current.get("source_sha256") == diagnostic.get("source_sha256") == origin
+            and current.get("source_bytes") == diagnostic.get("source_bytes") == len(source),
+            "current diagnostic source binding differs")
+    if recorded["line"] is not None:
+        require(type(recorded["line"]) is int and recorded["line"] > 0
+                and diagnostic.get("line") == recorded["line"],
+                "recorded diagnostic line differs")
+    return diagnostic
+
+
 def projected_text(task, observation, cohort):
     source = task["source"].encode()
     origin = task.get("source_sha256") or task["sha256"]
     require(sha256(source).hexdigest() == origin, "original source hash differs")
+    diagnostic = verify_recorded_diagnostic(task)
     result = locate_assembly(source, expected_sha256=origin)
-    require(result == observation["observed_projections"][task["id"]], "projection differs")
+    recorded = observation["observed_projections"][task["id"]]
+    require(result["diagnostic"] == diagnostic, "current projection diagnostic differs")
+    require(recorded["diagnostic"] == task["diagnostic"],
+            "recorded projection diagnostic differs")
+    require({key: value for key, value in result.items() if key != "diagnostic"}
+            == {key: value for key, value in recorded.items() if key != "diagnostic"},
+            "projection locations or source identity differ")
     if cohort == "confirm":
-        return format_compact(result)
-    return json.dumps(result, sort_keys=True) + "\n"
+        return format_compact(recorded)
+    return json.dumps(recorded, sort_keys=True) + "\n"
 
 
 def replay_observations(export_visible=None):
@@ -116,8 +155,7 @@ def replay_observations(export_visible=None):
                        else p["arms"][group][tid])
                 one = recorded[tid]
                 require(one["arm"] == arm, "assignment changed")
-                require(diagnose_assembly(task["source"])["diagnostic"] == task["diagnostic"],
-                        "original v1 diagnostic differs")
+                verify_recorded_diagnostic(task)
                 diag = "DIAGNOSTIC " + json.dumps(task["diagnostic"], sort_keys=True) + "\n"
                 if arm == "location":
                     diag += "SOURCE LOCATIONS " + projected_text(task, observations, cohort)

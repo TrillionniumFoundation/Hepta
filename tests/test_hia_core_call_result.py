@@ -137,7 +137,21 @@ class CurrentCoreCallLayoutSourceTests(unittest.TestCase):
         from hepta import hia_core_admission_native as original
         from tools import hia_core_call_result_native_cases as cases
         from tools import generate_hia_core_flow_result as flow
-        self.assertIsNone(cases.OBSERVED_CASES_SHA256)
+        self.assertEqual(cases.OBSERVED_CASES_SHA256,
+                         '0110b1337f26a2f7777caacc9165b43a5dd4e34415798c6ebb2098995143b4da')
+        observed_raw = (ROOT / 'tests/fixtures/hia_core_call_result_native_v1.json').read_bytes()
+        self.assertEqual(hashlib.sha256(observed_raw).hexdigest(), cases.OBSERVED_CASES_SHA256)
+        observed = json.loads(observed_raw)
+        self.assertEqual(observed['status'], 'COMPLETE_NEW_CALL_SOURCE_VM_RECONCILED')
+        self.assertEqual(observed['source_fixture_sha256'], cases.FROZEN_CASES_SHA256)
+        self.assertEqual(observed['hia_sha256'], cases.HIA_SHA256)
+        self.assertEqual(observed['observed_source_commit'],
+                         'd909240bcae8c48cf9a120fa4421d87324841913')
+        self.assertEqual(observed['totals'], {
+            'matrix_inputs': 481, 'retained_inputs': 87, 'new_inputs': 394,
+            'source_tests': 12, 'groups': 17, 'private_vm_calls': 489,
+            'observations': 540, 'native_executions': 0})
+        self.assertEqual(len(observed['rows']), 481)
         self.assertEqual(result.TRAILER_BYTES, 320)
         for size in (0, 1, 128, 4096):
             with self.subTest(input_bytes=size):

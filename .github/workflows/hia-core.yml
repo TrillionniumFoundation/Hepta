@@ -48,7 +48,7 @@ jobs:
       - name: Private M3 JSON and Core composition source controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_module_compiler_v9_generation_json
       - name: Fixed complete compiler-object service and original issuer source controls
-        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_compiler_object_service tests.test_hia_compiler_object_service_qualification
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_compiler_object_service tests.test_hia_compiler_object_service_qualification tests.test_hia_compiler_object_service_m3_qualification
       - name: Complete Emitter dispatch and continuation header source controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_core_emitter_native.CoreEmitterSourceTests.test_complete_original_Emitter_AST_and_constructor_transport tests.test_hia_continuation_build.ContinuationBuildSourceTests
       - name: Canonical owned scalar wrapper source and retained recipe controls
