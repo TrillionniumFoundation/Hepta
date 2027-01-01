@@ -7,7 +7,9 @@ out=Path(str(Path(os.environ['HIA_SOURCE117_OUTPUT']) / 'derived-source-validati
 tmp=r.parent/'source-validation-tmp';tmp.mkdir()
 py=os.environ['HIA_SOURCE117_PYTHON']
 env=dict(os.environ,PYTHONDONTWRITEBYTECODE='1',TMPDIR=str(tmp),TMP=str(tmp),TEMP=str(tmp))
-report={'schema':'hia.core.main9a-inventory-union-source-validation.local-v1','base':'4674035adabe4377de6556ba0cd76153fc16a6b5','incoming':'9a26894ff9da20a9da97e616205b28c9f58c65ad','commands':[],'native_qualified':False,'independent_local_run':False,'independent_hosted_run':True,'previous_local3553_outcome':'FAIL_SIGKILL_84.409182255_SECONDS_CAUSE_UNESTABLISHED','previous_local29250_outcome':'UNKNOWN_SOURCE_EXECUTOR_REPLACED','remote_v3_outcome':'UNKNOWN','python':subprocess.check_output([py,'--version'],text=True).strip(),'cpu_affinity':sorted(os.sched_getaffinity(0))}
+surface=os.environ['HIA_SOURCE117_EXECUTION_SURFACE']
+assert surface in ('local-executor','github-actions')
+report={'schema':'hia.core.main9a-inventory-union-source-validation.local-v1','execution_surface':surface,'base':'4674035adabe4377de6556ba0cd76153fc16a6b5','incoming':'9a26894ff9da20a9da97e616205b28c9f58c65ad','commands':[],'native_qualified':False,'independent_local_run':surface=='local-executor','independent_hosted_run':surface=='github-actions','previous_local3553_outcome':'FAIL_SIGKILL_84.409182255_SECONDS_CAUSE_UNESTABLISHED','previous_local29250_outcome':'UNKNOWN_SOURCE_EXECUTOR_REPLACED','remote_v3_outcome':'UNKNOWN','python':subprocess.check_output([py,'--version'],text=True).strip(),'cpu_affinity':sorted(os.sched_getaffinity(0))}
 def save():(out/'receipt.json').write_text(json.dumps(report,indent=2)+'\n')
 def run(name,args,limit=900):
  argv=[py,'-B',*args];t=time.monotonic();timed=False

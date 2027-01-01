@@ -57,7 +57,15 @@
       },
       {
         "before": "'independent_local_run':True",
-        "after": "'independent_local_run':False,'independent_hosted_run':True,'previous_local3553_outcome':'FAIL_SIGKILL_84.409182255_SECONDS_CAUSE_UNESTABLISHED'"
+        "after": "'independent_local_run':surface=='local-executor','independent_hosted_run':surface=='github-actions','previous_local3553_outcome':'FAIL_SIGKILL_84.409182255_SECONDS_CAUSE_UNESTABLISHED'"
+      },
+      {
+        "before": "report={'schema':",
+        "after": "surface=os.environ['HIA_SOURCE117_EXECUTION_SURFACE']\nassert surface in ('local-executor','github-actions')\nreport={'schema':"
+      },
+      {
+        "before": "'schema':'hia.core.main9a-inventory-union-source-validation.local-v1','base':",
+        "after": "'schema':'hia.core.main9a-inventory-union-source-validation.local-v1','execution_surface':surface,'base':"
       }
     ]
   }

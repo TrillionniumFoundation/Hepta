@@ -6,6 +6,7 @@ change a test budget, or promote the result to whole-stack qualification.
 """
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import os
@@ -21,6 +22,13 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from tools.hia_source117_process_owner import run_source_command
 
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--local", action="store_true", help="Record an explicit local-executor run")
+options = parser.parse_args()
+if not options.local and os.environ.get("GITHUB_ACTIONS") != "true":
+    parser.error("Use --local outside GitHub Actions")
+EXECUTION_SURFACE = "local-executor" if options.local else "github-actions"
+
 MATERIAL = ROOT / "docs/audit/HIA_SOURCE117_RECOVERY_20261231"
 OUTPUT = ROOT / "hia-source117-recovery-results"
 BASE = "4674035adabe4377de6556ba0cd76153fc16a6b5"
@@ -32,6 +40,7 @@ os.umask(0o022)
 OUTPUT.mkdir(exist_ok=False)
 report = {
     "schema": "hia.source117.hosted-recovery.v1",
+    "execution_surface": EXECUTION_SURFACE,
     "status": "RUNNING", "source_base": BASE, "source_incoming": INCOMING,
     "original_phase_budget_seconds": 900,
     "original_phase_cleanup_seconds": 3,
@@ -168,6 +177,7 @@ try:
         "HIA_SOURCE117_INPUTS": str(MATERIAL / "inputs"),
         "HIA_SOURCE117_PREFIX_PATCH": str(PREFIX),
         "HIA_SOURCE117_PYTHON": sys.executable,
+        "HIA_SOURCE117_EXECUTION_SURFACE": EXECUTION_SURFACE,
         "PYTHONDONTWRITEBYTECODE": "1",
         "GIT_AUTHOR_NAME": "HIA source validation",
         "GIT_AUTHOR_EMAIL": "hia-validation@users.noreply.github.com",
