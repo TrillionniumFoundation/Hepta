@@ -6,6 +6,7 @@ evidence, compiler admission, default Store activation, or release promotion.
 from __future__ import annotations
 
 import ast
+from copy import deepcopy
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -94,6 +95,19 @@ def digest(raw):
     return sha256(raw).hexdigest()
 
 
+def _helper_ast_dump(node):
+    """Keep the recorded compact spelling of a parsed helper AST."""
+    # The retained pins omit empty list fields. Python 3.12's ast.dump
+    # includes them; later defaults omit them. Prune only those fields on
+    # a private copy used for serialization, never for compilation.
+    retained = deepcopy(node)
+    for child in ast.walk(retained):
+        for name, value in tuple(ast.iter_fields(child)):
+            if isinstance(value, list) and not value:
+                delattr(child, name)
+    return ast.dump(retained, include_attributes=False)
+
+
 def original_plan(root=ROOT):
     raw = (Path(root) / PLAN).read_bytes()
     if digest(raw) != PLAN_SHA256:
@@ -126,7 +140,7 @@ def validate_original_sources(root=ROOT):
                  if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))}
         for function, wanted in expected["functions"].items():
             if (function not in nodes
-                    or digest(ast.dump(nodes[function], include_attributes=False).encode()) != wanted):
+                    or digest(_helper_ast_dump(nodes[function]).encode()) != wanted):
                 raise ValueError("original Store build helper body changed: " + name + ":" + function)
     original_plan(root)
     return identity

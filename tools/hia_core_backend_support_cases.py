@@ -55,7 +55,11 @@ def _prefix():
     cls = next(n for n in module.body if isinstance(n, ast.ClassDef) and n.name == '_Emitter')
     render = copy.deepcopy(next(n for n in cls.body if n.name == 'render'))
     render.body = render.body[:2]
-    expected = digest(ast.dump(ast.Module(body=render.body, type_ignores=[])).encode())
+    # Python 3.13+ hides empty list fields by default. The retained pin is
+    # the complete, pre-3.13 dump, so keep those fields explicit.
+    dump_options = {'show_empty': True} if sys.version_info >= (3, 13) else {}
+    expected = digest(ast.dump(ast.Module(body=render.body, type_ignores=[]),
+                               **dump_options).encode())
     if expected != PREFIX_AST_SHA256:
         raise ValueError('retained prefix AST differs')
     render.name = 'retained_render_prefix'
