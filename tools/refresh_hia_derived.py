@@ -54,7 +54,7 @@ CORE_AUTHORS = (
     'arm64_encoding', 'arm64_object_container', 'arm64_scalar_packet', 'machine_state',
     'machine_instructions', 'machine_plan', 'core_lowering', 'core_emitter',
     'byte_wrapper', 'machine_object', 'execution_observation', 'continuation',
-    'fd_transfer',
+    'fd_transfer', 'checked_shift_proof',
 )
 
 # Keep the original hundred commands intact. This independent current domain

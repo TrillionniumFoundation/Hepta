@@ -583,9 +583,9 @@ class CurrentStructuredResultAuthorDomainTests(unittest.TestCase):
         additions = {'core:core_admission_result', 'core:program_admission_result',
                      'selfhost:semantic-contract', 'authority:current-native-source',
                      'core:core_backend_support_result', 'core:core_value_result',
-                     'inventory:current-core-paths'}
+                     'inventory:current-core-paths', 'core:checked_shift_proof'}
         complete = tuple(refresh.maintenance_commands())
-        self.assertEqual(sum(label in additions for label, _ in complete), 7)
+        self.assertEqual(sum(label in additions for label, _ in complete), 8)
         retained = tuple(row for row in complete if row[0] not in additions)
         self.assertEqual(len(retained), 110)
         raw = (json.dumps(retained, sort_keys=True, separators=(',', ':')) + '\n').encode()
@@ -645,9 +645,9 @@ class CurrentBackendAndValueAuthorDomainTests(unittest.TestCase):
         import hashlib
         import json
         additions = {'core:core_backend_support_result', 'core:core_value_result',
-                     'inventory:current-core-paths'}
+                     'inventory:current-core-paths', 'core:checked_shift_proof'}
         commands = tuple(refresh.maintenance_commands())
-        self.assertEqual(sum(label in additions for label, _ in commands), 3)
+        self.assertEqual(sum(label in additions for label, _ in commands), 4)
         original = tuple(row for row in commands if row[0] not in additions)
         self.assertEqual(len(original), 114)
         raw = (json.dumps(original, sort_keys=True, separators=(',', ':')) + '\n').encode()
@@ -684,6 +684,87 @@ class CurrentBackendAndValueAuthorDomainTests(unittest.TestCase):
                         temporary.assert_not_called()
                         replay.assert_not_called()
                         self.assertEqual(records, [])
+
+
+class CurrentCheckedShiftAuthorDomainTests(unittest.TestCase):
+    def test_one_new_author_retains_the_complete_117_command_sequence(self):
+        import hashlib
+        import json
+        refresh.check_author_domain(ROOT)
+        commands = tuple(refresh.maintenance_commands())
+        labels = [label for label, _ in commands]
+        added = ('core:checked_shift_proof',
+                 ('-m', 'tools.generate_hia_checked_shift_proof'))
+        self.assertEqual(tuple(row for row in commands if row[0] == added[0]), (added,))
+        self.assertEqual(len(commands), 118)
+        self.assertEqual(len(set(labels)), 118)
+        self.assertEqual(refresh.CORE_AUTHORS[-2:], ('fd_transfer', 'checked_shift_proof'))
+        self.assertEqual(labels[labels.index('core:fd_transfer') + 1], added[0])
+        self.assertEqual(labels[labels.index(added[0]) + 1], 'mcp:64-roles-and-http')
+        retained = tuple(row for row in commands if row[0] != added[0])
+        self.assertEqual(len(retained), 117)
+        raw = (json.dumps(retained, sort_keys=True, separators=(',', ':')) + '\n').encode()
+        self.assertEqual(hashlib.sha256(raw).hexdigest(),
+                         '70be8ee95ef2d3f1212b51e5377358901953174de16977d563c1b9f15b7b5b45')
+
+    def test_complete_checked_shift_and_readmission_source_domain_is_registered(self):
+        from tools import hia_selfhost_contract as contract
+        paths = set(refresh.input_paths(ROOT))
+        added = (
+            'tools/generate_hia_checked_shift_proof.py',
+            'tests/test_hia_checked_shift_native_proof.py',
+            'docs/HIA_NATIVE_CHECKED_SHIFT_PROOF_COORDINATOR.md',
+            'examples/hia_bootstrap/supplied_checked_shift_proof.hepta',
+            'experiments/hia_mcp_native_rebuild/current_contract.py',
+            'experiments/hia_mcp_native_rebuild/readmit_current.py',
+            'experiments/hia_mcp_native_rebuild/discovery_current.py',
+            'tests/test_hia_mcp_native_current.py',
+            'docs/HIA_CURRENT_MCP_READMISSION.md',
+        )
+        for name in added:
+            with self.subTest(path=name):
+                self.assertIn(name, contract.SOURCE_FILES)
+                self.assertIn(name, paths)
+                self.assertTrue((ROOT / name).is_file())
+        self.assertIn('examples/hia_bootstrap/supplied_safe_core_proof.hepta', paths)
+        self.assertTrue(refresh.generated('examples/hia_bootstrap/supplied_checked_shift_proof.hepta'))
+        self.assertEqual(len(refresh.CORE_AUTHORS), 99)
+        for name in ('current_contract', 'readmit_current', 'discovery_current'):
+            self.assertNotIn(name, refresh.CORE_AUTHORS)
+        workflow = (ROOT / '.github/workflows/hia-core.yml').read_text()
+        self.assertEqual(workflow.count('python -B -m tools.generate_hia_checked_shift_proof --check'), 1)
+        self.assertEqual(workflow.count('python -B tools/run_hia_unittest_gate.py tests.test_hia_checked_shift_native_proof'), 1)
+
+    def test_missing_reordered_or_duplicate_checked_shift_author_refuses_before_capture(self):
+        original = (ROOT / '.github/workflows/hia-core.yml').read_text()
+        before = 'continuation fd_transfer checked_shift_proof; do'
+        self.assertEqual(original.count(before), 1)
+        changes = (
+            'continuation fd_transfer; do',
+            'continuation checked_shift_proof fd_transfer; do',
+            'continuation fd_transfer checked_shift_proof checked_shift_proof; do',
+        )
+        for after in changes:
+            with self.subTest(declaration=after), tempfile.TemporaryDirectory(
+                    prefix='hia-checked-shift-author-domain-') as directory:
+                root = Path(directory)
+                workflow = root / '.github/workflows/hia-core.yml'
+                workflow.parent.mkdir(parents=True)
+                workflow.write_text(original.replace(before, after, 1))
+                workflow.chmod(0o644)
+                observed = (workflow.read_bytes(), refresh.stamp(workflow))
+                for check in (True, False):
+                    records = []
+                    with (patch.object(refresh, 'capture') as capture,
+                          patch.object(refresh.tempfile, 'TemporaryDirectory') as temporary,
+                          patch.object(refresh, 'run_stage') as replay):
+                        with self.assertRaisesRegex(ValueError, 'original CI author domain differs'):
+                            refresh.refresh(root, check=check, records=records)
+                        capture.assert_not_called()
+                        temporary.assert_not_called()
+                        replay.assert_not_called()
+                        self.assertEqual(records, [])
+                    self.assertEqual((workflow.read_bytes(), refresh.stamp(workflow)), observed)
 
 
 class CurrentAgentSchemaAuthorDomainTests(unittest.TestCase):
@@ -792,9 +873,10 @@ class CurrentInstallationSourceRefreshTests(unittest.TestCase):
             return refresh.expected_outputs(stage, self.rows, stamps)
 
     def test_original_hundred_commands_remain_in_order_before_final_support(self):
-        original = tuple(refresh.commands())
+        original = tuple(row for row in refresh.commands()
+                         if row[0] != 'core:checked_shift_proof')
         complete = tuple(row for row in refresh.maintenance_commands()
-                         if row[0] != 'inventory:current-core-paths')
+                         if row[0] not in {'inventory:current-core-paths', 'core:checked_shift_proof'})
         additions = {'core:core_admission_result', 'core:program_admission_result',
                      'selfhost:semantic-contract', 'authority:current-native-source',
                      'core:core_backend_support_result', 'core:core_value_result'}

@@ -1872,6 +1872,26 @@ SOURCE_FILES = (*SOURCE_FILES,
 )
 
 
+# Complete source closure for the separate finite checked-shift coordinator.
+# This author registration grants no native execution or installed profile.
+SOURCE_FILES = (*SOURCE_FILES,
+    'tools/generate_hia_checked_shift_proof.py',
+    'tests/test_hia_checked_shift_native_proof.py',
+    'docs/HIA_NATIVE_CHECKED_SHIFT_PROOF_COORDINATOR.md',
+    'examples/hia_bootstrap/supplied_checked_shift_proof.hepta',
+)
+
+# Current readmission qualification sources belong to the complete source
+# inventory; these Python entrypoints are not additional HIA authors.
+SOURCE_FILES = (*SOURCE_FILES,
+    'experiments/hia_mcp_native_rebuild/current_contract.py',
+    'experiments/hia_mcp_native_rebuild/readmit_current.py',
+    'experiments/hia_mcp_native_rebuild/discovery_current.py',
+    'tests/test_hia_mcp_native_current.py',
+    'docs/HIA_CURRENT_MCP_READMISSION.md',
+)
+
+
 def _source_relative_path(path, root):
     """Spell an enumerated child lexically; never cache or resolve membership."""
     prefix, parts = root.parts, path.parts

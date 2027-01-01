@@ -22,11 +22,13 @@ The ordinary Python `_decode` and object-materialization contract remains separa
 
 `tools/generate_hia_core_value_result.py` derives its program from the existing whole-Core author. Only two retained functions receive diagnostic annotations. `value()` records a reason immediately after the original refusal status write. `check_block()` records instruction or terminator context before the same original resolution. Removing only the new `vset` and `value_record` expression annotations reproduces every original retained function AST.
 
-The original module has 76 functions, 1,442 blocks and 7,269 operations plus terminators. The new module has 81 functions, 1,477 blocks and 7,574 operations plus terminators. Its largest function has 217 blocks, its largest function parameter list has 7 entries, and its largest block parameter list has 15.
+The original module has 76 functions, 1,442 blocks and 7,269 operations plus terminators. The new module has 81 functions, 1,477 blocks and 7,581 operations plus terminators. Its largest function has 217 blocks, its largest function parameter list has 7 entries, and its largest block parameter list has 15.
 
 The existing limits remain 128 functions, 1,536 total blocks, 8,192 total operations plus terminators, 256 blocks per function, and 16 function/block parameters. This output layer fits them. It does not justify enlarging them to combine every future diagnostic module.
 
-The generated HIA is 396,625 bytes, SHA256 `c5208a25fe0993db9802618de06864e4671afdffb88f4b1d494f9a2b015354c0`.
+The generated HIA is 396,877 bytes, SHA256 `d67d0fd79d1811729e59c634ed308270a349fef9733672f5510c644e2c603b77`.
+
+The entry guard includes the complete retained diagnostic allocation: the 8,192-byte table, eight bytes per bounded node, and the 160-byte retained trailer. These remain part of the required state alongside the value-result regions. A state one byte below that complete requirement returns the original ABI refusal before entering `core_admission`. This allocation correction changes only entry function `f0`; the other 80 complete HIA function bodies remain unchanged.
 
 ## Byte ABI and explicit owner
 

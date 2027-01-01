@@ -47,7 +47,7 @@ explicitly after temporary-directory creation; neither check runs an author.
 The entry first checks its explicit `CORE_AUTHORS` tuple against the actual
 source-CI loop in `.github/workflows/hia-core.yml`. A missing, added, reordered or
 duplicated author requires an explicit update; it cannot silently escape this
-entry. The current tuple has 98 authors. `agent_schema` runs immediately after the
+entry. The current tuple has 99 authors. `agent_schema` runs immediately after the
 catalog and rewrites all five current input, response, verify, payload and plan
 schema sources. All 96 authors from commit `4674035adabe4377de6556ba0cd76153fc16a6b5`
 retain their order. The incoming `core_backend_support_result` and
@@ -92,6 +92,17 @@ closure. The separate current Core inventory replay adds one further command,
 for 117 total. Removing only that command restores the complete 116-command
 sequence; removing the two incoming result authors as well restores the original
 114-command sequence. This author replay does not establish native qualification.
+
+The finite checked-shift coordinator adds one author after `fd_transfer`, for
+99 Core authors and 118 maintenance commands. Removing only
+`core:checked_shift_proof` recovers every byte of the complete preceding
+117-command sequence (SHA256
+`70be8ee95ef2d3f1212b51e5377358901953174de16977d563c1b9f15b7b5b45`).
+The coordinator author, generated HIA, finite VM controls and documentation
+enter the complete source inventory together with the current MCP readmission
+sources and controls. These Python readmission entries are source inputs,
+not additional HIA authors. Native execution and installed Worker qualification
+remain separate gates.
 
 Each domain has its own exact CI declaration, checked independently before any
 generation. The original hundred commands and original installation pair remain
