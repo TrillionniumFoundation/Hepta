@@ -1,0 +1,137 @@
+{
+  "schema": "hepta.audit.historical-authority-projection-source-review.v1",
+  "status": "APPROVE_FOR_ORIGINAL_SOURCE_GATES",
+  "scope": "Read-only full source and frozen-plan comparison after the separately retained original source-gate failure; no new test, generator, VM or native execution.",
+  "base_commit": "b2abd9abc022385b6ca06d2a088aa2522a8d83a2",
+  "original_failure": {
+    "failure_json_bytes": 81647,
+    "failure_json_sha256": "1634ac842309e6e09b469828e9261e38ae8eb79b7426132170ba771b2ce6e108",
+    "stderr_bytes": 1510,
+    "stderr_sha256": "03a74322e186be03da83480607469251a05a0ac1d418c42a61a3b68858e1830d",
+    "status": "HOLD",
+    "original_exit_code": 1,
+    "failed_method": "tests.test_hia_current_native_source_authority.NativeAuthorityMaintenanceControls.test_complete_310_author_sequence_is_retained_before_final_support",
+    "actual_failure": "114 != 113",
+    "original_failure_preserved": true
+  },
+  "source_delta": {
+    "path": "tests/test_hia_current_native_source_authority.py",
+    "before": {
+      "git_blob": "0804c12735a90776fa5cd6849c911c2d30955ef6",
+      "bytes": 19137,
+      "sha256": "80f71cbfc203e72d0e74f2ea6a5629d0de198116b3a7acba6ff79e0f033b4369"
+    },
+    "after": {
+      "git_blob": "4274c6965ce00c7cd0ce36be15122593694893a1",
+      "bytes": 19164,
+      "sha256": "090976fc57450c484a3564872d70bc5d21e4f0c0d99f0b327bae68618db987a5"
+    },
+    "changed_line": 257,
+    "change": "Add only 'core:continuation_build' to the historical maintenance-command exclusion set.",
+    "exact_reverse_recovers_all_before_bytes": true
+  },
+  "retained_historical_guards": {
+    "retained_commands": 113,
+    "projected_labels": 114,
+    "complete_ordered_sha256": "c081202293229ff8d3757c811258f5d355243a1f258b2af72055f08d45e8c518",
+    "source_locations": [
+      "tests/test_hia_current_native_source_authority.py:251-274"
+    ],
+    "all_other_file_bytes_unchanged": true
+  },
+  "independent_current_author_guards": {
+    "path": "tests/test_hia_derived_refresh.py",
+    "git_blob": "523b0003d5cf6dec0e51b1b7daed94e30cd0cb8d",
+    "bytes": 91482,
+    "sha256": "bbb483da29a0e2063fefd802efe2f53cdd62b75d9ef8702811ba22bc68687234",
+    "source_locations": [
+      "tests/test_hia_derived_refresh.py:947-1019"
+    ],
+    "checks": [
+      "Current author and maintenance counts remain exactly 102 and 121, with 121 unique labels.",
+      "The new header author occurs exactly once after continuation and before fd_transfer.",
+      "All five ABI authors precede the new header author.",
+      "Removing the single new author retains the original 101-author, 120-command domain and its complete ordered SHA256.",
+      "The header author, checked-in HIA, source test and all five ABI documents remain captured.",
+      "Missing, ABI-preceding, delayed, duplicate and retargeted author declarations all refuse before capture, private temporary creation or replay."
+    ],
+    "original_120_command_sha256": "6474e289d93eb09223f3274f288f1d7734b0a79866d00197c06ccc8142efa80c",
+    "all_three_methods_still_selected_in_original_18_method_gate": true
+  },
+  "frozen_plan_delta": {
+    "old": {
+      "git_blob": "ea0d67e6b7560b7d9e8d3449f442967afa178dc9",
+      "bytes": 26226,
+      "sha256": "aa002ae3214571d3dff9828b5fd21e013ea9e37d0fddddad5c6a0cb09570e8ee"
+    },
+    "new": {
+      "git_blob": "22330655381984cbe05a62e08183d545225b98be",
+      "bytes": 26710,
+      "sha256": "a66511bc55cbe4c6976848e435a86238000d0dafa263efbe43f10664817a0625"
+    },
+    "new_overlay": {
+      "git_blob": "cb5d0dad13849c5a1d70b362827429cf9ae7f5c3",
+      "bytes": 5135,
+      "sha256": "0c939d4dab9f2d15b038a782d5b80bcfc75c75c373124a48b25d3849c3f18f0a"
+    },
+    "original_six_overlay_inputs_identical": true,
+    "all_original_23_explicit_inputs_identical": true,
+    "one_added_input": "tests/test_hia_current_native_source_authority.py",
+    "new_input_count": 24,
+    "only_changed_top_level_plan_fields": [
+      "candidate_and_metadata_inputs",
+      "source_plan",
+      "scope"
+    ],
+    "identical_fields": [
+      "sequence",
+      "controls",
+      "generated_outputs",
+      "same_byte_outputs",
+      "owner_helper",
+      "python_versions",
+      "expected_source_occurrences",
+      "expected_unique_source_methods",
+      "zero_attempt_counters"
+    ],
+    "commands": 14,
+    "generator_and_check_commands": 10,
+    "source_gates": 4,
+    "source_methods": [
+      2,
+      18,
+      5,
+      3
+    ],
+    "source_occurrences": 28,
+    "unique_source_methods": 28,
+    "generated_outputs": 10,
+    "same_byte_outputs": 2,
+    "controls": 3
+  },
+  "execution_boundary": {
+    "requires_new_fresh_source_preparation": true,
+    "source_origin": "Exact b2 source plus the seven declared overlay files; original generated inputs restored from that baseline.",
+    "earlier_failed_source_trees_and_records_retained": true,
+    "no_retained_VM_unknown_replay": true,
+    "observed_native_fixture_None_guard_unchanged": true,
+    "wall_seconds_per_child": 180,
+    "CPU_seconds_per_child": 90,
+    "cleanup_seconds": 3,
+    "required_child_nice": 15,
+    "stream_limit_bytes": 16777216,
+    "new_execution_not_established_by_this_review": true
+  },
+  "mandatory_changes_found": [],
+  "reviewer_actions": {
+    "complete_Git_blob_reads": true,
+    "exact_byte_reverse_comparison": true,
+    "full_plan_field_comparison": true,
+    "project_imports": 0,
+    "tests": 0,
+    "generators": 0,
+    "reference_VM": 0,
+    "native": 0,
+    "ref_changes": 0
+  }
+}

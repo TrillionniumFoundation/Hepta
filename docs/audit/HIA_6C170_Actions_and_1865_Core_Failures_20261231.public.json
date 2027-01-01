@@ -1,0 +1,359 @@
+{
+  "schema": "hepta.audit.exact-push-status-and-original-baseline-failures.v1",
+  "status": "READ_ONLY_STATUS_AND_ORIGINAL_FAILURE_REVIEW",
+  "observation_utc": "2027-01-01T06:45:21Z",
+  "scope": "One snapshot; API calls are not atomic. No ongoing polling. Exact original commit identities, not a latest-main qualification.",
+  "exact_commit": "6c170c6d8551dda37012ce02f650331bad498414",
+  "exact_tree": "2bcef3771b67a9d6186850d0da331a2ff2833c99",
+  "code_parent": "deeb579ca145bc07593f423b6d51eadf2fd4b5cb",
+  "runs": [
+    {
+      "id": 53101604028,
+      "name": "HIA module MCP installed paths",
+      "head_sha": "6c170c6d8551dda37012ce02f650331bad498414",
+      "event": "push",
+      "attempt": 1,
+      "status": "in_progress",
+      "conclusion": null,
+      "url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/53101604028",
+      "jobs": [
+        {
+          "id": 164435614885,
+          "name": "module-mcp",
+          "status": "in_progress",
+          "conclusion": null,
+          "active_step": {
+            "name": "All eight original Typed Agent and installed worker controls",
+            "status": "in_progress",
+            "conclusion": null,
+            "number": 9
+          }
+        }
+      ]
+    },
+    {
+      "id": 53101604054,
+      "name": "HIA Core-only",
+      "head_sha": "6c170c6d8551dda37012ce02f650331bad498414",
+      "event": "push",
+      "attempt": 1,
+      "status": "in_progress",
+      "conclusion": null,
+      "url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/53101604054",
+      "jobs": [
+        {
+          "id": 164435616037,
+          "name": "native",
+          "status": "in_progress",
+          "conclusion": null,
+          "active_step": {
+            "name": "Run python -B tools/replay_hia_selfhost_cold.py --output \"$RUNNER_TEMP/hia-cold.json\"",
+            "status": "in_progress",
+            "conclusion": null,
+            "number": 20
+          }
+        },
+        {
+          "id": 164435616351,
+          "name": "source",
+          "status": "in_progress",
+          "conclusion": null,
+          "active_step": {
+            "name": "Regenerate actual HIA sources",
+            "status": "in_progress",
+            "conclusion": null,
+            "number": 52
+          }
+        },
+        {
+          "id": 164435616507,
+          "name": "compiler_object_service",
+          "status": "completed",
+          "conclusion": "success",
+          "active_step": null
+        }
+      ]
+    },
+    {
+      "id": 53101603930,
+      "name": "HIA native platform execution",
+      "head_sha": "6c170c6d8551dda37012ce02f650331bad498414",
+      "event": "push",
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/53101603930",
+      "jobs": [
+        {
+          "id": 164435614797,
+          "name": "Linux ARM64 direct ELF resource and ABI execution",
+          "status": "completed",
+          "conclusion": "success",
+          "active_step": null
+        },
+        {
+          "id": 164435615214,
+          "name": "Linux x64 same-source scalar reference",
+          "status": "completed",
+          "conclusion": "success",
+          "active_step": null
+        },
+        {
+          "id": 164435797722,
+          "name": "Mac ARM64 actual scalar execution and loaded-byte ABI observation",
+          "status": "completed",
+          "conclusion": "success",
+          "active_step": null
+        },
+        {
+          "id": 164435797882,
+          "name": "Linux ARM64 same-source scalar reference",
+          "status": "completed",
+          "conclusion": "success",
+          "active_step": null
+        }
+      ]
+    },
+    {
+      "id": 53101604052,
+      "name": "HIA cross-host preflight role controls",
+      "head_sha": "6c170c6d8551dda37012ce02f650331bad498414",
+      "event": "push",
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/53101604052",
+      "jobs": [
+        {
+          "id": 164435615061,
+          "name": "cross-host-preflight",
+          "status": "completed",
+          "conclusion": "success",
+          "active_step": null
+        }
+      ]
+    },
+    {
+      "id": 53101604026,
+      "name": "HIA certificate-extended selected proof",
+      "head_sha": "6c170c6d8551dda37012ce02f650331bad498414",
+      "event": "push",
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/53101604026",
+      "jobs": [
+        {
+          "id": 164435615231,
+          "name": "selected-proof",
+          "status": "completed",
+          "conclusion": "success",
+          "active_step": null
+        }
+      ]
+    },
+    {
+      "id": 53101604037,
+      "name": "HIA formal and final machine bytes",
+      "head_sha": "6c170c6d8551dda37012ce02f650331bad498414",
+      "event": "push",
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/53101604037",
+      "jobs": [
+        {
+          "id": 164435615389,
+          "name": "Cold selected heap models and semantic controls",
+          "status": "completed",
+          "conclusion": "success",
+          "active_step": null
+        },
+        {
+          "id": 164435615634,
+          "name": "Original balanced branch callee edges, loans and memory events",
+          "status": "completed",
+          "conclusion": "success",
+          "active_step": null
+        },
+        {
+          "id": 164435615678,
+          "name": "formal",
+          "status": "completed",
+          "conclusion": "success",
+          "active_step": null
+        },
+        {
+          "id": 164435615713,
+          "name": "Original counted loop events and complete call relations",
+          "status": "completed",
+          "conclusion": "success",
+          "active_step": null
+        },
+        {
+          "id": 164435615726,
+          "name": "Original linear callee edges, loans and memory events",
+          "status": "completed",
+          "conclusion": "success",
+          "active_step": null
+        },
+        {
+          "id": 164435615771,
+          "name": "Original nested frames, loans and memory events",
+          "status": "completed",
+          "conclusion": "success",
+          "active_step": null
+        }
+      ]
+    }
+  ],
+  "new_head_whole_ci_pass": false,
+  "baseline": {
+    "head": "1865c09114f039395a7e6f9060cb10e9e8dfb91a",
+    "tree": "c17f14c0c20ffe31a05d8e7677a875edb2adb210",
+    "run": 53090391285,
+    "status": "completed",
+    "conclusion": "failure",
+    "updated_at": "2027-01-01T06:33:21Z",
+    "source": {
+      "job": 164400334788,
+      "status": "failure",
+      "step": 69,
+      "step_name": "Core source and independent reference controls",
+      "tests_run": 2024,
+      "failures": 2,
+      "reported_seconds": 1711.138,
+      "exit_code": 1,
+      "log_bytes": 941719,
+      "log_sha256": "b381bde7fc5f559525df03e2899d3c2d459a9da25651a4eaf13a8250953fb6a2",
+      "skipped_qualification_steps": [
+        70,
+        71,
+        72
+      ]
+    },
+    "native": {
+      "job": 164400334559,
+      "status": "failure",
+      "step": 68,
+      "step_name": "Native Core emitter and actual source-bound installed controls",
+      "tests_run_in_failing_step": 13,
+      "failures": 1,
+      "reported_seconds": 16.092,
+      "exit_code": 1,
+      "log_bytes": 545362,
+      "log_sha256": "743bd2bb6aa5bb085dc90e5db568c51bf5f3cd089608f701c3d0255e4ffc77f3",
+      "successful_NativeTests_methods_in_that_step": 7,
+      "skipped_qualification_step_numbers": {
+        "first": 69,
+        "last": 140,
+        "count": 72
+      },
+      "skipped_post_setup_action_separate": true
+    },
+    "compiler_object_service": {
+      "job": 164400334842,
+      "status": "success",
+      "all_13_steps_success": true,
+      "previous_log_bytes": 46391,
+      "previous_log_sha256": "4be9b82520ecd7ea0722af0c4712f2ab5832c195ba0bdb5d203e3a122614580a",
+      "log_not_downloaded_again": true
+    },
+    "native_artifact_log_metadata": {
+      "id": 18385699519,
+      "bytes": 603260039,
+      "sha256": "8c55745b08d34f552cd59ad586648a2ae4b0f6ed32a9111bf333a6c1b6a9f767",
+      "declared_files": 36130,
+      "artifact_not_downloaded": true
+    }
+  },
+  "failures": [
+    {
+      "test_id": "tests.test_hia_continuation_build.ContinuationBuildTests.test_rebuild_and_header_equivalence_preserve_all_unit_extents",
+      "test_file": "tests/test_hia_continuation_build.py",
+      "line": 34,
+      "assertion": "self.assertEqual(generate(), OUTPUT.read_bytes())",
+      "observed_difference": "Generated byte string contains value89; retained output contains value81.",
+      "author": "tools/generate_hia_continuation_build.py",
+      "output": "examples/hia_bootstrap/continuation_build.hepta",
+      "abi": "docs/HIA_CORE_EMITTER_ABI.json",
+      "static_relation": "Original author lines20-31 read the ABI's 9 units and require 1+8*(9+2)=89 request bytes. Retained HIA f3 lines503-509 still requires81. No author executed by this review."
+    },
+    {
+      "test_id": "tests.test_hia_core_emitter_native.CoreEmitterSourceTests.test_complete_original_Emitter_AST_and_constructor_transport",
+      "test_file": "tests/test_hia_core_emitter_native.py",
+      "call_line": 102,
+      "rejection_line": 50,
+      "message": "complete original Emitter policy differs",
+      "static_relation": "Lines79-96 already insert emit_function and replace the direct render call. Line98 compares this complete transformed class to policy. Line102 then passes that already-seven-method class to reviewed_emitter_dispatch, whose lines48-50 require the original six-method baseline. This double transformation explains the observed guard rejection; it is not an inferred AST-version or timeout cause."
+    }
+  ],
+  "source_pins": [
+    {
+      "path": "tests/test_hia_continuation_build.py",
+      "git_blob": "6183a1cbe4ebbe8857cd312e0486b5c9cc19a2da",
+      "bytes": 6950,
+      "sha256": "8cd0293f599196c8fbb933c35ca2aad07e4a0cff19d8119f82ba7609c1721034",
+      "in_28_path_change_set": false
+    },
+    {
+      "path": "tests/test_hia_core_emitter_native.py",
+      "git_blob": "5265a7544b2028110145929b3410ce975326d849",
+      "bytes": 31091,
+      "sha256": "a0774785d99c36c6a920f9abe65e5a3409cfc2bfd72c9e301f817ce8cf004e5e",
+      "in_28_path_change_set": false
+    },
+    {
+      "path": "tools/generate_hia_continuation_build.py",
+      "git_blob": "1ee3e9e3be028940f4340ba81d2230257a8eb2e7",
+      "bytes": 4352,
+      "sha256": "9f2e19ff797f9720586c10af5f7a8e2ac4e14b220221e0f1873930606e65b4f5",
+      "in_28_path_change_set": false
+    },
+    {
+      "path": "examples/hia_bootstrap/continuation_build.hepta",
+      "git_blob": "0339ad0000ed7b050d6d7db74186c4fbcc88e02b",
+      "bytes": 135116,
+      "sha256": "3f9160bc614a10db07eb7128f691cf298c49d806d6aa251be037b42c569191a1",
+      "in_28_path_change_set": false
+    },
+    {
+      "path": "docs/HIA_CORE_EMITTER_ABI.json",
+      "git_blob": "3e67d4f197b7a32cb415593fd21a8edf21eb4004",
+      "bytes": 997,
+      "sha256": "391e778767ce0e128e1b3d5ea5ba7226400320ed91dbd83f32f0469ce2382fb1",
+      "in_28_path_change_set": false
+    },
+    {
+      "path": "tools/hia_continuation_native_build.py",
+      "git_blob": "582ae415ddebc9e76aaa72427c01e1536263b411",
+      "bytes": 16410,
+      "sha256": "1ca3379061c49f68a137c1ec0f5115eec810f2a8b078d3b7cbed7c3ec13939ce",
+      "in_28_path_change_set": false
+    }
+  ],
+  "publication_relation": {
+    "manifest_blob": "b71f7f14a5fe2187d24f88e68dd6ea495ff1eda9",
+    "paths": 28,
+    "listed_failure_test_author_output_abi_paths_overlap": [],
+    "baseline_qualification_inherited": false,
+    "statement": "These original failures occurred on1865. The listed failure paths are absent from the new28-path change set. This does not certify a future new-head result or rule out every indirect dependency effect."
+  },
+  "boundaries": [
+    "Successful new-head jobs are API status observations only; no new success log or artifact-member qualification was performed.",
+    "Both original failing logs were read in full once and their exact UTF-8 byte hashes recomputed. The baseline compiler log was already retained and was not downloaded again.",
+    "The baseline assertions and exit1 are explicit; no cancellation, timeout or OOM cause is inferred.",
+    "Source, native, installation and whole Worker lifecycle claims remain separate. Skipped steps are not PASS.",
+    "Root reported a later documentation-only skip-CI child b2abd9abc022385b6ca06d2a088aa2522a8d83a2; it is not substituted for these exact6c170 run identities.",
+    "Original API/log bytes are retained in session. This small receipt does not assert a new complete Library upload."
+  ],
+  "actions": {
+    "project_commands": 0,
+    "tests": 0,
+    "HIA_VM": 0,
+    "HIA_native": 0,
+    "workflow_changes": 0,
+    "rerun_dispatch_cancel": 0,
+    "ref_changes": 0
+  }
+}

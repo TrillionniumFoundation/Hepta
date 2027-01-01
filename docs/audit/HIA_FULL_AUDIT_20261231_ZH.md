@@ -1,8 +1,10 @@
 # HIA 整仓审计与当前阻塞项
 
-审计日期：2026-12-31（America/New_York）。当前审计基线为 Hepta `1865c091` 与 hepta-runtime `e8ae5b5f`。源码实现、实际执行、形式化结论和安装交付分别记账，每项结果绑定其真实提交。
+审计日期：2026-12-31（America/New_York）。整仓审计起点为 Hepta `1865c091` 与 hepta-runtime `e8ae5b5f`；本轮后续源码修复已推进至 Hepta `bfab4f1a`。源码实现、实际执行、形式化结论和安装交付分别记账，每项结果绑定其真实提交。
 
 本轮源码修复记录在 [`deeb579c`](https://github.com/TrillionniumFoundation/Hepta/commit/deeb579ca145bc07593f423b6d51eadf2fd4b5cb)，代码树为 `3eae6d122abc871b2f91f39d65ad9eb6cca4e278`。它包含本轮实际验证的 28 个路径；本报告及公开证据属于其文档子提交。新增源码门的结果与基线原 CI 分别保留，没有把 1865 的完整 native/形式化/平台结果改标为新提交通过。
+
+后续针对完整 CI 实际失败的 **9 路径修复**已非强制快进发布至 [`bfab4f1a`](https://github.com/TrillionniumFoundation/Hepta/commit/bfab4f1a168e96a8ad3c1333811eb326eb27fe51)，实际源码树为 `165754ede99b6863eb9d846cdc7fe2ef55b9fc3c`。独立新执行的 14 条原命令及 28 个唯一源码方法全部通过；此前两次失败继续保留。新 push 的六个 CI run 已创建，在本次状态观察时仍排队，尚无该提交的完整 CI/native/安装资格。
 
 此前 9a 阶段的详细执行历史保留在[同名报告的固定旧版](https://github.com/TrillionniumFoundation/Hepta/blob/1865c09114f039395a7e6f9060cb10e9e8dfb91a/docs/audit/HIA_FULL_AUDIT_20261231_ZH.md)。本版更新当前结论，旧失败、UNKNOWN 和各次独立执行结果继续按原来源保留。
 
@@ -32,9 +34,9 @@
 
 1865 合并了 `04e653d3` 与 2c9。完整递归树未截断：**7,399 文件、298,542,085 B**；独立重建 **566 个 Git 树对象**，根树一致。相对 2c9，完整差异为 **1,195 路径：960 新增、235 修改、零删除**。GitHub compare 返回的前 300 路径不代表全量差异。
 
-当前独立源码副本的全文件字节、Git blob、模式、clean 与 strict fsck 结果已核对；原捐赠副本前后不变。该副本保留 `shallow=true`，所以这里确认当前源码树，不声称完整提交历史或新的原生资格。刷新器静态登记 **100 个 Core 作者、119 条有序生成/维护命令**；这些是源码维护计数，不是退休宿主依赖数、自举覆盖率或测试数。
+上述 1865 独立源码副本的全文件字节、Git blob、模式、clean 与 strict fsck 结果已核对；原捐赠副本前后不变。该副本保留 `shallow=true`，所以这里确认当前源码树，不声称完整提交历史或新的原生资格。刷新器静态登记 **100 个 Core 作者、119 条有序生成/维护命令**；这些是源码维护计数，不是退休宿主依赖数、自举覆盖率或测试数。
 
-本轮覆盖整仓库存和增量路径，并重点审查语言、Core 首错/诊断、Emitter、ABI/加载、借用、模块、MCP/Controller、安装、优化与证明。**不声称每一行源码均已形式化证明，也不把未完成的资格视为已发现语义错误。** [当前主干][head]；[已合格 2c9][base]；[Runtime][runtime]。
+本轮覆盖整仓库存和增量路径，并重点审查语言、Core 首错/诊断、Emitter、ABI/加载、借用、模块、MCP/Controller、安装、优化与证明。**不声称每一行源码均已形式化证明，也不把未完成的资格视为已发现语义错误。** [修复前基线][head]；[已合格 2c9][base]；[Runtime][runtime]。
 
 ## 3. 本轮实际完成与保留结果
 
@@ -62,7 +64,9 @@
 
 最终源码组合为 **28 路径：13 新增、15 修改**，共 **7,412 文件、300,085,962 B**；原 100 作者/119 命令历史按原顺序完整保留，增加 call 作者后为 **101 作者/120 命令**。本轮没有运行完整 120 步 refresh。三个文件中的六处描述同步纠正为既有 **v1–v9/54 opcode**，未改变编译器 HIA 源文件自身 schema。
 
-A 原包 2,163,189 B/67 成员，B 原包 3,009,763 B/166 成员均在原 owner 内完整校验并取得独立 COMPLETION。B 又经独立只读核对全部 166 成员/18,246,211 B payload、14 个 owner/child/intent、28 份原流和 36 条实际 verbose ID；该复核未再重哈希全部 7,412 live 源文件；B 的 26.885 秒是源码流程时间，不是生成代码性能。两个阶段各自保留 `complete_integration_plan:false`；这里报告的是本次 15 条固定源码命令完成，不能改写成完整工具链、VM 或原生资格。[本轮实际源码接入摘要](HIA_1865_CORE_CALL_SOURCE_INTEGRATION_20261231.public.json)。
+A 原包 2,163,189 B/67 成员，B 原包 3,009,763 B/166 成员均在原 owner 内完整校验并取得独立 COMPLETION。A 后续又经独立只读核对全部 67 成员/13,375,221 B payload，B 核对全部 166 成员/18,246,211 B payload、14 个 owner/child/intent、28 份原流和 36 条实际 verbose ID。两份完整原包均已单独保存，不能将较小的 API 补充包称为完整原包；该复核未再重哈希全部 7,412 live 源文件；B 的 26.885 秒是源码流程时间，不是生成代码性能。两个阶段各自保留 `complete_integration_plan:false`；这里报告的是本次 15 条固定源码命令完成，不能改写成完整工具链、VM 或原生资格。[本轮实际源码接入摘要](HIA_1865_CORE_CALL_SOURCE_INTEGRATION_20261231.public.json)。
+
+独立维护覆盖审计继续检查固定 b2 的全部 3,068 份 Python/workflow 源及显式 MCP 62＋HTTP 写入闭包，又确认 **22 个默认作者、27 份仍在消费的 HIA 产物未进入统一刷新写入链**。其中两份是已安装 scalar leaf，19 个为现役兼容构建作者，另一个为 source-envelope；21 个作者有当前 CI 选中的完整生成字节比较。全部 27 路径已在 native authority 中，但“被纳入来源清单”不等于“原作者会被调用”。这是确定的维护覆盖缺口，尚未观测这 27 份输出的新字节过期或执行失败。完整清单见[源码作者覆盖审计](HIA_B2_DERIVED_AUTHOR_COVERAGE_20261231.public.json)，后续作为独立源码批次处理。
 
 最初准备曾因旧 seed 缺 2c9 对象、一次原 180 秒 Git 获取超时失败，当时测试未启动。该失败保留；后续使用现有精确源码准备，没有重放未知 VM owner。
 
@@ -74,7 +78,19 @@ A 原包 2,163,189 B/67 成员，B 原包 3,009,763 B/166 成员均在原 owner 
 
 当前 checked-shift 协调器的 39 项 source/VM 控制，以及模块 selfhost 的 26 项源码控制，在原 CI 日志内有成功记录；该次后续完整任务曾取消。之后 [新 main compiler-object-service][current-compiler-ci]和 [新 module MCP][current-module-ci]成功，46,391 B 与 60,264 B 原日志及全部 job steps 已独立核对。新 compiler job 实际包含 34 源码方法、cold 11/11、三代相同与修改源码后的固定点、38 次模块构建 native calls、安装 Worker 15 检查/49 进程和后续六次固定消费者目标调用。Worker 阶段 generated_object_invocations=0，与后续六调用分别记账；该显式 development producer 的 release/default/whole_worker 仍 false。新 module run 再次完成 2+11+8+1 的原检查，源码/提交/index 后置一致。两个大型原包目前仅核对元数据，未完成完整成员对账。
 
-当前 [Linux ARM64 direct][current-arm64-ci]与 [Linux x64 scalar][current-x64-ci]也已返回 SUCCESS，完整原日志和两个原包现已独立对账。ARM64 887 成员、x64 52 成员的全 SHA/CRC 与前后文件身份一致；确认新 1865 自己的 48 场景/933 案例、232 命令/464 输出/879 产物 pin，以及 x64 的 11 程序/868 真实输出。两个 runner 的完整 7,399 路径来源清单相同；这次读包没有再与一个新 checkout 的全部文件逐字重哈希。新读包没有导入或运行项目/VM/native，原 CI 的执行与本轮独立读取分开。随后同一平台 run 的 Mac ARM64 与 Linux ARM64 scalar 两 job 也全部 SUCCESS。新增 30,015 B / 25,214 B 完整原日志的 PASS、精确提交和实际 Python 3.14.11 已读回，均消费同一原 fixture artifact。两份新结果包目前只有原上传元数据，尚未独立展开检查每个 ABI tuple/loaded bytes；不能借旧 2c9 的完整原包复核替代。[当前新增平台日志](HIA_1865_MAC_ARM_SCALAR_LOGS_20261231.public.json)。完整 Core 的 source/native 仍在执行；当前 formal 六任务已完成，见第 6 节。
+当前 [Linux ARM64 direct][current-arm64-ci]与 [Linux x64 scalar][current-x64-ci]也已返回 SUCCESS，完整原日志和两个原包现已独立对账。ARM64 887 成员、x64 52 成员的全 SHA/CRC 与前后文件身份一致；确认新 1865 自己的 48 场景/933 案例、232 命令/464 输出/879 产物 pin，以及 x64 的 11 程序/868 真实输出。两个 runner 的完整 7,399 路径来源清单相同；这次读包没有再与一个新 checkout 的全部文件逐字重哈希。新读包没有导入或运行项目/VM/native，原 CI 的执行与本轮独立读取分开。随后同一平台 run 的 Mac ARM64 与 Linux ARM64 scalar 两 job 也全部 SUCCESS。新增 30,015 B / 25,214 B 完整原日志的 PASS、精确提交和实际 Python 3.14.11 已读回，均消费同一原 fixture artifact。两份新结果包目前只有原上传元数据，尚未独立展开检查每个 ABI tuple/loaded bytes；不能借旧 2c9 的完整原包复核替代。[当前新增平台日志](HIA_1865_MAC_ARM_SCALAR_LOGS_20261231.public.json)。该 1865 完整 Core run 后续为 **FAILURE**：source 的 2,024 项中两项失败；native 在 Emitter 步的 13 项中一项源码断言失败，该步七项真实 native 测试通过，后续 72 项资格步骤跳过。两份完整原日志已读回；失败为旧 continuation 生成头与重复 Emitter AST 变换，不是已证实的 timeout/OOM。compiler-object-service 自身成功保持原范围。当前 formal 六任务已完成，见第 6 节。
+
+修复后代码及文档提交 `6c170c6d` 的新 CI 也必须单独记账：模块 MCP、四平台、cross-host、selected-proof 和 formal runs 已 SUCCESS；完整 Core run 的 compiler-object-service 成功，source 在 2,026 项中有三项失败；native 随后也在 Emitter 步的 13 项中一项源码断言失败，该步七项 native 方法通过、后续 73 步跳过，整条 Core run 最终为 FAILURE。544,776 B 原生日志已完整读回。第三项失败是新增 Core-call 作者后，历史安装命令投影多计一个作者（101≠100）。完整 945,933 B source 日志已读回；本轮新候选明确覆盖这三处问题，并保持原历史计数断言。`b2abd9ab` 只修正报告表格，没有代码变动，提交使用 `[skip ci]`，不冒充新代码 CI 通过。
+
+### 3.4 当前 CI 源码修复的实测状态
+
+本轮针对三项真实 CI 失败准备了独立源码修复：Emitter 的六方法历史 AST 只做一次既定变换，continuation 原作者根据五份当前 ABI 重建源文件，并登记进统一作者/CI 链；历史维护命令仍按原版本投影，保留完整有序哈希。候选登记为 **102 个 Core 作者、121 条维护命令**，原 120 条命令的参数与相对顺序不变。
+
+实际第二次源码执行已完成前 13 条命令，28 个源方法中 27 通过、一项失败：最后的 native-authority 历史序列还未排除新增 continuation 作者，得 114 而原断言要求 113。该失败完整保全；后续最小修正仅为该历史投影排除新增作者，原 113/114 与完整历史哈希不变。随后在新的独立副本中实际执行同一 14 条命令：**14/14 exit 0，28 unique/28 次执行，零失败、错误、跳过**，实际 Python 3.14.4。四项禁止操作计数均为零，原进程退出 0，输出完整且持久化，正式 COMPLETION 为 `SOURCE_INTEGRATION_PASS`。原 RESULT 自身的 pending-retention 状态保留，由后继 RETENTION/COMPLETION 建立最终完成；不会重写原记录。28 个实际 verbose 方法 ID、完整原两流及新生成文件已独立读回核对。
+
+实际生成的 continuation 源为 135,406 B，包含当前九单元 Emitter ABI 的请求头；历史原生镜像固定值保持原样。源码重建、宿主 assembly 检查和现役原生消费者资格分别记录，不能从源文件变更推定旧消费者已经取得新镜像资格。
+
+本轮最终为 **7 个手写输入变更＋2 份实际派生产物，共 9 路径**，源组合为 7,428 文件/300,313,402 B。完整原包为 3,314,877 B/168 成员，原 parent 已核完整保全；后续独立读包另行记录。14 条固定源码命令的完成不表示完整 121 步 refresh 已执行，原 `complete_integration_plan:false` 保持。[实际源码结果](HIA_B2_CORE_CI_SOURCE_REPAIR_20261231.public.json)；[逐路径 manifest](evidence/core-source-repair-b2/QUALIFIED_SOURCE_MANIFEST.json)；[原 CI 终态与发布](HIA_6C170_Core_Final_And_BFAB_Publication_20261231.public.json)。
 
 ## 4. 独立语言、直接后端与自举的准确含义
 
@@ -103,7 +119,7 @@ end
 
 ### 4.2 尚未闭合的层次
 
-**运行时自举、开发源码自举、完整工具链自举、安装态替代需要分别验收。** 当前统一刷新器仍以 Python 作者生成 HIA；审计基线为 100 作者/119 命令，本轮接入后为 101/120，仍是源码维护链。生成的 HIA 能构建后继，不表示开发者修改整个 Core 已无需 Python 作者、宿主对象或发布工具。
+**运行时自举、开发源码自举、完整工具链自举、安装态替代需要分别验收。** 当前统一刷新器仍以 Python 作者生成 HIA；审计基线为 100 作者/119 命令，Core-call 接入后为 101/120，continuation 修复后为 102/121，仍是源码维护链。生成的 HIA 能构建后继，不表示开发者修改整个 Core 已无需 Python 作者、宿主对象或发布工具。
 
 当前已经实现 Core 接纳算法、函数体检查、结构化诊断、模块 imports/exports、签名/effects/返回借用与 source map。这些能力不应再列成“完全没有”。真正缺的是把相应实际路径全部交给匹配的 HIA 原生实现，取得同一源码下的组合行为、首错、位置与资源关系资格，再由新的安装态 Worker 实际消费。
 
@@ -145,6 +161,8 @@ end
 有限后台优化协调器已有候选冻结、原始 baseline 等价检查、成本门、generation/selection-epoch 条件切换和取消机制。不过它仍是 hosted Python 的有限纯标量配置，实际发布路线使用 LLVM。调用方计时仍是受信宿主观测，不是独立性能证明；不代表纯 HIA、无编译器的全局动态优化闭环。[后台协调器][background-optimization]。
 
 每次 specialization 必须绑定其前提、设备能力、输入范围和当前版本；前提失效应回到已验收路径。性能判断应包含搜索、证明、编译、装载、分发和回收成本。替换代码不会自动迁移任意存活对象、栈帧或并发状态，回滚代码也不能撤销已经发生的外部 I/O。
+
+本轮再次实际调用 `hia_describe` 并完整读取 17,930 B 清单，SHA 与先前完整读取的清单一致。`producer=null`、`worker_owner=hosted-python`，native assembly Core/renderer/stdio 均未选中，whole-worker 与 whole-native-delivery 标记为 false。工具目录 SHA 仍为先前完整核对的同一份；当前客户端实际可调用的 11 工具及 import 的两种格式也已再核。插件管理可用接口中没有 schema 刷新操作，目录查询未找到能完成该同步的相关工具；没有出现认证错误，也没有改变权限或连接。[实际能力读回](HIA_Live_Agent_Capabilities_20261231.public.json)。
 
 ## 6. 形式化安全：哪些结论成立
 
@@ -257,6 +275,8 @@ CPU 兼容也不提供 GPU/NPU 执行能力。要覆盖局域网设备，应先�
 | 优先级 | 工作 | 当前状态及完成标准 |
 | --- | --- | --- |
 | P0 | 当前 Core-call 源码接入 | **已完成本轮受限源码范围。** 1865 上 28 路径修复已发布；A1+B14 条原命令、36 个唯一源码方法通过，实际 Python 3.14.4。完整 VM/native 行为与安装消费仍单独开放 |
+| P0 | 完整 Core CI | 9 路径源码修复已发布，14 条原命令与 28 个方法通过；新提交完整 CI 结果仍待实际终态，旧 1865/6c 失败保留 |
+| P0 | 维护作者覆盖 | 已精确定位 22 作者/27 产物遗漏，下一独立批次补齐；保留原 121 条命令的全部参数与相对顺序，再实际生成和验收 |
 | P0 | 完整原生 Core 消费 | 已有完整语义算法与多个原生组件；逐项移除宿主 raw-input/验证/对象桥接，保留首错、位置、资源和调用关系，取得匹配源码的执行结果 |
 | P0 | 源码与自举权威 | 区分 Python 作者生成、HIA 源码权威和执行自举；可重建冷启动入口实际覆盖全链 |
 | P0 | 安装态与 Controller | 按新 Hepta/Runtime 身份完成原 stdio、stateful、工具、schema、安装/拒绝和 discovery；最终 MCP ELF 必须取得真实业务终态 |
@@ -279,6 +299,8 @@ CPU 兼容也不提供 GPU/NPU 执行能力。要覆盖局域网设备，应先�
 监督器 V4 仅有静态草稿和抽取 stdlib helper 的七项隔离测试；没有运行其 prepare、监督器、VM 或 native。这不是旧 137 原因的确认，也没有重放原任务。
 
 新增 8 MiB 真实 native/目标 ABI 扩展曾被自动审批以网络安全风险理由拒绝，已停止；原冻结 287 资格仍保持原范围。未改用其他目标或工具恢复被拒绝执行。
+
+本轮后续纯源码修复首个 owner `8b3` 明确 exit 1：外层 launch 重复设置 nice=15，而原 child 本身执行增量 `os.nice(15)` 并要求最终为 15，因此在目标作者之前拒绝。首 child 结果与禁止计数尚未初始化，不能填成通过或零次；后续 13 项没有 dispatch，7,428 路径源码前后相同。原失败和两流完整保留；只将下一次独立执行的外层 nice 恢复为原成功 B 的 0，内层守卫、预算、14 条命令和全部输入不变。
 
 原 full62 最终 ELF 未消费、后续 readmission/Controller UNKNOWN、旧源码 SIGKILL/HOLD 和归档部分传输均保留。未知不是成功，也不是确定未执行；新成功不覆盖旧失败。
 

@@ -98,6 +98,17 @@
       "phase_B_completion_sha256": "36fccc302f2502cbe963b98767251046f09db47ad6e9fd6adedd64258ae3e546",
       "original_phase_complete_integration_plan_fields_preserved_as_false": true,
       "qualification_base": "1865c09114f039395a7e6f9060cb10e9e8dfb91a"
+    },
+    {
+      "id": "CURRENT_CORE_CI_SOURCE_REPAIR",
+      "scope": "固定 b2 基线上九路径 CI 源码修复与真实作者刷新",
+      "evidence_commit": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+      "qualified_source_tree": "165754ede99b6863eb9d846cdc7fe2ef55b9fc3c",
+      "evidence": "新原始14命令exit0、28unique/28occurrences、0fail/error/skip；4禁止计数0；保留原113/114、有序哈希和拒绝条件；完整121refresh、VM/native、安装及整个CI仍单独开放。",
+      "original_result_sha256": "a65be6d0119575400ee8e0b67c70aea98a93dfdf9cca86f7b96984153f49f973",
+      "original_completion_sha256": "9033eba9d7da43008bd1fc4e10ccf612e23fd37c10df0d9af8d624291c127fdb",
+      "original_result_pending_retention_field_preserved": true,
+      "original_complete_integration_plan_field_preserved_as_false": true
     }
   ],
   "open": [
@@ -191,6 +202,21 @@
       "state": "PARTIAL_SOURCE_IMPLEMENTATION",
       "acceptance": "同版本Core/Runtime完成installation、Worker、package、upgrade、recovery",
       "current": "三primary metadata、五角色workspace和六操作process ABI已有源；不是完整release执行结果"
+    },
+    {
+      "id": "SOURCE_REFRESH_COVERAGE",
+      "priority": "P0",
+      "state": "CONFIRMED_STATIC_COVERAGE_GAP",
+      "acceptance": "把实际消费的默认源码作者纳入一致维护域及CI声明，保留旧完整命令序列，实际生成并核对源码后再更新support；历史原生image pins和安装资格单独保持。",
+      "current": "固定b2全3068 Python/workflow静态索引和62+HTTP维护闭包审阅发现另22作者/27产物不在维护写入闭包；21有现行workflow选中的完整字节比较，另source_envelope有实际native入口消费者。未观测新的字节过期或执行失败。",
+      "public_summary_blob": "0a4e4b7b87945ca3f104e4998cbb6f8f6483a01e"
+    },
+    {
+      "id": "CURRENT_CORE_CI",
+      "priority": "P0",
+      "state": "SOURCE_FIX_PUBLISHED_FULL_CI_PENDING",
+      "acceptance": "修复真实失败并取得新源码绑定的完整CI结果；选定源码门通过不替代整个CI/native/安装结果。",
+      "current": "1865与6c完整Core均实际失败；6c source2026项3fail，native失败step内13项1fail、7个原生方法PASS、73后续步骤跳过。bfab九路径源码修复已非强制推main，新原始14命令及28方法全部通过；新提交六个CI在首次观察时排队，未授予完整CI/native/安装资格。"
     }
   ],
   "unconditional_goals": [
@@ -210,26 +236,62 @@
   "forty_hour_uninterrupted_reasoning_guaranteed": false,
   "prior_qualified_base": "2c9b23acfc4d25293797acc22221b1cf0e3e443c",
   "current_ci_observation": {
-    "head": "1865c09114f039395a7e6f9060cb10e9e8dfb91a",
-    "complete_core_run": 53090391285,
-    "compiler_object_service": "SUCCESS_ORIGINAL_LOG_AND_STEPS_REVIEWED",
-    "module_mcp_run": 53090391256,
-    "module_mcp": "SUCCESS_ORIGINAL_LOG_AND_STEPS_REVIEWED",
-    "platform_run": 53090391271,
-    "linux_arm64_direct": "SUCCESS_FULL_ORIGINAL_ARCHIVE_RECONCILED",
-    "linux_x64_scalar": "SUCCESS_FULL_ORIGINAL_ARCHIVE_RECONCILED",
-    "mac_and_arm64_scalar": "SUCCESS_ORIGINAL_FULL_LOGS_REVIEWED",
-    "full_formal": "SUCCESS_SIX_ORIGINAL_LOGS_REVIEWED",
-    "prior_cancelled_runs_preserved": true,
-    "compiler_module_full_artifacts_independently_reconciled": false,
-    "formal_run": 53090391261,
-    "formal_full_artifact_independently_reconciled": false,
-    "mac_and_arm64_scalar_full_archives_independently_reconciled": false
+    "head": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+    "runs": [
+      {
+        "id": 53108945961,
+        "name": "HIA Core-only",
+        "head": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 53108945918,
+        "name": "HIA native platform execution",
+        "head": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 53108945932,
+        "name": "HIA formal and final machine bytes",
+        "head": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 53108945934,
+        "name": "HIA cross-host preflight role controls",
+        "head": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 53108945938,
+        "name": "HIA module MCP installed paths",
+        "head": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 53108945923,
+        "name": "HIA certificate-extended selected proof",
+        "head": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+        "status": "queued",
+        "conclusion": null
+      }
+    ],
+    "complete_result_claimed": false,
+    "observed_stage": "FIRST_POST_PUBLICATION_API_OBSERVATION"
   },
   "live_contract_observation": {
-    "status": "DESCRIBE_COMPLETED_SAME_PREVIOUSLY_FULLY_READ_CONTRACTS",
+    "status": "COMPLETE_MANIFEST_REREAD_SAME_CATALOG_DIGEST",
     "manifest_sha256": "e9525cc95adda2b6a3600f56c1f710dad75708733dfd114104622cf754a68e53",
+    "manifest_bytes": 17930,
+    "manifest_full_readback": true,
     "catalog_sha256": "e2f7a2377812edd8fe500e27da70aa702ca5be16fe9510f7feb405b6e5ec84a9",
+    "full_catalog_payload_reread": false,
+    "previous_full_catalog_reused_by_exact_digest": true,
     "client_tools": [
       "hia_adopt",
       "hia_artifact",
@@ -243,10 +305,20 @@
       "hia_rollback",
       "hia_verify"
     ],
-    "server_tool_count_from_same_manifest": 12,
+    "server_tool_count": 12,
     "client_tool_count": 11,
-    "full_contract_payload_reread": false,
-    "previous_full_payload_reused_by_exact_digest": true,
+    "client_import_formats": [
+      "hia-asm.v1",
+      "core-json"
+    ],
+    "server_import_format_count": 5,
+    "producer": null,
+    "worker_owner": "hosted-python",
+    "native_frontend_selected": false,
+    "whole_worker_self_hosted": false,
+    "whole_native_delivery_qualified": false,
+    "plugin_management_refresh_available": false,
+    "cause_of_projection_gap_confirmed": false,
     "production_changed": false
   },
   "source_repair_publication": {
@@ -257,5 +329,138 @@
     "source_unique_methods": 36,
     "independent_B_archive_reconciliation": true,
     "new_whole_CI_or_native_result_claimed": false
+  },
+  "prior_ci_observations": [
+    {
+      "head": "1865c09114f039395a7e6f9060cb10e9e8dfb91a",
+      "complete_core_run": 53090391285,
+      "compiler_object_service": "SUCCESS_ORIGINAL_LOG_AND_STEPS_REVIEWED",
+      "module_mcp_run": 53090391256,
+      "module_mcp": "SUCCESS_ORIGINAL_LOG_AND_STEPS_REVIEWED",
+      "platform_run": 53090391271,
+      "linux_arm64_direct": "SUCCESS_FULL_ORIGINAL_ARCHIVE_RECONCILED",
+      "linux_x64_scalar": "SUCCESS_FULL_ORIGINAL_ARCHIVE_RECONCILED",
+      "mac_and_arm64_scalar": "SUCCESS_ORIGINAL_FULL_LOGS_REVIEWED",
+      "full_formal": "SUCCESS_SIX_ORIGINAL_LOGS_REVIEWED",
+      "prior_cancelled_runs_preserved": true,
+      "compiler_module_full_artifacts_independently_reconciled": false,
+      "formal_run": 53090391261,
+      "formal_full_artifact_independently_reconciled": false,
+      "mac_and_arm64_scalar_full_archives_independently_reconciled": false,
+      "complete_core_conclusion": "FAILURE",
+      "source": {
+        "job_id": 164400334788,
+        "conclusion": "failure",
+        "tests": 2024,
+        "failures": 2,
+        "full_original_log_sha256": "b381bde7fc5f559525df03e2899d3c2d459a9da25651a4eaf13a8250953fb6a2"
+      },
+      "native": {
+        "job_id": 164400334559,
+        "conclusion": "failure",
+        "failed_step_tests": 13,
+        "failed_step_failures": 1,
+        "native_methods_passed_inside_failed_step": 7,
+        "later_qualification_steps_skipped": 72,
+        "full_original_log_sha256": "743bd2bb6aa5bb085dc90e5db568c51bf5f3cd089608f701c3d0255e4ffc77f3"
+      }
+    },
+    {
+      "head": "6c170c6d8551dda37012ce02f650331bad498414",
+      "complete_core_run": 53101604054,
+      "source": {
+        "job_id": 164435616351,
+        "conclusion": "failure",
+        "tests": 2026,
+        "failures": 3,
+        "full_original_log_sha256": "38b7745adab8393b715315276e8d7de996a1d23178cab0ddbc82cf995aa7d01e"
+      },
+      "native": {
+        "job_id": 164435616037,
+        "conclusion": "failure",
+        "failed_step_tests": 13,
+        "failed_step_failures": 1,
+        "native_methods_passed_inside_failed_step": 7,
+        "later_qualification_steps_skipped": 73,
+        "full_original_log_sha256": "0fa86b6b5809e296115d61a53b6099865b888ad275b03a40b3252d972210322f"
+      },
+      "compiler_object_service": "SUCCESS",
+      "module_mcp_run": 53101604028,
+      "module_mcp": "SUCCESS_API_STATUS",
+      "platform_run": 53101603930,
+      "platform": "SUCCESS_ALL_FOUR_API_STATUS",
+      "cross_host_run": 53101604052,
+      "cross_host": "SUCCESS_API_STATUS",
+      "selected_proof_run": 53101604026,
+      "selected_proof": "SUCCESS_API_STATUS",
+      "formal_run": 53101604037,
+      "formal": "SUCCESS_ALL_SIX_API_STATUS",
+      "new_success_full_logs_and_archives_independently_reconciled": false,
+      "prior_failures_preserved": true,
+      "complete_core_conclusion": "FAILURE"
+    }
+  ],
+  "source_gate_failure_followup": {
+    "first_owner": {
+      "id": "1a2d01921cc-17916-8b3",
+      "result": "FAILED_BEFORE_TARGET",
+      "failure_sha256": "f2e557d4134f2d052e6f8d03077547aa1f4a5f832144d4405f9e2851ba2fbc98",
+      "uninitialized_forbidden_counters": null
+    },
+    "second_owner": {
+      "id": "1a2d01e7071-17916-944",
+      "result": "HOLD_ONE_ACTUAL_SOURCE_TEST_FAILURE",
+      "failure_sha256": "1634ac842309e6e09b469828e9261e38ae8eb79b7426132170ba771b2ce6e108",
+      "successful_commands": 13,
+      "failed_commands": 1,
+      "source_methods": 28,
+      "source_passes": 27,
+      "source_failures": 1,
+      "complete_integration_plan": false,
+      "full_failure_retention": {
+        "archive_bytes": 2845569,
+        "archive_sha256": "db13ca4a56ec3f635226cf86af002a3863cebb2324d2315b2ff289297feb7dd2",
+        "members": 149,
+        "payload_bytes": 16480458,
+        "post_failure_preservation_only": true,
+        "original_success_completion_exists": false,
+        "independent_full_read_pending": false,
+        "independent_full_read_verified": true,
+        "original_failed_owner_ECHILD_field_recorded": false
+      }
+    },
+    "third_owner": {
+      "id": "1a2d0301c64-17916-a86",
+      "result": "SOURCE_INTEGRATION_PASS",
+      "successful_commands": 14,
+      "source_methods": 28,
+      "source_passes": 28,
+      "source_failures": 0,
+      "complete_integration_plan": false,
+      "archive_sha256": "76561302bd20ed2d524d3bfce7a58c2e7d92590f7f3ca03b339d9c3bf84ff7cd",
+      "archive_bytes": 3314877,
+      "archive_members": 168,
+      "independent_full_archive_review_pending": true
+    }
+  },
+  "current_source_repair_publication": {
+    "commit": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+    "parent": "b2abd9abc022385b6ca06d2a088aa2522a8d83a2",
+    "tree": "165754ede99b6863eb9d846cdc7fe2ef55b9fc3c",
+    "changed_paths": 9,
+    "files": 7428,
+    "bytes": 300313402,
+    "nonforce_main_update_confirmed": true,
+    "source_commands": 14,
+    "unique_source_methods": 28,
+    "compatibility_occurrences": 28,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0,
+    "original_result_sha256": "a65be6d0119575400ee8e0b67c70aea98a93dfdf9cca86f7b96984153f49f973",
+    "completion_sha256": "9033eba9d7da43008bd1fc4e10ccf612e23fd37c10df0d9af8d624291c127fdb",
+    "full_121_refresh": false,
+    "VM_qualification": false,
+    "native_qualification": false
   }
 }

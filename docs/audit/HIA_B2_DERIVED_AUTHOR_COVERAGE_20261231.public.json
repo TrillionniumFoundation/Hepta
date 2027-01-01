@@ -1,0 +1,1472 @@
+{
+  "schema": "hepta.audit.current-generator-maintenance-coverage.b2.v1",
+  "status": "STATIC_REVIEW_COMPLETE_WITH_CONFIRMED_MAINTENANCE_COVERAGE_GAPS",
+  "baseline": {
+    "commit": "b2abd9abc022385b6ca06d2a088aa2522a8d83a2",
+    "tree": "9787c46ce0a95e4641414757e88e7fab6a02c719",
+    "tracked_files": 7428,
+    "git_object_reads": true,
+    "dirty_candidate_worktree_not_used": true
+  },
+  "scope": "Read-only fixed-source review of maintenance entrypoints, complete static import census, explicit dynamic MCP authors, actual tracked output consumers and current CI comparisons. This is not a generator replay, byte-staleness result, native qualification or default deployment.",
+  "execution": {
+    "stdlib_static_analysis_jobs": 5,
+    "project_imports": 0,
+    "project_generators": 0,
+    "project_tests": 0,
+    "HIA_VM": 0,
+    "HIA_native": 0,
+    "repository_refs_changed": 0,
+    "existing_qualification_jobs_replayed": 0
+  },
+  "summary": {
+    "generator_files_censused": 258,
+    "Python_and_workflow_files_indexed": 3068,
+    "AST_parse_errors": 0,
+    "explicit_root_generator_modules": 112,
+    "potential_import_reachable_authors_before_MCP_role_expansion": 132,
+    "potential_import_reachable_authors_after_expansion": 198,
+    "remaining_author_names_not_automatically_findings": 60,
+    "new_confirmed_default_writer_omissions": 22,
+    "new_confirmed_tracked_outputs": 27,
+    "authors_with_workflow_selected_complete_byte_comparison": 21,
+    "additional_native_source_envelope_writer": 1,
+    "already_reviewed_continuation_build_omission_excluded": 1,
+    "current_byte_staleness_observations": 0
+  },
+  "maintained_domains": {
+    "core": {
+      "authors": 101,
+      "source": "tools/refresh_hia_derived.py:31-59",
+      "matching_CI": ".github/workflows/hia-core.yml:183-185"
+    },
+    "installation": {
+      "authors": [
+        "worker_install_sources"
+      ],
+      "source": "tools/refresh_hia_derived.py:61-68,396-400"
+    },
+    "construction": {
+      "authors": [
+        "direct_load_plan",
+        "release_build_entry",
+        "worker_install_entry",
+        "worker_config_bind"
+      ],
+      "source": "tools/refresh_hia_derived.py:70-91,403-407"
+    },
+    "MCP": {
+      "roles": 64,
+      "unique_HIA_outputs": 62,
+      "HTTP_supplement": 1,
+      "source": "tools/hia_mcp_author_closure.py:246-309,316-399; tools/refresh_hia_derived.py:143-157"
+    },
+    "final_identity": "tools/refresh_hia_derived.py:382-430 invokes the original metadata authors after the relevant source writers; a final source hash does not regenerate an omitted HIA source.",
+    "explicit_current_installation_context_exception": "docs/HIA_DERIVED_SOURCE_REFRESH.md keeps context-dependent identity, continuation frontend, capsule checks, manifests and recipes on separate explicit installation authoring paths."
+  },
+  "closure_method": {
+    "git_binding": "The original static index first verified the actual b2 raw commit/tree and the Git blob identity and SHA256 of every selected file. Analysis reads immutable git cat-file objects, not the later six-file candidate overlay.",
+    "import_graph": "All imports in all indexed Python ASTs were included, including function-local imports. This is a conservative module-import overapproximation, not proof that every reachable writer executes.",
+    "dynamic_resolution": "Explicitly expanded all known finite service/bridge/audit MCP role lists and the remaining named component authors. The actual ROLE_PATHS output set and HTTP supplement were compared against each reported output.",
+    "negative_evidence": "Each reported author's module remains outside that expanded maintenance import graph and explicit command tuples. Its own default write site is retained below. Tests and downstream authors that call source/document/literal helpers do not invoke these default file writers.",
+    "non_claim": "This is scoped to the inspected fixed maintenance entry and declared CI chain; it is not a general decidability or arbitrary-runtime import proof, and a positive import edge alone is never treated as publication.",
+    "selected_helper_examples": [
+      "scalar_leaf_immediates_native imports scalar_leaf_native.source_program; it writes only scalar_leaf_immediates_native.hepta. It does not publish scalar_leaf_native.hepta.",
+      "generate_hia_runtime_manifest composes the current optimization profile and SHA source; generate_hia_sha256 does not publish runtime_manifest.hepta or runtime_digest.hepta.",
+      "candidate/composite/core-pair/leaf/machine authors import runtime_source, words or literals; importing these helpers does not execute the imported module's __main__ writer.",
+      "current_component_sources returns the full fixed 62-output MCP set; neither the leaf pair nor these compatibility build helpers are in that set."
+    ],
+    "dynamic_MCP_modules": [
+      "tools.generate_hia_mcp_service_bootstrap",
+      "tools.generate_hia_mcp_service_setup",
+      "tools.generate_hia_mcp_service_stream",
+      "tools.generate_hia_mcp_service_dispatch",
+      "tools.generate_hia_mcp_service_transport",
+      "tools.generate_hia_mcp_service_response",
+      "tools.generate_hia_mcp_service_scheduler",
+      "tools.generate_hia_mcp_service_files",
+      "tools.generate_hia_mcp_service_state",
+      "tools.generate_hia_mcp_service_audit_transport",
+      "tools.generate_hia_mcp_service_session",
+      "tools.generate_hia_mcp_service_reply",
+      "tools.generate_hia_mcp_service_config",
+      "tools.generate_hia_mcp_service_admission",
+      "tools.generate_hia_mcp_job_bridge_bootstrap",
+      "tools.generate_hia_mcp_job_bridge_provider",
+      "tools.generate_hia_mcp_job_bridge_registry",
+      "tools.generate_hia_mcp_job_bridge_process",
+      "tools.generate_hia_mcp_job_bridge_transport",
+      "tools.generate_hia_mcp_job_bridge_result",
+      "tools.generate_hia_mcp_job_bridge_fence",
+      "tools.generate_hia_mcp_job_bridge_files",
+      "tools.generate_hia_mcp_job_bridge_audit",
+      "tools.generate_hia_mcp_job_bridge_status",
+      "tools.generate_hia_mcp_job_bridge_pages",
+      "tools.generate_hia_mcp_job_bridge_replay",
+      "tools.generate_hia_mcp_job_bridge_compat",
+      "tools.generate_hia_mcp_job_bridge_transactions",
+      "tools.generate_hia_mcp_request_audit_session",
+      "tools.generate_hia_mcp_request_audit_files",
+      "tools.generate_hia_mcp_request_audit_records",
+      "tools.generate_hia_mcp_request_audit_archive",
+      "tools.generate_hia_mcp_request_audit_layout",
+      "tools.generate_hia_mcp_request_audit_retention",
+      "tools.generate_hia_mcp_request_audit_root",
+      "tools.generate_hia_mcp_request_audit_scan",
+      "tools.generate_hia_mcp_request_audit_write",
+      "tools.generate_hia_mcp_request_audit_recovery",
+      "tools.generate_hia_mcp_request_audit_leases",
+      "tools.generate_hia_mcp_request_audit_open",
+      "tools.generate_hia_mcp_request_audit_response",
+      "tools.generate_hia_mcp_request_audit_metadata",
+      "tools.generate_hia_mcp_request_audit_intent",
+      "tools.generate_hia_mcp_request_audit_history",
+      "tools.generate_hia_mcp_request_audit_archive_query",
+      "tools.generate_hia_mcp_request_audit_batch",
+      "tools.generate_hia_mcp_request_audit_index",
+      "tools.generate_hia_mcp_request_audit_index_tree",
+      "tools.generate_hia_mcp_catalog",
+      "tools.generate_hia_mcp_canonical",
+      "tools.generate_hia_mcp_sdk_request",
+      "tools.generate_hia_job_terminal_receipt"
+    ]
+  },
+  "findings": [
+    {
+      "author": {
+        "path": "tools/generate_hia_agent_stdio_build.py",
+        "git_blob": "e89a7c6c2a3e1e00090dfc4ab53f35c8400b1b19",
+        "bytes": 2438,
+        "sha256": "f44da6c2ad1b8f5341a7a02d7bde8860e465885a8b739ef156bc56315e6c1b96"
+      },
+      "classification": "CURRENT_COMPATIBILITY_BUILDER_DEFAULT_WRITER_MISSING",
+      "outputs": [
+        {
+          "path": "examples/hia_bootstrap/agent_stdio_build.hepta",
+          "git_blob": "c9d7b6afd4a205f8a3f8d8f0fe06dbac77793352",
+          "bytes": 14117,
+          "mode": "100644",
+          "present_in_current_native_authority": true
+        }
+      ],
+      "writers": [
+        {
+          "expression": "OUTPUT.write_bytes(generate())",
+          "line": 72,
+          "scope": "__main__"
+        }
+      ],
+      "absent_from_CORE_INSTALLATION_CONSTRUCTION_and_full_MCP_output_domain": true,
+      "not_reachable_in_expanded_maintenance_module_import_overapproximation": true,
+      "current_consumer_files": [
+        {
+          "path": "tools/hia_agent_stdio_native_build.py",
+          "git_blob": "a781a1dc7d01207e2a116d18f6ac619a555acc77",
+          "sha256": "c4defbfeda5b1a94869f4fa1004ac6ddf3d7a7842786601a1845f7ebbc851f77"
+        }
+      ],
+      "complete_byte_comparison_controls": [
+        {
+          "path": "tests/test_hia_agent_stdio_build.py",
+          "git_blob": "591de953e8191f721828c7dae797b2ab1af8de29",
+          "methods": [
+            {
+              "id": "tests.test_hia_agent_stdio_build.AgentBuildTests.test_packer_header_and_growth_are_exact",
+              "line": 29
+            }
+          ],
+          "CI_lines": [
+            303
+          ]
+        }
+      ],
+      "current_byte_staleness": "NOT_DETERMINED"
+    },
+    {
+      "author": {
+        "path": "tools/generate_hia_agent_transaction_build.py",
+        "git_blob": "b7dd50e1761e9be67c82943078b242a3ba6a5641",
+        "bytes": 1958,
+        "sha256": "6dd27887847a6fcec8fa39116721ed2699669c06cd1bc092f5053bb7486b0e22"
+      },
+      "classification": "CURRENT_COMPATIBILITY_BUILDER_DEFAULT_WRITER_MISSING",
+      "outputs": [
+        {
+          "path": "examples/hia_bootstrap/agent_transaction_build.hepta",
+          "git_blob": "33c9ea847e4c531c85797ad5240321410e022d24",
+          "bytes": 12883,
+          "mode": "100644",
+          "present_in_current_native_authority": true
+        }
+      ],
+      "writers": [
+        {
+          "expression": "OUTPUT.write_bytes(generate())",
+          "line": 59,
+          "scope": "__main__"
+        }
+      ],
+      "absent_from_CORE_INSTALLATION_CONSTRUCTION_and_full_MCP_output_domain": true,
+      "not_reachable_in_expanded_maintenance_module_import_overapproximation": true,
+      "current_consumer_files": [
+        {
+          "path": "tools/hia_agent_transaction_native_build.py",
+          "git_blob": "68c2fea1757b3c9c4a62985a52d8e5623171be56",
+          "sha256": "1bec199d892bf0c83cc0456454aae053bc1509df66a4587634748cea0cd1dc29"
+        }
+      ],
+      "complete_byte_comparison_controls": [
+        {
+          "path": "tests/test_hia_agent_transaction_build.py",
+          "git_blob": "48b174f139e1ebe676cd1f4aedbe2787ad61fd34",
+          "methods": [
+            {
+              "id": "tests.test_hia_agent_transaction_build.AgentTransactionBuildTests.test_wire_and_component_count_are_fixed",
+              "line": 30
+            }
+          ],
+          "CI_lines": [
+            304
+          ]
+        }
+      ],
+      "current_byte_staleness": "NOT_DETERMINED"
+    },
+    {
+      "author": {
+        "path": "tools/generate_hia_candidate_build.py",
+        "git_blob": "188169d955cff86bee0394935c7a158735622b3a",
+        "bytes": 5240,
+        "sha256": "1867743909cea0b16e869538868e3e5045b5dd2323dda683eec18ccb20140045"
+      },
+      "classification": "CURRENT_COMPATIBILITY_BUILDER_DEFAULT_WRITER_MISSING",
+      "outputs": [
+        {
+          "path": "examples/hia_bootstrap/candidate_build.hepta",
+          "git_blob": "66fd7eb6bb5425cc8e54e15a101ba8086ab44997",
+          "bytes": 130851,
+          "mode": "100644",
+          "present_in_current_native_authority": true
+        }
+      ],
+      "writers": [
+        {
+          "expression": "OUTPUT.write_bytes(generate())",
+          "line": 148,
+          "scope": "__main__"
+        }
+      ],
+      "absent_from_CORE_INSTALLATION_CONSTRUCTION_and_full_MCP_output_domain": true,
+      "not_reachable_in_expanded_maintenance_module_import_overapproximation": true,
+      "current_consumer_files": [
+        {
+          "path": "tools/hia_candidate_native_build.py",
+          "git_blob": "89cd519926b7a588068c6dc7f209f5212444544b",
+          "sha256": "94701d7a8924de1dcc4e0272168e2454fa4c4f2be9663fbd767be83f98df365f"
+        }
+      ],
+      "complete_byte_comparison_controls": [
+        {
+          "path": "tests/test_hia_candidate_build.py",
+          "git_blob": "8e36d8cda6cbee51ce73b06a512f5d052b27f4bd",
+          "methods": [
+            {
+              "id": "tests.test_hia_candidate_build.CandidateBuildTests.test_source_and_reviewed_candidate_set",
+              "line": 31
+            }
+          ],
+          "CI_lines": [
+            290
+          ]
+        }
+      ],
+      "current_byte_staleness": "NOT_DETERMINED"
+    },
+    {
+      "author": {
+        "path": "tools/generate_hia_composite_build.py",
+        "git_blob": "2e86813ee709c9255c21eedac9c49bdad23c0ccd",
+        "bytes": 2446,
+        "sha256": "ea03a9197879e9a347fd5da657e31e7b4e8120fa719dfaf9a2c79cfcf1cc4b7b"
+      },
+      "classification": "CURRENT_COMPATIBILITY_BUILDER_DEFAULT_WRITER_MISSING",
+      "outputs": [
+        {
+          "path": "examples/hia_bootstrap/composite_build.hepta",
+          "git_blob": "a3a41f951028c6091c02a31bfd0ceb55a3ab8ddf",
+          "bytes": 26225,
+          "mode": "100644",
+          "present_in_current_native_authority": true
+        }
+      ],
+      "writers": [
+        {
+          "expression": "OUTPUT.write_bytes(generate())",
+          "line": 71,
+          "scope": "__main__"
+        }
+      ],
+      "absent_from_CORE_INSTALLATION_CONSTRUCTION_and_full_MCP_output_domain": true,
+      "not_reachable_in_expanded_maintenance_module_import_overapproximation": true,
+      "current_consumer_files": [
+        {
+          "path": "tools/hia_composite_native_build.py",
+          "git_blob": "a212b4934fc12a0b8a0bf1fbe31e05f5db2f041a",
+          "sha256": "7d534fd2ada7d7059f9fe60d92dbff687a24ffcbf5ccffd3a98d62fcabc219c2"
+        }
+      ],
+      "complete_byte_comparison_controls": [
+        {
+          "path": "tests/test_hia_composite_build.py",
+          "git_blob": "5d25ec92eee4840018f4ae97495f7603f7e25371",
+          "methods": [
+            {
+              "id": "tests.test_hia_composite_build.CompositeBuildTests.test_three_groups_and_no_partial_outputs",
+              "line": 29
+            }
+          ],
+          "CI_lines": [
+            291
+          ]
+        }
+      ],
+      "current_byte_staleness": "NOT_DETERMINED"
+    },
+    {
+      "author": {
+        "path": "tools/generate_hia_controller_tools_build.py",
+        "git_blob": "46fae480d72627acfca8cc64e5860ca7d212b857",
+        "bytes": 2892,
+        "sha256": "085711b6e26fbf429b31891a05aa25384dff59dd5d5baaf17a145084e411fdb3"
+      },
+      "classification": "CURRENT_COMPATIBILITY_BUILDER_DEFAULT_WRITER_MISSING",
+      "outputs": [
+        {
+          "path": "examples/hia_bootstrap/controller_tools_build.hepta",
+          "git_blob": "0965d9e18c9ab7c1152413eb31a2477812498268",
+          "bytes": 18120,
+          "mode": "100644",
+          "present_in_current_native_authority": true
+        }
+      ],
+      "writers": [
+        {
+          "expression": "OUTPUT.write_bytes(generate())",
+          "line": 86,
+          "scope": "__main__"
+        }
+      ],
+      "absent_from_CORE_INSTALLATION_CONSTRUCTION_and_full_MCP_output_domain": true,
+      "not_reachable_in_expanded_maintenance_module_import_overapproximation": true,
+      "current_consumer_files": [
+        {
+          "path": "tools/hia_controller_tools_native_build.py",
+          "git_blob": "dab0f2d71cd7425ba84a118557be834d283d341c",
+          "sha256": "2ba7f432b2be1ed05f0ef86c47c78f73fb3830510018124451504be72db80373"
+        }
+      ],
+      "complete_byte_comparison_controls": [
+        {
+          "path": "tests/test_hia_controller_tools_build.py",
+          "git_blob": "fbb2371bd60f885fad83b522054aa4c09b53b2ea",
+          "methods": [
+            {
+              "id": "tests.test_hia_controller_tools_build.ControllerToolsBuildTests.test_observer_header_and_growth_are_exact",
+              "line": 30
+            }
+          ],
+          "CI_lines": [
+            305
+          ]
+        }
+      ],
+      "current_byte_staleness": "NOT_DETERMINED"
+    },
+    {
+      "author": {
+        "path": "tools/generate_hia_core_json_build.py",
+        "git_blob": "f34280dfa63ddfdf560717b94dc477b5728cd446",
+        "bytes": 4430,
+        "sha256": "4ed50569788e7c7fe2ffcb2593020910155b55a7a54048db8cd82e19a9aadf29"
+      },
+      "classification": "CURRENT_COMPATIBILITY_BUILDER_DEFAULT_WRITER_MISSING",
+      "outputs": [
+        {
+          "path": "examples/hia_bootstrap/core_json_build.hepta",
+          "git_blob": "8a88cd024e3d2d2a609e63b19d0e7e0f7c7600b8",
+          "bytes": 40659,
+          "mode": "100644",
+          "present_in_current_native_authority": true
+        }
+      ],
+      "writers": [
+        {
+          "expression": "OUTPUT.write_bytes(generate())",
+          "line": 123,
+          "scope": "__main__"
+        }
+      ],
+      "absent_from_CORE_INSTALLATION_CONSTRUCTION_and_full_MCP_output_domain": true,
+      "not_reachable_in_expanded_maintenance_module_import_overapproximation": true,
+      "current_consumer_files": [
+        {
+          "path": "tools/hia_core_json_native_build.py",
+          "git_blob": "46ef39da216f1907427677523d0c959e21124c2e",
+          "sha256": "b60c57ea622c81b1b8570d7eb65b34fb5ae00f34dc769df18cc2d9be06628b0d"
+        }
+      ],
+      "complete_byte_comparison_controls": [
+        {
+          "path": "tests/test_hia_core_json_build.py",
+          "git_blob": "21456dfa2ce19d443f66af80da867bd4d34ed800",
+          "methods": [
+            {
+              "id": "tests.test_hia_core_json_build.CoreJsonBuildTests.test_generator_and_packer_body",
+              "line": 35
+            }
+          ],
+          "CI_lines": [
+            293
+          ]
+        }
+      ],
+      "current_byte_staleness": "NOT_DETERMINED"
+    },
+    {
+      "author": {
+        "path": "tools/generate_hia_core_loan_module_build.py",
+        "git_blob": "2a9b17470c864b4aa13da7f6d5afc4dbd4f55e59",
+        "bytes": 679,
+        "sha256": "55ee22a762f30eebd85906ea19b570f4bfc282b9c4a949e1206aff226d219ef1"
+      },
+      "classification": "CURRENT_COMPATIBILITY_BUILDER_DEFAULT_WRITER_MISSING",
+      "outputs": [
+        {
+          "path": "examples/hia_bootstrap/core_loan_module_build.hepta",
+          "git_blob": "dedf3aa8d6a2ac27f954d759a315c0e91c4b277c",
+          "bytes": 13955,
+          "mode": "100644",
+          "present_in_current_native_authority": true
+        }
+      ],
+      "writers": [
+        {
+          "expression": "OUTPUT.write_bytes(generate())",
+          "line": 18,
+          "scope": "__main__"
+        }
+      ],
+      "absent_from_CORE_INSTALLATION_CONSTRUCTION_and_full_MCP_output_domain": true,
+      "not_reachable_in_expanded_maintenance_module_import_overapproximation": true,
+      "current_consumer_files": [
+        {
+          "path": "tools/hia_core_loan_module_native_build.py",
+          "git_blob": "b2fe04049094eafdbb625afafc07acbfca170e13",
+          "sha256": "31179b0c27f1ef4042f78d5ee20d96b53304d18c4a5e84925c92d73febfe2722"
+        }
+      ],
+      "complete_byte_comparison_controls": [
+        {
+          "path": "tests/test_hia_core_loan_module_build.py",
+          "git_blob": "267d97483daab9dafea68741c800c6391e3783d7",
+          "methods": [
+            {
+              "id": "tests.test_hia_core_loan_module_build.CoreLoanBuildTests.test_render_full_historical_schemas",
+              "line": 31
+            }
+          ],
+          "CI_lines": [
+            306
+          ]
+        }
+      ],
+      "current_byte_staleness": "NOT_DETERMINED"
+    },
+    {
+      "author": {
+        "path": "tools/generate_hia_core_pair_build.py",
+        "git_blob": "29af0f3901893ad43633859f76d67b12eeef7921",
+        "bytes": 3771,
+        "sha256": "d2153fd08ce58a09177a0a6bbef0adc32feec1fc700cd979e49dc03a468efd33"
+      },
+      "classification": "CURRENT_COMPATIBILITY_BUILDER_DEFAULT_WRITER_MISSING",
+      "outputs": [
+        {
+          "path": "examples/hia_bootstrap/core_pair_bridge.hepta",
+          "git_blob": "b75da9b58d6fe4bebb536d84727a4e41d9b76d5a",
+          "bytes": 15475,
+          "mode": "100644",
+          "present_in_current_native_authority": true
+        },
+        {
+          "path": "examples/hia_bootstrap/core_pair_build.hepta",
+          "git_blob": "46a4a4226559516e8d2c51215299c3714e487204",
+          "bytes": 33497,
+          "mode": "100644",
+          "present_in_current_native_authority": true
+        }
+      ],
+      "writers": [
+        {
+          "expression": "FRAMER.write_bytes(framer)",
+          "line": 93,
+          "scope": "__main__"
+        },
+        {
+          "expression": "BRIDGE.write_bytes(bridge)",
+          "line": 94,
+          "scope": "__main__"
+        }
+      ],
+      "absent_from_CORE_INSTALLATION_CONSTRUCTION_and_full_MCP_output_domain": true,
+      "not_reachable_in_expanded_maintenance_module_import_overapproximation": true,
+      "current_consumer_files": [
+        {
+          "path": "tools/hia_core_pair_native_build.py",
+          "git_blob": "688ea1849bebeec24f10341d0d8800d2adee3561",
+          "sha256": "5fcb833668714638bf5387ea40609a14ddd24032855459af275ef3066ffd74b4"
+        }
+      ],
+      "complete_byte_comparison_controls": [
+        {
+          "path": "tests/test_hia_core_pair_build.py",
+          "git_blob": "987c4c0e9d259ed2d57229b0ddf2b782dc9a3dd1",
+          "methods": [
+            {
+              "id": "tests.test_hia_core_pair_build.CorePairBuildTests.test_frozen_transports_and_separate_roles",
+              "line": 31
+            }
+          ],
+          "CI_lines": [
+            294
+          ]
+        }
+      ],
+      "current_byte_staleness": "NOT_DETERMINED"
+    },
+    {
+      "author": {
+        "path": "tools/generate_hia_filter_build.py",
+        "git_blob": "9956a5d6ec2b0886a32b58bf57b9148f0a69c599",
+        "bytes": 3016,
+        "sha256": "3d48e950b1be0ae17b7342890a79c7264c85c69f5444c6c755de134296ebeb38"
+      },
+      "classification": "CURRENT_COMPATIBILITY_BUILDER_DEFAULT_WRITER_MISSING",
+      "outputs": [
+        {
+          "path": "examples/hia_bootstrap/filter_build.hepta",
+          "git_blob": "d09407433ff81ffeea394fd3d5ee0081a4cd3922",
+          "bytes": 32209,
+          "mode": "100644",
+          "present_in_current_native_authority": true
+        }
+      ],
+      "writers": [
+        {
+          "expression": "OUTPUT.write_bytes(generate())",
+          "line": 89,
+          "scope": "__main__"
+        }
+      ],
+      "absent_from_CORE_INSTALLATION_CONSTRUCTION_and_full_MCP_output_domain": true,
+      "not_reachable_in_expanded_maintenance_module_import_overapproximation": true,
+      "current_consumer_files": [
+        {
+          "path": "tools/hia_filter_native_build.py",
+          "git_blob": "bcd4cb930bd0c6ebb9569a4803d03227afdca5cd",
+          "sha256": "21baa666ba42c651305874447715dbca251459486a2c7e5cbf135c2c6b5b6b84"
+        }
+      ],
+      "complete_byte_comparison_controls": [
+        {
+          "path": "tests/test_hia_filter_build.py",
+          "git_blob": "f00d116bae496a8bbe779cc178962642d5abbdda",
+          "methods": [
+            {
+              "id": "tests.test_hia_filter_build.FilterBuildTests.test_packer_identity_and_body",
+              "line": 32
+            }
+          ],
+          "CI_lines": [
+            295
+          ]
+        }
+      ],
+      "current_byte_staleness": "NOT_DETERMINED"
+    },
+    {
+      "author": {
+        "path": "tools/generate_hia_installed_release_build.py",
+        "git_blob": "d4d39670e4ec4a2d8bdc4250352842bf5a623495",
+        "bytes": 3446,
+        "sha256": "ed7f637ed9c3e2013aba6615566dbde3284274af5ec84f4d996f891dfb28e258"
+      },
+      "classification": "CURRENT_COMPATIBILITY_BUILDER_DEFAULT_WRITER_MISSING",
+      "outputs": [
+        {
+          "path": "examples/hia_bootstrap/installed_release_build.hepta",
+          "git_blob": "de42735037b54868c8e1c45d30927202459e39f8",
+          "bytes": 26418,
+          "mode": "100644",
+          "present_in_current_native_authority": true
+        }
+      ],
+      "writers": [
+        {
+          "expression": "OUTPUT.write_bytes(generate())",
+          "line": 106,
+          "scope": "__main__"
+        }
+      ],
+      "absent_from_CORE_INSTALLATION_CONSTRUCTION_and_full_MCP_output_domain": true,
+      "not_reachable_in_expanded_maintenance_module_import_overapproximation": true,
+      "current_consumer_files": [
+        {
+          "path": "tools/hia_installed_release_build.py",
+          "git_blob": "85cd57d8e7badada74824f335303593f23e50968",
+          "sha256": "32e3dbff7a6e949f90977f5f66725ebd6bc579d6d6796ca69b26ff60c77a5a2a"
+        }
+      ],
+      "complete_byte_comparison_controls": [
+        {
+          "path": "tests/test_hia_installed_release_build.py",
+          "git_blob": "9f05bba72527cf94179ad1b886af5a485f81d3a6",
+          "methods": [
+            {
+              "id": "tests.test_hia_installed_release_build.LedgerBuildTests.test_ledger_source_command_and_complete_pair",
+              "line": 30
+            }
+          ],
+          "CI_lines": [
+            296
+          ]
+        }
+      ],
+      "current_byte_staleness": "NOT_DETERMINED"
+    },
+    {
+      "author": {
+        "path": "tools/generate_hia_keyword_build.py",
+        "git_blob": "22989c9a3f4296a8a0f9fb3922099fe48d04165e",
+        "bytes": 2095,
+        "sha256": "3ff55929af8fed590df89a82188eace7a8831f5004eff27df12d2586218e8220"
+      },
+      "classification": "CURRENT_COMPATIBILITY_BUILDER_DEFAULT_WRITER_MISSING",
+      "outputs": [
+        {
+          "path": "examples/hia_bootstrap/keyword_frame.hepta",
+          "git_blob": "0ac17b557b102c41bf7726119d04b520161b6737",
+          "bytes": 5359,
+          "mode": "100644",
+          "present_in_current_native_authority": true
+        },
+        {
+          "path": "examples/hia_bootstrap/keyword_packer_cli.hepta",
+          "git_blob": "770a1e6b0d86d372bb76746e1648edaab75aff01",
+          "bytes": 37664,
+          "mode": "100644",
+          "present_in_current_native_authority": true
+        }
+      ],
+      "writers": [
+        {
+          "expression": "OUTPUT.write_bytes(framing)",
+          "line": 57,
+          "scope": "__main__"
+        },
+        {
+          "expression": "PACKER.write_bytes(standalone)",
+          "line": 58,
+          "scope": "__main__"
+        }
+      ],
+      "absent_from_CORE_INSTALLATION_CONSTRUCTION_and_full_MCP_output_domain": true,
+      "not_reachable_in_expanded_maintenance_module_import_overapproximation": true,
+      "current_consumer_files": [
+        {
+          "path": "tools/hia_keyword_native_build.py",
+          "git_blob": "9695a2d222009797f6868200c3580666ce970ede",
+          "sha256": "a57f4931ffa01198dd37dbfb8105698d1847937260c5e52c52c9e5aadf3c8f9e"
+        }
+      ],
+      "complete_byte_comparison_controls": [
+        {
+          "path": "tests/test_hia_keyword_build.py",
+          "git_blob": "0054dd22726ead1d8ff9d946c6ffe984f35e219e",
+          "methods": [
+            {
+              "id": "tests.test_hia_keyword_build.KeywordBuildTests.test_exact_frame_and_unchanged_delivery_limits",
+              "line": 28
+            }
+          ],
+          "CI_lines": [
+            297
+          ]
+        }
+      ],
+      "current_byte_staleness": "NOT_DETERMINED"
+    },
+    {
+      "author": {
+        "path": "tools/generate_hia_leaf_build.py",
+        "git_blob": "6dfa006171031ea7ee6422ec05e8ef012dd19d92",
+        "bytes": 3453,
+        "sha256": "27b0fb3a034743579448446cf19329701c3b44b33da3aa889cb842d642624a05"
+      },
+      "classification": "CURRENT_COMPATIBILITY_BUILDER_DEFAULT_WRITER_MISSING",
+      "outputs": [
+        {
+          "path": "examples/hia_bootstrap/leaf_build.hepta",
+          "git_blob": "a48481273482b54a41cbb210e7558a9457c975ff",
+          "bytes": 57739,
+          "mode": "100644",
+          "present_in_current_native_authority": true
+        }
+      ],
+      "writers": [
+        {
+          "expression": "OUTPUT.write_bytes(generate())",
+          "line": 90,
+          "scope": "__main__"
+        }
+      ],
+      "absent_from_CORE_INSTALLATION_CONSTRUCTION_and_full_MCP_output_domain": true,
+      "not_reachable_in_expanded_maintenance_module_import_overapproximation": true,
+      "current_consumer_files": [
+        {
+          "path": "tools/hia_leaf_native_build.py",
+          "git_blob": "90d8d6aa034c45086d57312d1c4cd551783ca3be",
+          "sha256": "ccdc68cab69ec814c1a58887246cb87c41df6c06d6cdb8f75650b3ef63020868"
+        }
+      ],
+      "complete_byte_comparison_controls": [
+        {
+          "path": "tests/test_hia_leaf_build.py",
+          "git_blob": "3e6150ecddff1e8dc6522242ad0d0ece54dea2c4",
+          "methods": [
+            {
+              "id": "tests.test_hia_leaf_build.LeafBuildTests.test_headers_and_roles_stay_distinct",
+              "line": 29
+            }
+          ],
+          "CI_lines": [
+            298
+          ]
+        }
+      ],
+      "current_byte_staleness": "NOT_DETERMINED"
+    },
+    {
+      "author": {
+        "path": "tools/generate_hia_machine_build.py",
+        "git_blob": "5f6eda8d3848e48161a5c04cef6b414814877d79",
+        "bytes": 3110,
+        "sha256": "3aea8baf2bc10fe64937873d65b561c916707bfb20a3f52633edf2ec3f5d8f6e"
+      },
+      "classification": "CURRENT_COMPATIBILITY_BUILDER_DEFAULT_WRITER_MISSING",
+      "outputs": [
+        {
+          "path": "examples/hia_bootstrap/backend_build.hepta",
+          "git_blob": "5193e3110dcb0ef995f7dcd238de4f330e95f16a",
+          "bytes": 334270,
+          "mode": "100644",
+          "present_in_current_native_authority": true
+        },
+        {
+          "path": "examples/hia_bootstrap/machine_build.hepta",
+          "git_blob": "8a665005943571fade9922f3027a92574dedf2b7",
+          "bytes": 156543,
+          "mode": "100644",
+          "present_in_current_native_authority": true
+        }
+      ],
+      "writers": [
+        {
+          "expression": "OUTPUT.write_bytes(generate())",
+          "line": 79,
+          "scope": "__main__"
+        },
+        {
+          "expression": "BACKEND_OUTPUT.write_bytes(generate(backend=True))",
+          "line": 80,
+          "scope": "__main__"
+        }
+      ],
+      "absent_from_CORE_INSTALLATION_CONSTRUCTION_and_full_MCP_output_domain": true,
+      "not_reachable_in_expanded_maintenance_module_import_overapproximation": true,
+      "current_consumer_files": [
+        {
+          "path": "tools/hia_machine_native_build.py",
+          "git_blob": "dae5b379e6e92fc5dfd462ea11e4bf7b19593af8",
+          "sha256": "cdfc94dd49d4b727636a61bcb9c6b61c065d4da6e92aee21e074fd7feb4315d2"
+        }
+      ],
+      "complete_byte_comparison_controls": [
+        {
+          "path": "tests/test_hia_machine_build.py",
+          "git_blob": "d1fb7fbb46d7a0371e70fb1f2950247da4fddf33",
+          "methods": [
+            {
+              "id": "tests.test_hia_machine_build.MachineBuildTests.test_unit_and_bundle_manifests_and_no_partial_outputs",
+              "line": 30
+            },
+            {
+              "id": "tests.test_hia_machine_build.MachineBuildTests.test_core_backend_manifests_and_no_partial_outputs",
+              "line": 35
+            }
+          ],
+          "CI_lines": [
+            299
+          ]
+        }
+      ],
+      "current_byte_staleness": "NOT_DETERMINED"
+    },
+    {
+      "author": {
+        "path": "tools/generate_hia_publication_build.py",
+        "git_blob": "d51a0c3141e295a30db2991f49ec8c7b330575ff",
+        "bytes": 2215,
+        "sha256": "03a11a528a90a2c4b47d176398770b6205cfa7148b5c5ddfcc2096ac17177680"
+      },
+      "classification": "CURRENT_COMPATIBILITY_BUILDER_DEFAULT_WRITER_MISSING",
+      "outputs": [
+        {
+          "path": "examples/hia_bootstrap/publication_build.hepta",
+          "git_blob": "682456cc030183d3a9e7ffa6b41f6ae2cce0a70e",
+          "bytes": 13887,
+          "mode": "100644",
+          "present_in_current_native_authority": true
+        }
+      ],
+      "writers": [
+        {
+          "expression": "OUTPUT.write_bytes(generate())",
+          "line": 67,
+          "scope": "__main__"
+        }
+      ],
+      "absent_from_CORE_INSTALLATION_CONSTRUCTION_and_full_MCP_output_domain": true,
+      "not_reachable_in_expanded_maintenance_module_import_overapproximation": true,
+      "current_consumer_files": [
+        {
+          "path": "tools/hia_publication_native_build.py",
+          "git_blob": "673aad2abbf1534c283cf25af948c0fd422f8ffb",
+          "sha256": "166f9c1b0422ded45bf30ca16f487531bcbb8b43daeb05f3774237c773eed561"
+        }
+      ],
+      "complete_byte_comparison_controls": [
+        {
+          "path": "tests/test_hia_publication_build.py",
+          "git_blob": "2a233788687ed3862e7ed394782be145ff80a5c6",
+          "methods": [
+            {
+              "id": "tests.test_hia_publication_build.PublicationBuildTests.test_generator_and_profile_only_change_the_original_module",
+              "line": 32
+            }
+          ],
+          "CI_lines": [
+            300
+          ]
+        }
+      ],
+      "current_byte_staleness": "NOT_DETERMINED"
+    },
+    {
+      "author": {
+        "path": "tools/generate_hia_runtime_manifest.py",
+        "git_blob": "ec9ed4bf0422c4f73f24a52b6847a662c3072c2f",
+        "bytes": 4514,
+        "sha256": "273458079d20daf6f19efee05125421a4d507f56b125b741df18df4ee870df4e"
+      },
+      "classification": "CURRENT_COMPATIBILITY_BUILDER_DEFAULT_WRITER_MISSING",
+      "outputs": [
+        {
+          "path": "examples/hia_bootstrap/runtime_digest.hepta",
+          "git_blob": "c6349d30da12c44b84abc953c65d204b616f44c7",
+          "bytes": 24449,
+          "mode": "100644",
+          "present_in_current_native_authority": true
+        },
+        {
+          "path": "examples/hia_bootstrap/runtime_manifest.hepta",
+          "git_blob": "d22eef1f07ad0757fada4bff7f899a7541542d40",
+          "bytes": 76857,
+          "mode": "100644",
+          "present_in_current_native_authority": true
+        }
+      ],
+      "writers": [
+        {
+          "expression": "OUTPUT.write_bytes(generate())",
+          "line": 129,
+          "scope": "__main__"
+        },
+        {
+          "expression": "DIGEST.write_bytes(generate_digest())",
+          "line": 130,
+          "scope": "__main__"
+        }
+      ],
+      "absent_from_CORE_INSTALLATION_CONSTRUCTION_and_full_MCP_output_domain": true,
+      "not_reachable_in_expanded_maintenance_module_import_overapproximation": true,
+      "current_consumer_files": [
+        {
+          "path": "tools/hia_runtime_manifest.py",
+          "git_blob": "de2a589878074e9b5446748dccd6eacd6fe08b22",
+          "sha256": "0419063bf090406c2cddaf32bcfd8d5fb418968128875712bebd4f27773878a8"
+        }
+      ],
+      "complete_byte_comparison_controls": [
+        {
+          "path": "tests/test_hia_runtime_manifest.py",
+          "git_blob": "2351e6877da56d3deb53ed966fb419345e39b94a",
+          "methods": [
+            {
+              "id": "tests.test_hia_runtime_manifest.RuntimeManifestTests.test_regenerate_and_hash_with_original_body",
+              "line": 36
+            }
+          ],
+          "CI_lines": [
+            301
+          ]
+        }
+      ],
+      "current_byte_staleness": "NOT_DETERMINED"
+    },
+    {
+      "author": {
+        "path": "tools/generate_hia_scalar_leaf_immediates_native.py",
+        "git_blob": "474efbf128a4479fb893b20b40306d33562235bf",
+        "bytes": 3511,
+        "sha256": "7dce63760a6114ccd72980c59877ee85bc20b82a218bab247b84ed12b8920d34"
+      },
+      "classification": "INSTALLED_SCALAR_LEAF_DEFAULT_WRITER_MISSING",
+      "outputs": [
+        {
+          "path": "examples/hia_bootstrap/scalar_leaf_immediates_native.hepta",
+          "git_blob": "f21f2c29189e5543086d6cdd87c17e11b04b762c",
+          "bytes": 69946,
+          "mode": "100644",
+          "present_in_current_native_authority": true
+        }
+      ],
+      "writers": [
+        {
+          "expression": "SOURCE_PATH.write_bytes(expected)",
+          "line": 76,
+          "scope": "main"
+        }
+      ],
+      "absent_from_CORE_INSTALLATION_CONSTRUCTION_and_full_MCP_output_domain": true,
+      "not_reachable_in_expanded_maintenance_module_import_overapproximation": true,
+      "current_consumer_files": [
+        {
+          "path": "hepta/hia_agent_contract.py",
+          "git_blob": "132f70fbf562dc675eeb86f897b1a60c434b5be4",
+          "sha256": "978350836097d7d99a985433f0a25ff6b0ba3e88c9758c4da88452f858f2352c"
+        },
+        {
+          "path": "hepta/hia_scalar_leaf_immediates_native.py",
+          "git_blob": "9c2733d642f2e9c29c1c924867b71f7ad1d7ae22",
+          "sha256": "a7b9d470bbfc3ca6a0e667a174cdafbf6df41ae7954ad6f52a814eedbf5326e8"
+        },
+        {
+          "path": "tools/build_hia_scalar_leaf_immediates_native.py",
+          "git_blob": "c45bc0116056e7a78b69c620c91d4d313fee12e9",
+          "sha256": "f8b6855f7674102e86faf9c0a5e46685872ed57f922f30b79352dd89903c2e03"
+        }
+      ],
+      "complete_byte_comparison_controls": [
+        {
+          "path": "tests/test_hia_scalar_leaf_immediates_native.py",
+          "git_blob": "36657482662fd22430775a0d5a535d4feb836098",
+          "methods": [
+            {
+              "id": "tests.test_hia_scalar_leaf_immediates_native.NativeImmediateSourceTests.test_generated_source_and_unmodified_v1_fit_the_original_limits",
+              "line": 128
+            }
+          ],
+          "CI_lines": [
+            134,
+            996
+          ]
+        }
+      ],
+      "current_byte_staleness": "NOT_DETERMINED"
+    },
+    {
+      "author": {
+        "path": "tools/generate_hia_scalar_leaf_native.py",
+        "git_blob": "4d5876c3f07c0a0434bc778f2b96e5abce0f026a",
+        "bytes": 7694,
+        "sha256": "37dbb70ef1945d671549e8172414d3f61a59d22083b9d2f727c0832220be042a"
+      },
+      "classification": "INSTALLED_SCALAR_LEAF_DEFAULT_WRITER_MISSING",
+      "outputs": [
+        {
+          "path": "examples/hia_bootstrap/scalar_leaf_native.hepta",
+          "git_blob": "f1672f66a459bb38ba746380ab1df3f250a2a974",
+          "bytes": 62020,
+          "mode": "100644",
+          "present_in_current_native_authority": true
+        }
+      ],
+      "writers": [
+        {
+          "expression": "path.write_text(render_assembly(document()))",
+          "line": 195,
+          "scope": "__main__"
+        }
+      ],
+      "absent_from_CORE_INSTALLATION_CONSTRUCTION_and_full_MCP_output_domain": true,
+      "not_reachable_in_expanded_maintenance_module_import_overapproximation": true,
+      "current_consumer_files": [
+        {
+          "path": "hepta/hia_agent_contract.py",
+          "git_blob": "132f70fbf562dc675eeb86f897b1a60c434b5be4",
+          "sha256": "978350836097d7d99a985433f0a25ff6b0ba3e88c9758c4da88452f858f2352c"
+        },
+        {
+          "path": "hepta/hia_scalar_leaf_immediates_native.py",
+          "git_blob": "9c2733d642f2e9c29c1c924867b71f7ad1d7ae22",
+          "sha256": "a7b9d470bbfc3ca6a0e667a174cdafbf6df41ae7954ad6f52a814eedbf5326e8"
+        },
+        {
+          "path": "hepta/hia_scalar_leaf_native.py",
+          "git_blob": "7565412c11568cf82d4a41003d3d8614ce29b27d",
+          "sha256": "63dfe567c38d6a52f936d9faa724383ecd39bfeab3d5045ffdac8196d2836a43"
+        },
+        {
+          "path": "tools/build_hia_scalar_leaf_native.py",
+          "git_blob": "3a06e56c20d6ccfce18fc7288a9cb12dcfc865d3",
+          "sha256": "ea090ac16a2df23b4f90176598e362f1369a5cede77876b09e9fa510be6b798d"
+        }
+      ],
+      "complete_byte_comparison_controls": [
+        {
+          "path": "tests/test_hia_scalar_leaf_frame_native.py",
+          "git_blob": "3decba66e933e9dd57a613b989236854d882035a",
+          "methods": [
+            {
+              "id": "tests.test_hia_scalar_leaf_frame_native.NativeScalarLeafAuthorSourceTests.test_committed_author_source_fits_unchanged_native_compiler_limits",
+              "line": 30
+            }
+          ],
+          "CI_lines": [
+            995
+          ]
+        },
+        {
+          "path": "tests/test_hia_scalar_leaf_immediates_native.py",
+          "git_blob": "36657482662fd22430775a0d5a535d4feb836098",
+          "methods": [
+            {
+              "id": "tests.test_hia_scalar_leaf_immediates_native.NativeImmediateSourceTests.test_generated_source_and_unmodified_v1_fit_the_original_limits",
+              "line": 128
+            }
+          ],
+          "CI_lines": [
+            134,
+            996
+          ]
+        }
+      ],
+      "current_byte_staleness": "NOT_DETERMINED"
+    },
+    {
+      "author": {
+        "path": "tools/generate_hia_source_build_bootstrap.py",
+        "git_blob": "106d8b6201caf878f822c34132d651ee50fddee8",
+        "bytes": 3953,
+        "sha256": "410b33a695439d929c66a445bd523bcc4d61c0109e2f274b7c082e272a25ce42"
+      },
+      "classification": "CURRENT_COMPATIBILITY_BUILDER_DEFAULT_WRITER_MISSING",
+      "outputs": [
+        {
+          "path": "examples/hia_bootstrap/source_build_bootstrap.hepta",
+          "git_blob": "a151f0a247e9e9c97f24185100feb18cb3e3e20d",
+          "bytes": 31176,
+          "mode": "100644",
+          "present_in_current_native_authority": true
+        }
+      ],
+      "writers": [
+        {
+          "expression": "OUTPUT.write_bytes(generate())",
+          "line": 118,
+          "scope": "__main__"
+        }
+      ],
+      "absent_from_CORE_INSTALLATION_CONSTRUCTION_and_full_MCP_output_domain": true,
+      "not_reachable_in_expanded_maintenance_module_import_overapproximation": true,
+      "current_consumer_files": [
+        {
+          "path": "tools/hia_source_build_bootstrap.py",
+          "git_blob": "682e9486a19096aba5e1adc2facfb9fccc24cd23",
+          "sha256": "f725f7a73176d4bf5ab660cf0234e6ab9a9701903439b27a9e15a201c30fa601"
+        }
+      ],
+      "complete_byte_comparison_controls": [
+        {
+          "path": "tests/test_hia_source_build_bootstrap.py",
+          "git_blob": "896b40e177963669cbb6c49d3cf632cea8a08566",
+          "methods": [
+            {
+              "id": "tests.test_hia_source_build_bootstrap.SourceBootstrapTests.test_exact_regeneration_and_frame_oracles",
+              "line": 41
+            }
+          ],
+          "CI_lines": [
+            1994
+          ]
+        }
+      ],
+      "current_byte_staleness": "NOT_DETERMINED"
+    },
+    {
+      "author": {
+        "path": "tools/generate_hia_source_envelope.py",
+        "git_blob": "d9bb7edd01b45ffa399d1bb32f730e123b857664",
+        "bytes": 2688,
+        "sha256": "9ef2c8976a3cec14226d20fb865c7cb3dc7a25b1161a32ae71ab65fa1dc7972e"
+      },
+      "classification": "CURRENT_NATIVE_SOURCE_ENVELOPE_DEFAULT_WRITER_MISSING",
+      "outputs": [
+        {
+          "path": "examples/hia_bootstrap/source_envelope.hepta",
+          "git_blob": "1ddd7c995e630dae1b5e612adc0b35e9dcea3322",
+          "bytes": 43571,
+          "mode": "100644",
+          "present_in_current_native_authority": true
+        }
+      ],
+      "writers": [
+        {
+          "expression": "OUTPUT.write_bytes(generate())",
+          "line": 86,
+          "scope": "__main__"
+        }
+      ],
+      "absent_from_CORE_INSTALLATION_CONSTRUCTION_and_full_MCP_output_domain": true,
+      "not_reachable_in_expanded_maintenance_module_import_overapproximation": true,
+      "current_consumer_files": [
+        {
+          "path": "tools/hia_source_envelope.py",
+          "git_blob": "d2220665cf0e5a181ae3d535aacca7b27d80422a",
+          "sha256": "3bbb911d3ceb67eb544f948f372164ecaaa9ad77281386be6cdaf67cda0b3115"
+        }
+      ],
+      "complete_byte_comparison_controls": [],
+      "current_byte_staleness": "NOT_DETERMINED"
+    },
+    {
+      "author": {
+        "path": "tools/generate_hia_store_cost_build.py",
+        "git_blob": "4dede48674be31c49abb118f0fea0e14f9c4d9a0",
+        "bytes": 2391,
+        "sha256": "fc655c3ef1fec66d8b752db68952db1e871bd0aa150055f8c09c1b8bb21ed617"
+      },
+      "classification": "CURRENT_COMPATIBILITY_BUILDER_DEFAULT_WRITER_MISSING",
+      "outputs": [
+        {
+          "path": "examples/hia_bootstrap/store_cost_build.hepta",
+          "git_blob": "b86761d05353ea35e9ad4b3ae58044c40c84fbb0",
+          "bytes": 13725,
+          "mode": "100644",
+          "present_in_current_native_authority": true
+        }
+      ],
+      "writers": [
+        {
+          "expression": "OUTPUT.write_bytes(generate())",
+          "line": 76,
+          "scope": "__main__"
+        }
+      ],
+      "absent_from_CORE_INSTALLATION_CONSTRUCTION_and_full_MCP_output_domain": true,
+      "not_reachable_in_expanded_maintenance_module_import_overapproximation": true,
+      "current_consumer_files": [
+        {
+          "path": "tools/hia_native_store_contract.py"
+        },
+        {
+          "path": "tools/hia_store_cost_native_build.py",
+          "git_blob": "854beb5147a43a52106ebd4399a5ac241ea512fb",
+          "sha256": "36a6f5b07e5ba40c8fdd0a50ff3ebfd574d324b718f75cdeb49f12a3e730077d"
+        }
+      ],
+      "complete_byte_comparison_controls": [
+        {
+          "path": "tests/test_hia_store_cost_build.py",
+          "git_blob": "005540a7c357293927ab0d120cee25ebe1b141d4",
+          "methods": [
+            {
+              "id": "tests.test_hia_store_cost_build.StoreCostBuildTests.test_author_and_hia_role_are_exact",
+              "line": 31
+            }
+          ],
+          "CI_lines": [
+            307
+          ]
+        }
+      ],
+      "current_byte_staleness": "NOT_DETERMINED"
+    },
+    {
+      "author": {
+        "path": "tools/generate_hia_worker_build.py",
+        "git_blob": "66fe6cfc6da3d3f7285c7b6c7341a519e6b2c064",
+        "bytes": 1427,
+        "sha256": "3b014468df20cec8f49aaea9b01174ff2fbba723a0a344a1c6c31d871e9b0f4d"
+      },
+      "classification": "CURRENT_COMPATIBILITY_BUILDER_DEFAULT_WRITER_MISSING",
+      "outputs": [
+        {
+          "path": "examples/hia_bootstrap/worker_build.hepta",
+          "git_blob": "723e6b42e5d05461e791fad6923e82c95330e2dd",
+          "bytes": 63881,
+          "mode": "100644",
+          "present_in_current_native_authority": true
+        }
+      ],
+      "writers": [
+        {
+          "expression": "OUTPUT.write_bytes(generate())",
+          "line": 30,
+          "scope": "__main__"
+        }
+      ],
+      "absent_from_CORE_INSTALLATION_CONSTRUCTION_and_full_MCP_output_domain": true,
+      "not_reachable_in_expanded_maintenance_module_import_overapproximation": true,
+      "current_consumer_files": [
+        {
+          "path": "tools/hia_worker_native_build.py",
+          "git_blob": "25b69db287bb4118fd83f175aad47d6eeffe34c3",
+          "sha256": "69644f3fd9dd1af4f15c9b53ae6e05afd2be7c89963d38b638e88cb5a6a2dd6a"
+        }
+      ],
+      "complete_byte_comparison_controls": [
+        {
+          "path": "tests/test_hia_worker_build.py",
+          "git_blob": "cfffea4b2d27b49e18c31345eda9d3b51c144d3c",
+          "methods": [
+            {
+              "id": "tests.test_hia_worker_build.WorkerBuildTests.test_exact_historical_schema_and_failure_canaries",
+              "line": 29
+            }
+          ],
+          "CI_lines": [
+            308,
+            1842
+          ]
+        }
+      ],
+      "current_byte_staleness": "NOT_DETERMINED"
+    },
+    {
+      "author": {
+        "path": "tools/generate_hia_workspace_build.py",
+        "git_blob": "c824821e6cb5d2cab657ad5dfa067ecb9308f90b",
+        "bytes": 1942,
+        "sha256": "6e825bf082eb875213ae12ee1ef6fa03595923ef89df985267c0d56d10a16432"
+      },
+      "classification": "CURRENT_COMPATIBILITY_BUILDER_DEFAULT_WRITER_MISSING",
+      "outputs": [
+        {
+          "path": "examples/hia_bootstrap/workspace_bridge.hepta",
+          "git_blob": "3e1e1ef94c8aad620003e1fff5f99dd8ee46e17d",
+          "bytes": 13428,
+          "mode": "100644",
+          "present_in_current_native_authority": true
+        },
+        {
+          "path": "examples/hia_bootstrap/workspace_build.hepta",
+          "git_blob": "7552e1dc059d4158365ba71be20a5de64f477cfe",
+          "bytes": 7666,
+          "mode": "100644",
+          "present_in_current_native_authority": true
+        }
+      ],
+      "writers": [
+        {
+          "expression": "FRAMER.write_bytes(framer)",
+          "line": 54,
+          "scope": "__main__"
+        },
+        {
+          "expression": "BRIDGE.write_bytes(bridge)",
+          "line": 55,
+          "scope": "__main__"
+        }
+      ],
+      "absent_from_CORE_INSTALLATION_CONSTRUCTION_and_full_MCP_output_domain": true,
+      "not_reachable_in_expanded_maintenance_module_import_overapproximation": true,
+      "current_consumer_files": [
+        {
+          "path": "tools/hia_workspace_native_build.py",
+          "git_blob": "55e56332facfd9362f8dc391005f67b45cd274ed",
+          "sha256": "fb1483e1a4710e536adb00857ae46944e618c0af548ebc6c446f6445230843e5"
+        }
+      ],
+      "complete_byte_comparison_controls": [
+        {
+          "path": "tests/test_hia_workspace_build.py",
+          "git_blob": "821be456bbe779ac8128bd36182a5c38daa8db1b",
+          "methods": [
+            {
+              "id": "tests.test_hia_workspace_build.WorkspaceBuildTests.test_frozen_transports_and_separate_roles",
+              "line": 31
+            }
+          ],
+          "CI_lines": [
+            302
+          ]
+        }
+      ],
+      "current_byte_staleness": "NOT_DETERMINED"
+    }
+  ],
+  "installed_and_authority_independent_review": {
+    "git_blob": "510a3ec4f9473375672585c7a723a9ae4d7a0d17",
+    "bytes": 10848,
+    "sha256": "7d698be31367d28d4afa4b321daefa816153445d12c684c0c59c668cc582c18c",
+    "independently_full_readback_here": true,
+    "installed_entries": 174,
+    "non_Python_entries": 171,
+    "all_non_Python_entries_in_authority": true,
+    "authority_paths": 1033,
+    "static_authority_reconstruction_exact_bytes": true,
+    "interpretation": "No installed-resource path or native-authority membership omission was found. The new findings concern writer invocation, a distinct property.",
+    "additional_independent_consumer_check": "Verifier also read fixed-b2 runtime_manifest, candidate_native_build and source_build_bootstrap in full: they consume the current ROOT and current admission bytes, while retaining their original reviewed compiler/image pins. They are explicit compatibility routes, not mere experiment snapshot readers."
+  },
+  "excluded_or_separate_domains": [
+    {
+      "domain": "Known continuation_build omission",
+      "reason": "Already covered by the separately reviewed frozen repair; not counted as a new finding and not modified here."
+    },
+    {
+      "domain": "Primary authored HIA",
+      "examples": [
+        "arm64_scalar_lowering.hepta",
+        "owned_lease_transition.hepta",
+        "source_release_kit.hepta",
+        "source_release_member_plan.hepta",
+        "source_release_stage_plan.hepta",
+        "source_compiler_manifest.hepta"
+      ],
+      "reason": "These have explicit primary-source treatment or retained authoring provenance; missing generate_hia_<basename> is not a defect."
+    },
+    {
+      "domain": "Registered multi-output or differently named authors",
+      "examples": [
+        "slot_result -> slot_status_result",
+        "elf_linker -> elf_static_linker",
+        "composite families",
+        "source_build policy/packer",
+        "selfhost keyword trio",
+        "five backend ABI image families"
+      ],
+      "reason": "Actual publishers were inspected; filename differences are not omissions."
+    },
+    {
+      "domain": "Installation-context authors",
+      "examples": [
+        "current_worker_manifest",
+        "current_worker_capsule_recipes",
+        "worker_install_identity",
+        "worker_install_recipes",
+        "worker_install_owner",
+        "worker_install_mcp_profile",
+        "worker_install_workspace"
+      ],
+      "reason": "These require explicit installation/authority/product inputs or belong to documented separate authoring paths. Their absence from the ordinary no-context refresh is not automatically classified as a defect."
+    },
+    {
+      "domain": "Controller-specific retained sources",
+      "examples": [
+        "mcp_terminal_admission.hepta",
+        "mcp_resource_uri.hepta",
+        "controller_stdio_packer.hepta",
+        "worker_prepare.hepta",
+        "job component policy/packer families"
+      ],
+      "reason": "Actual stdio/stateful qualifier readers are present. Their separately bounded B0/B1/B2 qualification route is distinct from the current 62-source MCP maintenance set. They are not included in the 22 ordinary-writer count; a future controller maintenance domain must retain its complete inputs and original GNU dependencies instead of blanket-running every named author.",
+      "sources": [
+        "tools/qualify_hia_controller_stdio.py:26-38,61-103",
+        "tools/qualify_hia_controller_stateful.py:24-43,79-120"
+      ]
+    },
+    {
+      "domain": "Explicit output-folder experiments",
+      "examples": [
+        "request_archive_har1",
+        "request_audit_record_json",
+        "bootstrap_components"
+      ],
+      "reason": "Default-name absence alone does not establish a tracked current-product maintenance gap; no blanket registration recommended."
+    }
+  ],
+  "order_review": {
+    "additional_definite_order_inversion_found": false,
+    "known_continuation_order": "The separately frozen continuation_build repair must stay after continuation and all five ABI-producing authors; that prior finding is unchanged.",
+    "future_placement": "A distinct future maintenance domain for the confirmed ordinary compatibility writers can be placed after their current Core/ABI producers and before final support identity. Preserve every existing command as an ordered subsequence. The leaf pair should follow the machine-encoding/selfhost dependencies, with v1 preceding v2.",
+    "source_CI_boundary": "The NativeImmediateSourceTests selector is at workflow line134, before the author loop at183. Registering its writers in the later loop does not make the early check repair stale committed files; the explicit maintenance --write must run before publishing such a change.",
+    "limitation": "No full dynamic producer graph or fresh generation result is claimed. Read/check operations were distinguished from output publication."
+  },
+  "minimal_followup": {
+    "apply_after_current_frozen_repair": "Do not amend the running 14-command candidate or any historical snapshot.",
+    "implementation": "Separately register the existing default writers in a declared maintenance domain and matching CI declaration. Add ordered-domain missing/reorder/duplicate/redirect refusal controls; preserve the complete old command sequence. Do not edit generated output literals or native image pins.",
+    "verification": "Run the original authors in a fresh independent source copy, retain actual changed bytes and failures, then run scoped source comparisons and original metadata generators. Existing mixed VM test classes must not be relabeled source-only; select or extract pure source comparisons without changing their expected bytes.",
+    "authority_and_support": "All 27 outputs are already in the current native authority. Regenerate the original support identity after real writes; only regenerate other manifests if their actual source closures change.",
+    "native_scope": "Source regeneration alone grants no new cold/compiler/Worker/install/native qualification and does not justify changing historical executable-image pins."
+  },
+  "evidence": {
+    "static_index": {
+      "file": "STATIC_INDEX.json",
+      "bytes": 24327535,
+      "sha256": "997c6c2f3160049a85d907fc11b3a504e073bd5654a51a3b90147b5ae601b8a1"
+    },
+    "module_graph": {
+      "file": "AUTHOR_GRAPH.json",
+      "bytes": 1987689,
+      "sha256": "d367034a3ca9528d085f0e6ae60509cb9a92e2e6548033b9463c69605b28830f"
+    },
+    "focused_coverage": {
+      "file": "FOCUSED_COVERAGE.json",
+      "bytes": 39099,
+      "sha256": "8e26263cc7d6e13ed3fb4e566f82c4a31952946db5947a664a84577116a5486f"
+    },
+    "consumer_source_extraction": {
+      "file": "CONSUMER_COVERAGE.json",
+      "bytes": 944321,
+      "sha256": "d638cb75e00a7363b2a49018e7c9a50cdd5005e0a7febce958c387202d3a76c0"
+    },
+    "current_comparisons": {
+      "file": "CURRENT_COMPARISONS.json",
+      "bytes": 61603,
+      "sha256": "a50369366ad0d79bbd4058f0f59a288d5bbdc0b603e4764a9e254272240d2c95"
+    },
+    "authoritative_output_tree": "28f9b97fbbd62efe3c15e8dc400f3a7dde29d056",
+    "native_authority": {
+      "path": "docs/HIA_NATIVE_SOURCE_AUTHORITY.json",
+      "git_blob": "8b3a86d57f21696270dd7cdd73c56978e3a210ec",
+      "bytes": 58212,
+      "sha256": "f2f995eddf2b9350e6fef94e3b0caf714103fe3315ebf9465daff95f642a9e44"
+    },
+    "detailed_static_review": {
+      "file": "HIA_B2_Current_Generator_Maintenance_Coverage_20261231.detailed.json",
+      "bytes": 113778,
+      "sha256": "6449befc87b13b6d39970f1c7b9c8a65e64a38b99734061ca0e496462d8a0e7c",
+      "git_blob": "555c53e26ce0ebbe1416c1bc7c91884715e25272",
+      "git_blob_created": true,
+      "full_readback_verified": true
+    }
+  },
+  "limitations": [
+    "No new generated-byte mismatch or failing runtime was observed by this audit.",
+    "Some compatibility builders deliberately require historical image/compiler pins. Their current source readers do not prove compatibility with a new compiler.",
+    "The static census is whole indexed-source coverage; the confirmed finding set is conservative and is not a claim that every conceivable dynamic generation path has been formally proven complete.",
+    "Project/source/native qualifications produced by other owners remain separate from these static-analysis results."
+  ]
+}
