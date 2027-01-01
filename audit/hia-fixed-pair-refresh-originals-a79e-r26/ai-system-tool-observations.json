@@ -1,0 +1,62 @@
+{
+  "schema": "hepta.audit.ai395-system-tool-structured-observation-supplement.v1",
+  "prior_packet": {
+    "blob": "59509f854ef1f9f03feb5e0b5e80b32311848324",
+    "bytes": 190036,
+    "sha256": "a8865dea280ee2ab1e86360bf5648a8de2ed89cd2ecdd1d7f6c5239401b11471",
+    "limitation": "The fifteen original_content_text arrays are empty. These tool responses expose observations in structuredContent; those empty arrays do not preserve the file_info observations. The prior artifact is unchanged."
+  },
+  "source_proposal": {
+    "blob": "4f2badefa9bb8770e5263848ced2e8590e401a49",
+    "bytes": 815091,
+    "sha256": "7f2bb0254ff7213ac74b064cec8764659589aac9597c7c4a0e2e0ce165c1d614"
+  },
+  "actual_controls": {
+    "blob": "72997106d7c5bd61cdc03c098501e96f1ab6a9f8",
+    "bytes": 85731,
+    "sha256": "f541cf23940e2b8a8fe1917eb492a74ca8862c9768f705001fc0b83a81b223c0",
+    "natural_methods": 12,
+    "product_execution": false
+  },
+  "records": [
+    {
+      "tool": "mcp__codex_apps__h_file_info",
+      "arguments": {
+        "host": "ai395",
+        "path": "/usr/bin/git"
+      },
+      "complete_response": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"metadata\":{\"acl_sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"gid\":0,\"link_count\":2,\"metadata_platform\":\"linux\",\"mode\":493,\"uid\":0,\"xattr_names\":[],\"xattr_sha256\":{}},\"mode\":493,\"path\":\"/usr/bin/git\",\"sha256\":\"d568b97d259381d6dc350a67339e62f1043b8136a08783e1a956e0b80907aac7\",\"size\":4551864,\"version\":\"66306:82186909:4551864:1796047321000000000:1796380154082005530\"}"
+          }
+        ],
+        "structuredContent": null,
+        "isError": false
+      }
+    },
+    {
+      "tool": "mcp__codex_apps__h_file_info",
+      "arguments": {
+        "host": "ai395",
+        "path": "/usr/lib/x86_64-linux-gnu/libcrypto.so.3"
+      },
+      "complete_response": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"metadata\":{\"acl_sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"gid\":0,\"link_count\":2,\"metadata_platform\":\"linux\",\"mode\":420,\"uid\":0,\"xattr_names\":[],\"xattr_sha256\":{}},\"mode\":420,\"path\":\"/usr/lib/x86_64-linux-gnu/libcrypto.so.3\",\"sha256\":\"d4e13113857c082b6b514a32e32e88eb160a4cfb654478f3fcb2078db8cc2622\",\"size\":6390624,\"version\":\"66306:82187963:6390624:1795586767000000000:1796380154086842978\"}"
+          }
+        ],
+        "structuredContent": null,
+        "isError": false
+      }
+    }
+  ],
+  "version_strings_preserved_verbatim": true,
+  "new_file_info_calls_in_this_supplement": 0,
+  "project_executions": 0,
+  "tool_mutations": 0,
+  "security_policy_changes": 0
+}

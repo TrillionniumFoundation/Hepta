@@ -1,0 +1,26 @@
+{
+  "status": "CLEAN_THREE_WAY_SOURCE_PREVIEW",
+  "core_base": "1fe82d439c037ae4895b3fe317e331fb77c6462e",
+  "core_candidate": "b9319740f37d115735655490a5f3a89a5132cd19",
+  "core_main": "91c4199e8b1e135c31b03ac4e5e5dda6eec4fcfe",
+  "merged_sources": [
+    {
+      "source": "ci",
+      "returncode": 0,
+      "bytes": 140111,
+      "sha256": "a00dbbf6bec1b4360c63654113a2c06b3166b717ba9e7e5b5d71e5923b35d62b",
+      "git_blob": "8a659592aac6a44709eab56ea5fad398a7e8d73c",
+      "diff": "--- b931/ci\n+++ merged/ci\n@@ -50,7 +50,7 @@\n       - name: Private M3 JSON and Core composition source controls\n         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_module_compiler_v9_generation_json\n       - name: Fixed complete compiler-object service and original issuer source controls\n-        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_compiler_object_service tests.test_hia_compiler_object_service_qualification\n+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_compiler_object_service tests.test_hia_compiler_object_service_qualification tests.test_hia_compiler_object_service_m3_qualification\n       - name: Complete Emitter dispatch and continuation header source controls\n         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_core_emitter_native.CoreEmitterSourceTests.test_complete_original_Emitter_AST_and_constructor_transport tests.test_hia_continuation_build.ContinuationBuildSourceTests\n       - name: Canonical owned scalar wrapper source and retained recipe controls\n"
+    },
+    {
+      "source": "contract",
+      "returncode": 0,
+      "bytes": 242090,
+      "sha256": "e0cdcc2d1849949b1c2e2fcbd9223ea6a91c37d10b7b70ff2a0e26fbde7aca3c",
+      "git_blob": "b384104e4658e83b73800b4b6751b0d9e792377b",
+      "diff": "--- b931/contract\n+++ merged/contract\n@@ -1282,6 +1282,7 @@\n     'tools/qualify_hia_compiler_object_service.py',\n     'tests/test_hia_compiler_object_service.py',\n     'tests/test_hia_compiler_object_service_qualification.py',\n+    'tests/test_hia_compiler_object_service_m3_qualification.py',\n     'docs/HIA_FIXED_COMPILER_OBJECT_SERVICE_V1.md',\n     'docs/HIA_FUNCTION_SHAPE_NATIVE.md',\n     'tests/test_hia_artifact_publication_route.py',\n@@ -3404,6 +3405,12 @@\n             'profile': 'hepta.hia.operator.fixed-current-compiler-object-service.v1',\n             'selection': 'explicit local operator scope with original service-issued references',\n             'qualification_issuer': 'original completed current-v9 M0 installed Worker',\n+            'qualification_issuer_profiles': [\n+                'module-built-classic-v9-object-development-v1',\n+                'module-built-classic-v9-generational-native-json-core-object-development-v1'],\n+            'm3_issuer_bindings': ['generation_installation',\n+                                  'native_core_installation', 'native_json_installation'],\n+            'm3_issuer_selection': 'explicit --issuer-profile with original same-source installation',\n             'complete_compiler': {'functions': 126, 'blocks': 1520,\n                                   'operations_including_terminators': 8057},\n             'original_private_ABI': 'two pointers: three buffer descriptors and result area',\n"
+    }
+  ],
+  "derived_contracts_generated": false,
+  "published": false
+}
