@@ -728,7 +728,35 @@ class AArch64MachinePlanTests(unittest.TestCase):
     def test_discovery_adds_only_the_explicit_aarch64_plan_and_returns_detached_data(self):
         profiles = build_profiles()
         descriptor = profiles["aarch64-direct"].pop("machine_plan")
-        self.assertEqual(profiles, self.baseline["build_profiles"])
+        # Keep the 9078 object/text baseline immutable.  The independent
+        # complete-pipeline profile subsequently gained an explicit v9 option;
+        # pin only that reviewed additive discovery change here.
+        expected = deepcopy(self.baseline["build_profiles"])
+        complete = expected["complete-pipeline-source-object"]
+        self.assertNotIn("optional_api_options", complete)
+        self.assertNotIn("source_profiles", complete)
+        complete["optional_api_options"] = ["source_profile"]
+        complete["source_profiles"] = {
+            "hepta.hia.core.complete-pipeline-source-object.v1": {
+                "core_schema": "hepta.hia.program.v8",
+                "context_schema": "hepta.hia.core.complete-pipeline-source-context.v1",
+                "default_selected": True,
+                "cli_available": True,
+            },
+            "hepta.hia.core.complete-pipeline-source-object.v2": {
+                "core_schema": "hepta.hia.program.v9",
+                "context_schema": "hepta.hia.core.complete-pipeline-source-context.v2",
+                "default_selected": False,
+                "cli_available": False,
+            },
+        }
+        self.assertEqual(profiles, expected)
+        for name, source_profile in complete["source_profiles"].items():
+            for flag in ("default_selected", "cli_available"):
+                self.assertIs(
+                    profiles["complete-pipeline-source-object"]["source_profiles"][name][flag],
+                    source_profile[flag],
+                )
         self.assertEqual(descriptor["schemas"], [SCHEMA])
         self.assertEqual(descriptor["function_alignment"], sorted(ALIGNMENTS))
         self.assertEqual(descriptor["api_option"], "machine_plan")
