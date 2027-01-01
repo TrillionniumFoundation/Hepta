@@ -1,0 +1,115 @@
+test_closed_operator_execution_selection_precedes_manifest_access (tests.test_hia_agent_selfhost_execution.ExecutionSelectionTests.test_closed_operator_execution_selection_precedes_manifest_access) ... ok
+test_worker_without_pins_refuses_before_creating_state (tests.test_hia_agent_selfhost_execution.ExecutionSelectionTests.test_worker_without_pins_refuses_before_creating_state) ... ok
+setUpClass (tests.test_hia_agent_selfhost_execution.SelfhostExecutionTests) ... ERROR
+setUpClass (tests.test_hia_agent_selfhost_shared.AgentSelfhostSharedTests) ... ERROR
+test_delivery_selection_requires_paired_operator_pins_before_state (tests.test_hia_agent_selfhost_shared.SharedProducerConfigurationTests.test_delivery_selection_requires_paired_operator_pins_before_state) ... ok
+test_unknown_delivery_profiles_refuse_before_manifest_or_execution (tests.test_hia_agent_selfhost_shared.SharedProducerConfigurationTests.test_unknown_delivery_profiles_refuse_before_manifest_or_execution) ... ok
+setUpClass (tests.test_hia_program_selfhost.SelfhostBuildNativeTests) ... ERROR
+test_actual_kernel_seals_prevent_executable_mutation (tests.test_hia_program_selfhost.SelfhostBuildSourceTests.test_actual_kernel_seals_prevent_executable_mutation) ... ok
+test_actual_output_limit_is_not_a_successful_truncated_object (tests.test_hia_program_selfhost.SelfhostBuildSourceTests.test_actual_output_limit_is_not_a_successful_truncated_object) ... ok
+test_backend_import_and_public_refusal_without_fcntl (tests.test_hia_program_selfhost.SelfhostBuildSourceTests.test_backend_import_and_public_refusal_without_fcntl) ... ok
+test_cli_rejects_unpaired_and_meaningless_selection_before_input_read (tests.test_hia_program_selfhost.SelfhostBuildSourceTests.test_cli_rejects_unpaired_and_meaningless_selection_before_input_read) ... ok
+test_core_api_preserves_selfhost_profile_and_budget_refusals (tests.test_hia_program_selfhost.SelfhostBuildSourceTests.test_core_api_preserves_selfhost_profile_and_budget_refusals) ... ok
+test_core_api_requires_paired_explicit_pins_before_reading_input (tests.test_hia_program_selfhost.SelfhostBuildSourceTests.test_core_api_requires_paired_explicit_pins_before_reading_input) ... ok
+test_original_deadline_kills_and_reaps_actual_looping_child (tests.test_hia_program_selfhost.SelfhostBuildSourceTests.test_original_deadline_kills_and_reaps_actual_looping_child) ... ok
+test_profiles_and_nonfinite_budgets_refuse_without_execution (tests.test_hia_program_selfhost.SelfhostBuildSourceTests.test_profiles_and_nonfinite_budgets_refuse_without_execution) ... ok
+test_unsupported_hosts_refuse_before_input_output_or_child_effects (tests.test_hia_program_selfhost.SelfhostBuildSourceTests.test_unsupported_hosts_refuse_before_input_output_or_child_effects) ... ok
+test_actual_build_hook_uses_distinct_discovery_and_native_resource_paths (tests.test_hia_agent_installed_resources.AgentInstalledResourceSourceTests.test_actual_build_hook_uses_distinct_discovery_and_native_resource_paths) ... ok
+test_complete_source_binding_map_matches_each_actual_runtime_bridge (tests.test_hia_agent_installed_resources.AgentInstalledResourceSourceTests.test_complete_source_binding_map_matches_each_actual_runtime_bridge) ... ok
+test_every_actual_worker_asset_is_in_source_release_and_shared_identity (tests.test_hia_agent_installed_resources.AgentInstalledResourceSourceTests.test_every_actual_worker_asset_is_in_source_release_and_shared_identity) ... ok
+test_sdist_manifest_explicitly_preserves_every_agent_resource (tests.test_hia_agent_installed_resources.AgentInstalledResourceSourceTests.test_sdist_manifest_explicitly_preserves_every_agent_resource) ... ok
+test_source_builder_roles_remain_closed_and_compiler_data_remains_packaged (tests.test_hia_agent_installed_resources.AgentInstalledResourceSourceTests.test_source_builder_roles_remain_closed_and_compiler_data_remains_packaged) ... ok
+
+======================================================================
+ERROR: setUpClass (tests.test_hia_agent_selfhost_execution.SelfhostExecutionTests)
+----------------------------------------------------------------------
+OSError: [Errno 122] Disk quota exceeded
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<SOURCE_ROOT>/tests/test_hia_agent_selfhost_execution.py", line 64, in setUpClass
+    CompilerFixture.setUpClass()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "<SOURCE_ROOT>/tests/test_hia_program_selfhost.py", line 231, in setUpClass
+    cls.executable = build(cls.folder / "qualified", cls.compiler,
+                     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                           cls.cold_report, output_profile="elf")
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<SOURCE_ROOT>/tools/build_hia_core_json_cli.py", line 45, in build
+    packer, compile_receipt = compile_stage(output, 'native-packer', compiler, packer_source)
+                              ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<SOURCE_ROOT>/tools/qualify_hia_selfhost.py", line 196, in compile_stage
+    result, output = invoke(directory, label, image, source, image_format=image_format,
+                     ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                            workspace_fill=workspace_fill)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<SOURCE_ROOT>/tools/qualify_hia_selfhost.py", line 169, in invoke
+    (directory / (label + ".stderr.log")).write_text(process.stderr)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/pathlib/__init__.py", line 810, in write_text
+    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+OSError: [Errno 122] Disk quota exceeded
+
+======================================================================
+ERROR: setUpClass (tests.test_hia_agent_selfhost_shared.AgentSelfhostSharedTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<SOURCE_ROOT>/tests/test_hia_agent_selfhost_shared.py", line 62, in setUpClass
+    CompilerFixture.setUpClass()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "<SOURCE_ROOT>/tests/test_hia_program_selfhost.py", line 231, in setUpClass
+    cls.executable = build(cls.folder / "qualified", cls.compiler,
+                     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                           cls.cold_report, output_profile="elf")
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<SOURCE_ROOT>/tools/build_hia_core_json_cli.py", line 40, in build
+    frontend_manifest = build_frontend(output/'frontend', compiler, cold_report, candidate='core-frontend')
+  File "<SOURCE_ROOT>/tools/build_hia_json_preflight.py", line 115, in build
+    image, receipt = compile_stage(output, protocol, compiler, source)
+                     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<SOURCE_ROOT>/tools/qualify_hia_selfhost.py", line 196, in compile_stage
+    result, output = invoke(directory, label, image, source, image_format=image_format,
+                     ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                            workspace_fill=workspace_fill)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<SOURCE_ROOT>/tools/qualify_hia_selfhost.py", line 145, in invoke
+    source_path.write_bytes(source)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "/usr/lib/python3.14/pathlib/__init__.py", line 798, in write_bytes
+    return f.write(view)
+           ~~~~~~~^^^^^^
+OSError: [Errno 122] Disk quota exceeded
+
+======================================================================
+ERROR: setUpClass (tests.test_hia_program_selfhost.SelfhostBuildNativeTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<SOURCE_ROOT>/tests/test_hia_program_selfhost.py", line 231, in setUpClass
+    cls.executable = build(cls.folder / "qualified", cls.compiler,
+                     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                           cls.cold_report, output_profile="elf")
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<SOURCE_ROOT>/tools/build_hia_core_json_cli.py", line 40, in build
+    frontend_manifest = build_frontend(output/'frontend', compiler, cold_report, candidate='core-frontend')
+  File "<SOURCE_ROOT>/tools/build_hia_json_preflight.py", line 115, in build
+    image, receipt = compile_stage(output, protocol, compiler, source)
+                     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<SOURCE_ROOT>/tools/qualify_hia_selfhost.py", line 196, in compile_stage
+    result, output = invoke(directory, label, image, source, image_format=image_format,
+                     ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                            workspace_fill=workspace_fill)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<SOURCE_ROOT>/tools/qualify_hia_selfhost.py", line 145, in invoke
+    source_path.write_bytes(source)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "/usr/lib/python3.14/pathlib/__init__.py", line 798, in write_bytes
+    return f.write(view)
+           ~~~~~~~^^^^^^
+OSError: [Errno 122] Disk quota exceeded
+
+----------------------------------------------------------------------
+Ran 18 tests in 1.313s
+
+FAILED (errors=3)

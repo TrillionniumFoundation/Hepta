@@ -1,0 +1,65 @@
+setUpClass (tests.test_hia_scalar_leaf_native.NativeScalarLeafConsumerTests) ... ERROR
+test_committed_author_source_fits_unchanged_native_compiler_limits (tests.test_hia_scalar_leaf_frame_native.NativeScalarLeafAuthorSourceTests.test_committed_author_source_fits_unchanged_native_compiler_limits) ... ok
+setUpClass (tests.test_hia_scalar_leaf_frame_native.NativeScalarLeafFrameTests) ... ERROR
+
+======================================================================
+ERROR: setUpClass (tests.test_hia_scalar_leaf_native.NativeScalarLeafConsumerTests)
+----------------------------------------------------------------------
+OSError: [Errno 122] Disk quota exceeded
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<SOURCE_ROOT>/tests/test_hia_scalar_leaf_native.py", line 116, in setUpClass
+    cls.manifest = Path(build(cls.root / "producer", compiler, Path(cold)))
+                        ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<SOURCE_ROOT>/tools/build_hia_scalar_leaf_native.py", line 41, in build
+    executable, exec_receipt = compile_stage(output, "leaf-producer-exec", compiler, exec_source,
+                               ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                             output_extension=".elf")
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<SOURCE_ROOT>/tools/qualify_hia_selfhost.py", line 196, in compile_stage
+    result, output = invoke(directory, label, image, source, image_format=image_format,
+                     ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                            workspace_fill=workspace_fill)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<SOURCE_ROOT>/tools/qualify_hia_selfhost.py", line 169, in invoke
+    (directory / (label + ".stderr.log")).write_text(process.stderr)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/pathlib/__init__.py", line 810, in write_text
+    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+OSError: [Errno 122] Disk quota exceeded
+
+======================================================================
+ERROR: setUpClass (tests.test_hia_scalar_leaf_frame_native.NativeScalarLeafFrameTests)
+----------------------------------------------------------------------
+OSError: [Errno 122] Disk quota exceeded
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<SOURCE_ROOT>/tests/test_hia_scalar_leaf_frame_native.py", line 63, in setUpClass
+    manifest = build(cls.root / "producer", compiler, Path(cold))
+  File "<SOURCE_ROOT>/tools/build_hia_scalar_leaf_native.py", line 41, in build
+    executable, exec_receipt = compile_stage(output, "leaf-producer-exec", compiler, exec_source,
+                               ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                             output_extension=".elf")
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<SOURCE_ROOT>/tools/qualify_hia_selfhost.py", line 196, in compile_stage
+    result, output = invoke(directory, label, image, source, image_format=image_format,
+                     ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                            workspace_fill=workspace_fill)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<SOURCE_ROOT>/tools/qualify_hia_selfhost.py", line 169, in invoke
+    (directory / (label + ".stderr.log")).write_text(process.stderr)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/pathlib/__init__.py", line 810, in write_text
+    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+OSError: [Errno 122] Disk quota exceeded
+
+----------------------------------------------------------------------
+Ran 1 test in 0.791s
+
+FAILED (errors=2)

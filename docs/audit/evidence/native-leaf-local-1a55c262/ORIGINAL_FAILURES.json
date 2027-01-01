@@ -1,0 +1,82 @@
+{
+  "schema": "hepta.audit.native-leaf-original-failure-index.v1",
+  "head": "1a55c26233c0585b39e415d06e4ab65b79831916",
+  "tree": "48d47a22f6e99455538726932aa704544dc7c9e5",
+  "all_original_failures_remain_failures": true,
+  "attempts": [
+    {
+      "scope": "producer/frame",
+      "job": "1a26e33cba4-10ced-1201b",
+      "status": "FAIL",
+      "cause": "OSError: [Errno 122] Disk quota exceeded during native class setup",
+      "tests_run": 1,
+      "native_setup_errors": 2,
+      "native_tests_not_reached": 15,
+      "outer_wall_seconds": 0.9009738779859617,
+      "result_path": "evidence/root-b11-agent/1a55c262-producer-tests-v1/qualification.json",
+      "log_path": "evidence/root-b11-agent/1a55c262-producer-tests-v1/tests.stderr.log",
+      "log_bytes": 4655,
+      "log_sha256": "a41efa23bae94c2f39b376ac7b6c8f5f2192f5694dd4c36f480d53085cab662b"
+    },
+    {
+      "scope": "Agent",
+      "job": "1a26e34aafc-10ced-12035",
+      "status": "FAIL",
+      "cause": "OSError: [Errno 122] Disk quota exceeded during NativeLeafAgentTests.setUpClass",
+      "tests_run": 3,
+      "native_setup_errors": 1,
+      "native_tests_not_reached": 8,
+      "outer_wall_seconds": 0.9651838450226933,
+      "result_path": "evidence/root-b11-agent/1a55c262-agent-v1/RESULT.json",
+      "result_sha256": "1a9e3c526f2e1943b2c9e1fd19ab304a066cbe7529affd2fa5842a77af1ef671",
+      "log_path": "evidence/root-b11-agent/1a55c262-agent-v1/original.log",
+      "log_bytes": 2350,
+      "log_sha256": "2aa8bd1b4ae9c0df237b4b92b3e8687b7f36a0f6d6fc0f05e6dfaabde7307f2e"
+    },
+    {
+      "scope": "regression",
+      "job": "1a26e34b5bf-10ced-12036",
+      "status": "FAIL",
+      "cause": "OSError: [Errno 122] Disk quota exceeded during three native class setups",
+      "tests_run": 18,
+      "native_setup_errors": 3,
+      "outer_wall_seconds": 1.5163587790448219,
+      "result_path": "evidence/root-b11-agent/1a55c262-regression-v1/RESULT.json",
+      "result_sha256": "ee6c02679fb67a2f61d597bfabecdad20c98172fd48963fd873fc5ab5cde2109",
+      "log_path": "evidence/root-b11-agent/1a55c262-regression-v1/original.log",
+      "log_bytes": 10429,
+      "log_sha256": "27a7bfe64296e1b732f624d0a3bb9d3ef63984c1d48c7222619f5db8e8085e96"
+    }
+  ],
+  "raw_edquot_logs_in_this_bundle": false,
+  "raw_edquot_logs_reconstructed": false,
+  "predecessor_c271": {
+    "head": "c271329db27263c88711a39ddb7a81c616d58ca6",
+    "tree": "49f5d21db3f830f71581f0995b1aae7cd294a46f",
+    "run_id": 48909364025,
+    "conclusion": "failure",
+    "files_already_in_tested_source": [
+      {
+        "path": "docs/audit/evidence/native-leaf-c271329d-original-ci/qualification.json",
+        "sha256": "227e2484c4baf0df77cc49a90fcb5d379ac473cc71f7b52f4b4b509758240034"
+      },
+      {
+        "path": "docs/audit/evidence/native-leaf-c271329d-original-ci/native-original-150420460347.log",
+        "bytes": 151202,
+        "sha256": "523d7027887ccb873f611fcbc460936142362653daabe757ff15eb2779ef1573"
+      },
+      {
+        "path": "docs/audit/evidence/native-leaf-c271329d-original-ci/source-original-150420460767.log",
+        "bytes": 286860,
+        "sha256": "34abad6a66fc79929d71b7edf7be46f3133de5a7f877b9fe9c8a15283095c04c"
+      }
+    ],
+    "root_causes": [
+      "The closed output schema omitted independent_selfhost_scalar_leaf_validation, rejecting actual proof results.",
+      "A positive fixture confused the Core name boundary 128 with the independent raw-frame name boundary 192.",
+      "The Agent guide was missing from source identity and 27 complete installed-resource fixtures omitted SCALAR_LEAF_BUILD_FILES.",
+      "The negative selected-plan fixture omitted the actual E_HIA_NATIVE_LEAF error."
+    ]
+  },
+  "preservation": "Original remote outputs are retained by their original jobs and paths. The remote host was unavailable when this documentation projection was published; no failure log was fabricated, relabeled or rerun."
+}

@@ -1,0 +1,129 @@
+{
+  "schema": "hepta.audit.native-leaf-local-qualification.v1",
+  "status": "EXACT_SOURCE_LOCAL_PASS",
+  "head": "1a55c26233c0585b39e415d06e4ab65b79831916",
+  "tree": "48d47a22f6e99455538726932aa704544dc7c9e5",
+  "tracked_files": 3187,
+  "cold": {
+    "outer_checks": 11,
+    "nested_checks": 5049,
+    "outer_wall_seconds": 82.8408129089512,
+    "report_sha256": "fab9d3eca2ba54f726296f32542d62f6e1862d91b9963fd482eb46c9fcf380d4",
+    "projection": "COLD_PROJECTION.json"
+  },
+  "gates": [
+    {
+      "scope": "HIA-native producer/frame",
+      "job": "1a26e3a4492-10ced-120ca",
+      "status": "PASS",
+      "tests": 16,
+      "skips": 0,
+      "unittest_seconds": 1.778,
+      "outer_wall_seconds": 1.890994354034774,
+      "log": "producer-tests.original.log",
+      "command": [
+        "python",
+        "-B",
+        "tools/run_hia_unittest_gate.py",
+        "tests.test_hia_scalar_leaf_native",
+        "tests.test_hia_scalar_leaf_frame_native"
+      ]
+    },
+    {
+      "scope": "Selected leaf Agent service/lifecycle",
+      "job": "1a26e3978db-10ced-120ad",
+      "status": "PASS",
+      "tests": 11,
+      "skips": 0,
+      "unittest_seconds": 72.016,
+      "outer_wall_seconds": 72.19202020997182,
+      "log": "agent-tests.original.log",
+      "command": [
+        "python",
+        "-B",
+        "tools/run_hia_unittest_gate.py",
+        "tests.test_hia_agent_native_scalar_leaf"
+      ]
+    },
+    {
+      "scope": "Existing B04/shared/program/installed-resource regressions",
+      "job": "1a26e398962-10ced-120b2",
+      "status": "PASS",
+      "tests": 46,
+      "skips": 0,
+      "unittest_seconds": 78.773,
+      "outer_wall_seconds": 78.97089761903044,
+      "log": "regression-tests.original.log",
+      "command": [
+        "python",
+        "-B",
+        "tools/run_hia_unittest_gate.py",
+        "tests.test_hia_agent_selfhost_execution",
+        "tests.test_hia_agent_selfhost_shared",
+        "tests.test_hia_program_selfhost",
+        "tests.test_hia_agent_installed_resources.AgentInstalledResourceSourceTests"
+      ]
+    }
+  ],
+  "source_only": {
+    "tests": 11,
+    "unittest_seconds": 2.737,
+    "status": "PASS",
+    "log": "source-only-tests.original.log",
+    "overlaps_other_gates": true,
+    "counted_as_additional_independent_tests": false,
+    "scope": "Prefreeze source controls after normal catalogue, journal and source-contract regeneration."
+  },
+  "scope": {
+    "target": "x86_64-unknown-linux-gnu",
+    "arguments_and_result": "one u8",
+    "straight_line_blocks": 1,
+    "maximum_operations": 64,
+    "operations": [
+      "const",
+      "add.wrap",
+      "sub.wrap",
+      "mul.wrap",
+      "and",
+      "or",
+      "xor",
+      "not"
+    ],
+    "plan": "hepta.hia.scalar-leaf-plan.v1",
+    "explicit_registers": [
+      "r8",
+      "r9",
+      "rdx"
+    ],
+    "core_name_boundary": 128,
+    "raw_frame_name_boundary": 192
+  },
+  "actual_controls": [
+    "Native HIA packet admission, SSA/use and inclusive-register-liveness validation, direct instruction and one-symbol zero-relocation ELF output.",
+    "Independent supplied-byte LEAF_LAYOUT validation with five SMT obligations; hosted emitter forbidden on producer and checker paths.",
+    "Complete RX before/after binding and all 64 RAX bits, including four high-input patterns over all 256 u8 values in the consumer fixture.",
+    "Actual selected Agent evaluation, adoption, held/future leases, rollback, all eight budget/slot/journal owner combinations and result-failure fencing.",
+    "Wrong Core/plan, unsupported v2/types/effects, profile/pin, buffer and exact boundary refusals; old B04/shared behavior retained."
+  ],
+  "cost_boundary": {
+    "require_net_benefit_true": "Still refuses incomplete cost accounting",
+    "unknown_costs": "Not replaced with zero",
+    "economic_gain_proved": false
+  },
+  "claims": {
+    "local_native_producer_qualified": true,
+    "local_agent_service_lifecycle_qualified": true,
+    "official_full_ci_claimed_by_this_bundle": false,
+    "actual_runtime_mcp_joint_claimed_by_this_bundle": false,
+    "future_combined_tree_qualified": false,
+    "whole_language_selfhost_complete": false,
+    "whole_compiler_soundness_proved": false,
+    "absolute_safety_proved": false,
+    "rust_or_cpp_performance_superiority_proved": false
+  },
+  "original_failures": "ORIGINAL_FAILURES.json",
+  "environment": "ENVIRONMENT_PROJECTION.json",
+  "source_custody": "SOURCE_CUSTODY.json",
+  "producer": "PRODUCER_BUILD_PROJECTION.json",
+  "publication_disclosure": "Complete original success logs and the original portable producer manifest were recovered from already returned tool text and verified against their recorded raw SHA256. Cold/failure/environment/build/source JSON are explicitly metadata projections. Their remote originals were not re-fetched during the host outage; missing raw bytes are not fabricated. All prior failures remain failures."
+}

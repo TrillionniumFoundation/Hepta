@@ -1,0 +1,38 @@
+{
+  "mounts": [
+    "33 2 259:2 / / rw,relatime shared:1 - ext4 /dev/nvme0n1p2 rw",
+    "300 33 0:51 / /tmp rw,nosuid,nodev shared:264 - tmpfs tmpfs rw,nr_inodes=1048576,inode64,usrquota"
+  ],
+  "native_executed": false,
+  "other_session_files_read_or_deleted": false,
+  "probes": [
+    {
+      "attempted_bytes": 1048576,
+      "device": 51,
+      "observed_bytes": 1048576,
+      "own_temporary_directory_removed": true,
+      "parent": "/tmp",
+      "sha256": "bf63d8a95fcc2e64619813aae35fdcbe871fdd9264caa3f365eb3aed0f679129",
+      "status": "write_fsync_pass",
+      "uid": 1000,
+      "written_bytes": 1048576
+    },
+    {
+      "attempted_bytes": 1048576,
+      "device": 66306,
+      "observed_bytes": 1048576,
+      "own_temporary_directory_removed": true,
+      "parent": "<TASK_ROOT>/evidence/root-b11-agent/1a55c262-environment-v1",
+      "sha256": "bf63d8a95fcc2e64619813aae35fdcbe871fdd9264caa3f365eb3aed0f679129",
+      "status": "write_fsync_pass",
+      "uid": 1000,
+      "written_bytes": 1048576
+    }
+  ],
+  "quota_tools": {
+    "quota_path": null
+  },
+  "quotas_modified": false,
+  "schema": "hepta.audit.b11-storage-quota-diagnostic.v1",
+  "uid": 1000
+}

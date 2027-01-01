@@ -1,0 +1,68 @@
+{
+  "TMPDIR": null,
+  "df": "Filesystem     Type  1024-blocks      Used Available Capacity Mounted on\ntmpfs          tmpfs    64325660  52521256  11804404      82% /tmp\n/dev/nvme0n1p2 ext4    982292956 680715180 296561392      70% /\n",
+  "df_stderr": "",
+  "filesystem": [
+    {
+      "available_bytes": 12087709696,
+      "available_inodes": 330364,
+      "block_bytes": 4096,
+      "device": 51,
+      "free_bytes": 12087709696,
+      "path": "/tmp"
+    },
+    {
+      "available_bytes": 303678865408,
+      "available_inodes": 47236185,
+      "block_bytes": 4096,
+      "device": 66306,
+      "free_bytes": 308815642624,
+      "path": "<TASK_ROOT>"
+    }
+  ],
+  "native_execution_performed": false,
+  "nested_checks": {
+    "all_true": true,
+    "keys": [
+      "B1_B2_B3_byte_identical",
+      "modified-alpha-R1",
+      "modified-alpha-R2",
+      "modified-alpha-executable-fixed-point"
+    ],
+    "length": 5049,
+    "type": "dict",
+    "value_types": {
+      "bool": 5049
+    }
+  },
+  "nested_status": "SELF_HOSTED_FIXED_CORE_PASS",
+  "outer_checks": {
+    "all_true": true,
+    "keys": [
+      "export_manifest_matches_qualification",
+      "isolated_python_without_site",
+      "nested_full_qualification_pass",
+      "nested_process_exit_zero",
+      "no_ancestor_git_identity",
+      "no_bytecode_cache_created",
+      "no_inherited_home_or_python_cache",
+      "no_inherited_seed_or_successor_images",
+      "origin_hashes_preserved",
+      "owned_process_tree_cleanup_confirmed",
+      "source_export_hashes_preserved"
+    ],
+    "length": 11,
+    "type": "dict",
+    "value_types": {
+      "bool": 11
+    }
+  },
+  "outer_status": "COLD_SELFHOST_REPLAY_PASS",
+  "rlimit_fsize": [
+    -1,
+    -1
+  ],
+  "schema": "hepta.audit.b11-cold-shape-and-storage.v1",
+  "temporary_directory": "/tmp",
+  "uid": 1000
+}
