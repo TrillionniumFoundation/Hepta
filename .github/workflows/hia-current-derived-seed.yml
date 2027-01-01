@@ -14,7 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 4
+          fetch-depth: 5
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -73,7 +73,7 @@ jobs:
               value.update(raw)
               return value.hexdigest()
           manifest_raw, physical = read(folder / "MANIFEST.json")
-          require(len(manifest_raw) == 1601 and hashlib.sha256(manifest_raw).hexdigest() == "3a27f5d6ec92d62a2609a2fa5603c56b020d375f58acd5b7fbb6327aa139e1e2", "fixed complete manifest")
+          require(len(manifest_raw) == 1601 and hashlib.sha256(manifest_raw).hexdigest() == "44b9065f5339a50cf2d4f12ba3fc5bf7dbc1bf86d20a0945e578f9f56b05184a", "fixed complete manifest")
           manifest = json.loads(manifest_raw)
           require(manifest["schema"] == "hepta.audit.current-derived-carrier-manifest.v1" and manifest["directory"] == ".github/hia-current-derived-seed", "explicit carrier schema")
           require(sorted(path.name for path in folder.iterdir()) == manifest["directory_names"], "closed carrier directory")

@@ -165,26 +165,36 @@ class SafeCoreArtifactTests(unittest.TestCase):
     def test_late_final_byte_report_prevents_actual_safe_core_publication(self):
         import hepta.hia_safe_core as checker
         original_digest = checker.sha256
-        clock, sealed = {"now": 0.0}, []
+        original_validate_image = checker.validate_safe_core_image
+        clock, sealed, final_images, entry_clocks = {"now": 0.0}, [], [], []
         output = self.newdir() / "unqualified.so"
+
+        def validate_image(document, image, final_bytes, **kwargs):
+            final_images.append(final_bytes)
+            entry_clocks.append(clock["now"])
+            return original_validate_image(document, image, final_bytes, **kwargs)
 
         def digest(data=b"", *args, **kwargs):
             value = original_digest(data, *args, **kwargs)
-            if data.startswith(b"\x7fELF"):
+            if final_images and data is final_images[0]:
                 sealed.append(value.hexdigest())
                 clock["now"] = 1.0
             return value
 
         with patch.object(checker.time, "monotonic", side_effect=lambda: clock["now"]), \
-             patch.object(checker, "sha256", side_effect=digest):
+             patch.object(checker, "sha256", side_effect=digest), \
+             patch.object(checker, "validate_safe_core_image", side_effect=validate_image) as actual:
             with self.assertRaises(SafeCoreRejected) as caught:
                 checker.build_safe_core(self.core, output, timeout_ms=1000)
+        self.assertEqual(actual.call_count, 1)
+        self.assertEqual(entry_clocks, [0.0])
         self.assertTrue(sealed)
+        self.assertTrue(all(value == sha256(final_images[0]).hexdigest() for value in sealed))
+        self.assertEqual(clock["now"], 1.0)
         self.assertEqual(caught.exception.validation["status"], "unknown")
         self.assertEqual(caught.exception.validation["claims"], {})
         self.assertIsNone(caught.exception.counterexample)
         self.assertFalse(output.exists())
-
     def mutate_pair(self, object_bytes, final_bytes, offset, replacement):
         obj, final = _ELF(object_bytes, 1), _ELF(final_bytes, 3)
         source, linked = bytearray(object_bytes), bytearray(final_bytes)

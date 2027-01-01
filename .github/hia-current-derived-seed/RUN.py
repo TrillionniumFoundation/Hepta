@@ -13,10 +13,12 @@ CARRIER=ROOT/".github/hia-current-derived-seed"
 E=OUT/"evidence";TMP=OUT/"tmp"
 BASE="d311f0179b122c96494b069c2f390804e805a217"
 BASE_TREE="a78668e68c6d95d1cdaf6e5d2efb58040193a55d"
-SEED_PARENT="0ff8fcae3f58fa8b43083142a8df8e40b0e66d04"
-SEED_PARENT_TREE="5a3f2ec1174eff9aaa2ba435ecc4efeb438fd9bf"
-SEED_ANCESTOR="8077f158f177b886db007399ecde8c1ee369291b"
-SEED_ANCESTOR_TREE="12d4cd29c7eb2c56632bce554108dbfaf03af739"
+SEED_PARENT="3d3ae3280cc2efbbbaef6b1ac778597fa0f889ce"
+SEED_PARENT_TREE="d35a0ec6372c13a69e681e705374d00ed65893ea"
+SEED_ANCESTOR="0ff8fcae3f58fa8b43083142a8df8e40b0e66d04"
+SEED_ANCESTOR_TREE="5a3f2ec1174eff9aaa2ba435ecc4efeb438fd9bf"
+SEED_ORIGIN="8077f158f177b886db007399ecde8c1ee369291b"
+SEED_ORIGIN_TREE="12d4cd29c7eb2c56632bce554108dbfaf03af739"
 OWNER180_SHA="415fc329ce3feae64dc6d3dc10aa1863a992d7b6ac1e83bc0df6a4fbaf72ceea"
 OWNER300_SHA="6e90eff85e3798cea3e2e366c433292ae088e9d7a68a092b8f25209d4e58c6d4"
 VERSIONS={"setuptools":"78.1.1","wheel":"0.46.3","z3-solver":"4.15.4.0","jsonschema":"4.26.0"}
@@ -263,6 +265,7 @@ def main():
   require(INPUT["base_commit"]==BASE and INPUT["base_tree"]==BASE_TREE and
           INPUT["seed_parent"]==SEED_PARENT and INPUT["seed_parent_tree"]==SEED_PARENT_TREE and
           INPUT["seed_ancestor"]==SEED_ANCESTOR and INPUT["seed_ancestor_tree"]==SEED_ANCESTOR_TREE and
+          INPUT["seed_origin"]==SEED_ORIGIN and INPUT["seed_origin_tree"]==SEED_ORIGIN_TREE and
           INPUT["versions"]==VERSIONS,"fixed product baseline, complete seed lineage and dependencies")
   require(os.environ.get("GITHUB_REPOSITORY")=="TrillionniumFoundation/Hepta" and
           os.environ.get("GITHUB_REF")=="refs/heads/codex/hia-current-derived-seed-a79e-r1" and
@@ -283,12 +286,18 @@ def main():
   seed_headers=seed_raw.split(b"\n\n",1)[0].splitlines()
   require([line[7:].decode() for line in seed_headers if line.startswith(b"parent ")]==[SEED_ANCESTOR] and
           [line[5:].decode() for line in seed_headers if line.startswith(b"tree ")]==[SEED_PARENT_TREE],
-          "previous seed100 remains bound to exact seed99")
+          "previous fixed15 remains bound to exact seed100")
   ancestor_raw=git("cat-file","commit",SEED_ANCESTOR);create(E/"SEED_ANCESTOR_COMMIT.bin",ancestor_raw)
-  require(object_sha("commit",ancestor_raw)==SEED_ANCESTOR,"complete original seed99 commit")
+  require(object_sha("commit",ancestor_raw)==SEED_ANCESTOR,"complete original seed100 commit")
   ancestor_headers=ancestor_raw.split(b"\n\n",1)[0].splitlines()
-  require([line[7:].decode() for line in ancestor_headers if line.startswith(b"parent ")]==[BASE] and
+  require([line[7:].decode() for line in ancestor_headers if line.startswith(b"parent ")]==[SEED_ORIGIN] and
           [line[5:].decode() for line in ancestor_headers if line.startswith(b"tree ")]==[SEED_ANCESTOR_TREE],
+          "original seed100 remains bound to exact seed99")
+  origin_raw=git("cat-file","commit",SEED_ORIGIN);create(E/"SEED_ORIGIN_COMMIT.bin",origin_raw)
+  require(object_sha("commit",origin_raw)==SEED_ORIGIN,"complete original seed99 commit")
+  origin_headers=origin_raw.split(b"\n\n",1)[0].splitlines()
+  require([line[7:].decode() for line in origin_headers if line.startswith(b"parent ")]==[BASE] and
+          [line[5:].decode() for line in origin_headers if line.startswith(b"tree ")]==[SEED_ORIGIN_TREE],
           "original seed99 remains bound to exact C3 product baseline")
   require(git("rev-parse","HEAD").strip().decode()==head and git("rev-parse","HEAD^{tree}").strip().decode()==trees[0],"actual head/tree checkout")
   require(git("rev-parse",BASE+"^{tree}").strip().decode()==BASE_TREE,"exact C3 product baseline tree")
@@ -327,6 +336,7 @@ def main():
   report.update({"head":head,"tree":trees[0],"ordered_parents":parents,
                  "base_commit":BASE,"base_tree":BASE_TREE,"seed_parent":SEED_PARENT,"seed_parent_tree":SEED_PARENT_TREE,
                  "seed_ancestor":SEED_ANCESTOR,"seed_ancestor_tree":SEED_ANCESTOR_TREE,
+                 "seed_origin":SEED_ORIGIN,"seed_origin_tree":SEED_ORIGIN_TREE,
                  "product_before":logical_tree(product_before)["tree"],
                  "source_files":len(before),"product_files":len(product_before),"python":sys.version,
                  "tool_scope":"fresh hosted full prefix and selected tools"})
