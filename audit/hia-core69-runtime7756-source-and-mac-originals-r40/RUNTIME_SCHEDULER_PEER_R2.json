@@ -1,0 +1,38 @@
+{
+  "schema": "hepta.audit.source-control-timeout-final-static-review.v1",
+  "production_blob_unchanged": "d5a03c8a795974dc6087d09077473c0cff897c9f",
+  "tests_before": {
+    "blob": "77f32442ca3046b822366087cb9c33b7f138d202",
+    "bytes": 23980,
+    "sha256": "7912e85d436231c84a06a5ffa905a9cf791361a7c5d27139de29ab76285cc8bf"
+  },
+  "tests_after": {
+    "blob": "3e6a304b20cbf18132a4e5904ca16b820823f593",
+    "bytes": 24789,
+    "sha256": "53f5e03119b0a002e3caafb91d9e79c242b07668ffba04b30b4ac0f3c44939f8"
+  },
+  "changed_method": "SourceControlConcurrencyTests.test_same_absolute_deadline_bounds_all_four_real_commands",
+  "added_methods": [],
+  "removed_methods": [],
+  "other_method_AST_identical": true,
+  "findings": [
+    "mock.patch.object(..., wraps=original subprocess.run) delegates each observed call to the real original subprocess function; it does not replace execution with a synthetic success.",
+    "Every actual run invocation has inert mode timeout and 0 < timeout <= 0.2; distinct label set must equal invocation count, preventing repeated label dispatch.",
+    "Every COMMAND row remains required. timed_out must equal membership in the observed invocation set. A pre-launch deadline refusal has no invocation and must retain empty stdout and stderr.",
+    "All returncodes remain null, original maximum_seconds remains 180, common run_inert budget remains 0.2 seconds, and complete return still must be under 3 seconds.",
+    "The prior requirement that an already-expired, never-launched group report timed_out=true has been removed without changing production behavior or extending a budget."
+  ],
+  "precise_observation_boundary": "The set records actual calls to the original subprocess.run. Completed timeout records then verify the subprocess timeout outcome; it is not an independent PID inventory.",
+  "result": "NO_IDENTIFIED_MERGE_BLOCKER_IN_THIS_STATIC_SCOPE",
+  "earlier_reviews": [
+    "d55275277d3bb7d93055a9f7e21ea0e3d906a89b",
+    "7aff106f7dc8898539e523716789e622f3eb47a1"
+  ],
+  "execution": {
+    "reviewer_test_runs": 0,
+    "product_runs": 0,
+    "source_mutations": 0,
+    "ref_mutations": 0,
+    "reported_existing_strict_314_gate": "H2321 original13 and candidate21 PASS; retained as peer execution, not rerun by this reviewer"
+  }
+}

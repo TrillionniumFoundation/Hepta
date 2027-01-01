@@ -1,0 +1,125 @@
+{
+  "schema": "hepta.audit.ea3-source-control-scheduling-peer-review.v1",
+  "baseline": {
+    "repository": "TrillionniumFoundation/hepta-runtime",
+    "commit": "ea3fdce136161c85d073e58e7168d3a2d6845f00"
+  },
+  "scope": {
+    "source_only": true,
+    "source_edits": 0,
+    "project_tests_executed": 0,
+    "product_commands": 0,
+    "ref_mutations": 0
+  },
+  "related_shared_state_review": {
+    "repository": "TrillionniumFoundation/Hepta",
+    "blob": "d55275277d3bb7d93055a9f7e21ea0e3d906a89b",
+    "bytes": 36987,
+    "sha256": "8cf927813f0cebe7f65fc76aa562a13e46af1942c89e762d42fbd2706e42e224"
+  },
+  "production": {
+    "before": {
+      "blob": "7942dbea3b3ee9023fcf8d9cffc81dc15e16ab47",
+      "bytes": 54412,
+      "sha256": "5a36279f27fa098616d13690f286a6b90938524bf7fc4a4ebf91f32974e02ee3"
+    },
+    "after": {
+      "blob": "d5a03c8a795974dc6087d09077473c0cff897c9f",
+      "bytes": 55362,
+      "sha256": "76a106906294e749ea1ae39579cf097bdb4a07a4a68f70b616551d66f5704ce6"
+    }
+  },
+  "tests": {
+    "before": {
+      "blob": "19fbf6189ed344501e8de6132d62915a0c1e35ab",
+      "bytes": 13775,
+      "sha256": "640fe630b90f5101b3ab1e5616ecade8f90a0389fb7aaa6d8b7e288005cfe66d"
+    },
+    "after": {
+      "blob": "77f32442ca3046b822366087cb9c33b7f138d202",
+      "bytes": 23980,
+      "sha256": "7912e85d436231c84a06a5ffa905a9cf791361a7c5d27139de29ab76285cc8bf"
+    },
+    "before_declared_methods": 13,
+    "after_declared_methods": 21,
+    "all_old_method_AST_equal": true,
+    "old_top_level_classes_AST_equal": [
+      "CloudEnvironmentTests",
+      "CurrentBaseSourceIdentityTests",
+      "SuccessorSourceIdentityTests"
+    ]
+  },
+  "AST_comparison": {
+    "new_function": "run_source_control_commands",
+    "changed_function": "child_source_controls",
+    "unchanged_original_function_count": 25,
+    "removed_functions": [],
+    "run_command_unchanged": true,
+    "remaining_unchanged": true,
+    "check_control_output_unchanged": true,
+    "old_outer_and_refresh_outer_unchanged": true
+  },
+  "production_findings": [
+    {
+      "aspect": "ordering and commands",
+      "result": "NO_IDENTIFIED_BLOCKER",
+      "fact": "child_source_controls retains the original exact historical identity check and complete 90-cap prepare before calling the new helper. Four labels, argv and original 20/18/105/117 count declarations remain exact."
+    },
+    {
+      "aspect": "shared deadline",
+      "result": "NO_IDENTIFIED_BLOCKER",
+      "fact": "Each worker calls unchanged run_command with the same supplied deadline and cap180. There is no newly calculated per-future window. The final remaining(deadline,180) runs only after complete success and all threads have joined."
+    },
+    {
+      "aspect": "all futures and failures",
+      "result": "NO_IDENTIFIED_BLOCKER",
+      "fact": "The complete list of four executor.submit calls is built before result collection. Every future is visited; ordinary exceptions are accumulated with each label. ThreadPoolExecutor context exits before failure summary or final deadline check. A failed first group does not cancel or abandon the remaining groups. Fatal BaseException also unwinds the executor context and does not reach success publication."
+    },
+    {
+      "aspect": "original result validation",
+      "result": "NO_IDENTIFIED_BLOCKER",
+      "fact": "Each execute function runs its unchanged complete check_control_output immediately after its original successful command; failure labels include nonzero/timeout and malformed count outputs. SOURCE_CONTROLS.json is created by the caller only after helper success."
+    },
+    {
+      "aspect": "resource limits",
+      "result": "NOT_EXECUTION_QUALIFICATION",
+      "fact": "Outer owner180/+3 and whole570 remain original AST. Additional overlap can still exceed the original resource or time envelope; actual execution decides. No static performance PASS is claimed."
+    }
+  ],
+  "test_review": {
+    "meaningful_covered_boundaries": [
+      "real four subprocess overlap",
+      "a failing group retains successful sibling outputs",
+      "multiple nonzero groups and wrong natural test count propagate labels",
+      "initially expired deadline starts no subprocess",
+      "post-count before/equal/after deadline boundary",
+      "serial historical preparation and exact four original argv",
+      "duplicate/missing group labels refuse before dispatch"
+    ],
+    "scheduling_risk": {
+      "method": "SourceControlConcurrencyTests.test_same_absolute_deadline_bounds_all_four_real_commands",
+      "parameters": {
+        "whole_test_deadline_seconds": 0.2,
+        "required_every_command_timed_out": true
+      },
+      "counterexample": "If any executor thread reaches run_command.remaining(deadline,180) only after the common 0.2-second deadline, unchanged production correctly refuses before subprocess.run. COMMAND.json has returncode=null and timed_out=false. The test currently rejects this legitimate pre-launch deadline outcome by requiring all four timed_out fields true.",
+      "impact": "Load-sensitive test failure is possible without a production scheduling error. The existing expired-deadline test already demonstrates that pre-launch expiry is a valid rejection path.",
+      "recommendation": "Narrowly correct the new test to distinguish actually launched timeout processes from pre-launch deadline refusals using explicit launch observations, or make the deadline boundary test deterministic without weakening production guards or extending its budget. No production helper change is required for this observation."
+    },
+    "additional_bound": "The positive inert overlap fixture itself uses a 2-second readiness window and 3-second run window. Its actual successful run is meaningful within those declared limits, not a guarantee under arbitrary scheduler starvation."
+  },
+  "runtime_reported_evidence": {
+    "source": "runtime_release message; original reports not independently re-executed by this reviewer",
+    "job": "1a2d31b7eaa-5600-22ec",
+    "profile": "strict Python 3.14.10 metadata controls",
+    "before_methods": 13,
+    "candidate_methods": 21,
+    "status_reported": "PASS",
+    "seconds_reported": "28.118",
+    "owner_seconds": 180,
+    "closure_reported": [],
+    "product_writer_count_reported": 0
+  },
+  "status": "PRODUCTION_NO_IDENTIFIED_BLOCKER_NEW_TEST_SCHEDULING_RISK",
+  "next": "Preserve H22ec actual PASS. Review a narrow test successor if produced; root remains sole source/ref publisher."
+}

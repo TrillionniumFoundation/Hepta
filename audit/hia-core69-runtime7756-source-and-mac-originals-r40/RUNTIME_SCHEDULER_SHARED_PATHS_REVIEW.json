@@ -1,0 +1,614 @@
+{
+  "basis": [
+    {
+      "decision": "Must finish successfully before any of the four test processes start; original 90 cap is inside the same 180 absolute owner deadline.",
+      "group": "serial-preparation",
+      "reads": [
+        "exact historical 8dadd4d2a2beb46cbe730bfeca941320ffdcf712 / tree 1f0a999685fd85e853d28cb5774e5f025bd49c38",
+        "current hia publication source"
+      ],
+      "source_functions": [
+        ".github/scripts/hia_cloud_source_pair.py:child_source_controls",
+        "hia/authoring/current_registry_source_v2/integrate_source.py:prepare_historical_fixture",
+        "hia/authoring/current_registry_source_v2/integrate_source.py:HistoricalFixture"
+      ],
+      "writes": [
+        "fresh output.parent/historical-source-fixture only"
+      ]
+    },
+    {
+      "decision": "Mutation tests only change independent copied files. Actual author.generate(HIA) is called with default write=False, so its publish closure verifies full bytes without write. Bind/verify/inspected use read-only checked descriptors; generated prior-materialization helpers are not called from this route.",
+      "group": "current-registration-controls",
+      "private_writes": [
+        "Per-test TemporaryDirectory(prefix=hia-source-registration-test-) and copied selected inputs",
+        "explicit stale .pyc fixture is created inside self.root by py_compile.compile"
+      ],
+      "shared_reads": [
+        "runtime/src/mcp/server.rs",
+        "runtime/.github/workflows/ci.yml and pending workflows",
+        "actual runtime/hia selected source"
+      ],
+      "source_functions": [
+        "scripts/test_hia_current_source_registry.py:CurrentSourceRegistrationTests",
+        "hia/scripts/test_hia_native_route_registry.py:CurrentSourceRegistrationTests.setUp",
+        "hia/authoring/current_registry_source_v2/integrate_source.py:generate/publish",
+        "hia/scripts/hia_native_public_source.py:bind_sources/verify_current/inspected/registry_module"
+      ]
+    },
+    {
+      "decision": "The 126-second suite does not mutate the original runtime/hia/historical or a sibling suite root. Original historical fixture is only read with complete identity and byte checks, then rechecked at tearDownClass. Nested copy cleanup remains inside uniquely owned temp areas.",
+      "group": "reviewed-source-refusal-controls",
+      "private_writes": [
+        "unique TemporaryDirectory(prefix=current-service-source-, dir=ROOT.parent.parent), outside Runtime checkout",
+        "cls.source independent ordinary copy; all changed()/replacement/mode/symlink controls remain here",
+        "private_history_case uses its own random directory, not original historical fixture",
+        "4532-file physical predecessor copy under cls.base; unchanged nested 16 controls then create another independent temp copy"
+      ],
+      "shared_reads": [
+        "Runtime/hia complete source copied read-only at setUpClass",
+        "serially prepared private MANIFEST.json and summary.json",
+        "original published summary in hia"
+      ],
+      "source_functions": [
+        "hia/authoring/current_registry_source_v2/source_controls.py:CurrentServiceSourceControls.setUpClass/changed/private_history_case/tearDownClass/test_original_predecessor_source_controls_execute_unchanged",
+        "hia/authoring/current_registry_source_v1/source_controls.py:CurrentServiceSourceControls.setUpClass/changed/tearDownClass",
+        "hia/authoring/current_registry_source_v2/integrate_source.py:HistoricalFixture/private_history_read"
+      ]
+    },
+    {
+      "decision": "No original Runtime worktree or index mutation, no real Worker or consumer launch in this suite. Tests mutate process-local module values only.",
+      "group": "arm-source-qualification-controls",
+      "private_writes": [
+        "all git init/add/commit/update-index operations on own TemporaryDirectory repository",
+        "synthetic two-target original records and per-lane captures in self.root; nested cross-binding/business classes reuse the same per-case fixture constructor",
+        "publish/diagnostics outputs under that same unique fixture root; publish_fixture mocks source_pair/run_identity; capture_consumer capture is a Mock"
+      ],
+      "shared_reads": [
+        "actual selected pair config",
+        "ARM workflow and complete runtime dependency byte pins",
+        "current exporter Python source"
+      ],
+      "source_functions": [
+        "tests/test_hia_arm64_github_qualification.py:SourceControls/TransferControls/ProducerTimingProjectionControls/ProducerDiagnosticControls/OriginalGateControls/CurrentSourcePairControls/OriginalProducerEvidenceControls/ProducerCrossBindingControls/ProducerBusinessRoleControls",
+        "tests/hia_arm64_github_qualification.py:source_snapshot/publish/retain_producer_diagnostics"
+      ]
+    },
+    {
+      "decision": "No shared TCP port bind; 54321 is a synthetic config string. FullSource git output is mocked; discovery runs the actual nested lane with an inert transport and dispatch guard. SSH observation command is mocked or deliberately blocked; no daemon or shared SSH config mutation. Existing AF_UNIX/type/ownership guards stay unchanged.",
+      "group": "arm-exporter-controls",
+      "private_writes": [
+        "AF_UNIX agent.sock and socket parent inside self.root/private and self.root/sockets",
+        "FIFO, retained bytes, timing/progress JSONL and controller jobs under random temp roots",
+        "SSH config/key/known-host negative fixtures inside unique self.root/ssh-inputs",
+        "per-lane inert capture output inside own fixture root"
+      ],
+      "shared_reads": [
+        "actual exporter/support/catalog Python modules",
+        "actual source-pair config"
+      ],
+      "source_functions": [
+        "tests/test_hia_arm64_subject_export.py:ExplicitObservationTransportControls/OriginalControllerLaneControls/FinalSourceRecheckControls/FullSourceControls/OriginalToolDiscoveryShapeControls/ExplicitExistingSSHConfigControls",
+        "tests/hia_arm64_subject_export.py:prepare_observation_transport/close_observation_transport/recheck_target_inputs/retain_terminal_inventory/existing_dev_ssh"
+      ]
+    },
+    {
+      "decision": "Run only the four original run_command calls concurrently; do not import/run suites in the same interpreter because their sys.modules and mock patches are process-local. cwd is a subprocess parameter, not parent os.chdir. Historical prepare has already created common commands parent; per-label leaves remain create-only.",
+      "group": "parent-concurrent-dispatch",
+      "private_writes": [
+        "output/commands/<distinct-label>/stdout",
+        "output/commands/<distinct-label>/stderr",
+        "output/commands/<distinct-label>/COMMAND.json"
+      ],
+      "shared_reads": [
+        "os.environ copied per call",
+        "same immutable absolute deadline",
+        "same immutable source cwd"
+      ],
+      "source_functions": [
+        ".github/scripts/hia_cloud_source_pair.py:run_command/command_environment/check_control_output/create/remaining"
+      ]
+    }
+  ],
+  "commit": "ea3fdce136161c85d073e58e7168d3a2d6845f00",
+  "counts_are_runtime_discovery": false,
+  "observed_original_timing_provenance": {
+    "exporter117_started": false,
+    "historical_prepare_seconds": "0.164102",
+    "qualification105_complete_methods_before_interruption": 46,
+    "qualification105_interrupted_method": "test_diagnostics_copy_only_terminal_sha_whitelist_and_fixed_lane_names",
+    "qualification105_remaining_seconds": "38.127677191",
+    "registration20_seconds": "14.843212",
+    "source": "runtime_release full original104-file decode report, communicated to this reviewer; not a new execution",
+    "source_refusal18_seconds": "126.711883"
+  },
+  "registration_inheritance": {
+    "base_count": 15,
+    "declared_successor_count": 8,
+    "overridden_names": [
+      "test_actual_hia_selection_covers_complete_declaration_domain",
+      "test_original_source_author_replays_the_complete_current_binding",
+      "test_readme_and_migration_drift_are_rejected_independently"
+    ],
+    "static_union_count": 20
+  },
+  "repository": "TrillionniumFoundation/hepta-runtime",
+  "required_dispatch_invariants": [
+    "Historical preparation finishes before submit; no overlap with source writers or other source mutation.",
+    "Exactly four original command argv and labels; original -I -B retained, no selector filters, retry, skip, shortened tests or temporary-root policy changes.",
+    "All calls receive the same original absolute deadline; preserve run_command and remaining(deadline,180); never create a new 180 seconds per future.",
+    "Wait for every submitted future; record each exception and each original count/OK check even if an earlier group fails; do not cancel outstanding tests or return on the first error.",
+    "A completed command must still pass its original complete stderr check; retain ordered command labels and expected counts in SOURCE_CONTROLS; success summary only after all four accepted.",
+    "Preserve original outer owner180/cleanup3 and whole570; old failure record stays failed and is not reclassified.",
+    "Keep the original complete source/Git/input/tool final checks after all subprocesses have ended, not during another suite cleanup.",
+    "Resource contention may still cause a genuine timeout; unchanged limits must decide actual outcome. Static review does not claim a runtime or performance PASS."
+  ],
+  "review_limitations": [
+    "This is a shared-state source review, not an executed concurrency test. No assessment promotes metadata controls to Worker, installation, target or release qualification.",
+    "The proposed scheduling implementation itself was not yet supplied in full to this review; requirements here constrain its later exact-source review.",
+    "Read-only source captures intentionally omit access-time changes, as do original source identity tuples. Full source bytes and original metadata checks remain required."
+  ],
+  "schema": "hepta.audit.ea3-source-controls-static-concurrency-review.v1",
+  "scope": {
+    "candidate_dispatch_authorized_by_this_review": false,
+    "elapsed_budget_success_claimed": false,
+    "native_or_MCP_operations": 0,
+    "policy_or_permission_changes": 0,
+    "project_imports_executed": 0,
+    "project_tests_executed": 0,
+    "ref_changes": 0,
+    "source_edits": 0,
+    "source_only": true
+  },
+  "source_files": [
+    {
+      "bytes": 54412,
+      "git_blob": "7942dbea3b3ee9023fcf8d9cffc81dc15e16ab47",
+      "local_path": "/tmp/hia-runtime-ea3-source-concurrency-review-r37/factory.py",
+      "path": ".github/scripts/hia_cloud_source_pair.py",
+      "sha256": "5a36279f27fa098616d13690f286a6b90938524bf7fc4a4ebf91f32974e02ee3"
+    },
+    {
+      "bytes": 9356,
+      "git_blob": "29e4e2c99c1746baa84588a52ed3de52e01b4b75",
+      "local_path": "/tmp/hia-runtime-ea3-source-concurrency-review-r37/scripts/test_hia_current_source_registry.py",
+      "path": "scripts/test_hia_current_source_registry.py",
+      "sha256": "d7002fa2b36e88cc810349b58830aacde6c4be42d6ae43a3536bf1e4652b1863"
+    },
+    {
+      "bytes": 84922,
+      "git_blob": "f915427f87de2ed674b870497edadcf05f7a0142",
+      "local_path": "/tmp/hia-runtime-ea3-source-concurrency-review-r37/hia/authoring/current_registry_source_v2/source_controls.py",
+      "path": "hia/authoring/current_registry_source_v2/source_controls.py",
+      "sha256": "97122ba0cba07c4053c73b5e4de2e6ea011f4467fac6855e7ed298a83d0a9d4f"
+    },
+    {
+      "bytes": 54838,
+      "git_blob": "1a949f9768fd38f6d7bc1628a5bf143e20418397",
+      "local_path": "/tmp/hia-runtime-ea3-source-concurrency-review-r37/hia/authoring/current_registry_source_v2/integrate_source.py",
+      "path": "hia/authoring/current_registry_source_v2/integrate_source.py",
+      "sha256": "90978e8a964b4df1de05abcdbff5e90fe7057702755f9a2cb1b3f1d25a803b6e"
+    },
+    {
+      "bytes": 115414,
+      "git_blob": "c8144193969b39280edf5262afb215119f1c80bd",
+      "local_path": "/tmp/hia-runtime-ea3-source-concurrency-review-r37/tests/test_hia_arm64_github_qualification.py",
+      "path": "tests/test_hia_arm64_github_qualification.py",
+      "sha256": "c99059961690b0c45928401ed2e94b135f8ee7a519423fbdcfdfb12f8f4404e1"
+    },
+    {
+      "bytes": 111316,
+      "git_blob": "184dda2a100032d2fbb75cac435b3fd579bed052",
+      "local_path": "/tmp/hia-runtime-ea3-source-concurrency-review-r37/tests/test_hia_arm64_subject_export.py",
+      "path": "tests/test_hia_arm64_subject_export.py",
+      "sha256": "9d25003020bace6a7d1c6d0dd97126bec7ac7e9ae0ed764915c10bb650bfa6e0"
+    },
+    {
+      "bytes": 84840,
+      "git_blob": "5895de369b2c26588f54f77249fd66ff316a833d",
+      "local_path": "/tmp/hia-runtime-ea3-source-concurrency-review-r37/tests/hia_arm64_github_qualification.py",
+      "path": "tests/hia_arm64_github_qualification.py",
+      "sha256": "85543742e011071da83f9cc1234b161b9db3df8c8ed027e2975c1cf5551bebc1"
+    },
+    {
+      "bytes": 116712,
+      "git_blob": "3dddf36a55636d1c88428a6398f4fb0b6c1ab3d6",
+      "local_path": "/tmp/hia-runtime-ea3-source-concurrency-review-r37/tests/hia_arm64_subject_export.py",
+      "path": "tests/hia_arm64_subject_export.py",
+      "sha256": "4b4bcf2e1601874e5a55493478ff3fd08406b3db0225dc39695f952c1354b09f"
+    },
+    {
+      "bytes": 14054,
+      "git_blob": "799d6e8e7ef5ac69ea05969762f4c115dc2abf31",
+      "local_path": "/tmp/hia-runtime-ea3-source-concurrency-review-r37/hia/scripts/test_hia_native_route_registry.py",
+      "path": "hia/scripts/test_hia_native_route_registry.py",
+      "sha256": "d45d810231949baea73e8b6e591f53bea222301ec2d262d67cdb833990eeabd8"
+    },
+    {
+      "bytes": 16979,
+      "git_blob": "4b9f378422bda5c903b262e27cd35419d8b33838",
+      "local_path": "/tmp/hia-runtime-ea3-source-concurrency-review-r37/hia/authoring/current_registry_source_v1/source_controls.py",
+      "path": "hia/authoring/current_registry_source_v1/source_controls.py",
+      "sha256": "751811e944a3672ac18df90d5b731cd72e1fc3b174ba0409bf98e4e20afd26f4"
+    },
+    {
+      "bytes": 20546,
+      "git_blob": "7492703e072540f5dbd3b238e5f85540edbda80c",
+      "local_path": "/tmp/hia-runtime-ea3-source-concurrency-review-r37/hia/authoring/postfork_process_wait_v1/source_domain.py",
+      "path": "hia/authoring/postfork_process_wait_v1/source_domain.py",
+      "sha256": "863b3e2cb3ce8a78bd35b354f1fe0bdc352a5da12bf8500db1b864c3d306ab31"
+    },
+    {
+      "bytes": 21520,
+      "git_blob": "190dd9a4d6dc5628a8111a3ca66ea938d7c6cae9",
+      "local_path": "/tmp/hia-runtime-ea3-source-concurrency-review-r37/hia/scripts/hia_native_public_source.py",
+      "path": "hia/scripts/hia_native_public_source.py",
+      "sha256": "a44cee6e4c162b95d84abfbc529d6ff85713e4d637df98ff0b8f274c4db8fde5"
+    },
+    {
+      "bytes": 35903,
+      "git_blob": "0a85288670f188f2ece4e9190d88a3d977329205",
+      "local_path": "/tmp/hia-runtime-ea3-source-concurrency-review-r37/hia/scripts/hia_native_compact_dispatch_registry.py",
+      "path": "hia/scripts/hia_native_compact_dispatch_registry.py",
+      "sha256": "b0d16f68bf62b03800d84e823e69e49c8a39852cb91cb8690f7f33f5ad17d28e"
+    }
+  ],
+  "static_declared_test_names": {
+    "hia/authoring/current_registry_source_v1/source_controls.py": {
+      "CurrentServiceSourceControls": [
+        "test_actual_input_modes_and_symlink_are_refused",
+        "test_all_complete_retained_bodies_are_required",
+        "test_all_whole_program_inverses_preserve_every_old_byte",
+        "test_author_function_bodies_preserve_original_checks",
+        "test_complete_3296_source_predecessor_replays_unchanged_v3_author",
+        "test_complete_replay_keeps_original_registration_and_false_qualification",
+        "test_current_compiler_and_worker_inputs_are_not_replaced_by_new_hashes",
+        "test_extra_and_missing_binding_member_are_rejected",
+        "test_map_additions_and_qualification_flags_are_not_blindly_rehashed",
+        "test_original_executable_qualifier_modes_are_preserved",
+        "test_original_physical_readers_keep_1554_1539_and_296_domains",
+        "test_original_source_owner_is_changed_only_at_its_explicit_map_pin",
+        "test_path_replacement_after_actual_owner_admission_is_refused",
+        "test_preparation_keeps_all_original_profiles_and_function_bodies",
+        "test_reviewed_manifest_is_complete_and_duplicate_json_is_refused",
+        "test_whole_predecessor_binding_and_map_inverses_are_byte_identical"
+      ]
+    },
+    "hia/authoring/current_registry_source_v2/source_controls.py": {
+      "CurrentServiceSourceControls": [
+        "test_actual_input_modes_and_symlink_are_refused",
+        "test_all_complete_retained_bodies_are_required",
+        "test_all_whole_program_inverses_preserve_every_old_byte",
+        "test_author_function_bodies_preserve_original_checks",
+        "test_complete_3321_source_predecessor_replays_unchanged_v1_author",
+        "test_complete_replay_keeps_original_registration_and_false_qualification",
+        "test_current_compiler_and_worker_inputs_are_not_replaced_by_new_hashes",
+        "test_each_added_component_input_retains_its_complete_reviewed_bytes",
+        "test_extra_and_missing_binding_member_are_rejected",
+        "test_map_additions_and_qualification_flags_are_not_blindly_rehashed",
+        "test_original_executable_qualifier_modes_are_preserved",
+        "test_original_physical_readers_keep_1554_1539_and_296_domains",
+        "test_original_predecessor_source_controls_execute_unchanged",
+        "test_original_source_owner_is_changed_only_at_its_explicit_map_pin",
+        "test_path_replacement_after_actual_owner_admission_is_refused",
+        "test_preparation_keeps_all_original_profiles_and_function_bodies",
+        "test_reviewed_manifest_is_complete_and_duplicate_json_is_refused",
+        "test_whole_predecessor_binding_and_map_inverses_are_byte_identical"
+      ]
+    },
+    "hia/scripts/test_hia_native_route_registry.py": {
+      "CurrentSourceRegistrationTests": [
+        "test_actual_hia_selection_covers_complete_declaration_domain",
+        "test_both_ci_lanes_run_checks_and_source_bytes_ignore_stale_pyc",
+        "test_builder_cannot_self_declare_an_unimplemented_route",
+        "test_canonical_parameter_continuation_preserves_distinct_owner_routes",
+        "test_current_validator_preserves_the_whole_prior_program",
+        "test_current_validator_tamper_and_stale_selected_member_are_rejected",
+        "test_frontend_integration_extent_is_checked",
+        "test_hia_selector_removal_is_detected_even_after_composition_rebind",
+        "test_manifest_drift_is_rejected",
+        "test_original_source_author_replays_the_complete_current_binding",
+        "test_readme_and_migration_drift_are_rejected_independently",
+        "test_registered_owner_requires_actual_selected_source",
+        "test_registration_cannot_promote_production_qualification",
+        "test_schema_change_needs_more_than_a_catalog_digest_update",
+        "test_unknown_hia_operation_cannot_be_assumed_successful"
+      ]
+    },
+    "scripts/test_hia_current_source_registry.py": {
+      "CurrentSourceRegistrationTests": [
+        "test_actual_hia_selection_covers_complete_declaration_domain",
+        "test_both_native_pending_profiles_keep_the_current_complete_source_guard",
+        "test_compact_selection_rejects_predecessor_composition",
+        "test_current_process_wait_has_a_distinct_continuation",
+        "test_current_rust_declarations_remain_distinct_from_frozen_catalog",
+        "test_original_source_author_replays_the_complete_current_binding",
+        "test_readme_and_migration_drift_are_rejected_independently",
+        "test_runtime_ci_uses_current_source_guard_in_each_lane"
+      ]
+    },
+    "tests/test_hia_arm64_github_qualification.py": {
+      "CurrentSourcePairControls": [
+        "test_actual_current_pair_workflow_and_route_select_one_core",
+        "test_changed_declaration_refuses_before_any_checkout_capture",
+        "test_declared_pair_cannot_silently_reload_a_different_core",
+        "test_explicit_workflow_source_must_match_the_current_declaration",
+        "test_reviewed_new_sources_preserve_closed_export_selection_and_checkout_identity",
+        "test_source_selection_requires_exact_pair_identity_and_original_scope"
+      ],
+      "OriginalGateControls": [
+        "test_capture_failure_preserves_bytes_without_relaunch",
+        "test_external_original_deadline_and_return",
+        "test_full_producer_workload_limits_and_terminal",
+        "test_late_success_and_nonzero_terminal_are_not_retried",
+        "test_native_workload_and_loaded_observations_are_mandatory"
+      ],
+      "OriginalProducerEvidenceControls": [
+        "test_alias_original_diagnostics_remain_unavailable",
+        "test_changed_or_reserialized_bytes_do_not_inherit_original_hashes",
+        "test_copy_corruption_is_refused_before_transfer_receipt",
+        "test_extra_original_namespace_member_is_refused_even_when_rehashed",
+        "test_failed_diagnostics_keep_full_or_partial_originals_without_qualification",
+        "test_failed_unknown_or_unconfirmed_worker_never_becomes_complete",
+        "test_missing_original_prevents_any_successful_publication",
+        "test_noncanonical_original_whitespace_is_preserved_when_actually_bound",
+        "test_original_aliases_do_not_gain_custody_from_matching_bytes",
+        "test_original_change_during_copy_refuses_return_without_retry",
+        "test_oversized_original_is_unavailable_without_copy_or_limit_fallback",
+        "test_publish_copies_four_originals_and_never_private_siblings",
+        "test_rehashed_capture_cannot_change_target_source_scope_or_workload",
+        "test_rehashed_worker_identity_cannot_duplicate_rebind_or_extend_fields",
+        "test_report_source_pins_cannot_disappear_or_change",
+        "test_summary_and_rehashed_transfer_cannot_replace_any_missing_original",
+        "test_terminal_count_and_all_original_lanes_are_mandatory",
+        "test_truncated_duplicate_nonfinite_or_wrong_type_capture_is_rejected",
+        "test_two_complete_172_record_originals_remain_byte_exact"
+      ],
+      "ProducerBusinessRoleControls": [
+        "test_anchor_list_rejects_every_trailing_nondict_or_extra_target",
+        "test_binding_requires_all_original_role_metadata_fields",
+        "test_complete_original_request_report_and_three_roles_are_accepted",
+        "test_core_only_admission_and_its_exact_emit_receipt_are_required",
+        "test_duplicate_same_key_business_call_is_not_a_single_original",
+        "test_portable_report_is_bound_to_original_response_and_installation",
+        "test_portable_request_is_bound_to_actual_call_arguments_and_body",
+        "test_retained_binding_byte_counts_and_digests_are_checked",
+        "test_role_cannot_rebind_to_another_same_lane_business",
+        "test_swapped_complete_import_and_emit_roles_are_refused_after_full_rehash",
+        "test_three_roles_require_distinct_original_owner_ids"
+      ],
+      "ProducerCrossBindingControls": [
+        "test_capture_installation_profile_and_cold_must_equal_anchor",
+        "test_capture_subject_rows_cannot_change_reorder_or_omit",
+        "test_cold_source_generation_and_whole_binding_are_required",
+        "test_complete_owner_raw_bytes_and_three_lane_calls_are_preserved",
+        "test_diagnostic_owner_hash_alias_and_environment_fail_closed",
+        "test_diagnostics_copy_only_terminal_sha_whitelist_and_fixed_lane_names",
+        "test_each_target_owner_and_each_lane_capture_is_required",
+        "test_lane_nonterminal_calls_and_nonzero_runtime_are_refused",
+        "test_lane_owner_call_omission_substitution_and_extra_are_refused",
+        "test_malformed_terminal_allowlist_cannot_select_private_or_partial_owner",
+        "test_original_algorithm_matches_exporter_without_retaining_fake_stdin",
+        "test_owner_filename_allowlist_rejects_traversal_duplicate_and_excess",
+        "test_owner_key_must_come_from_the_same_original_lane_calls",
+        "test_owner_original_hash_cannot_be_replaced_by_a_matching_summary",
+        "test_owner_private_environment_or_foreign_identity_is_refused",
+        "test_readonly_request_key_uses_complete_arguments_and_pins",
+        "test_rehashed_summary_cannot_rebind_capture_request_or_runtime",
+        "test_source_manifest_and_producer_commit_are_bound",
+        "test_terminal_contradictions_and_missing_completeness_are_rejected",
+        "test_three_lane_subjects_and_business_owners_cannot_move"
+      ],
+      "ProducerDiagnosticControls": [
+        "test_changed_read_is_unavailable_without_retry_or_partial_copy",
+        "test_closed_names_exclude_private_state_requests_and_other_targets",
+        "test_empty_original_stream_is_retained_but_oversized_file_is_unavailable",
+        "test_existing_overlapping_or_symlinked_roots_are_refused",
+        "test_failed_owner_raw_bytes_and_missing_target_remain_observations",
+        "test_foreign_source_identity_is_refused_before_publication",
+        "test_progress_projection_uses_the_single_retained_read",
+        "test_symlink_and_hardlink_cannot_supply_diagnostic_bytes"
+      ],
+      "ProducerTimingProjectionControls": [
+        "test_complete_record_tampering_invalidates_projection_but_not_original_bytes",
+        "test_cross_lane_parent_and_early_parent_end_are_refused",
+        "test_exception_and_late_return_are_observations_not_qualification",
+        "test_failed_artifact_keeps_one_complete_raw_read_and_unknown_missing_target",
+        "test_killed_call_and_truncated_last_record_remain_unknown",
+        "test_saturation_and_raw_bounds_do_not_create_missing_end_observations",
+        "test_writer_and_reader_closed_domains_match_and_nested_counts_are_distinct"
+      ],
+      "ProgressObservationControls": [
+        "test_actual_writer_records_remain_ordered_per_lane_observations",
+        "test_all_actual_writer_fixtures_and_final_checks_fit_original_bounds",
+        "test_byte_and_event_bounds_leave_original_identity_without_projection",
+        "test_clock_regression_and_missing_or_duplicate_sequence_are_invalid",
+        "test_empty_and_target_complete_do_not_grant_original_terminal",
+        "test_final_check_phases_do_not_accept_lane_fixture_or_unknown_extensions",
+        "test_interrupted_last_append_retains_explicit_prefix_boundary",
+        "test_malformed_complete_record_does_not_promote_valid_prefix",
+        "test_wrong_schema_target_fields_and_clock_types_are_not_observations"
+      ],
+      "RuntimeSourcePinControls": [
+        "test_runtime_contract_pins_match_actual_checkout_bytes"
+      ],
+      "SourceControls": [
+        "test_assume_unchanged_does_not_hide_modified_bytes",
+        "test_complete_actual_bytes_and_modes",
+        "test_executable_mode_drift",
+        "test_only_runtime_build_directory_excluded",
+        "test_symlink_and_hardlink_refused",
+        "test_untracked_source_and_import_cache",
+        "test_wrong_commit_and_implicit_head"
+      ],
+      "TransferControls": [
+        "test_added_missing_or_changed_bytes",
+        "test_another_attempt_run_or_source_is_rejected",
+        "test_consumer_retry_reads_the_exact_original_producer_artifact",
+        "test_duplicate_and_nonfinite_manifest_keys",
+        "test_exact_metadata_transport_is_byte_bound",
+        "test_explicit_producer_attempt_must_match_the_original_artifact",
+        "test_future_producer_attempt_is_refused_with_decimal_order",
+        "test_github_identity_is_observed",
+        "test_missing_or_noncanonical_producer_attempt_is_refused",
+        "test_retry_keeps_hash_inventory_and_original_gate_refusals",
+        "test_retry_preserves_complete_repository_run_and_source_binding",
+        "test_transport_hash_is_required"
+      ]
+    },
+    "tests/test_hia_arm64_subject_export.py": {
+      "DiscoverySchedulingControls": [
+        "test_failed_first_session_prevents_every_replacement_attempt",
+        "test_first_session_finishes_before_independent_followers_overlap"
+      ],
+      "ExplicitExistingSSHConfigControls": [
+        "test_absent_option_keeps_the_original_observer_and_command",
+        "test_close_reports_changed_inputs_without_repair_or_deletion",
+        "test_credential_paths_cannot_escape_or_alias_each_other",
+        "test_dynamic_duplicate_and_extra_directives_refuse_before_a_probe",
+        "test_each_selected_file_remains_rejected_after_restoring_its_bytes",
+        "test_fixed_existing_inputs_are_read_only_and_do_not_expose_key_bytes",
+        "test_only_one_exact_ed25519_known_host_is_admitted",
+        "test_option_requires_explicit_existing_dev_direct_selection",
+        "test_original_probe_argv_and_runtime_select_the_same_explicit_file",
+        "test_policy_recheck_cannot_hide_a_changed_original_known_host",
+        "test_private_directory_and_original_inode_are_retained",
+        "test_private_input_modes_aliases_and_bounds_are_enforced",
+        "test_rebound_identity_or_weakened_policy_is_rejected"
+      ],
+      "ExplicitObservationTransportControls": [
+        "test_agent_path_environment_and_identity_remain_original",
+        "test_changed_input_mode_is_not_hidden_by_equal_bytes",
+        "test_closed_mode_and_owned_disposable_fixture_are_required",
+        "test_default_direct_keeps_original_command_and_environment",
+        "test_nonempty_socket_parent_is_retained_without_recursive_cleanup",
+        "test_profile_drift_refuses_open_and_recovery",
+        "test_rehashed_alias_cannot_change_original_loopback_identity",
+        "test_rehashed_known_host_cannot_replace_original_host_key",
+        "test_rehashed_wrapper_cannot_add_commands_or_fallback",
+        "test_replaced_socket_parent_is_never_removed",
+        "test_three_original_lanes_explicitly_select_only_job_observations"
+      ],
+      "FinalSourceRecheckControls": [
+        "test_all_three_fresh_groups_run_concurrently_after_terminal_confirmation",
+        "test_changed_runtime_identity_or_either_import_inventory_is_refused",
+        "test_every_original_byte_and_preparation_check_remains_fresh",
+        "test_failure_still_joins_other_original_readers_before_returning",
+        "test_later_core_byte_change_cannot_reuse_the_previous_manifest",
+        "test_unknown_terminal_starts_no_final_reader"
+      ],
+      "FullSourceControls": [
+        "test_current_c553_cannot_consume_another_reviewed_checkout",
+        "test_current_c553_requires_its_complete_canonical_identity",
+        "test_current_runtime_manifest_selects_an_explicit_reviewed_core",
+        "test_empty_tracked_sources_are_included_in_full_manifest",
+        "test_full_source_records_actual_file_denominator_and_bytes",
+        "test_one_reviewed_pair_cannot_use_another_checkout",
+        "test_source_pair_selection_preserves_each_exact_revision",
+        "test_unchanged_bytes_do_not_hide_source_mode_changes",
+        "test_unchanged_git_metadata_does_not_hide_actual_source_edits",
+        "test_unreviewed_or_implicit_source_cannot_select_a_pair"
+      ],
+      "OriginalControllerLaneControls": [
+        "test_changed_worker_profile_is_rejected_before_any_recovery",
+        "test_dynamic_claims_preserve_each_chain_and_complete_original_owner_inventory",
+        "test_each_original_controller_is_reopened_for_its_own_complete_inventory",
+        "test_invalid_lane_never_selects_a_different_owner",
+        "test_one_missing_original_terminal_prevents_success",
+        "test_only_controller_namespace_changes_across_lanes",
+        "test_owner_records_cannot_be_moved_between_controller_states",
+        "test_shared_controller_is_rejected_before_any_recovery"
+      ],
+      "OriginalOperationObservationControls": [
+        "test_a_late_observer_response_cannot_become_success",
+        "test_changed_original_request_and_operation_refuse_before_lookup",
+        "test_context_age_is_subtracted_before_both_original_call_and_observation",
+        "test_d94_preserves_complete_identity_and_rejects_cross_source_checkout",
+        "test_expired_and_unbound_contexts_refuse_before_original_dispatch",
+        "test_explicit_parent_deadline_is_canonical_bounded_and_not_renewed",
+        "test_incomplete_or_failed_original_terminal_never_reaches_observer",
+        "test_insufficient_remaining_time_never_launches_an_observation",
+        "test_last_journal_cannot_return_success_after_original_deadline",
+        "test_observed_domain_rejection_stays_rejected",
+        "test_original_exception_is_retained_and_transport_budget_restored",
+        "test_original_success_and_domain_rejection_do_not_trigger_observation",
+        "test_owner_rpc_rejects_tool_errors_and_ambiguous_json",
+        "test_readonly_transport_exception_does_not_replay_effect",
+        "test_rebinding_same_context_cannot_renew_its_clock",
+        "test_rebound_or_inconsistent_observation_is_not_completion",
+        "test_recovery_uses_one_original_call_and_two_readonly_tools",
+        "test_status_cost_is_subtracted_from_the_same_deadline",
+        "test_timing_preserves_original_recovery_and_late_refusal_without_extra_dispatch",
+        "test_unrelated_unknown_and_keyless_read_are_not_automatically_retried"
+      ],
+      "OriginalReadAllocationControls": [
+        "test_changed_metadata_with_equal_bytes_is_rejected",
+        "test_default_limit_reads_the_complete_admitted_size_and_one_extra_byte",
+        "test_empty_file_still_requires_explicit_empty_admission",
+        "test_equal_byte_path_replacement_is_rejected",
+        "test_growth_after_descriptor_open_is_rejected",
+        "test_inclusive_size_limit_and_oversize_rejection_remain_exact",
+        "test_large_build_limit_keeps_the_original_hardlink_custody",
+        "test_new_build_alias_after_open_is_rejected",
+        "test_read_exception_still_closes_the_original_descriptor",
+        "test_same_size_changed_bytes_after_read_are_rejected",
+        "test_shrink_after_descriptor_open_is_rejected"
+      ],
+      "OriginalSupervisorMetadataControls": [
+        "test_actual_supervisor_exit_is_mandatory",
+        "test_original_180_3_terminal_and_echild_are_mandatory",
+        "test_rehashed_other_command_or_deadline_cannot_supply_an_anchor",
+        "test_return_object_and_original_receipt_must_agree"
+      ],
+      "OriginalToolDiscoveryShapeControls": [
+        "test_absent_parent_deadline_keeps_existing_flat_discovery_contract",
+        "test_complete_flat_list_without_original_observer_is_refused",
+        "test_complete_flat_tool_list_reaches_original_observer_and_discovery",
+        "test_native_catalog_drift_remains_refused_before_original_observer"
+      ],
+      "OriginalWorkerMetadataControls": [
+        "test_alternate_report_installation_or_helper_is_rejected",
+        "test_cli_substitution_is_not_ordinary_mcp_worker",
+        "test_different_original_owner_is_rejected",
+        "test_different_selected_manifest_is_rejected",
+        "test_matching_forged_process_hashes_do_not_bind_actual_stdin",
+        "test_original_byte_and_process_bindings",
+        "test_rehashed_larger_worker_limits_are_rejected",
+        "test_rehashed_request_cannot_replace_original_mcp_arguments",
+        "test_reserialized_stdin_is_not_an_original_request",
+        "test_stdin_must_be_the_actual_owner_file"
+      ],
+      "ProducerProgressControls": [
+        "test_all_original_fixture_events_and_final_reader_events_fit_original_bound",
+        "test_changed_progress_is_not_appended_or_replaced",
+        "test_event_bound_preserves_the_existing_observations",
+        "test_free_form_data_and_other_lanes_are_refused_before_write",
+        "test_parallel_lanes_keep_complete_ordered_observations"
+      ],
+      "ProducerTimingControls": [
+        "test_exact_parameters_results_deadlines_and_original_exception_are_preserved",
+        "test_incomplete_write_is_not_retried_and_never_changes_original_exception",
+        "test_observed_deadline_is_not_renewed_or_used_as_an_alternate_gate",
+        "test_saturation_records_a_fixed_stop_without_suppressing_original_calls",
+        "test_three_lanes_and_original_172_call_shape_fit_without_an_observation_limit",
+        "test_unrecognized_tool_and_response_fields_are_unknown_without_serializing_them",
+        "test_unsafe_output_and_clock_failures_disable_only_the_observer"
+      ],
+      "RetainedByteControls": [
+        "test_actual_equal_canonical_readbacks_share_one_file",
+        "test_bundle_paths_and_original_size_bound_are_fixed",
+        "test_changed_original_canonical_cannot_be_reused",
+        "test_duplicate_json_never_disappears_during_parsing",
+        "test_runtime_build_alias_keeps_complete_original_byte_binding",
+        "test_symlink_and_hardlink_cannot_be_retained_originals"
+      ]
+    }
+  },
+  "static_selected_counts": {
+    "arm-exporter-controls": 117,
+    "arm-source-qualification-controls": 105,
+    "current-registration-controls": 20,
+    "historical_nested_controls": 16,
+    "reviewed-source-refusal-controls": 18
+  },
+  "status": "NO_IDENTIFIED_CROSS_GROUP_MUTABLE_STATE_BLOCKER"
+}
