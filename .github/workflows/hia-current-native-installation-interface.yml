@@ -1,0 +1,39 @@
+name: HIA current native installation finite interfaces
+on:
+  push:
+    branches:
+      - 'codex/hia-current-native-installation-public-a79e-r2'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  protocol:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+      - name: Install the fixed hosted comparison dependencies
+        run: python -m pip install jsonschema==4.26.0 z3-solver==4.15.4.0
+      - name: Execute all nineteen finite interface controls under original180
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          set -euo pipefail
+          umask 077
+          python -I -B -c 'from hashlib import sha256; from pathlib import Path; p = Path(".github/scripts/hia_current_native_installation_interface.py"); assert sha256(p.read_bytes()).hexdigest() == "d721ae79e1779b528b0ee728b1963cc1d82c10c3e20deede6d83055b028bfda8"'
+          python -I -B .github/scripts/hia_current_native_installation_interface.py "$GITHUB_WORKSPACE" "$RUNNER_TEMP/hia-current-native-installation-interface"
+      - name: Retain complete owner requests, procfd tool fixture and source closure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hia-current-native-installation-interface-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/hia-current-native-installation-interface
+          if-no-files-found: error
+          retention-days: 14
