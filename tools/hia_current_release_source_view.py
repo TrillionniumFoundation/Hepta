@@ -404,16 +404,25 @@ def validate_owner(returned,request_raw,receipt_raw,*,argv,cwd,env,seconds,clean
     require(type(receipt) is dict and type(returned) is dict
       and set(returned)==set(receipt)|{'supervisor_returncode','receipt_sha256'}
       and all(same(returned[k],v) for k,v in receipt.items())
-      and returned['receipt_sha256']==digest(receipt_raw) and returned['supervisor_returncode']==0,
+      and returned['receipt_sha256']==digest(receipt_raw),
       'full persisted receipt and exact two returned fields required')
-    require(receipt['schema']==OWNER_SCHEMA and receipt['status']=='OWNED_PROCESS_COMPLETED'
+    require(receipt.get('schema')==OWNER_SCHEMA and receipt.get('request_sha256')==digest(request_raw)
+      and receipt.get('implementation_sha256')==implementation
+      and receipt.get('parent_pid')==request['parent_pid'] and receipt.get('qualification_seconds')==seconds
+      and receipt.get('cleanup_seconds')==cleanup,'persisted owner receipt binding differs')
+    require(returned['supervisor_returncode']==0
+      and receipt['schema']==OWNER_SCHEMA and receipt['status']=='OWNED_PROCESS_COMPLETED'
       and receipt['request_sha256']==digest(request_raw) and receipt['implementation_sha256']==implementation
       and receipt['parent_pid']==request['parent_pid'] and receipt['qualification_seconds']==seconds
       and receipt['cleanup_seconds']==cleanup and receipt['returncode']==0
       and receipt['timed_out'] is False and receipt['exit_observed_before_deadline'] is True
       and receipt['qualification_started'] is True and receipt['subreaper_enabled'] is True
       and receipt['event_overflow'] is False and receipt['interrupted_signals']==[] and 'owner_error' not in receipt,
-      'actual completed owner required')
+      {'actual completed owner required': {'status':receipt.get('status'),
+       'returncode':receipt.get('returncode'),'timed_out':receipt.get('timed_out'),
+       'supervisor_returncode':returned['supervisor_returncode'],
+       'qualification_seconds':seconds,'cleanup_seconds':cleanup,
+       'request_sha256':digest(request_raw),'receipt_sha256':digest(receipt_raw)}})
     closed=receipt['cleanup']
     require(type(closed) is dict and closed['attempted'] is True and closed['complete'] is True
       and closed['observed_echild'] is True and closed['leader_reaped'] is True
