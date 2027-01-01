@@ -2472,6 +2472,11 @@ class HIAAgentService:
                 and self._remaining_ms(context) <= 0):
             reject("E_HIA_BUDGET", "frozen context expired after native proof receipt serialization",
                    "verification", details_artifact=receipt)
+        if (any(check["claim"] == "behavior_equivalence"
+                and check["status"] in {"proved", "refuted"} for check in checks)
+                and self._remaining_ms(context) <= 0):
+            reject("E_HIA_BUDGET", "frozen context expired after behavior-equivalence receipt serialization",
+                   "verification", details_artifact=receipt)
         return response
 
     def _verification(self, ref, context, candidate=None, *, program_reader=None):
@@ -2628,6 +2633,11 @@ class HIAAgentService:
                 and self._remaining_ms(context_record) <= 0):
             reject("E_HIA_BUDGET", "frozen context expired during retained native proof consumption",
                    "verification", details_artifact=ref)
+        if (any(check["claim"] == "behavior_equivalence"
+                and check["status"] in {"proved", "refuted"} for check in record["checks"])
+                and self._remaining_ms(context_record) <= 0):
+            reject("E_HIA_BUDGET", "frozen context expired during retained behavior-equivalence consumption",
+                   "verification", details_artifact=ref)
         return record
 
     def _replay_verification(self, response, arguments):
@@ -2667,6 +2677,11 @@ class HIAAgentService:
                     SELFHOST_SHARED_METHOD, SELFHOST_LEAF_METHOD} for check in retained["checks"])
                 and self._remaining_ms(self._context(arguments["context"])) <= 0):
             reject("E_HIA_BUDGET", "frozen context expired before native proof replay publication",
+                   "verification", details_artifact=result["verification_receipt"])
+        if (any(check["claim"] == "behavior_equivalence"
+                and check["status"] in {"proved", "refuted"} for check in retained["checks"])
+                and self._remaining_ms(self._context(arguments["context"])) <= 0):
+            reject("E_HIA_BUDGET", "frozen context expired before behavior-equivalence proof replay publication",
                    "verification", details_artifact=result["verification_receipt"])
 
     def _compile(self, program, kind, machine_plan, timeout_ms, *, foreign_buffer_exports=()):
