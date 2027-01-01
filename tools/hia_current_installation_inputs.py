@@ -142,8 +142,8 @@ class Binding:
                     == [expected["parent"]], "raw commit has another or multiple parent")
         else:
             admit_ordered_parents(header, expected)
-        for ref in common["tools"].values():
-            self.capture.pinned(ref)
+        for role, ref in common["tools"].items():
+            self.capture.pinned_tool(role, ref)
         require(sv.canonical(common["tools"]["python"]["path"])
                 == Path(sys.executable).resolve(strict=True), "actual Python role differs")
         products = self.module("tools.hia_current_worker_products")

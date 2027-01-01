@@ -260,7 +260,7 @@ def original_command(binding, spec, admitted, output):
     require(strace["path"] == "/usr/bin/strace"
             and sv.canonical(strace["path"]) == Path("/usr/bin/strace"),
             "original full37 absolute strace path must be explicitly admitted")
-    binding.capture.pinned(strace)
+    binding.capture.pinned_tool("strace", strace)
     return [binding.common["tools"]["python"]["path"], "-I", "-B", str(ROOT / QUALIFIER),
             "--elf", admitted["elf"]["path"], "--runner", admitted["runner"]["path"],
             "--installation", admitted["installation"], "--output", str(output),

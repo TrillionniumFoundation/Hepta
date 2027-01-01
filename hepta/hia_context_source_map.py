@@ -24,6 +24,7 @@ from .hia_source_map import _source_name
 
 def context_source_map_profile():
     """The same declaration is projected through the language registry."""
+    from .hia_module_interface import MAX_BYTES, MCP_FORMAT, TARGETS
     return {
         "schema": "hepta.hia.context-complete-source-map-profile.v1",
         "map_schema": SCHEMA,
@@ -58,7 +59,24 @@ def context_source_map_profile():
         "module_workspace": {
             "sdk_entry": "hepta.hia_core_api.link_module_workspace_with_complete_map",
             "validation_entry": "hepta.hia_core_api.validate_module_complete_source_map",
-            "input_format": "module-workspace-json.v1",
+            "input_format": MCP_FORMAT,
+            "max_source_bytes": MAX_BYTES,
+            "targets": sorted(TARGETS),
+            "cli": {
+                "action": "module-source-map",
+                "description": (
+                    "Map original module JSON and its explicit interfaces through one "
+                    "selected native module graph and the existing whole-Core checks. "
+                    "The mapped program is neither compiled nor executed."
+                ),
+                "required_options": ["--graph-manifest", "--target"],
+                "optional_options": ["--output"],
+                "position_owner": "unselected hosted JSON positions",
+                "graph_selection": "explicit existing native module graph manifest",
+                "selected_native_cli_precedence": True,
+                "selected_producer_fallback": False,
+                "output": "complete non-executable map; new output path only",
+            },
             "native_graph_invocations": 1,
             "same_link_receipt_and_original_positions_required": True,
             "name_resolution": "actual graph function inventory; no generated-name decoding",

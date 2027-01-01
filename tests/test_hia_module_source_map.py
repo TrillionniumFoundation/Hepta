@@ -66,6 +66,23 @@ def pointer(value, path):
     return value
 
 
+
+def _module_cli_argv(source, manifest, target, *extra):
+    return ['module-source-map', str(source), '--graph-manifest', str(manifest),
+            '--target', target, *extra]
+
+
+def _module_cli_result(argv):
+    from contextlib import redirect_stdout
+    import io
+    from hepta import cli
+    output = io.StringIO()
+    with redirect_stdout(output):
+        code = cli.hia_main(argv)
+    return code, json.loads(output.getvalue())
+
+
+
 class ModuleSourceMapSourceTests(unittest.TestCase):
     def test_discovery_is_detached_and_preserves_typed_owner_scope(self):
         first = module_interface_profile()['source_maps']
@@ -199,6 +216,191 @@ class ModuleSourceMapSourceTests(unittest.TestCase):
             self.assertEqual(observed, rows)
             self.assertEqual(index['node_count'], len(rows))
             self.assertTrue(index['complete'])
+
+
+
+    def test_module_cli_is_declared_by_the_same_registry_and_sdk_profile(self):
+        from hepta import cli
+        from hepta.hia_complete_source_map import complete_source_map_profile
+        from hepta.hia_context_source_map import context_source_map_profile
+        from hepta.hia_language_registry import language_registry
+        from hepta.hia_module_interface import MAX_BYTES, MCP_FORMAT, TARGETS
+        profile = context_source_map_profile()['module_workspace']
+        self.assertEqual(profile, module_source_map_profile()['complete_map'])
+        self.assertEqual(profile, complete_source_map_profile()['explicit_context_maps']['module_workspace'])
+        self.assertEqual(profile, language_registry()['complete_source_maps']['explicit_context_maps']['module_workspace'])
+        self.assertEqual(profile['input_format'], MCP_FORMAT)
+        self.assertEqual(profile['targets'], sorted(TARGETS))
+        self.assertEqual(profile['max_source_bytes'], MAX_BYTES)
+        self.assertIn(profile['cli']['action'], cli.agent_capabilities()['hosted_additional_actions'])
+        self.assertNotIn(profile['cli']['action'], cli.HIA_AGENT_ACTIONS)
+        self.assertEqual(profile['native_graph_invocations'], 1)
+        self.assertTrue(profile['cli']['selected_native_cli_precedence'])
+        self.assertFalse(profile['cli']['selected_producer_fallback'])
+        profile['targets'].clear()
+        profile['cli']['required_options'].clear()
+        fresh = context_source_map_profile()['module_workspace']
+        self.assertEqual(fresh['targets'], sorted(TARGETS))
+        self.assertEqual(fresh['cli']['required_options'], ['--graph-manifest', '--target'])
+
+    def test_module_cli_requires_explicit_manifest_and_supported_target_before_reading(self):
+        from contextlib import redirect_stderr
+        import io
+        from hepta import cli
+        cases = [
+            ['module-source-map', '/missing-source'],
+            ['module-source-map', '/missing-source', '--target', TARGET],
+            ['module-source-map', '/missing-source', '--graph-manifest', '/missing-graph'],
+            _module_cli_argv('/missing-source', '/missing-graph', 'aarch64-linux-android'),
+            _module_cli_argv('/missing-source', '/missing-graph', TARGET, '--format', 'core-json'),
+            _module_cli_argv('/missing-source', '/missing-graph', TARGET, '--backend', 'native'),
+        ]
+        for argv in cases:
+            with (self.subTest(argv=argv), redirect_stderr(io.StringIO()),
+                  patch('hepta.hia_complete_source_map.require_hosted_source_map',
+                        side_effect=AssertionError('owner entered before option validation')),
+                  patch('hepta.hia_program_tools.read_bounded', side_effect=AssertionError('source read')),
+                  patch('hepta.hia_core_module_graph_native.installed_module_graph',
+                        side_effect=AssertionError('graph manifest read'))):
+                with self.assertRaises(SystemExit) as refusal:
+                    cli.hia_main(argv)
+                self.assertEqual(refusal.exception.code, 2)
+        with (patch('hepta.hia_program_tools.read_bounded', side_effect=AssertionError('source read')),
+              patch('hepta.hia_core_module_graph_native.installed_module_graph',
+                    side_effect=AssertionError('graph manifest read'))):
+            code, result = _module_cli_result(_module_cli_argv('/missing-source', '', TARGET))
+        self.assertEqual(code, 2)
+        self.assertIn('nonempty --graph-manifest', result['diagnostics'][0]['message'])
+
+    def test_module_cli_selected_native_cli_keeps_original_precedence(self):
+        from hepta import cli
+        from unittest.mock import Mock
+        selected = Mock()
+        selected.run.return_value = 2
+        argv = _module_cli_argv('/missing-source', '/missing-graph', TARGET)
+        with (patch.dict(os.environ, {'HEPTA_HIA_CLI_MANIFEST': '/selected-native-cli'}),
+              patch('hepta.hia_cli_native.installed_cli', return_value=selected),
+              patch.object(cli, '_module_source_map_main', side_effect=AssertionError('native CLI fallback'))):
+            self.assertEqual(cli.hia_main(argv), 2)
+        selected.run.assert_called_once_with(argv, cli)
+
+    def test_module_cli_refuses_all_selected_json_owners_before_source_or_manifest(self):
+        selectors = [SELECTOR, 'HEPTA_HIA_JSON_DECODE_MANIFEST',
+                     'HEPTA_HIA_JSON_PREFLIGHT_MANIFEST', 'HEPTA_HIA_JSON_WIRE_MANIFEST',
+                     'HEPTA_HIA_UNRECOGNIZED_SELECTION']
+        for selector in selectors:
+            with (self.subTest(selector=selector), patch.dict(os.environ, {selector: ''}),
+                  patch('hepta.hia_program_tools.read_bounded', side_effect=AssertionError('source read')),
+                  patch('hepta.hia_core_module_graph_native.installed_module_graph',
+                        side_effect=AssertionError('graph manifest read'))):
+                code, result = _module_cli_result(
+                    _module_cli_argv('/missing-source', '/missing-graph', TARGET))
+            self.assertEqual(code, 2)
+            self.assertIn('unselected hosted reference', result['diagnostics'][0]['message'])
+
+
+
+    def test_module_cli_refuses_owned_producer_contexts_without_resetting_them(self):
+        from hepta import hia_native_helpers as helpers
+        from hepta.hia_macos_scalar_scope import _SELECTED
+        from hepta.hia_producer_scope_state import (
+            COMPILER_PRODUCER, HOSTED_SCALAR_PRODUCER, MODULE_CORE_JSON_OWNER, MODULE_CORE_JSON_INTAKE)
+        for variable in (_SELECTED, COMPILER_PRODUCER, HOSTED_SCALAR_PRODUCER,
+                         MODULE_CORE_JSON_OWNER, MODULE_CORE_JSON_INTAKE):
+            selected = object()
+            token = variable.set(selected)
+            try:
+                with (self.subTest(variable=variable.name),
+                      patch('hepta.hia_program_tools.read_bounded', side_effect=AssertionError('source read')),
+                      patch('hepta.hia_core_module_graph_native.installed_module_graph',
+                            side_effect=AssertionError('graph manifest read'))):
+                    code, result = _module_cli_result(
+                        _module_cli_argv('/missing-source', '/missing-graph', TARGET))
+                    self.assertEqual(code, 2, result)
+                    self.assertIs(variable.get(), selected)
+            finally:
+                variable.reset(token)
+        for name in ('_ACTIVE', '_SCHEDULER_BUILD', '_ARM64_OBJECT_BINDING', '_ARM64_OBJECT_BUILD',
+                     '_CORE_ARM64_BINDING', '_CORE_ARM64_BUILD',
+                     '_TYPED_WORKSPACE_BINDING', '_TYPED_WORKSPACE_BUILD'):
+            selected = object()
+            with (self.subTest(binding=name), patch.object(helpers, name, selected),
+                  patch('hepta.hia_program_tools.read_bounded', side_effect=AssertionError('source read')),
+                  patch('hepta.hia_core_module_graph_native.installed_module_graph',
+                        side_effect=AssertionError('graph manifest read'))):
+                code, result = _module_cli_result(
+                    _module_cli_argv('/missing-source', '/missing-graph', TARGET))
+                self.assertEqual(code, 2, result)
+                self.assertIs(getattr(helpers, name), selected)
+
+    def test_module_cli_rechecks_selection_after_input_and_graph_loading(self):
+        from hepta.hia_program_tools import read_bounded
+        with tempfile.TemporaryDirectory(prefix='hia-module-cli-selection-') as directory:
+            source = Path(directory) / 'source.json'
+            source.write_bytes(wire(simple()))
+            def selected_after_read(*args, **kwargs):
+                raw = read_bounded(*args, **kwargs)
+                os.environ[SELECTOR] = '/selected-during-input'
+                return raw
+            with (patch.dict(os.environ, {}),
+                  patch('hepta.hia_program_tools.read_bounded', side_effect=selected_after_read),
+                  patch('hepta.hia_core_module_graph_native.installed_module_graph',
+                        side_effect=AssertionError('graph manifest read'))):
+                code, result = _module_cli_result(_module_cli_argv(source, '/missing-graph', TARGET))
+                self.assertEqual(code, 2, result)
+                self.assertEqual(os.environ[SELECTOR], '/selected-during-input')
+            def selected_after_graph(_path):
+                os.environ[SELECTOR] = '/selected-during-manifest'
+                return object()  # Refused before the SDK; never a fake admitted graph.
+            with (patch.dict(os.environ, {}),
+                  patch('hepta.hia_core_module_graph_native.installed_module_graph',
+                        side_effect=selected_after_graph),
+                  patch('hepta.hia_core_api.link_module_workspace_with_complete_map',
+                        side_effect=AssertionError('SDK entered after selection changed'))):
+                code, result = _module_cli_result(_module_cli_argv(source, '/missing-graph', TARGET))
+                self.assertEqual(code, 2, result)
+                self.assertEqual(os.environ[SELECTOR], '/selected-during-manifest')
+
+    def test_module_cli_preserves_bounded_ordinary_input_refusals(self):
+        from hepta.hia_module_interface import MAX_BYTES
+        with tempfile.TemporaryDirectory(prefix='hia-module-cli-input-') as directory:
+            root = Path(directory)
+            oversized = root / 'oversized.json'
+            with oversized.open('wb') as stream:
+                stream.truncate(MAX_BYTES + 1)
+            ordinary = root / 'ordinary.json'
+            ordinary.write_bytes(wire(simple()))
+            alias = root / 'alias.json'
+            alias.symlink_to(ordinary)
+            for source in (root / 'missing', root, oversized, alias):
+                output = root / 'never-created.json'
+                with (self.subTest(source=source),
+                      patch('hepta.hia_core_module_graph_native.installed_module_graph',
+                            side_effect=AssertionError('graph loaded for inadmissible input'))):
+                    code, result = _module_cli_result(
+                        _module_cli_argv(source, '/missing-graph', TARGET, '--output', str(output)))
+                self.assertEqual(code, 2, result)
+                self.assertFalse(output.exists())
+            self.assertEqual(ordinary.read_bytes(), wire(simple()))
+
+    def test_existing_source_map_cli_keeps_its_original_sdk_route(self):
+        from hepta import cli
+        from hepta.hia_core_api import verify_source_with_map
+        from contextlib import redirect_stdout
+        import io
+        with tempfile.TemporaryDirectory(prefix='hia-module-cli-existing-') as directory:
+            source = Path(directory) / 'core.json'
+            raw = wire(simple()['modules'][0]['core'])
+            source.write_bytes(raw)
+            _, expected = verify_source_with_map(raw, source_name=str(source))
+            output = io.StringIO()
+            with (redirect_stdout(output),
+                  patch('hepta.hia_core_module_graph_native.installed_module_graph',
+                        side_effect=AssertionError('module graph entered for the original source-map command'))):
+                code = cli.hia_main(['source-map', str(source), '--format', 'core-json'])
+            self.assertEqual(code, 0)
+            self.assertEqual(json.loads(output.getvalue()), expected)
+            self.assertEqual(source.read_bytes(), raw)
 
 
 _NATIVE = platform.system() == 'Linux' and platform.machine() == 'x86_64' and shutil.which('ld')
@@ -464,6 +666,302 @@ class ModuleSourceMapNativeTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     validate_module_complete_source_map(raw, changed, native=self.graph, target=TARGET)
             self.assertEqual(observed.call_count, 1)
+
+
+
+    def module_cli_manifest(self):
+        from hepta.hia_core_module_graph_native import SCHEMA as GRAPH_SCHEMA
+        image = Path(self.receipts['graph']['produced_image'])
+        self.assertEqual(sha256(image.read_bytes()).hexdigest(), self.graph.image_sha256)
+        value = {'schema': GRAPH_SCHEMA, 'source_sha256': sha256(GRAPH_SOURCE.read_bytes()).hexdigest(),
+                 'image_path': image.name, 'image_sha256': self.graph.image_sha256,
+                 'compiler_sha256': self.receipts['graph']['artifact_sha256']}
+        manifest = self.folder / ('cli-' + self._testMethodName + '.manifest.json')
+        payload = (json.dumps(value, sort_keys=True) + '\n').encode()
+        if manifest.exists():
+            self.assertEqual(manifest.read_bytes(), payload)
+        else:
+            manifest.write_bytes(payload)
+        return manifest
+
+    def module_cli_source(self, document, name='source.json'):
+        source = self.folder / (self._testMethodName + '-' + name)
+        raw = wire(document)
+        source.write_bytes(raw)
+        return source, raw
+
+    def module_cli_call(self, source, *extra, target=TARGET, manifest=None):
+        from hepta import hia_core_api as api
+        actual_run = NativeCoreModuleGraph.run
+        calls = []
+        def observed(owner, raw):
+            row = {'role': 'cli-graph', 'input_sha256': sha256(raw).hexdigest(),
+                   'input_bytes': len(raw), 'image_sha256': owner.image_sha256}
+            calls.append(row)
+            returned = b''
+            try:
+                returned = actual_run(owner, raw)
+                row['status'] = 'returned'
+                return returned
+            except BaseException as error:
+                row['status'] = 'rejected'
+                row['exception'] = type(error).__name__ + ': ' + str(error)
+                raise
+            finally:
+                ordinal = len(self.calls)
+                stem = f'{ordinal:03d}-cli-graph'
+                (self.folder / (stem + '.input')).write_bytes(raw)
+                (self.folder / (stem + '.output')).write_bytes(returned)
+                row.update(ordinal=ordinal, output_bytes=len(returned),
+                           output_sha256=sha256(returned).hexdigest())
+                self.calls.append(dict(row))
+        selected = self.module_cli_manifest() if manifest is None else manifest
+        with (patch.object(NativeCoreModuleGraph, 'run', observed),
+              patch.object(api, 'link_module_workspace_with_complete_map',
+                           wraps=api.link_module_workspace_with_complete_map) as sdk,
+              patch('subprocess.Popen', side_effect=AssertionError('target process from a metadata CLI')),
+              patch('hepta.hia_program_runtime.execute_program',
+                    side_effect=AssertionError('mapped program execution'))):
+            code, result = _module_cli_result(_module_cli_argv(source, selected, target, *extra))
+        return code, result, calls, sdk.call_count
+
+    def assert_module_cli_map(self, source, raw, checked, expected, result, calls, sdk_calls):
+        self.assertEqual(result, expected)
+        self.assertEqual(sdk_calls, 1)
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(calls[0]['status'], 'returned')
+        self.assertEqual(calls[0]['image_sha256'], self.graph.image_sha256)
+        self.assertEqual(result['source_sha256'], sha256(raw).hexdigest())
+        self.assertEqual(result['core_sha256'], checked.sha256)
+        self.assertEqual(result['source_name'], str(source))
+        self.assertTrue(result['complete'])
+        self.assertTrue(result['whole_core_admission_checked'])
+        self.assertFalse(result['canonical_core_changed'])
+        self.assertFalse(result['mapping_grants_execution'])
+        self.assertFalse(result['mapping_grants_admission'])
+        self.assertFalse(result['machine_locations'])
+        self.assertEqual(source.read_bytes(), raw)
+
+    def test_module_cli_all_primitive_versions_match_sdk_and_canonical_core(self):
+        from hepta.hia_core_api import link_module_workspace_with_complete_map
+        for version in range(1, 10):
+            with self.subTest(version=version):
+                source, raw = self.module_cli_source(simple(version), 'v' + str(version) + '.json')
+                checked, receipt, expected = link_module_workspace_with_complete_map(
+                    raw, native=self.graph, target=TARGET, source_name=str(source))
+                ordinary, original = link_module_workspace(raw, native=self.graph, target=TARGET)
+                self.assertEqual(checked.canonical_bytes, ordinary.canonical_bytes)
+                self.assertEqual(receipt, original)
+                code, result, calls, sdk_calls = self.module_cli_call(source)
+                self.assertEqual(code, 0, result)
+                self.assert_module_cli_map(source, raw, checked, expected, result, calls, sdk_calls)
+
+    def test_module_cli_keeps_namespaces_escaped_tokens_crlf_and_source_filename(self):
+        from hepta.hia_core_api import link_module_workspace_with_complete_map
+        typed, _ = adapt_workspace_interfaces(project(), native=self.graph, target=TARGET)
+        source, raw = self.module_cli_source(typed, '原始-é.json')
+        raw = raw.replace(b'"module"', b'"\\u006dodule"').replace(b'"work"', b'"\\u0077ork"')
+        source.write_bytes(raw)
+        checked, _, expected = link_module_workspace_with_complete_map(
+            raw, native=self.graph, target=TARGET, source_name=str(source))
+        code, result, calls, sdk_calls = self.module_cli_call(source)
+        self.assertEqual(code, 0, result)
+        self.assert_module_cli_map(source, raw, checked, expected, result, calls, sdk_calls)
+        index = {row['id']: row for row in result['nodes']}
+        for fi, prefix in enumerate(('/modules/0/core/functions/0', '/modules/1/core/functions/0')):
+            self.assertIn('core:/functions/' + str(fi), index)
+            self.assertIn('source:' + prefix + '/blocks/0', index)
+            span = index['source:' + prefix]['span']
+            self.assertEqual(raw[span['byte_start']:span['byte_end']], b'"\\u0077ork"')
+            prefix_text = raw[:span['byte_start']].decode('utf-8')
+            self.assertEqual(span['line'], prefix_text.count('\n') + 1)
+            self.assertEqual(span['column'], len(prefix_text.rsplit('\n', 1)[-1]) + 1)
+        self.assertTrue(any(row.get('relation') == 'module_interface_binding' for row in result['nodes']))
+        self.assertTrue(any(row.get('relation') == 'definition_use' for row in result['nodes']))
+        self.assertTrue(any(row.get('relation') == 'module_target' for row in result['nodes']))
+
+    def test_module_cli_v8_v9_borrow_origins_and_interfaces_match_the_sdk(self):
+        from hepta.hia_core_api import link_module_workspace_with_complete_map
+        for version in (8, 9):
+            with self.subTest(version=version):
+                typed, _ = adapt_workspace_interfaces(returned_loan_workspace(version),
+                                                       native=self.graph, target=TARGET)
+                source, raw = self.module_cli_source(typed, 'loans-v' + str(version) + '.json')
+                checked, _, expected = link_module_workspace_with_complete_map(
+                    raw, native=self.graph, target=TARGET, source_name=str(source))
+                code, result, calls, sdk_calls = self.module_cli_call(source)
+                self.assertEqual(code, 0, result)
+                self.assert_module_cli_map(source, raw, checked, expected, result, calls, sdk_calls)
+                index = {row['id']: row for row in result['nodes']}
+                self.assertTrue(any(row.get('relation') == 'module_returned_loan_origin'
+                                    for row in result['nodes']))
+                self.assertTrue(any(row['kind'] == 'resource_transition' for row in result['nodes']))
+                for row in result['nodes']:
+                    if row['kind'] == 'relation':
+                        self.assertIn(row['from'], index)
+                        self.assertIn(row['to'], index)
+                    if row['domain'] == 'source' and row['kind'] == 'returned_loan_origin':
+                        token = row['token_id'][len('source-token:'):]
+                        self.assertEqual(json.loads(raw[row['span']['byte_start']:row['span']['byte_end']]),
+                                         pointer(typed, token))
+
+
+
+    def test_module_cli_target_is_explicit_and_checks_all_original_interfaces(self):
+        from hepta.hia_core_api import link_module_workspace_with_complete_map
+        from hepta.hia_module_interface import TARGETS
+        for target in sorted(TARGETS):
+            with self.subTest(target=target):
+                document = simple()
+                document['target'] = target
+                for module in document['modules']:
+                    module['interface']['targets'] = sorted(TARGETS)
+                source, raw = self.module_cli_source(document, target + '.json')
+                checked, _, expected = link_module_workspace_with_complete_map(
+                    raw, native=self.graph, target=target, source_name=str(source))
+                code, result, calls, sdk_calls = self.module_cli_call(source, target=target)
+                self.assertEqual(code, 0, result)
+                self.assert_module_cli_map(source, raw, checked, expected, result, calls, sdk_calls)
+                self.assertEqual(result['metadata_owner']['target'], target)
+        source, _ = self.module_cli_source(simple(), 'target-mismatch.json')
+        other = next(value for value in TARGETS if value != TARGET)
+        code, result, calls, sdk_calls = self.module_cli_call(source, target=other)
+        self.assertEqual(code, 2, result)
+        self.assertIn('E_HIA_MODULE_TARGET', result['diagnostics'][0]['message'])
+        self.assertEqual(sdk_calls, 1)
+        self.assertEqual(calls, [])
+
+    def test_module_cli_preserves_original_contract_and_input_refusals(self):
+        from hepta.hia_core_api import link_module_workspace_with_complete_map
+        typed, _ = adapt_workspace_interfaces(returned_loan_workspace(), native=self.graph, target=TARGET)
+        changed = []
+        for field, value in (('params', []), ('results', []), ('effects', ['write']),
+                             ('return_loans', [False]), ('namespace', 'missing'), ('symbol', 'missing')):
+            document = deepcopy(typed)
+            document['modules'][0]['interface']['imports'][0][field] = value
+            changed.append((field, wire(document)))
+        document = deepcopy(typed)
+        document['modules'][1]['interface']['exports'][0]['params'] = []
+        changed.append(('export', wire(document)))
+        document = deepcopy(typed)
+        document['modules'][1]['interface']['targets'] = ['aarch64-unknown-linux-gnu']
+        changed.append(('target', wire(document)))
+        document = simple()
+        document['modules'][0]['core']['schema'] = 'hepta.hia.program.v10'
+        changed.extend([('future-core', wire(document)), ('not-json', b'{"schema":'),
+                        ('duplicate-json-key', b'{"schema":1,"schema":2}'),
+                        ('invalid-utf8', b'\xff')])
+        for label, raw in changed:
+            source = self.folder / (self._testMethodName + '-' + label + '.json')
+            output = self.folder / (self._testMethodName + '-' + label + '.map.json')
+            source.write_bytes(raw)
+            with self.subTest(label=label), patch.object(self.graph, 'run', wraps=self.graph.run) as observed:
+                with self.assertRaises((ValueError, UnicodeError)) as refusal:
+                    link_module_workspace_with_complete_map(
+                        raw, native=self.graph, target=TARGET, source_name=str(source))
+                expected_count = observed.call_count
+            code, result, calls, sdk_calls = self.module_cli_call(source, '--output', str(output))
+            self.assertEqual(code, 2, result)
+            self.assertEqual(result['diagnostics'], [program_diagnostic(refusal.exception, source_name=str(source))])
+            self.assertEqual(len(calls), expected_count)
+            self.assertEqual(sdk_calls, 1)
+            self.assertFalse(output.exists())
+            self.assertNotIn('core_sha256', result)
+            self.assertEqual(source.read_bytes(), raw)
+
+    def test_module_cli_original_core_diagnostics_retain_function_value_and_loan_origins(self):
+        from hepta.hia_core_api import link_module_workspace_with_complete_map
+        for label, invalid in core_refusal_documents():
+            if label == 'function':
+                continue  # The graph's earlier duplicate-name refusal remains covered separately.
+            value = simple()
+            value['modules'].append(wrapper(invalid, namespace='lib', exports=[])['modules'][0])
+            source, raw = self.module_cli_source(value, label + '.json')
+            with self.subTest(label=label), self.assertRaises(HIAProgramRejected) as refusal:
+                link_module_workspace_with_complete_map(
+                    raw, native=self.graph, target=TARGET, source_name=str(source))
+            code, result, calls, sdk_calls = self.module_cli_call(source)
+            self.assertEqual(code, 2, result)
+            self.assertEqual(result['diagnostics'], [program_diagnostic(refusal.exception, source_name=str(source))])
+            self.assertEqual(sdk_calls, 1)
+            self.assertEqual(len(calls), 1)
+            diagnostic = result['diagnostics'][0]
+            self.assertEqual(diagnostic['source_mapping']['status'], 'located')
+            self.assertEqual(diagnostic['source_sha256'], sha256(raw).hexdigest())
+            self.assertTrue(diagnostic['span']['source_path'].startswith('/modules/1/core/functions/0/'))
+            self.assertTrue(diagnostic['span']['path'].startswith('/functions/1/'))
+            if label == 'loan':
+                self.assertEqual({row['value'] for row in diagnostic['related']}, {'owner', 'reader'})
+            self.assertNotIn('core_sha256', result)
+
+    def test_module_cli_uses_existing_manifest_checks_and_never_substitutes_a_graph(self):
+        source, raw = self.module_cli_source(simple())
+        manifest = self.module_cli_manifest()
+        original = json.loads(manifest.read_bytes())
+        cases = [('schema', 'foreign'), ('source_sha256', '0' * 64),
+                 ('image_sha256', '0' * 64), ('compiler_sha256', 'invalid'),
+                 ('unrecognized_field', True)]
+        for field, value in cases:
+            bad = self.folder / (self._testMethodName + '-' + field + '.manifest.json')
+            changed = dict(original)
+            changed[field] = value
+            bad.write_text(json.dumps(changed))
+            with self.subTest(field=field):
+                code, result, calls, sdk_calls = self.module_cli_call(source, manifest=bad)
+            self.assertEqual(code, 2, result)
+            self.assertEqual(sdk_calls, 0)
+            self.assertEqual(calls, [])
+            self.assertEqual(source.read_bytes(), raw)
+        code, result, calls, sdk_calls = self.module_cli_call(
+            source, manifest=self.folder / 'nonexistent-graph-manifest.json')
+        self.assertEqual(code, 2, result)
+        self.assertEqual((calls, sdk_calls), ([], 0))
+        self.assertEqual(json.loads(manifest.read_bytes()), original)
+
+    def test_module_cli_output_is_the_sdk_map_and_cannot_replace_a_file_or_follow_a_parent(self):
+        from hepta.hia_core_api import link_module_workspace_with_complete_map
+        source, raw = self.module_cli_source(simple())
+        checked, _, expected = link_module_workspace_with_complete_map(
+            raw, native=self.graph, target=TARGET, source_name=str(source))
+        output = self.folder / (self._testMethodName + '.map.json')
+        code, receipt, calls, sdk_calls = self.module_cli_call(source, '--output', str(output))
+        self.assertEqual(code, 0, receipt)
+        payload = output.read_bytes()
+        self.assertEqual(json.loads(payload), expected)
+        self.assertEqual(receipt['view_schema'], expected['schema'])
+        self.assertEqual(receipt['schema'], 'hepta.hia.json-view-output.v1')
+        self.assert_module_cli_map(source, raw, checked, expected, json.loads(payload), calls, sdk_calls)
+        code, error, _, _ = self.module_cli_call(source, '--output', str(output))
+        self.assertEqual(code, 2, error)
+        self.assertEqual(output.read_bytes(), payload)
+        alias = self.folder / (self._testMethodName + '-parent')
+        alias.symlink_to(self.folder, target_is_directory=True)
+        destination = alias / (self._testMethodName + '-forbidden.json')
+        code, error, _, _ = self.module_cli_call(source, '--output', str(destination))
+        self.assertEqual(code, 2, error)
+        self.assertFalse(destination.exists())
+        self.assertEqual(source.read_bytes(), raw)
+
+    def test_module_cli_refuses_selection_changed_after_actual_sdk_before_publication(self):
+        from hepta import hia_core_api as api
+        actual_sdk = api.link_module_workspace_with_complete_map
+        source, raw = self.module_cli_source(simple())
+        output = self.folder / (self._testMethodName + '.map.json')
+        returned = []
+        def select_after_sdk(*args, **kwargs):
+            result = actual_sdk(*args, **kwargs)
+            returned.append(result)
+            os.environ[SELECTOR] = '/selected-after-actual-module-link'
+            return result
+        with (patch.dict(os.environ, {}),
+              patch.object(api, 'link_module_workspace_with_complete_map', side_effect=select_after_sdk)):
+            code, result, calls, sdk_calls = self.module_cli_call(source, '--output', str(output))
+            self.assertEqual(os.environ[SELECTOR], '/selected-after-actual-module-link')
+        self.assertEqual(code, 2, result)
+        self.assertEqual((len(returned), len(calls), sdk_calls), (1, 1, 1))
+        self.assertEqual(returned[0][2]['source_sha256'], sha256(raw).hexdigest())
+        self.assertIn('unselected hosted reference', result['diagnostics'][0]['message'])
+        self.assertFalse(output.exists())
 
 
 if __name__ == '__main__':

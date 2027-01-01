@@ -202,9 +202,68 @@ _verified_digests=_VerifiedDigests()
 if hasattr(os,'register_at_fork'):
     os.register_at_fork(after_in_child=_verified_digests.after_fork)
 
+# Private inputs retain the original single-link rule. Only the explicit
+# executable roles below can select a root-owned system-file origin.
+ROOT_SYSTEM_TOOL_PROFILE = 'hepta.hia.current-root-owned-system-tools.v1'
+ROOT_SYSTEM_TOOL_PATHS = {'git': '/usr/bin/git', 'strace': '/usr/bin/strace'}
+ROOT_SYSTEM_TOOL_PARENTS = ('/', '/usr', '/usr/bin')
+
+def root_system_tool_shape(role,reference,before):
+    checked_pin(reference,empty=False)
+    require(type(role) is str and role in ROOT_SYSTEM_TOOL_PATHS
+      and reference['path']==ROOT_SYSTEM_TOOL_PATHS[role],
+      'explicit root-owned system executable role and path required')
+    require(stat.S_ISREG(before['st_mode']) and before['st_uid']==before['st_gid']==0
+      and stat.S_IMODE(before['st_mode'])==0o755 and before['st_nlink']==2
+      and before['st_size']==reference['bytes'],
+      'root-owned system executable metadata differs')
+
+def root_system_tool_parent(path,before):
+    require(str(path) in ROOT_SYSTEM_TOOL_PARENTS and stat.S_ISDIR(before['st_mode'])
+      and before['st_uid']==before['st_gid']==0 and stat.S_IMODE(before['st_mode'])==0o755,
+      'root-owned system executable parent differs')
+
+@contextlib.contextmanager
+def open_root_system_tool(role,reference):
+    path=canonical(reference['path']);before=physical(path.lstat())
+    root_system_tool_shape(role,reference,before)
+    descriptors=[];parents={};file_fd=None;errors=[]
+    flags=os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW|os.O_CLOEXEC
+    try:
+        parent_fd=None
+        for name in ROOT_SYSTEM_TOOL_PARENTS:
+            parent=Path(name);original=physical(parent.lstat())
+            root_system_tool_parent(parent,original)
+            fd=(os.open(name,flags) if parent_fd is None
+              else os.open(parent.name,flags,dir_fd=parent_fd))
+            descriptors.append((fd,parent,original))
+            require(physical(os.fstat(fd))==original,'opened system-tool parent differs')
+            parents[name]=original;parent_fd=fd
+        require(physical(os.stat(path.name,dir_fd=parent_fd,follow_symlinks=False))==before,
+          'descriptor-relative system-tool identity differs')
+        file_fd=os.open(path.name,os.O_RDONLY|os.O_NOFOLLOW|os.O_CLOEXEC,dir_fd=parent_fd)
+        require(physical(os.fstat(file_fd))==before,'opened system-tool identity differs')
+        yield file_fd,{'profile':ROOT_SYSTEM_TOOL_PROFILE,'role':role,'path':str(path),
+          'physical':before,'parents':parents}
+    finally:
+        if file_fd is not None:
+            try:
+                require(physical(os.fstat(file_fd))==physical(path.lstat())==before,
+                  'system-tool identity changed during complete read')
+            except BaseException as error:errors.append({'path':str(path),'error':repr(error)})
+        for fd,parent,original in descriptors:
+            try:
+                require(physical(os.fstat(fd))==physical(parent.lstat())==original,
+                  'system-tool parent changed during complete read')
+            except BaseException as error:errors.append({'parent':str(parent),'error':repr(error)})
+        for fd in ([file_fd] if file_fd is not None else [])+[x[0] for x in reversed(descriptors)]:
+            try:os.close(fd)
+            except BaseException as error:errors.append({'descriptor':fd,'error':repr(error)})
+        require(not errors,{'system_tool_read_closure':errors})
+
 class Capture:
     """Always reread complete bytes; observations are never a data cache."""
-    def __init__(self):self.records={};self.limits={}
+    def __init__(self):self.records={};self.limits={};self.system_tools={}
     def read(self,path,*,expected=None,limit=8<<20):
         path=canonical(path);before=path.lstat()
         require(stat.S_ISREG(before.st_mode) and before.st_nlink==1
@@ -231,9 +290,35 @@ class Capture:
         self.limits[str(path)]=min(self.limits.get(str(path),limit),limit);return raw
     def pinned(self,ref):
         checked_pin(ref);return self.read(ref['path'],expected=ref,limit=max(8<<20,ref['bytes']))
+    def pinned_tool(self,role,reference):
+        checked_pin(reference,empty=False)
+        path=canonical(reference['path']);before=path.lstat()
+        if before.st_nlink==1 and str(path) not in self.system_tools:
+            return self.pinned(reference)
+        limit=max(8<<20,reference['bytes'])
+        with open_root_system_tool(role,reference) as (fd,origin):
+            selected={'role':role,'reference':dict(reference),'origin':origin}
+            require(self.system_tools.setdefault(str(path),selected)==selected,
+              'held system-tool source changed')
+            parts=[];total=0
+            while True:
+                part=os.read(fd,min(1<<20,limit+1-total))
+                if not part:break
+                parts.append(part);total+=len(part);require(total<=limit,'system tool exceeded original bound')
+            raw=b''.join(parts)
+            require(len(raw)==origin['physical']['st_size'] and pin(raw,path)==reference,
+              'complete system-tool bytes differ from explicit pin')
+            record={**reference,'physical':origin['physical'],'system_tool_origin':origin}
+            require(self.records.setdefault(str(path),record)==record,'held system-tool identity or bytes changed')
+            self.limits[str(path)]=min(self.limits.get(str(path),limit),limit)
+        return raw
     def close(self):
         errors=[]
+        for path,selected in tuple(self.system_tools.items()):
+            try:self.pinned_tool(selected['role'],selected['reference'])
+            except BaseException as error:errors.append({'system_tool':path,'error':repr(error)})
         for path,record in tuple(self.records.items()):
+            if path in self.system_tools:continue
             try:self.read(path,expected={k:record[k] for k in ('path','bytes','sha256')},limit=self.limits[path])
             except BaseException as error:errors.append({'path':path,'error':repr(error)})
         require(not errors,{'input_closure':errors})
@@ -469,7 +554,7 @@ def author_inputs(spec,core,capture):
         raw=capture.read(core.root/name,limit=64<<20)
         require(blob(raw)==core.rows[name]['blob'],'source-author infrastructure changed')
     for ref in spec['inputs'].values():capture.pinned(ref)
-    for ref in spec['tools'].values():capture.pinned(ref)
+    for role,ref in spec['tools'].items():capture.pinned_tool(role,ref)
     return {'inputs':{name:capture.records[ref['path']] for name,ref in spec['inputs'].items()},
       'tools':{name:capture.records[ref['path']] for name,ref in spec['tools'].items()}}
 
