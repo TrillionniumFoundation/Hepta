@@ -88,11 +88,27 @@ def _source_snapshot():
 def _package_source_snapshot():
     """Mechanical package hashing; each version enforces its own selection first."""
     root = Path(__file__).resolve().parent
+    # Match the contract inventory without importing Agent state dependencies.
+    # Root _data is a separate resource domain: never descend into it merely to
+    # discard its Python matches. Directory failures must remain visible.
+    paths = []
+    pending = [root]
+    while pending:
+        parent = pending.pop()
+        with os.scandir(parent) as entries:
+            for entry in entries:
+                if parent == root and entry.name == "_data":
+                    continue
+                directory = entry.is_dir(follow_symlinks=False)
+                # DirEntry names contain no separators. Platform case handling
+                # plus this suffix is the same selection as Path.match('*.py').
+                if os.path.normcase(entry.name).endswith(".py"):
+                    paths.append(parent / entry.name)
+                if directory:
+                    pending.append(parent / entry.name)
     rows = {}
-    for path in sorted(root.rglob("*.py")):
+    for path in sorted(paths):
         relative = path.relative_to(root)
-        if relative.parts[0] == "_data":
-            continue
         if path.is_symlink() or not path.is_file():
             _reject("ordinary installed Python source files are required")
         rows[relative.as_posix()] = sha256(path.read_bytes()).hexdigest()
