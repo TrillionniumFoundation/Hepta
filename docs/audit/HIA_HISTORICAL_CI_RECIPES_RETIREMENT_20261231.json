@@ -1,4 +1,5 @@
 {
+  "actual_seven_merge_tip": "4d03c36a70e31fd355032f1cec3ab1a050a892b7",
   "actual_six_merge_tip": "ed0067d7869697d2bdc48d79d97b321de9f975b6",
   "current_source": "fd124720b3fb4feff743fb26068d1110887374fd",
   "current_tree": "2a160f779ff80aef60643a2baf9816749d71c1c3",
@@ -6,10 +7,7 @@
     "git_blob": "838fd2eb0f109e3e62ee9bc28ec77ddde07df083",
     "path": ".github/workflows/hia-runtime-exact-pair.yml"
   },
-  "deferred": {
-    "head": "f3b2c55d5a9820448840acfa51e1c0593b064142",
-    "reason": "Three unique slot lifecycle integration additions are not covered by component/source controls. Preserve pending current CLI and Rust MCP/SSH integration review."
-  },
+  "deferred": [],
   "frontiers": [
     {
       "base": "e922648f9c91ae024b6e940ac034f07307ff3611",
@@ -118,6 +116,24 @@
       "original_refs": [
         "refs/heads/audit/source-recovery-e6a067-83f8"
       ]
+    },
+    {
+      "base": "04bf4665020f84ec0228aee995c2f9dcdb75ab12",
+      "disposition": "Retain true parent history; retire fixed old pair recipe because current exact Runtime audited native-scalar route preserves all three additions, real MCP/SSH lifecycle and four required checks. No runtime outcome is inherited.",
+      "files": [
+        {
+          "after": "74471ca980edc3c9cd30534f99ff457f73e670ae",
+          "before": "838fd2eb0f109e3e62ee9bc28ec77ddde07df083",
+          "bytes": 18020,
+          "path": ".github/workflows/hia-runtime-exact-pair.yml",
+          "sha256": "58aa3751ad2fd0c7621310bf14e900de1fe8afc1dfe395588481165149b175d3",
+          "status": "M"
+        }
+      ],
+      "head": "f3b2c55d5a9820448840acfa51e1c0593b064142",
+      "original_refs": [
+        "refs/heads/audit/hia-runtime-pair-c208-slot-v1"
+      ]
     }
   ],
   "ordinary_merge_chain": [
@@ -208,9 +224,83 @@
         "f4e2ad51f22c66c3934a6e0fc02753bd7a2a2592"
       ],
       "tree": "74f8741318eee932d2bc273d028ee00b70d5973d"
+    },
+    {
+      "before": "2c8b6bb3f57913f3169fc8e1b2c963ab201a69e5",
+      "changed_paths": [
+        ".github/workflows/hia-runtime-exact-pair.yml"
+      ],
+      "commit": "4d03c36a70e31fd355032f1cec3ab1a050a892b7",
+      "conflicts": [],
+      "head": "f3b2c55d5a9820448840acfa51e1c0593b064142",
+      "parents": [
+        "2c8b6bb3f57913f3169fc8e1b2c963ab201a69e5",
+        "f3b2c55d5a9820448840acfa51e1c0593b064142"
+      ],
+      "tree": "aba5ae2c161dea1d8cd4ccc775582a43b7ae32f7"
     }
   ],
   "qualification_claimed": false,
+  "resolved_deferred": {
+    "current_coverage": [
+      {
+        "current": ".github/workflows/hia-native-helper-contract.yml lines106-121 invokes tests/test_hia_slot_status_mcp_integration.py -v; complete 10 current methods; explicitly source/provider/catalog only",
+        "historical": "complete slot-status source tests"
+      },
+      {
+        "current": ".github/workflows/hia-audited-candidate-integration.yml lines355-395 uses GROUPS.native-scalar flags; full CLI opens MCPStdio([runtime,mcp,...]) and selected OpenSSH then actual journal13/ledger2 slot scene lines7152-7385",
+        "historical": "--native-slot-status on actual Rust MCP/SSH integration"
+      },
+      {
+        "current": "record_group requires original argument file to exactly equal native_flags; validate_report requires exact selected check set with every value is True, identical source pair before/after and no cleanup errors; complete group verifier preserves same source/run/attempt and budgets",
+        "historical": "native_slot_status_requested:true"
+      }
+    ],
+    "current_runtime": "837d0b1b78c1230b6953dcc6a35a738799961df7",
+    "limits": [
+      "No current GitHub job or native execution outcome is inferred from this source audit.",
+      "Current three audited groups explicitly do not grant historical single-original-sequence qualification.",
+      "Private-local selection was inspected at its exact CLI guards; no SSH configuration or permission was changed."
+    ],
+    "original": {
+      "head": "f3b2c55d5a9820448840acfa51e1c0593b064142",
+      "reason": "Three unique slot lifecycle integration additions are not covered by component/source controls. Preserve pending current CLI and Rust MCP/SSH integration review."
+    },
+    "required_native_checks": [
+      "native_slot_status_actual_MCP_SSH_journal13_ledger2",
+      "native_slot_status_key_conflict_keeps_original_owner",
+      "native_slot_status_restart_keeps_original_snapshot_and_provenance",
+      "native_slot_status_same_key_replay_new_key_fresh"
+    ],
+    "review_pin": {
+      "bytes": 5865,
+      "sha256": "2bef2b06a929514cb02b2b0a1fc11ad10d753a162690a0acc69a2f12eb661521"
+    },
+    "scope": {
+      "current_native_qualification_claimed": false,
+      "historical_outcomes_transferred": false,
+      "native_executed": false,
+      "read_only_static_review": true,
+      "source_tests_executed": false
+    },
+    "source_pins": {
+      "gate": {
+        "git_blob": "4768a88478e37f900c0e529e79db1da96e131aec",
+        "path": "scripts/hia_audited_group_gate.py"
+      },
+      "harness": {
+        "bytes": 529252,
+        "git_blob": "070d6c3e354cc6a284702cbb0629000e9f4f210a",
+        "path": "tests/hia_native_helper_mcp_integration.py",
+        "sha256": "34567ace29e423551195b94a2de4f2bb9fc0b99b9a7df0f8df2fc47cdd53fd43"
+      },
+      "source_controls": {
+        "git_blob": "a04320168d56fe1d840c405154d5fdb2a34682f4",
+        "methods": 10,
+        "path": "tests/test_hia_slot_status_mcp_integration.py"
+      }
+    }
+  },
   "schema": "hia.core.historical-ci-frontier-retirement.v1",
-  "scope": "Historical fixed-pair orchestration and one-time custody/export recipes. Original blobs and ancestry are retained; no historical CI/native outcome is transferred to the current source."
+  "scope": "Historical fixed-pair orchestration and one-time custody/export recipes. All seven original heads are real ancestors. Current workflows and production bytes remain unchanged; current dynamic native-slot wiring is recorded without granting any historical or current native outcome."
 }
