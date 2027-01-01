@@ -1097,12 +1097,13 @@ class CurrentCoreAdmissionResultAuthorTests(unittest.TestCase):
         refresh.check_author_domain(ROOT)
         authors = refresh.CORE_AUTHORS
         start = authors.index('program_shape')
-        self.assertEqual(authors[start:start + 4], (
-            'program_shape', 'function_shape', 'core_admission_result', 'artifact_publication'))
+        self.assertEqual(authors[start:start + 5], (
+            'program_shape', 'function_shape', 'core_admission_result',
+            'program_admission_result', 'artifact_publication'))
         commands = tuple(refresh.commands())
-        self.assertEqual(commands[start + 1:start + 5], tuple(
+        self.assertEqual(commands[start + 1:start + 6], tuple(
             ('core:' + name, ('-m', 'tools.generate_hia_' + name))
-            for name in authors[start:start + 4]))
+            for name in authors[start:start + 5]))
         self.assertEqual(authors.count('core_admission_result'), 1)
         paths = set(refresh.input_paths(ROOT))
         self.assertTrue({
