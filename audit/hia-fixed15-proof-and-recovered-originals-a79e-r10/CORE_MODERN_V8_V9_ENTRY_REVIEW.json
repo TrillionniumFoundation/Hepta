@@ -1,0 +1,173 @@
+{
+  "schema": "hepta.audit.C3-modern-optimization-public-routes.v1",
+  "repository": "TrillionniumFoundation/Hepta",
+  "source_commit": "d311f0179b122c96494b069c2f390804e805a217",
+  "scope": "Narrow actual public-route and refusal audit after the independent model review. No model reimplementation, no flag/schema change, no source mutation, no execution.",
+  "sources": [
+    {
+      "path": "hepta/hia_optimization.py",
+      "bytes": 69429,
+      "sha256": "4a60ee10f4270bf57257cb074232eb9c9136e4ac3f942c3fc792435bb4510e90",
+      "git_blob": "eff204ee305a416834bb7e5fc20f033d28cba4dd"
+    },
+    {
+      "path": "hepta/hia_agent_service.py",
+      "bytes": 295597,
+      "sha256": "580f6485d391e21c55b56f5a99de007ff0d135d9fb699c482511f31843c01606",
+      "git_blob": "2e96904a344bf910c43e725eedec39be2df0d39a"
+    },
+    {
+      "path": "hepta/hia_core_api.py",
+      "bytes": 39373,
+      "sha256": "070f7280852ce9c406e85b8d1684f1799f34e3355fc1e1edfaae09b604ad1dd6",
+      "git_blob": "bb50c168be92b783d4db689df6304c2fe7e2a469"
+    },
+    {
+      "path": "hepta/cli.py",
+      "bytes": 27759,
+      "sha256": "c00d7cb3a085997a9e406c60e444545deb21058735661fa11e59f47be33eec3c",
+      "git_blob": "0eb48aa76974a1ebc6bf9d727c14734754cacc57"
+    },
+    {
+      "path": "hepta/hia_language_registry.py",
+      "bytes": 36318,
+      "sha256": "698ce7be06b821bd2d412c83d3ef85741d7f28d67c5d1b0759c0853b1351f0a2",
+      "git_blob": "1ac41016a98a9eb2923d797a92a4a7c548e26543"
+    },
+    {
+      "path": "hepta/hia_cli_native.py",
+      "bytes": 35115,
+      "sha256": "e3c238636e74e83e88c6b392a90451c1a504ae1d9e9227ca67810645c4f5016a",
+      "git_blob": "fb12ee2c07e62a034ec6152bedcd2208614aea61"
+    },
+    {
+      "path": "tests/test_hia_optimization_cli.py",
+      "bytes": 26815,
+      "sha256": "1f70a1e4e95a9501b20ab48d0973fd7a6c6a125e3cfcd4f1ed2cea98ba4c7ff0",
+      "git_blob": "25f20d72c74d4510ef953b5171ef1ecf5562fa76"
+    },
+    {
+      "path": "tests/test_hia_optimization_scalar_agent.py",
+      "bytes": 3754,
+      "sha256": "e221936a928ba5e15cb8125b7d2fb34c42fc393c2bcd97c6464c3ca92e3f5819",
+      "git_blob": "94ce66ada162391b383a8afeabd5fa655ea3703f"
+    },
+    {
+      "path": "tests/test_hia_optimization_v89.py",
+      "bytes": 21728,
+      "sha256": "b2e8f65752ea191d1f217ab8deb97da18603a7657750da0269f0f240b486ee2a",
+      "git_blob": "84bcb8255011c62e1a9a97e48f6bd5635fa4a132"
+    },
+    {
+      "path": "hepta/hia_proof_contract.py",
+      "bytes": 46414,
+      "sha256": "633fae9973aa998a419527cf68dfe121ba498a50e799b7fb24fb21009272988e",
+      "git_blob": "44604aabd10e28f625300d5e27cf77031fdee1c2"
+    }
+  ],
+  "observations": [
+    {
+      "route": "SDK",
+      "entry": "hepta.hia_core_api.verify_core_optimization",
+      "lines": [
+        594,
+        603
+      ],
+      "relation": "Requires non-None explicit profile; hia_optimization._required_optimization_profile rejects undeclared values and non-exact strings. verify_optimization independently admits both inputs, computes actual structural profile and returns unknown before solver when required and admitted profiles differ.",
+      "checker_lines": [
+        [
+          274,
+          278
+        ],
+        [
+          580,
+          633
+        ]
+      ],
+      "no_implicit_legacy_fallback": true
+    },
+    {
+      "route": "hosted CLI",
+      "entry": "hepta.cli._optimization_main -> _run_hosted_optimization -> verify_core_optimization",
+      "lines": [
+        [
+          358,
+          401
+        ],
+        [
+          456,
+          470
+        ]
+      ],
+      "relation": "choices derives from the same optimization_entrypoints().profiles; --profile required. Raw bounded file bytes go to the SDK. Native helper presence is rejected at entry, after each input read and before publication. Verified is exit0; nonproof is exit1; driver rejection exit2."
+    },
+    {
+      "route": "selected native CLI",
+      "entry": "hepta.hia_cli_native.CliSession",
+      "relation": "Explicit modern profile closure is native_optimization_cli_profile().profiles=[SCALAR_CFG_PROFILE,RESOURCE_V89_PROFILE], separate from hosted CLI's three-profile closure. The declaration identifies foreign semantic owners and claims no native semantic proof. It invokes the same SDK after original selected-source checks; the hosted route is not a fallback."
+    },
+    {
+      "route": "ordinary Agent / MCP",
+      "entry": "HIAAgentService._verify -> _behavior_equivalence",
+      "lines": [
+        [
+          2084,
+          2118
+        ],
+        [
+          2119,
+          2239
+        ],
+        [
+          2365,
+          2368
+        ]
+      ],
+      "relation": "The issued validation profile controls behavior_equivalence. Exact canonical identity and bounded finite-domain checks precede the actual verify_optimization structural fallback. This fallback is the modern closed checker, not legacy validate_translation. Fresh complete Core shape independently selects its matching scalar or resource relation. There is no MCP required_profile argument; current discovery accurately calls this existing structural fallback rather than promising the SDK argument."
+    },
+    {
+      "route": "retained Agent evidence",
+      "entry": "hia_proof_contract._method plus HIAAgentService._verification",
+      "lines": [
+        [
+          251,
+          329
+        ],
+        [
+          2579,
+          2593
+        ]
+      ],
+      "relation": "Verified structural evidence must carry matching actual Core profile admissions, checker/solver and complete obligations. Scalar modern receipts require zero resource/loan counts, closed callee graph and explicit open word/loan claims. Modern resource receipts bind both actual resource models and exact skeleton on consumption. Unknown profile selection explicitly reports no qualified structural Core profile."
+    },
+    {
+      "route": "unified discovery",
+      "entry": "language_registry/optimization_entrypoints/issued Agent resources",
+      "relation": "Registry retains all three exact profiles and publishes their scope, qualified schemas and separate machine model selection. CLI capability and route inventory tests bind to the same detached declaration. Agent installs that registry as a discovery artifact; selected producer capabilities remain separate. Legacy translation v1-v7 unknown is not relabelled as modern proof."
+    }
+  ],
+  "existing_test_anchors": [
+    "tests.test_hia_optimization_cli.HostedModernOptimizationTests.test_profile_mismatch_does_not_fallback_or_load_a_solver",
+    "tests.test_hia_optimization_cli.HostedModernOptimizationTests.test_legacy_translation_profile_remains_v1_v7",
+    "tests.test_hia_optimization_cli.HostedModernOptimizationTests.test_discovery_projects_the_same_closed_declaration",
+    "tests.test_hia_optimization_cli.HostedModernOptimizationTests.test_returned_loans_and_word_models_use_the_separate_real_relation",
+    "tests.test_hia_optimization_cli.HostedModernOptimizationTests.test_sdk_backend_mismatch_and_machine_domain_refuse_without_publication",
+    "tests.test_hia_optimization_scalar_agent.ModernScalarAgentTests.test_changed_v8_and_v9_core_proofs_are_consumed_with_the_actual_scope",
+    "tests.test_hia_optimization_scalar_agent.ModernScalarAgentTests.test_all_callee_bodies_are_retained_in_agent_evidence",
+    "tests.test_hia_optimization_scalar_agent.ModernScalarAgentTests.test_loop_proof_retains_open_termination_and_vm_budget_obligations"
+  ],
+  "conclusion": "No additional concrete routing, profile-selection or refusal mismatch found in this narrow audit. No new production patch is justified by the inspected path. The already-owned late-result fixes and typed-receipt/source-position candidates remain independent; this audit does not substitute their execution.",
+  "unexecuted": {
+    "python_parse": true,
+    "tests": true,
+    "rust": true,
+    "publication": true
+  },
+  "preserved": {
+    "C3_frozen": true,
+    "ARM22_separate": true,
+    "cloud_rust_run": 53061006199,
+    "local_rust_install_session": 80608,
+    "local_terminal": "unknown"
+  }
+}

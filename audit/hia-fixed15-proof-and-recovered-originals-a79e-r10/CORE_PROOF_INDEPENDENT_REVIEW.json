@@ -1,0 +1,132 @@
+{
+  "schema": "hepta.audit.three-proof-tail-deadlines-static-review.v1",
+  "candidate": {
+    "repository": "TrillionniumFoundation/Hepta",
+    "git_blob": "ae740903a4da37818d1fb543cf389327168a118a",
+    "bytes": 970712,
+    "sha256": "2805bfaae373f13750f3cf6337f95e70bd7bd8f396aee947e0ac4eaac879ed5a"
+  },
+  "scope": {
+    "full_six_leaf_pin_and_inverse": true,
+    "complete_added_test_bodies_read": true,
+    "production_read": "Three changed report/receipt functions and their original deadline/caller context.",
+    "python_parse": 0,
+    "project_commands": 0,
+    "source_edits": 0,
+    "ref_changes": 0
+  },
+  "files": [
+    {
+      "path": "hepta/hia_safe_core.py",
+      "before": {
+        "bytes": 71772,
+        "sha256": "d11d4a743439a6976c4a5fe7815e5ef67b2f48a9d043297c89db051c192f70ac",
+        "git_blob": "e8cea6ea167faa83c61592d7bcdeaadd335227a2"
+      },
+      "after": {
+        "bytes": 72104,
+        "sha256": "a007925b5fb5ef25cab3ecd45002927b93061f012ac02be8bbf7558a499d43fb",
+        "git_blob": "d1e52bddd9949d7b4d66dc6311ce9d8e90b6ee0e"
+      },
+      "spans": 2,
+      "full_inverse": true
+    },
+    {
+      "path": "hepta/hia_scalar_proof_contract.py",
+      "before": {
+        "bytes": 11147,
+        "sha256": "bfdd4258a4979b9db9173595acb6456b2afd120268619fd34fa720272f730ff0",
+        "git_blob": "a1e3088c22ead8cc3071f2426c183fefbb339c8d"
+      },
+      "after": {
+        "bytes": 12043,
+        "sha256": "b07a7b6a82f1364ef70a0138c5bda6a917c0687eb1ee0e92f0eaa9a115e97455",
+        "git_blob": "1a4adbca4fbedf02fa4c81c64690e69b2ebe00ea"
+      },
+      "spans": 1,
+      "full_inverse": true
+    },
+    {
+      "path": "hepta/hia_agent_service.py",
+      "before": {
+        "bytes": 295597,
+        "sha256": "580f6485d391e21c55b56f5a99de007ff0d135d9fb699c482511f31843c01606",
+        "git_blob": "2e96904a344bf910c43e725eedec39be2df0d39a"
+      },
+      "after": {
+        "bytes": 297024,
+        "sha256": "4898709085c10aff448aa846b8621f03ce482d128f6ee19eeb94d1463f680cf0",
+        "git_blob": "6635ed76e0103e08536c0fae256946d7e4715666"
+      },
+      "spans": 3,
+      "full_inverse": true
+    },
+    {
+      "path": "tests/test_hia_safe_core_artifact.py",
+      "before": {
+        "bytes": 20432,
+        "sha256": "f2cb87ff649d7f5af8ec809086ccd8de093bd13214410f790d5b3fef87f62f81",
+        "git_blob": "d71b144a26741da8985607de8fdc69e8e2b90960"
+      },
+      "after": {
+        "bytes": 25008,
+        "sha256": "b539de113ee0da2ccf2d19cd511cd3e35a40573b65668cbfc50dda7cee8a7ac3",
+        "git_blob": "d94d0b113bde34630598518d0592179346a833a3"
+      },
+      "spans": 1,
+      "full_inverse": true
+    },
+    {
+      "path": "tests/test_hia_scalar_proof_contract.py",
+      "before": {
+        "bytes": 12979,
+        "sha256": "bf418ed8ee9c799837c356c6c65fa6abd0c53f487f5488c8b643f38011c2a8d3",
+        "git_blob": "1992d5a292a092afd49d7e3fa2771c11b3e8dd7c"
+      },
+      "after": {
+        "bytes": 18141,
+        "sha256": "96570de12439a02bf21779974675acfd6d8121cdd3082c42d3a01a697abf7d0f",
+        "git_blob": "c3f3d7e1519a2e76ba31f9c3add85fe3450e3ff9"
+      },
+      "spans": 1,
+      "full_inverse": true
+    },
+    {
+      "path": "tests/test_hia_agent_scalar_call_proof.py",
+      "before": {
+        "bytes": 19864,
+        "sha256": "1c4069fffea5e9e50d4d037dda6b343dac548156d153226bec4c2f125b49b386",
+        "git_blob": "464fd5ee943267bde2ba7f122b2a4f62da4ed9a9"
+      },
+      "after": {
+        "bytes": 28316,
+        "sha256": "bce061f9bda8cc679b9428066f01d4decdeb0851ff1fdf9070f24b8538042806",
+        "git_blob": "2434a204baa1fa5fa69150e86c4fa73bc03c8420"
+      },
+      "spans": 3,
+      "full_inverse": true
+    }
+  ],
+  "checks": [
+    {
+      "name": "safe-core-report-tail",
+      "finding": "No specific static blocker identified. report retains original complete immutable object/final SHA, subject and claims, then calls the original check_deadline only for completed smt_validated/refuted outcomes. Expiration constructs unknown/complete=False through the original exception branch; report('unknown') does not recurse. Original strict native equality boundary is retained.",
+      "tests": "New complete-report test flips the mocked monotonic clock after original_digest(final_bytes) and checks actual retained queries, original exact hashes and clear claims for late proof/refutation. The publication test checks no output file is created after the late real report."
+    },
+    {
+      "name": "scalar-scope-tail",
+      "finding": "No specific static blocker identified. An additional sample is restricted to still-proved/disproved outcomes with an explicit positive integer deadline and started_ns. The original '>' equality policy remains; the original _unestablished transition clears literal True claims/counterexample. requested_property is appended only when absent, so proved→unknown and disproved→unknown both retain exactly one obligation. Solver-only profiles do not acquire a new whole-call deadline.",
+      "tests": "Clock advances after the real detached solver-identity deepcopy, with both actual totality entrypoints, proved/disproved and before/exact/after boundaries. Native admission rejection before a builder call and solver-only compatibility are included."
+    },
+    {
+      "name": "agent-published-retained-replayed-conclusions",
+      "finding": "No specific static blocker identified in the three added gates. Their four-method closed set applies only to completed proved/refuted conclusions. Existing ARM/word64 and unknown behavior is unchanged. All receipt fields/artifacts are constructed before the final publication sample; retained reconstruction and cached replay fields are checked before their own samples. Late diagnostic receipts remain retained, while E_HIA_BUDGET prevents exposing them as approval under the expired bound context.",
+      "tests": "The new tests invoke original store.json, proof_result and replay field producers first, then advance the mocked remaining budget. They retain original artifacts, exercise real proof/refutation, and prevent candidate execution in rejection cases."
+    }
+  ],
+  "limits": [
+    "This is a source review, not the proposed51-method natural gate.",
+    "The whole Agent response transport after the guarded method return is outside this limited read; no additional budget/claim was inferred.",
+    "Original source/derived qualification remains bound to its own head."
+  ]
+}

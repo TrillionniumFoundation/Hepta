@@ -1,0 +1,85 @@
+{
+  "schema": "hepta.audit.runtime-final-formal-receipt-deadline-independent-review.v1",
+  "repository": "TrillionniumFoundation/hepta-runtime",
+  "candidate": {
+    "git_blob": "af03dd6642e57ea4aedb5208edb1aa37cff4632e",
+    "bytes": 189533,
+    "sha256": "002b2ec1b563bc6a1b071ae0e5b6de7684dc46a284964aba909762c88bed66c8",
+    "base": {
+      "commit": "8b599f30f4438e64eca3b6c861c149d06e60a07d",
+      "tree": "2ce07780a86bfd8b528dd88b048cebacc0d037c5"
+    }
+  },
+  "full_checks": {
+    "complete_remote_texts": [
+      {
+        "path": "scripts/hia_release_formal.py",
+        "side": "before",
+        "bytes": 44694,
+        "sha256": "c184af7e1e97121f136148f25e85f9af31bc938cd6bfa00dccaea712d9a14d10",
+        "git_blob": "682660ae784b8883199f4880ad51b791c8b80bdc"
+      },
+      {
+        "path": "scripts/hia_release_formal.py",
+        "side": "after",
+        "bytes": 45194,
+        "sha256": "8edd2e621978d721ea32f4f17867f4f41766c477b8b500dd4648d2cb4e445cce",
+        "git_blob": "85099aa24f3f68f1cf4328dcdf7577e512d0a3c5"
+      },
+      {
+        "path": "tests/test_hia_release_formal.py",
+        "side": "before",
+        "bytes": 41654,
+        "sha256": "3396537475bb28a879f581184111eaa8c7e15fe862b851cfd0800ae26864d62f",
+        "git_blob": "ecff2750439b232bcc91201c4b7fe5f027e40e26"
+      },
+      {
+        "path": "tests/test_hia_release_formal.py",
+        "side": "after",
+        "bytes": 45746,
+        "sha256": "a8945aea4403ab093b4b197359b09e5c81165aeaa612296c5913d2f232aae29d",
+        "git_blob": "62f5224cb5b252e63447f0401b085b4ad1b361b3"
+      }
+    ],
+    "spans": 2,
+    "forward_inverse": true,
+    "python_parse": false,
+    "test_execution": false
+  },
+  "extra_source": {
+    "path": "scripts/hia_release_bundle.py",
+    "at_commit": "8b599f30f4438e64eca3b6c861c149d06e60a07d",
+    "bytes": 49366,
+    "sha256": "5830ffe1c9518c8858f7f87f855dde32c8d44e2d340681ef58ff7e80caf302ad",
+    "git_blob": "f3f5769d38208530f95c61f631f51fe1b7d7d1f1"
+  },
+  "conclusion": "No concrete static blocker found in the requested two-span final-receipt and controlled-clock scope. Execution remains pending.",
+  "checked_relations": [
+    "run_profile's first direct monotonic observation is its original started assignment after source/workflow preflight. The complete unchanged load_plan has no clock calls. The actual bundle workflow_context and contract functions were read; the complete bundle contains no monotonic use.",
+    "The fixture is rebound before the patched-clock region, including the original three inert selected-heap steps and its complete recorded workflow. Each subtest has fresh temp/output roots and a fresh clock dictionary. The original clock function is saved before patching and delegated until the final PASS receipt has been fully written.",
+    "_replace_receipt delegates canonical JSON serialization, write_new and atomic os.replace before the injected clock advances. Initial RUNNING/intermediate receipts do not advance it. Exactly one original PASS receipt is retained in the test, including the real three step owner records.",
+    "The unchanged execute_step launches the real isolated Python owner and /usr/bin/bash. Its request uses the original monotonic_ns and original absolute deadline, cleanup3, original environment and real stdout/stderr. The injected clock changes only after all step ownership and source retention have finished.",
+    "Before and exact equality return/admit PASS; after equality changes status to FAILED, records observed elapsed, rewrites the complete final receipt and then raises at the existing final refusal. The second FAILED serialization does not trigger the test clock callback or recursive PASS publication.",
+    "The downstream admission check is exercised against the retained final file. The late path keeps the original steps/files and false execution/full-proof claims. Success does not claim its reported elapsed timestamp includes its own later serialization; the new post-write observation enforces the deadline.",
+    "The only production change is the late final receipt check. All original six profile identities/budgets, 36 run bodies, source snapshots, per-step owners and <= comparison policy are unchanged."
+  ],
+  "test_scope": {
+    "original_methods": 34,
+    "declared_after": 35,
+    "new_method": "tests.test_hia_release_formal.FormalSourceControls.test_final_receipt_serialization_respects_original_profile_deadline",
+    "boundaries": [
+      "before",
+      "exact",
+      "after"
+    ],
+    "inert_original_shell_steps": 3,
+    "real_formal_proof_executed": false,
+    "actual_test_execution": false
+  },
+  "execution": {
+    "python_parse": false,
+    "test_discovery": false,
+    "test_run": false,
+    "ref_updated": false
+  }
+}
