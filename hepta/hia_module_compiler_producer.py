@@ -435,9 +435,9 @@ class ModuleProducer(SelfhostProducer):
         value['module_installation'] = self.module_selection.identity()
         return value
 
-    def _prepare_build(self):
+    def _precheck_build(self):
         self.module_selection.check()
-        super()._prepare_build()
+        super()._precheck_build()
 
     def _finalize_build(self, result):
         super()._finalize_build(result)

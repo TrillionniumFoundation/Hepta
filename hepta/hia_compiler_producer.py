@@ -97,13 +97,19 @@ class SelfhostProducer:
 
     def build(self, program, output, *, kind, machine_plan, timeout_seconds,
               foreign_buffer_exports=()):
+        # Keep the original arithmetic and one absolute deadline before
+        # any subtype, Core or selection checks can consume time.
+        deadline = time.monotonic() + timeout_seconds
+        self._precheck_build()
+        program = self.require_core(program)
+        self._prepare_build()
+        if kind != "object" or machine_plan is not None or foreign_buffer_exports:
+            raise SelfhostBuildRejected("E_HIA_SELFHOST_PROFILE",
+                "selfhost supports canonical scalar ELF objects only")
         if (type(timeout_seconds) not in (int, float) or not math.isfinite(timeout_seconds)
                 or not 0 < timeout_seconds <= 3600):
             raise SelfhostBuildRejected("E_HIA_SELFHOST_BUDGET",
                 "compilation deadline must be finite and in (0,3600] seconds")
-        deadline = time.monotonic() + timeout_seconds
-        program = self.require_core(program)
-        self._prepare_build()
         if time.monotonic() >= deadline:
             raise SelfhostBuildRejected("E_HIA_SELFHOST_TIMEOUT",
                 "producer exhausted its original compilation budget")
@@ -111,6 +117,10 @@ class SelfhostProducer:
             manifest_sha256=self.selection.sha256, kind=kind, machine_plan=machine_plan,
             foreign_buffer_exports=foreign_buffer_exports, deadline=deadline,
             _finalize_receipt=self._finalize_build)
+
+    def _precheck_build(self):
+        """Preserve subtype admission that originally preceded Core checks."""
+        pass
 
     def _prepare_build(self):
         """Check the selected producer before native compilation starts."""

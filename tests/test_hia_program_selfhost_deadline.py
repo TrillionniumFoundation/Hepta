@@ -177,6 +177,131 @@ class SelfhostWholeDeadlineTests(unittest.TestCase):
         self.assertEqual(result["capture"]["returncode"], 0)
         self.assertFalse(result["claims"]["whole_native_delivery_qualified"])
 
+    def test_module_original_selection_precedes_core_and_numeric_budget_refusals(self):
+        for budget in (1, 0, -1, float("nan"), float("inf"), False, 3601):
+            with self.subTest(budget=budget):
+                producer = _module_finalization_fixture(self.manifest, self.pin,
+                    lambda: {"fixture": "module-completion-identity"})
+                calls = []
+                def module_check():
+                    calls.append("module")
+                    raise native.SelfhostBuildRejected("E_HIA_MODULE_INSTALLATION", "stale module")
+                def core_check(_program):
+                    calls.append("core")
+                    raise native.SelfhostBuildRejected("E_HIA_SELFHOST_PROFILE", "invalid Core")
+                producer.module_selection.check = module_check
+                with patch.object(producer, "require_core", side_effect=core_check):
+                    with self.assertRaises(native.SelfhostBuildRejected) as caught:
+                        producer.build(self.program, self.output, kind="object", machine_plan=None,
+                                       timeout_seconds=budget)
+                self.assertEqual(caught.exception.code, "E_HIA_MODULE_INSTALLATION")
+                self.assertEqual(calls, ["module"])
+                self.assertFalse(self.output.exists())
+
+    def test_ordinary_original_core_precedes_selection_and_numeric_budget_refusals(self):
+        from hepta.hia_compiler_producer import SelfhostProducer
+        for budget in (1, 0, -1, float("nan"), float("inf"), False, 3601):
+            with self.subTest(budget=budget):
+                producer = SelfhostProducer(self.manifest, self.pin)
+                calls = []
+                def core_check(_program):
+                    calls.append("core")
+                    raise native.SelfhostBuildRejected("E_HIA_SELFHOST_PROFILE", "invalid Core")
+                def selection_check():
+                    calls.append("selection")
+                    raise native.SelfhostBuildRejected("E_HIA_SELFHOST_STALE", "stale compiler")
+                with (patch.object(producer, "require_core", side_effect=core_check),
+                      patch.object(producer.selection, "check", side_effect=selection_check)):
+                    with self.assertRaises(native.SelfhostBuildRejected) as caught:
+                        producer.build(self.program, self.output, kind="object", machine_plan=None,
+                                       timeout_seconds=budget)
+                self.assertEqual(caught.exception.code, "E_HIA_SELFHOST_PROFILE")
+                self.assertEqual(calls, ["core"])
+                self.assertFalse(self.output.exists())
+
+    def test_ordinary_original_selection_precedes_later_profile_and_budget_refusals(self):
+        from hepta.hia_compiler_producer import SelfhostProducer
+        producer = SelfhostProducer(self.manifest, self.pin)
+        with patch.object(producer.selection, "check", side_effect=native.SelfhostBuildRejected(
+                "E_HIA_SELFHOST_STALE", "stale compiler")) as selected:
+            with self.assertRaises(native.SelfhostBuildRejected) as caught:
+                producer.build(self.program, self.output, kind="not-object", machine_plan=None,
+                               timeout_seconds=0)
+        self.assertEqual(caught.exception.code, "E_HIA_SELFHOST_STALE")
+        selected.assert_called_once_with()
+        self.assertFalse(self.output.exists())
+
+    def test_original_profile_refusal_precedes_invalid_numeric_budget(self):
+        from hepta.hia_compiler_producer import SelfhostProducer
+        producer = SelfhostProducer(self.manifest, self.pin)
+        with self.assertRaises(native.SelfhostBuildRejected) as caught:
+            producer.build(self.program, self.output, kind="not-object", machine_plan=None,
+                           timeout_seconds=0)
+        self.assertEqual(caught.exception.code, "E_HIA_SELFHOST_PROFILE")
+        self.assertFalse(self.output.exists())
+
+    def test_module_precheck_cost_stays_in_the_original_absolute_deadline(self):
+        producer = _module_finalization_fixture(self.manifest, self.pin,
+            lambda: {"fixture": "module-completion-identity"})
+        calls = []
+        def delayed_module_check():
+            calls.append("module")
+            self.clock[0] += 0.6
+        selected = producer.selection.check
+        def delayed_selection_check():
+            calls.append("selection")
+            selected()
+            self.clock[0] += 0.6
+        producer.module_selection.check = delayed_module_check
+        with (patch.object(native.time, "monotonic", side_effect=lambda: self.clock[0]),
+              patch.object(producer.selection, "check", side_effect=delayed_selection_check),
+              patch.object(native, "_run", side_effect=AssertionError("late compiler launch"))):
+            self.assert_deadline(lambda: self.producer_build(producer))
+        self.assertEqual(calls, ["module", "selection"])
+
+    def test_successful_preparation_preserves_exact_guard_trace_without_duplicate_module_check(self):
+        from hepta.hia_compiler_producer import SelfhostProducer
+        for module in (False, True):
+            with self.subTest(module=module):
+                producer = (_module_finalization_fixture(self.manifest, self.pin,
+                    lambda: {"fixture": "module-completion-identity"}) if module
+                    else SelfhostProducer(self.manifest, self.pin))
+                calls = []
+                if module:
+                    producer.module_selection.check = lambda: calls.append("module")
+                original_core, original_selection = producer.require_core, producer.selection.check
+                def core(program):
+                    calls.append("core")
+                    return original_core(program)
+                def selected():
+                    calls.append("selection")
+                    original_selection()
+                marker = object()
+                def continuation(*args, **kwargs):
+                    # This control stops exactly at the compilation boundary.
+                    # It is not a native compiler or publication qualification.
+                    calls.append("compiler boundary")
+                    self.assertEqual(kwargs["deadline"], 1001.0)
+                    return marker
+                with (patch.object(native.time, "monotonic", side_effect=lambda: self.clock[0]),
+                      patch.object(producer, "require_core", side_effect=core),
+                      patch.object(producer.selection, "check", side_effect=selected),
+                      patch("hepta.hia_compiler_producer._build_program_selfhost_until", side_effect=continuation)):
+                    self.assertIs(self.producer_build(producer), marker)
+                self.assertEqual(calls, (["module"] if module else []) + ["core", "selection", "compiler boundary"])
+                self.assertFalse(self.output.exists())
+
+    def test_non_numeric_timeout_retains_original_arithmetic_failure_precedence(self):
+        from hepta.hia_compiler_producer import SelfhostProducer
+        for budget in (None, "not-a-number"):
+            with self.subTest(budget=budget):
+                producer = SelfhostProducer(self.manifest, self.pin)
+                with patch.object(producer, "require_core", side_effect=AssertionError("late Core check")):
+                    with self.assertRaises(TypeError):
+                        producer.build(self.program, self.output, kind="object", machine_plan=None,
+                                       timeout_seconds=budget)
+                self.assertFalse(self.output.exists())
+
     def producer_build(self, producer):
         return producer.build(self.program, self.output, kind="object",
             machine_plan=None, timeout_seconds=1)
