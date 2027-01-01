@@ -1,0 +1,66 @@
+{
+  "schema": "hepta.audit.selected-terminal-provider-root-source-review.v1",
+  "candidate": "67ad141dc190a4d5ae050df3fcbb0380f77951be",
+  "base_runtime": "8b599f30f4438e64eca3b6c861c149d06e60a07d",
+  "files": [
+    {
+      "path": "src/mcp/hia_provider.rs",
+      "before": {
+        "git_blob": "f97dfa001586e95a8f339dcfc15725ffcf6a13bd",
+        "bytes": 114906,
+        "sha256": "6ceb20487fd427bd96fc4516cbfaecbee05fd58d23fb2d5405d382e0c7d129b6"
+      },
+      "after": {
+        "bytes": 116891,
+        "sha256": "9971db2558ab78ef72d42134b7918543b8b101f699b4c0a343937c519b9e4b48",
+        "git_blob": "9f7a658b216f6fd51c388a87cf4d055235dcf277"
+      },
+      "complete_forward_inverse": true,
+      "independent_C3_or_S4_before": true
+    },
+    {
+      "path": "src/mcp/hia_provider_tests.rs",
+      "before": {
+        "git_blob": "23816b29f2f917dde857f6e8eac0832e511f5812",
+        "bytes": 248289,
+        "sha256": "13586ac27bb465584824d3210240b600e97d93d1a0bfc328228547b398f6fafd"
+      },
+      "after": {
+        "bytes": 248365,
+        "sha256": "ce400a225769b2351c7fd995a80529fa256327b011dcdc39ea9efa41e6af0fd3",
+        "git_blob": "6a1dc4653813f6418073e5eddd938d8a69ffa2ee"
+      },
+      "complete_forward_inverse": true,
+      "independent_C3_or_S4_before": true
+    },
+    {
+      "path": "src/mcp/hia_selected_terminal_provider_tests.rs",
+      "before": null,
+      "after": {
+        "bytes": 23213,
+        "sha256": "52992b09d9d827e814e2433801b1416bec481ff9b2cfed743383c38911c6d2a5",
+        "git_blob": "e7110c80c74b4faf8ea6c703310ff1aed0f467df"
+      },
+      "complete_forward_inverse": true,
+      "independent_C3_or_S4_before": false
+    }
+  ],
+  "checks": {
+    "complete_S4_preimages": true,
+    "complete_UTF8_forward_and_inverse": true,
+    "complete_after_remote_readback": true,
+    "original_full_report_validator_unchanged": true,
+    "all_15_new_control_methods_read": true
+  },
+  "finding": "A fully authenticated successful native Worker can return a valid terminal rejected domain response. The old selected owner path did not route this response through normal independent terminal lease consumption.",
+  "change": "Carry the original validated terminal-report classification privately. Current valid terminal reports select the original normal consumer; unknown observations retain the existing prospective-failure path only when the original terminal profile is present. Historical contracts remain observation only.",
+  "limits": {
+    "rust_parse": false,
+    "rustfmt": false,
+    "project_tests": 0,
+    "installed_selected_business": false,
+    "actual_lease_consumption": false
+  },
+  "fixture_scope": "Synthetic owner/publication fixtures call the unchanged native observation seam. They exercise routing and binding, not a live terminal lease or kernel-quiescence qualification.",
+  "pending": "Run exact Rust formatter and both feature variants, then the ordinary original provider/native owner controls and a real selected-release whole business consumer."
+}

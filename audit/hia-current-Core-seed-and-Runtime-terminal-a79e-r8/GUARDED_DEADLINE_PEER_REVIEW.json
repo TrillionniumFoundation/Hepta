@@ -1,0 +1,63 @@
+{
+  "schema": "hepta.hia.guarded-deadline-independent-review.v1",
+  "source": {
+    "repository": "TrillionniumFoundation/Hepta",
+    "commit": "d311f0179b122c96494b069c2f390804e805a217",
+    "tree": "a78668e68c6d95d1cdaf6e5d2efb58040193a55d",
+    "files": 7303,
+    "bytes": 296144299
+  },
+  "reviewed_packet": {
+    "bytes": 138577,
+    "sha256": "6b20b5be6d36e3fe6c14fdc7fe4e277a3e9600b1176c5e347b2f66b979149d2b",
+    "git_blob": "157dcf438ee81e55332ac64983d3c58033e79cbb"
+  },
+  "files": [
+    {
+      "path": "hepta/hia_guarded_optimization.py",
+      "before": {
+        "bytes": 25800,
+        "sha256": "22c975b02844137070d8682486f94cc36438c03567e6c83d4edb870632966b40",
+        "git_blob": "a9e1c04ebcfa459a2f9a0154604aaf8d71f0510c"
+      },
+      "after": {
+        "bytes": 26534,
+        "sha256": "c57a21efcc472bad42151d7d5f622d2049300f4f0fa7496b5ed4ab0471f2f355",
+        "git_blob": "dc714e13beffca3660f430af10c2cfa76f73e5ba"
+      },
+      "spans": 1,
+      "forward_inverse": true
+    },
+    {
+      "path": "tests/test_hia_optimization_contract.py",
+      "before": {
+        "bytes": 26405,
+        "sha256": "280824d796c914bc98fb67c9e76dd7dd703889b503a69768f90be9160a6512b1",
+        "git_blob": "50639dfaca985f2b04ab1cdf9ca2f3fcbfc2bb23"
+      },
+      "after": {
+        "bytes": 36288,
+        "sha256": "8c7a966ae2bc4cbb4dcca19ce5886e38a8d8da2c2646718fccd2d14d68af0552",
+        "git_blob": "6daa05c367a63a9eb3c897e9c8a1490994b08102"
+      },
+      "spans": 1,
+      "forward_inverse": true
+    }
+  ],
+  "conclusion": "No concrete static blocker in the requested late-seal revocation, recursive finish, original deadline or post-digest controls.",
+  "findings": [
+    "The original entry clock and started+policy.timeout_ms deadline remain. The new >= check is after _digest(report) returns. Earlier non-verified returns short-circuit and do not read an unassigned deadline.",
+    "The four successful claims are removed by restoring the four initial false claims. The three qualified resource fields are restored to None/False/False. Structural ordering facts, candidate identity and UNSAT evidence remain observations, without verified status.",
+    "The first verification_sha256 is deleted before timeout resealing. The recursive call is only once: its status is timeout, so the verified-only late branch cannot recur. The final hash covers the final timeout report without a stale nested hash.",
+    "The first test advances its injected clock after actual serialization and after actual SHA256; the second calls original_digest before advancing the clock. The production post-call check observes that late return. Both also sample time after the public call returns.",
+    "The controls require actual UNSAT evidence, verified/timeout seal order, each unsigned seal digest, exact resource resets and independent before/exact/after boundaries.",
+    "guarded_program/build_guarded_native reject non-verified before authorized downstream output/build. The expanded chain retains its guarded timeout and its public Core/native consumers reject it. Tests require no emitter, compiler, publication or output artifact.",
+    "Scope is verification sealing. It does not redefine the separate native build budget or claim that no internal candidate is constructed before proof. elapsed_ns remains sampled before its last digest, as documented."
+  ],
+  "scope": {
+    "python_parse": false,
+    "tests_run": 0,
+    "native_execution": 0,
+    "refs_changed": false
+  }
+}

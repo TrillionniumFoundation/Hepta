@@ -1,0 +1,166 @@
+{
+  "schema": "hia.C3.source-map-module-static-review.v1",
+  "source": {
+    "head": "d311f0179b122c96494b069c2f390804e805a217",
+    "tree": "a78668e68c6d95d1cdaf6e5d2efb58040193a55d"
+  },
+  "scope": {
+    "python_project_tests": 0,
+    "native_project_tests": 0,
+    "source_changed": false,
+    "ARM22_changed": false,
+    "refs_changed": false
+  },
+  "source_files": [
+    {
+      "path": "hepta/hia_complete_source_map.py",
+      "bytes": 49543,
+      "sha256": "79e6673958e82084d941293bce2c03b92da21603a434e3d5d6371c2db9eb2509",
+      "git_blob": "98f266f78cda3c135c41e5e5f445cd5539c9d2b8"
+    },
+    {
+      "path": "hepta/hia_json_source_positions.py",
+      "bytes": 4917,
+      "sha256": "8f2b15846da6a81efa3d5a4d4eeec4668f5702c82f2f0933b037d4aef377f767",
+      "git_blob": "19841cf112a623d506866420cb2770fddcaaf2b7"
+    },
+    {
+      "path": "hepta/hia_assembly_source_positions.py",
+      "bytes": 8404,
+      "sha256": "2478ec226eab60db26ca5b1d0544b3fa2fa2e06220d3bac3be4c465895339b10",
+      "git_blob": "ba32c9bf5680e181cd3ecdc270759c68b7f7b035"
+    },
+    {
+      "path": "hepta/hia_module_source_map.py",
+      "bytes": 30251,
+      "sha256": "1461bb637bf88b565f96596b7d356066a175b6d84b1abc3578e90ae5532fd309",
+      "git_blob": "7aa75bb554d2d7da85c3fd8e6872c702489d6223"
+    },
+    {
+      "path": "hepta/hia_module_interface.py",
+      "bytes": 40350,
+      "sha256": "22cfca95da685c0c1b86230d258bfb3b6867639a71f8271f5d97fecdd156e572",
+      "git_blob": "d30d61de9a607cc513f48985d48575592beda567"
+    },
+    {
+      "path": "hepta/hia_module_selfhost_agent.py",
+      "bytes": 27876,
+      "sha256": "49b48bdb5e3f2e95ce70c0e8a1c1a713497e62de88c78d6c0179a6f5c6399d2e",
+      "git_blob": "34816fb922b715038a1aee3462853774ed6a028d"
+    },
+    {
+      "path": "hepta/hia_module_selfhost_producer.py",
+      "bytes": 16627,
+      "sha256": "7aa7e1369ce8b1d03d9b749a8e59ab3c7f6730025ce244ffd7d5c5a333d65b07",
+      "git_blob": "3c6390b9483a7a0212bc65ccd620456cdb11b59a"
+    },
+    {
+      "path": "hepta/hia_typed_workspace_agent.py",
+      "bytes": 40793,
+      "sha256": "458e61abaa7d3064413ec2f5d5702e586b93e17df670a44090f2a79c53384c85",
+      "git_blob": "81c743bded3d8c05e10c1749c1c42cfa8fbc6ad1"
+    },
+    {
+      "path": "tests/test_hia_complete_source_map.py",
+      "bytes": 52437,
+      "sha256": "1ba6bc431a8b2f5d058a8c3a31a81122ed152c16db97aab9bff2c655b37418d1",
+      "git_blob": "51ce303cfb46334033249e36486c760a677c4b21"
+    },
+    {
+      "path": "tests/test_hia_module_source_map.py",
+      "bytes": 28985,
+      "sha256": "44d0ad18ca917a4ccf87738f1fd4671851e753f2948922361a6676aab112e9e7",
+      "git_blob": "4d84a5447dbdfc8ad50ea5be728d120122093f39"
+    },
+    {
+      "path": "tests/test_hia_module_interface.py",
+      "bytes": 32072,
+      "sha256": "545e842c1ab17d80c06abaaf428cb003910753e19903bf5c9ebae45f5938b244",
+      "git_blob": "01a125349d71cdbeb96815e49c364373d2e2c09b"
+    }
+  ],
+  "concrete_findings": [
+    {
+      "path": "hepta/hia_module_interface.py",
+      "function": "check_module_workspace_receipt",
+      "finding": "Python container equality coalesces retained bool/int/float values in report claims, returned-loan indices and graph metadata.",
+      "boundary": "retained JSON value-type identity, not different canonical Core semantics or native authentication",
+      "selected_candidate": {
+        "git_blob": "e6ede967f6058922dc4d3ebe29c7fb71a5f0f4ef",
+        "bytes": 205447,
+        "sha256": "9765e8cbf53a1f4adf56230aaeeaede436350a814d1ad0d83a8ec698f511a34a"
+      },
+      "superseded": "5745ad53cfe565bd7cf6d02ac2a171a518fc105e",
+      "compatibility": "Keep original equality, messages and domains; add corresponding concrete value types without serialization cap. Same-type -0.0/0.0 remain accepted. Three actual-native-fixture methods prepared; complete natural gate has 25 methods, not yet run."
+    },
+    {
+      "path": "hepta/hia_module_selfhost_agent.py",
+      "function": "create_candidate",
+      "finding": "Original module_rejection call omits mandatory keyword positioned. An HIAProgramRejected from the real admission can therefore be masked by TypeError.",
+      "owner": "root owns separate two-leaf fix",
+      "review_condition": "Retain context/format/raw order, check_current before optional position capture, preserve original admission and its checks, pass positioned and unavailable reason to refusal, reuse the same position object for successful mapping; no extra graph or compiler call."
+    }
+  ],
+  "verified_source_relations": [
+    {
+      "area": "canonical Core and explicit parser route",
+      "anchors": [
+        "hia_core_api.verify_core",
+        "hia_complete_source_map.verify_source_with_map",
+        "cli._admit_program_input",
+        "hia_agent_service._hia_candidate"
+      ],
+      "conclusion": "Shared Core admission and full canonical/structured byte comparisons are explicit. Source-map availability is metadata, and native/hosted selections remain separate. This is a static interface review, not a claim that every profile accepts the same inputs."
+    },
+    {
+      "area": "UTF-8, CRLF and semantic IDs",
+      "anchors": [
+        "hia_json_source_positions.ReferenceJsonPositions",
+        "hia_assembly_source_positions._coordinates",
+        "hia_complete_source_map._SemanticIndex",
+        "hia_complete_source_map._assembly_tokens"
+      ],
+      "conclusion": "Byte spans originate in the original parser/preflight observations; Unicode columns are derived from original UTF-8 bytes. Function/block/value paths, loan definitions and CFG bindings use actual structural identities. Existing controls cover escaped keys, CRLF, returned loans and equal names in distinct functions."
+    },
+    {
+      "area": "composite expansion",
+      "anchors": [
+        "hia_complete_source_map._join_composite",
+        "hia_composite_origin",
+        "hia_composite_module_source_map"
+      ],
+      "conclusion": "Connections use actual elaboration events and flattened component observations. Synthetic block/helper origins retain all real triggers; implementation does not infer source identities by decoding generated names."
+    },
+    {
+      "area": "module contracts and namespaces",
+      "anchors": [
+        "hia_module_interface._adapt_typed",
+        "hia_module_interface._resolved_interfaces",
+        "hia_module_interface._link_adapted_workspace",
+        "hia_module_source_map._locations",
+        "hia_context_source_map._complete_mapping_for_module_link"
+      ],
+      "conclusion": "Declared imports/exports/params/results/effects/returned-loan indices are checked against the same native graph and whole admitted Core; actual graph inventory determines namespaces and source origins. Target is checked explicitly before graph/build publication."
+    },
+    {
+      "area": "package/profile limits",
+      "anchors": [
+        "hia_module_package",
+        "hia_module_selfhost_producer.ModuleSelfhostProducer",
+        "hia_module_selfhost_agent.check_current"
+      ],
+      "conclusion": "Package profile declares original assembly spans and JSON structural paths, not complete package JSON text spans or an MCP import format. Module selfhost is explicit pinned compile-only x86 ELF; object bytes do not grant execution or backend proof. Unsupported targets remain refusals."
+    }
+  ],
+  "executed_nonproject_records": {
+    "receipt_ast_only": {
+      "git_blob": "c870fda0bde1912bf69b6e16376652b12e6a3654",
+      "python": "3.12.16"
+    },
+    "clang_dependency_only": {
+      "git_blob": "8b391634da89372c12275fcb33cc010216e1186c",
+      "project_tests": 0
+    }
+  },
+  "remaining": "Root is preparing one combined frozen source and official derived outputs. Local executor currently offline. Original 25 native natural methods remain unexecuted; unknown metadata-only directory creation is retained as unknown."
+}

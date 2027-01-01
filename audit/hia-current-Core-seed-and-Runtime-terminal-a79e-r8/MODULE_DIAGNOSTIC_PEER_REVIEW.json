@@ -1,0 +1,85 @@
+{
+  "schema": "hia.module-selfhost-original-refusal-independent-review.v1",
+  "candidate": {
+    "bytes": 153867,
+    "sha256": "01c4b12464391b3bc641e2b27d5d69a54eb3013c89ba253bf78bb6703ca02293",
+    "git_blob": "dabe6732077517a81898bcde6e0cc0110513af1f"
+  },
+  "source_head": "d311f0179b122c96494b069c2f390804e805a217",
+  "files": [
+    {
+      "path": "hepta/hia_module_selfhost_agent.py",
+      "before": {
+        "bytes": 27876,
+        "sha256": "49b48bdb5e3f2e95ce70c0e8a1c1a713497e62de88c78d6c0179a6f5c6399d2e",
+        "git_blob": "34816fb922b715038a1aee3462853774ed6a028d"
+      },
+      "after": {
+        "bytes": 28511,
+        "sha256": "90edcd2c7b0b97ed95abc56be994d2c0a8bdb3195af0abdd24f4f0ec1c96ce29",
+        "git_blob": "287d1f4ca8a3b918b6d4c202a5513aaeb1f7b21f"
+      },
+      "exact_spans": 5
+    },
+    {
+      "path": "tests/test_hia_agent_module_selfhost.py",
+      "before": {
+        "bytes": 32976,
+        "sha256": "23da59f373299b006255cc78b0defa38aa05a3d5e1f5f63096c91f1bcf550e3c",
+        "git_blob": "5444201e43bea131412c62ee4566e22f0c703582"
+      },
+      "after": {
+        "bytes": 39960,
+        "sha256": "c4a4ff068a77888ff8b858874d6d1a0da0660a6f669d8048e033a99df2e8cc24",
+        "git_blob": "d0b540537e4be344ba4bd2ffd7dd5c38db631437"
+      },
+      "exact_spans": 1
+    }
+  ],
+  "full_before_matches_independent_C3": true,
+  "all_forward_inverse": true,
+  "full_after_git_readback": true,
+  "scope": {
+    "python_parse": false,
+    "tests_executed": 0,
+    "native_execution": 0,
+    "source_edits": 0,
+    "refs_changed": false
+  },
+  "conclusion": "No concrete production blocker found in the five production spans. The missing required keyword is fixed while retaining original Core failure identity and explicit owner selection. This is static review only.",
+  "production_relations": [
+    "The original context/format/source-read order remains; new check_current runs before typed_module_positions. Existing _admit before/after checks and final check_current are not removed.",
+    "ReferenceJsonPositions is captured from the same immutable original raw; known metadata availability failures are retained only as a bounded reason, then original admission still runs.",
+    "Only HIAProgramRejected enters module_rejection, with positioned and unavailable explicitly supplied; the same exception is re-raised. Non-Core module/selection failures keep their original boundary.",
+    "_mapping receives the captured object. It no longer calls typed_module_positions and the same object flows to both legacy and complete map helpers. With no positions it returns the existing unavailable metadata shape.",
+    "The graph receipt workspace-input SHA and whole admitted Core remain required by map helpers; no new graph or compiler call, target, schema, fallback or machine-execution claim was introduced."
+  ],
+  "controls": {
+    "original_methods": 23,
+    "new_methods": 4,
+    "total_methods": 27,
+    "actual_Core_failure_cases": [
+      "duplicate-function",
+      "duplicate-value",
+      "loan-owner-drop"
+    ],
+    "availability_states": 2,
+    "checks": [
+      "Stale and wrong active selection reject before the parser mock or graph/compiler.",
+      "Six branches use actual reference Core verifier errors and assert the identical exception, exact code/message, original artifact, original raw SHA, structural Core location and related values.",
+      "Two non-Core errors remain the identical exception without pending_core_diagnostic.",
+      "Success retains original full canonical Core and observes exactly one positions call before one graph admission and no compiler."
+    ],
+    "limits": [
+      "The existing source fixture deliberately mocks graph/compiler observations; the synthetic raw is not a valid typed workspace, so these new methods do not establish a successfully located native module span.",
+      "The success method currently proves one capture and ordering, but not object identity at the map-helper call. A narrow optional strengthening is to retain the captured object and assert that _mapping_for_module_link receives that exact object via a wrapping spy, without adding a new method or native fixture."
+    ]
+  },
+  "existing_tests_unchanged": true,
+  "source_map_audit": {
+    "git_blob": "56a1fc62536aad1336e8f53d505cc5dbb478f575",
+    "bytes": 7869,
+    "sha256": "befba4fe5cf8d5ea57932fbc74cf886357b0c84932134a6d57edd63a5849689d"
+  },
+  "local_execution": "Executor offline; no new local invocation or project gate was attempted for this candidate."
+}
