@@ -1,0 +1,396 @@
+﻿2027-01-01T22:29:32.4090133Z Current runner version: '2.338.2'
+2027-01-01T22:29:32.4116592Z ##[group]Runner Image Provisioner
+2027-01-01T22:29:32.4117516Z Hosted Compute Agent
+2027-01-01T22:29:32.4118165Z Version: 20261111.635
+2027-01-01T22:29:32.4118777Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2027-01-01T22:29:32.4119471Z Build Date: 2026-11-11T01:49:01Z
+2027-01-01T22:29:32.4120463Z Worker ID: {2cc3e61d-e7ee-4959-baf7-5eda7425c689}
+2027-01-01T22:29:32.4121374Z Region: eastus2
+2027-01-01T22:29:32.4122293Z Cloud: Azure
+2027-01-01T22:29:32.4122855Z ##[endgroup]
+2027-01-01T22:29:32.4124460Z ##[group]Operating System
+2027-01-01T22:29:32.4125100Z Ubuntu
+2027-01-01T22:29:32.4125665Z 24.04.5
+2027-01-01T22:29:32.4126180Z LTS
+2027-01-01T22:29:32.4126696Z ##[endgroup]
+2027-01-01T22:29:32.4127225Z ##[group]Runner Image
+2027-01-01T22:29:32.4127859Z Image: ubuntu-24.04
+2027-01-01T22:29:32.4128453Z Version: 20261129.29.1
+2027-01-01T22:29:32.4129769Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2027-01-01T22:29:32.4131465Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2027-01-01T22:29:32.4132440Z ##[endgroup]
+2027-01-01T22:29:32.4133552Z ##[group]GITHUB_TOKEN Permissions
+2027-01-01T22:29:32.4135908Z Contents: read
+2027-01-01T22:29:32.4136486Z Metadata: read
+2027-01-01T22:29:32.4137010Z ##[endgroup]
+2027-01-01T22:29:32.4139007Z Secret source: Actions
+2027-01-01T22:29:32.4139910Z Cache mode: write
+2027-01-01T22:29:32.4140941Z Prepare workflow directory
+2027-01-01T22:29:32.4610035Z Prepare all required actions
+2027-01-01T22:29:32.4676706Z Getting action download info
+2027-01-01T22:29:32.7915970Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2027-01-01T22:29:32.9182720Z Download action repository 'actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+2027-01-01T22:29:33.1662022Z Download action repository 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2027-01-01T22:29:33.3919025Z Complete job name: Linux x64 same-source scalar reference
+2027-01-01T22:29:33.4637725Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2027-01-01T22:29:33.4638667Z with:
+2027-01-01T22:29:33.4639149Z   persist-credentials: false
+2027-01-01T22:29:33.4639787Z   repository: TrillionniumFoundation/Hepta
+2027-01-01T22:29:33.4644017Z   token: ***
+2027-01-01T22:29:33.4644598Z   ssh-strict: true
+2027-01-01T22:29:33.4645082Z   ssh-user: git
+2027-01-01T22:29:33.4645538Z   clean: true
+2027-01-01T22:29:33.4646069Z   sparse-checkout-cone-mode: true
+2027-01-01T22:29:33.4646637Z   fetch-depth: 1
+2027-01-01T22:29:33.4647141Z   fetch-tags: false
+2027-01-01T22:29:33.4647643Z   show-progress: true
+2027-01-01T22:29:33.4648135Z   lfs: false
+2027-01-01T22:29:33.4648612Z   submodules: false
+2027-01-01T22:29:33.4649106Z   set-safe-directory: true
+2027-01-01T22:29:33.4649745Z   allow-unsafe-pr-checkout: false
+2027-01-01T22:29:33.4650515Z env:
+2027-01-01T22:29:33.4650987Z   PYTHONDONTWRITEBYTECODE: 1
+2027-01-01T22:29:33.4652021Z   HIA_PLATFORM_SOURCE_SHA: d7b59add8c2bed1054a95d62d74547c36740f4f4
+2027-01-01T22:29:33.4652764Z ##[endgroup]
+2027-01-01T22:29:33.7348597Z Syncing repository: TrillionniumFoundation/Hepta
+2027-01-01T22:29:33.7352058Z ##[group]Getting Git version info
+2027-01-01T22:29:33.7353927Z Working directory is '/home/runner/work/Hepta/Hepta'
+2027-01-01T22:29:33.7356767Z [command]/usr/bin/git version
+2027-01-01T22:29:33.7448454Z git version 2.56.1
+2027-01-01T22:29:33.7468804Z ##[endgroup]
+2027-01-01T22:29:33.7479013Z Temporarily overriding HOME='/home/runner/work/_temp/55be7f91-d140-41f7-b921-a94eb60044d4' before making global git config changes
+2027-01-01T22:29:33.7484662Z Adding repository directory to the temporary git global config as a safe directory
+2027-01-01T22:29:33.7487956Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Hepta/Hepta
+2027-01-01T22:29:33.7530400Z Deleting the contents of '/home/runner/work/Hepta/Hepta'
+2027-01-01T22:29:33.7535300Z ##[group]Determining repository object format
+2027-01-01T22:29:33.7538421Z ##[endgroup]
+2027-01-01T22:29:33.7541427Z ##[group]Initializing the repository
+2027-01-01T22:29:33.7543715Z [command]/usr/bin/git init /home/runner/work/Hepta/Hepta
+2027-01-01T22:29:33.7647410Z hint: Using 'master' as the name for the initial branch. This default branch name
+2027-01-01T22:29:33.7649931Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2027-01-01T22:29:33.7652887Z hint: to use in all of your new repositories, which will suppress this warning,
+2027-01-01T22:29:33.7655516Z hint: call:
+2027-01-01T22:29:33.7656976Z hint:
+2027-01-01T22:29:33.7658536Z hint: 	git config --global init.defaultBranch <name>
+2027-01-01T22:29:33.7660042Z hint:
+2027-01-01T22:29:33.7661732Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2027-01-01T22:29:33.7664710Z hint: 'development'. The just-created branch can be renamed via this command:
+2027-01-01T22:29:33.7667440Z hint:
+2027-01-01T22:29:33.7668995Z hint: 	git branch -m <name>
+2027-01-01T22:29:33.7670699Z hint:
+2027-01-01T22:29:33.7673536Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2027-01-01T22:29:33.7676291Z Initialized empty Git repository in /home/runner/work/Hepta/Hepta/.git/
+2027-01-01T22:29:33.7681631Z [command]/usr/bin/git remote add origin https://github.com/TrillionniumFoundation/Hepta
+2027-01-01T22:29:33.7724468Z ##[endgroup]
+2027-01-01T22:29:33.7727389Z ##[group]Disabling automatic garbage collection
+2027-01-01T22:29:33.7729783Z [command]/usr/bin/git config --local gc.auto 0
+2027-01-01T22:29:33.7766344Z ##[endgroup]
+2027-01-01T22:29:33.7768303Z ##[group]Setting up auth
+2027-01-01T22:29:33.7770739Z Removing SSH command configuration
+2027-01-01T22:29:33.7773911Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2027-01-01T22:29:33.7809932Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2027-01-01T22:29:33.8145262Z Removing HTTP extra header
+2027-01-01T22:29:33.8151428Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2027-01-01T22:29:33.8185159Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2027-01-01T22:29:33.8401430Z Removing includeIf entries pointing to credentials config files
+2027-01-01T22:29:33.8405022Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2027-01-01T22:29:33.8445106Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2027-01-01T22:29:33.8621865Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-46fc651f-3a03-48db-a28e-82ffb5d8f2f1.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2027-01-01T22:29:33.8658997Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/Hepta/Hepta/.git.path /home/runner/work/_temp/git-credentials-46fc651f-3a03-48db-a28e-82ffb5d8f2f1.config
+2027-01-01T22:29:33.8689460Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/Hepta/Hepta/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-46fc651f-3a03-48db-a28e-82ffb5d8f2f1.config
+2027-01-01T22:29:33.8719794Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-46fc651f-3a03-48db-a28e-82ffb5d8f2f1.config
+2027-01-01T22:29:33.8751594Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-46fc651f-3a03-48db-a28e-82ffb5d8f2f1.config
+2027-01-01T22:29:33.8778157Z ##[endgroup]
+2027-01-01T22:29:33.8779913Z ##[group]Fetching the repository
+2027-01-01T22:29:33.8787526Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +d7b59add8c2bed1054a95d62d74547c36740f4f4:refs/remotes/origin/codex/hia-module-interface-refusal-origin-a79e-r1
+2027-01-01T22:29:45.3688552Z From https://github.com/TrillionniumFoundation/Hepta
+2027-01-01T22:29:45.3689959Z  * [new ref]         d7b59add8c2bed1054a95d62d74547c36740f4f4 -> origin/codex/hia-module-interface-refusal-origin-a79e-r1
+2027-01-01T22:29:45.3697543Z [command]/usr/bin/git branch --list --remote origin/codex/hia-module-interface-refusal-origin-a79e-r1
+2027-01-01T22:29:45.3731689Z   origin/codex/hia-module-interface-refusal-origin-a79e-r1
+2027-01-01T22:29:45.3737723Z [command]/usr/bin/git rev-parse refs/remotes/origin/codex/hia-module-interface-refusal-origin-a79e-r1
+2027-01-01T22:29:45.3762155Z d7b59add8c2bed1054a95d62d74547c36740f4f4
+2027-01-01T22:29:45.3764310Z ##[endgroup]
+2027-01-01T22:29:45.3765305Z ##[group]Determining the checkout info
+2027-01-01T22:29:45.3766536Z ##[endgroup]
+2027-01-01T22:29:45.3771711Z [command]/usr/bin/git sparse-checkout disable
+2027-01-01T22:29:45.3828374Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2027-01-01T22:29:45.3858493Z ##[group]Checking out the ref
+2027-01-01T22:29:45.3863190Z [command]/usr/bin/git checkout --progress --force -B codex/hia-module-interface-refusal-origin-a79e-r1 refs/remotes/origin/codex/hia-module-interface-refusal-origin-a79e-r1
+2027-01-01T22:29:46.3955896Z Updating files:  73% (5511/7453)
+2027-01-01T22:29:46.3978852Z Updating files:  74% (5516/7453)
+2027-01-01T22:29:46.4128965Z Updating files:  75% (5590/7453)
+2027-01-01T22:29:46.4192135Z Updating files:  76% (5665/7453)
+2027-01-01T22:29:46.4256948Z Updating files:  77% (5739/7453)
+2027-01-01T22:29:46.4326070Z Updating files:  78% (5814/7453)
+2027-01-01T22:29:46.4397031Z Updating files:  79% (5888/7453)
+2027-01-01T22:29:46.4451758Z Updating files:  80% (5963/7453)
+2027-01-01T22:29:46.4507299Z Updating files:  81% (6037/7453)
+2027-01-01T22:29:46.4576393Z Updating files:  82% (6112/7453)
+2027-01-01T22:29:46.4632862Z Updating files:  83% (6186/7453)
+2027-01-01T22:29:46.4691544Z Updating files:  84% (6261/7453)
+2027-01-01T22:29:46.4748531Z Updating files:  85% (6336/7453)
+2027-01-01T22:29:46.4804373Z Updating files:  86% (6410/7453)
+2027-01-01T22:29:46.4844942Z Updating files:  87% (6485/7453)
+2027-01-01T22:29:46.4878590Z Updating files:  88% (6559/7453)
+2027-01-01T22:29:46.4934208Z Updating files:  89% (6634/7453)
+2027-01-01T22:29:46.4993784Z Updating files:  90% (6708/7453)
+2027-01-01T22:29:46.5037614Z Updating files:  91% (6783/7453)
+2027-01-01T22:29:46.5093639Z Updating files:  92% (6857/7453)
+2027-01-01T22:29:46.5158256Z Updating files:  93% (6932/7453)
+2027-01-01T22:29:46.5227666Z Updating files:  94% (7006/7453)
+2027-01-01T22:29:46.5270929Z Updating files:  95% (7081/7453)
+2027-01-01T22:29:46.5324861Z Updating files:  96% (7155/7453)
+2027-01-01T22:29:46.5383010Z Updating files:  97% (7230/7453)
+2027-01-01T22:29:46.5457596Z Updating files:  98% (7304/7453)
+2027-01-01T22:29:46.5522431Z Updating files:  99% (7379/7453)
+2027-01-01T22:29:46.5523338Z Updating files: 100% (7453/7453)
+2027-01-01T22:29:46.5523820Z Updating files: 100% (7453/7453), done.
+2027-01-01T22:29:46.5602184Z Switched to a new branch 'codex/hia-module-interface-refusal-origin-a79e-r1'
+2027-01-01T22:29:46.5607013Z branch 'codex/hia-module-interface-refusal-origin-a79e-r1' set up to track 'origin/codex/hia-module-interface-refusal-origin-a79e-r1'.
+2027-01-01T22:29:46.5643486Z ##[endgroup]
+2027-01-01T22:29:46.5686475Z [command]/usr/bin/git log -1 --format=%H
+2027-01-01T22:29:46.5726107Z d7b59add8c2bed1054a95d62d74547c36740f4f4
+2027-01-01T22:29:46.5732834Z ##[group]Removing auth
+2027-01-01T22:29:46.5733187Z Removing SSH command configuration
+2027-01-01T22:29:46.5733704Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2027-01-01T22:29:46.5763232Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2027-01-01T22:29:46.5974700Z Removing HTTP extra header
+2027-01-01T22:29:46.5978731Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2027-01-01T22:29:46.6014058Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2027-01-01T22:29:46.6204935Z Removing includeIf entries pointing to credentials config files
+2027-01-01T22:29:46.6207880Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2027-01-01T22:29:46.6236451Z includeif.gitdir:/home/runner/work/Hepta/Hepta/.git.path
+2027-01-01T22:29:46.6237373Z includeif.gitdir:/home/runner/work/Hepta/Hepta/.git/worktrees/*.path
+2027-01-01T22:29:46.6238112Z includeif.gitdir:/github/workspace/.git.path
+2027-01-01T22:29:46.6238732Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2027-01-01T22:29:46.6246115Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/Hepta/Hepta/.git.path
+2027-01-01T22:29:46.6275334Z /home/runner/work/_temp/git-credentials-46fc651f-3a03-48db-a28e-82ffb5d8f2f1.config
+2027-01-01T22:29:46.6285886Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/Hepta/Hepta/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-46fc651f\-3a03\-48db\-a28e\-82ffb5d8f2f1\.config
+2027-01-01T22:29:46.6322638Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/Hepta/Hepta/.git/worktrees/*.path
+2027-01-01T22:29:46.6352440Z /home/runner/work/_temp/git-credentials-46fc651f-3a03-48db-a28e-82ffb5d8f2f1.config
+2027-01-01T22:29:46.6364962Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/Hepta/Hepta/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-46fc651f\-3a03\-48db\-a28e\-82ffb5d8f2f1\.config
+2027-01-01T22:29:46.6399163Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2027-01-01T22:29:46.6421950Z /github/runner_temp/git-credentials-46fc651f-3a03-48db-a28e-82ffb5d8f2f1.config
+2027-01-01T22:29:46.6429838Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-46fc651f\-3a03\-48db\-a28e\-82ffb5d8f2f1\.config
+2027-01-01T22:29:46.6459774Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2027-01-01T22:29:46.6481536Z /github/runner_temp/git-credentials-46fc651f-3a03-48db-a28e-82ffb5d8f2f1.config
+2027-01-01T22:29:46.6493436Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-46fc651f\-3a03\-48db\-a28e\-82ffb5d8f2f1\.config
+2027-01-01T22:29:46.6529209Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2027-01-01T22:29:46.6723958Z Removing credentials config '/home/runner/work/_temp/git-credentials-46fc651f-3a03-48db-a28e-82ffb5d8f2f1.config'
+2027-01-01T22:29:46.6737711Z ##[endgroup]
+2027-01-01T22:29:46.6963613Z ##[group]Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+2027-01-01T22:29:46.6964230Z with:
+2027-01-01T22:29:46.6964525Z   python-version: 3.14
+2027-01-01T22:29:46.6964870Z   check-latest: false
+2027-01-01T22:29:46.6967116Z   token: ***
+2027-01-01T22:29:46.6967388Z   update-environment: true
+2027-01-01T22:29:46.6967752Z   allow-prereleases: false
+2027-01-01T22:29:46.6968054Z   freethreaded: false
+2027-01-01T22:29:46.6968335Z env:
+2027-01-01T22:29:46.6968659Z   PYTHONDONTWRITEBYTECODE: 1
+2027-01-01T22:29:46.6969034Z   HIA_PLATFORM_SOURCE_SHA: d7b59add8c2bed1054a95d62d74547c36740f4f4
+2027-01-01T22:29:46.6969481Z ##[endgroup]
+2027-01-01T22:29:46.8287752Z ##[group]Installed versions
+2027-01-01T22:29:46.8367983Z (node:2213) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2027-01-01T22:29:46.8368784Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2027-01-01T22:29:46.8369608Z Successfully set up CPython (3.14.10)
+2027-01-01T22:29:46.8370511Z ##[endgroup]
+2027-01-01T22:29:46.8543831Z ##[group]Run python -B tools/run_hia_unittest_gate.py tests.test_hia_aarch64_main tests.test_hia_aarch64_word_memory
+2027-01-01T22:29:46.8545222Z [36;1mpython -B tools/run_hia_unittest_gate.py tests.test_hia_aarch64_main tests.test_hia_aarch64_word_memory[0m
+2027-01-01T22:29:46.8922356Z shell: /usr/bin/bash -e {0}
+2027-01-01T22:29:46.8922715Z env:
+2027-01-01T22:29:46.8923047Z   PYTHONDONTWRITEBYTECODE: 1
+2027-01-01T22:29:46.8923528Z   HIA_PLATFORM_SOURCE_SHA: d7b59add8c2bed1054a95d62d74547c36740f4f4
+2027-01-01T22:29:46.8924030Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2027-01-01T22:29:46.8924558Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2027-01-01T22:29:46.8925047Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2027-01-01T22:29:46.8925547Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2027-01-01T22:29:46.8926027Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2027-01-01T22:29:46.8926604Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2027-01-01T22:29:46.8927012Z ##[endgroup]
+2027-01-01T22:29:49.8950799Z test_cli_plan_uses_the_original_target_core_and_layout_refusals (tests.test_hia_aarch64_main.AArch64HostedMachinePlanCliTests.test_cli_plan_uses_the_original_target_core_and_layout_refusals) ... ok
+2027-01-01T22:29:49.9388669Z test_cli_without_plan_preserves_the_original_default_object (tests.test_hia_aarch64_main.AArch64HostedMachinePlanCliTests.test_cli_without_plan_preserves_the_original_default_object) ... ok
+2027-01-01T22:29:49.9712880Z test_explicit_cli_plan_binds_the_actual_sdk_object_plan_and_layout (tests.test_hia_aarch64_main.AArch64HostedMachinePlanCliTests.test_explicit_cli_plan_binds_the_actual_sdk_object_plan_and_layout) ... ok
+2027-01-01T22:29:49.9914360Z test_other_backends_refuse_plan_before_core_or_plan_file_reads (tests.test_hia_aarch64_main.AArch64HostedMachinePlanCliTests.test_other_backends_refuse_plan_before_core_or_plan_file_reads) ... ok
+2027-01-01T22:29:50.0011452Z test_plan_file_symlink_and_directory_refuse_without_publication (tests.test_hia_aarch64_main.AArch64HostedMachinePlanCliTests.test_plan_file_symlink_and_directory_refuse_without_publication) ... ok
+2027-01-01T22:29:50.0380033Z test_plan_wire_is_bounded_strict_json_and_an_explicit_object (tests.test_hia_aarch64_main.AArch64HostedMachinePlanCliTests.test_plan_wire_is_bounded_strict_json_and_an_explicit_object) ... ok
+2027-01-01T22:29:50.3664791Z test_selected_native_cli_keeps_original_dispatch_without_hosted_fallback (tests.test_hia_aarch64_main.AArch64HostedMachinePlanCliTests.test_selected_native_cli_keeps_original_dispatch_without_hosted_fallback) ... ok
+2027-01-01T22:29:50.3756813Z test_wrong_cli_target_and_selected_helper_refuse_before_file_reads (tests.test_hia_aarch64_main.AArch64HostedMachinePlanCliTests.test_wrong_cli_target_and_selected_helper_refuse_before_file_reads) ... ok
+2027-01-01T22:29:50.3982786Z test_clean_and_empty_worker_scope_keep_the_same_hosted_object_bytes (tests.test_hia_aarch64_main.AArch64HostedOwnerSelectionTests.test_clean_and_empty_worker_scope_keep_the_same_hosted_object_bytes) ... ok
+2027-01-01T22:29:50.4022711Z test_inprocess_core_composition_is_refused_before_core_admission (tests.test_hia_aarch64_main.AArch64HostedOwnerSelectionTests.test_inprocess_core_composition_is_refused_before_core_admission) ... ok
+2027-01-01T22:29:50.4134778Z test_private_module_intake_is_refused_before_core_admission (tests.test_hia_aarch64_main.AArch64HostedOwnerSelectionTests.test_private_module_intake_is_refused_before_core_admission) ... ok
+2027-01-01T22:29:50.4155685Z test_selected_composition_check_keeps_its_original_exception (tests.test_hia_aarch64_main.AArch64HostedOwnerSelectionTests.test_selected_composition_check_keeps_its_original_exception) ... ok
+2027-01-01T22:29:50.4171909Z test_a64_plan_cannot_expand_other_target_or_shared_library_selection (tests.test_hia_aarch64_main.AArch64MachinePlanTests.test_a64_plan_cannot_expand_other_target_or_shared_library_selection) ... ok
+2027-01-01T22:29:50.4394609Z test_alignment_requires_exact_supported_integer (tests.test_hia_aarch64_main.AArch64MachinePlanTests.test_alignment_requires_exact_supported_integer) ... ok
+2027-01-01T22:29:50.4597022Z test_complete_permutations_cannot_duplicate_omit_or_add_functions_or_blocks (tests.test_hia_aarch64_main.AArch64MachinePlanTests.test_complete_permutations_cannot_duplicate_omit_or_add_functions_or_blocks) ... ok
+2027-01-01T22:29:50.5420257Z test_default_none_preserves_every_original_9078_object_and_text_byte (tests.test_hia_aarch64_main.AArch64MachinePlanTests.test_default_none_preserves_every_original_9078_object_and_text_byte) ... ok
+2027-01-01T22:29:50.5432287Z test_discovery_adds_only_the_explicit_aarch64_plan_and_returns_detached_data (tests.test_hia_aarch64_main.AArch64MachinePlanTests.test_discovery_adds_only_the_explicit_aarch64_plan_and_returns_detached_data) ... ok
+2027-01-01T22:29:50.5735186Z test_discovery_inverse_rejects_profile_drift_without_hiding_old_baseline_changes (tests.test_hia_aarch64_main.AArch64MachinePlanTests.test_discovery_inverse_rejects_profile_drift_without_hiding_old_baseline_changes) ... ok
+2027-01-01T22:29:50.6369798Z test_layout_binds_actual_object_functions_blocks_padding_and_frames (tests.test_hia_aarch64_main.AArch64MachinePlanTests.test_layout_binds_actual_object_functions_blocks_padding_and_frames) ... ok
+2027-01-01T22:29:50.6420123Z test_nonplain_nested_values_and_cycles_refuse_without_copy_hooks (tests.test_hia_aarch64_main.AArch64MachinePlanTests.test_nonplain_nested_values_and_cycles_refuse_without_copy_hooks) ... ok
+2027-01-01T22:29:50.6510209Z test_padded_forward_backedges_and_internal_call26_retain_exact_targets (tests.test_hia_aarch64_main.AArch64MachinePlanTests.test_padded_forward_backedges_and_internal_call26_retain_exact_targets) ... ok
+2027-01-01T22:29:50.6599763Z test_plan_is_detached_before_emission_and_image_retains_only_immutable_bytes (tests.test_hia_aarch64_main.AArch64MachinePlanTests.test_plan_is_detached_before_emission_and_image_retains_only_immutable_bytes) ... ok
+2027-01-01T22:29:50.6867952Z test_publication_reverifies_whole_image_plan_and_layout_without_replacing_outputs (tests.test_hia_aarch64_main.AArch64MachinePlanTests.test_publication_reverifies_whole_image_plan_and_layout_without_replacing_outputs) ... ok
+2027-01-01T22:29:50.7080385Z test_wrong_target_core_schema_and_unknown_fields_are_refused_before_publication (tests.test_hia_aarch64_main.AArch64MachinePlanTests.test_wrong_target_core_schema_and_unknown_fields_are_refused_before_publication) ... ok
+2027-01-01T22:29:51.1744265Z test_cli_selection_and_native_target_rejection (tests.test_hia_aarch64_main.AArch64MainProfileTests.test_cli_selection_and_native_target_rejection) ... ok
+2027-01-01T22:29:51.9258847Z test_common_core_api_and_cli_preserve_each_narrow_platform_profile (tests.test_hia_aarch64_main.AArch64MainProfileTests.test_common_core_api_and_cli_preserve_each_narrow_platform_profile) ... ok
+2027-01-01T22:29:51.9517451Z test_explicit_borrowed_read_and_mutable_profiles (tests.test_hia_aarch64_main.AArch64MainProfileTests.test_explicit_borrowed_read_and_mutable_profiles) ... ok
+2027-01-01T22:29:51.9519517Z test_explicit_target_kind_and_linker_contract (tests.test_hia_aarch64_main.AArch64MainProfileTests.test_explicit_target_kind_and_linker_contract) ... ok
+2027-01-01T22:29:52.1149452Z test_fresh_public_build_cannot_use_llvm_x64_or_external_processes (tests.test_hia_aarch64_main.AArch64MainProfileTests.test_fresh_public_build_cannot_use_llvm_x64_or_external_processes) ... ok
+2027-01-01T22:29:52.1155931Z test_matches_independent_assembler_instructions_and_relocations (tests.test_hia_aarch64_main.AArch64MainProfileTests.test_matches_independent_assembler_instructions_and_relocations) ... ok
+2027-01-01T22:29:52.1184500Z test_native_helper_selections_are_rejected_before_core_admission (tests.test_hia_aarch64_main.AArch64MainProfileTests.test_native_helper_selections_are_rejected_before_core_admission) ... ok
+2027-01-01T22:29:52.1707259Z test_primitive_schemas_one_through_eight_are_deterministic (tests.test_hia_aarch64_main.AArch64MainProfileTests.test_primitive_schemas_one_through_eight_are_deterministic) ... ok
+2027-01-01T22:29:52.5991581Z test_public_api_and_default_x64_selection (tests.test_hia_aarch64_main.AArch64MainProfileTests.test_public_api_and_default_x64_selection) ... ok
+2027-01-01T22:29:52.6065199Z test_publication_preserves_an_existing_artifact (tests.test_hia_aarch64_main.AArch64MainProfileTests.test_publication_preserves_an_existing_artifact) ... ok
+2027-01-01T22:29:52.6103670Z test_common_scalar_arm64_host_selection_does_not_replace_resource_domain (tests.test_hia_aarch64_main.NativePlatformQualificationControls.test_common_scalar_arm64_host_selection_does_not_replace_resource_domain) ... ok
+2027-01-01T22:29:52.6182839Z test_common_scalar_arm64_requires_its_selected_producer_source_binding (tests.test_hia_aarch64_main.NativePlatformQualificationControls.test_common_scalar_arm64_requires_its_selected_producer_source_binding) ... ok
+2027-01-01T22:29:52.6184797Z test_common_scalar_arm64_selects_actual_linux_objects_before_independent_linker (tests.test_hia_aarch64_main.NativePlatformQualificationControls.test_common_scalar_arm64_selects_actual_linux_objects_before_independent_linker)
+2027-01-01T22:29:53.1985912Z Source-only producer observation; no host or native execution qualification. ... ok
+2027-01-01T22:29:53.2018398Z test_common_scalar_arm64_wrong_host_refuses_before_output_or_tool_lookup (tests.test_hia_aarch64_main.NativePlatformQualificationControls.test_common_scalar_arm64_wrong_host_refuses_before_output_or_tool_lookup) ... ok
+2027-01-01T22:29:53.2074217Z test_default_emulated_contract_is_preserved (tests.test_hia_aarch64_main.NativePlatformQualificationControls.test_default_emulated_contract_is_preserved) ... ok
+2027-01-01T22:29:53.2160568Z test_group_or_other_execute_cannot_hide_owner_execute_drift (tests.test_hia_aarch64_main.NativePlatformQualificationControls.test_group_or_other_execute_cannot_hide_owner_execute_drift) ... ok
+2027-01-01T22:29:53.2167878Z test_native_command_never_resolves_or_uses_emulator (tests.test_hia_aarch64_main.NativePlatformQualificationControls.test_native_command_never_resolves_or_uses_emulator) ... ok
+2027-01-01T22:29:53.2183951Z test_native_wrong_host_refuses_before_output_or_tool_lookup (tests.test_hia_aarch64_main.NativePlatformQualificationControls.test_native_wrong_host_refuses_before_output_or_tool_lookup) ... ok
+2027-01-01T22:29:53.2198864Z test_original_capture_failure_retains_exact_bytes_and_exit (tests.test_hia_aarch64_main.NativePlatformQualificationControls.test_original_capture_failure_retains_exact_bytes_and_exit) ... ok
+2027-01-01T22:29:53.2334196Z test_real_failed_child_is_retained_without_pass_or_fallback (tests.test_hia_aarch64_main.NativePlatformQualificationControls.test_real_failed_child_is_retained_without_pass_or_fallback) ... ok
+2027-01-01T22:29:53.2344379Z test_source_bytes_modes_and_symlinks_cannot_inherit_commit_identity (tests.test_hia_aarch64_main.NativePlatformQualificationControls.test_source_bytes_modes_and_symlinks_cannot_inherit_commit_identity) ... ok
+2027-01-01T22:29:53.2618265Z test_source_execute_modes_match_git_tree_writer (tests.test_hia_aarch64_main.NativePlatformQualificationControls.test_source_execute_modes_match_git_tree_writer) ... ok
+2027-01-01T22:29:53.2999514Z test_complete_consumer_modes_match_git_tree_writer (tests.test_hia_aarch64_main.ScalarConsumerSourceIdentityTests.test_complete_consumer_modes_match_git_tree_writer) ... ok
+2027-01-01T22:29:53.3125166Z test_complete_consumer_rejects_owner_execute_drift (tests.test_hia_aarch64_main.ScalarConsumerSourceIdentityTests.test_complete_consumer_rejects_owner_execute_drift) ... ok
+2027-01-01T22:29:53.3408994Z test_all_four_word_operations_are_publicly_emitted (tests.test_hia_aarch64_word_memory.AArch64WordMemoryTests.test_all_four_word_operations_are_publicly_emitted) ... ok
+2027-01-01T22:29:53.3568548Z test_borrowed_caller_keeps_the_complete_frozen_240_case_oracle (tests.test_hia_aarch64_word_memory.AArch64WordMemoryTests.test_borrowed_caller_keeps_the_complete_frozen_240_case_oracle) ... ok
+2027-01-01T22:29:53.3677657Z test_borrowed_caller_table_preserves_all_bytes_with_one_checked_row_body (tests.test_hia_aarch64_word_memory.AArch64WordMemoryTests.test_borrowed_caller_table_preserves_all_bytes_with_one_checked_row_body) ... ok
+2027-01-01T22:29:53.4008409Z test_borrowed_word_io_uses_the_explicit_byte_abi (tests.test_hia_aarch64_word_memory.AArch64WordMemoryTests.test_borrowed_word_io_uses_the_explicit_byte_abi) ... ok
+2027-01-01T22:29:53.5525382Z test_fresh_v9_object_producer_uses_no_external_codegen (tests.test_hia_aarch64_word_memory.AArch64WordMemoryTests.test_fresh_v9_object_producer_uses_no_external_codegen) ... ok
+2027-01-01T22:29:53.5565217Z test_v8_cannot_silently_admit_v9_word_operations (tests.test_hia_aarch64_word_memory.AArch64WordMemoryTests.test_v8_cannot_silently_admit_v9_word_operations) ... ok
+2027-01-01T22:29:53.5637731Z test_v9_scalar_retains_existing_v8_machine_bytes (tests.test_hia_aarch64_word_memory.AArch64WordMemoryTests.test_v9_scalar_retains_existing_v8_machine_bytes) ... ok
+2027-01-01T22:29:53.5652973Z test_word_memory_cannot_extend_a_narrow_scalar_qualification (tests.test_hia_aarch64_word_memory.AArch64WordMemoryTests.test_word_memory_cannot_extend_a_narrow_scalar_qualification) ... ok
+2027-01-01T22:29:53.5667782Z test_word_native_request_records_wrong_host_failure_without_fallback (tests.test_hia_aarch64_word_memory.AArch64WordMemoryTests.test_word_native_request_records_wrong_host_failure_without_fallback) ... ok
+2027-01-01T22:29:53.5669576Z 
+2027-01-01T22:29:53.5670097Z ----------------------------------------------------------------------
+2027-01-01T22:29:53.5670972Z Ran 57 tests in 3.821s
+2027-01-01T22:29:53.5671536Z 
+2027-01-01T22:29:53.5671783Z OK
+2027-01-01T22:29:53.5980698Z ##[group]Run python -B tools/qualify_hia_macos_arm64_scalar.py --prepare-fixtures "$RUNNER_TEMP/hia-scalar-fixtures"
+2027-01-01T22:29:53.5981742Z [36;1mpython -B tools/qualify_hia_macos_arm64_scalar.py --prepare-fixtures "$RUNNER_TEMP/hia-scalar-fixtures"[0m
+2027-01-01T22:29:53.6013000Z shell: /usr/bin/bash -e {0}
+2027-01-01T22:29:53.6013436Z env:
+2027-01-01T22:29:53.6013756Z   PYTHONDONTWRITEBYTECODE: 1
+2027-01-01T22:29:53.6014281Z   HIA_PLATFORM_SOURCE_SHA: d7b59add8c2bed1054a95d62d74547c36740f4f4
+2027-01-01T22:29:53.6014810Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2027-01-01T22:29:53.6015315Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2027-01-01T22:29:53.6015833Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2027-01-01T22:29:53.6016285Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2027-01-01T22:29:53.6016744Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2027-01-01T22:29:53.6017365Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2027-01-01T22:29:53.6017756Z ##[endgroup]
+2027-01-01T22:29:53.6740606Z ##[group]Run python -B tools/hia_platform_evidence.py \
+2027-01-01T22:29:53.6741309Z [36;1mpython -B tools/hia_platform_evidence.py \[0m
+2027-01-01T22:29:53.6741738Z [36;1m  --mode linux-x86_64-reference \[0m
+2027-01-01T22:29:53.6742169Z [36;1m  --expected-commit "$HIA_PLATFORM_SOURCE_SHA" \[0m
+2027-01-01T22:29:53.6742959Z [36;1m  --fixtures "$RUNNER_TEMP/hia-scalar-fixtures" \[0m
+2027-01-01T22:29:53.6743437Z [36;1m  --output "$RUNNER_TEMP/hia-platform-evidence"[0m
+2027-01-01T22:29:53.6772113Z shell: /usr/bin/bash -e {0}
+2027-01-01T22:29:53.6772475Z env:
+2027-01-01T22:29:53.6772848Z   PYTHONDONTWRITEBYTECODE: 1
+2027-01-01T22:29:53.6773271Z   HIA_PLATFORM_SOURCE_SHA: d7b59add8c2bed1054a95d62d74547c36740f4f4
+2027-01-01T22:29:53.6773776Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2027-01-01T22:29:53.6774435Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2027-01-01T22:29:53.6775002Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2027-01-01T22:29:53.6775488Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2027-01-01T22:29:53.6775963Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2027-01-01T22:29:53.6776408Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2027-01-01T22:29:53.6776849Z ##[endgroup]
+2027-01-01T22:29:59.1900220Z {"mode": "linux-x86_64-reference", "output": "/home/runner/work/_temp/hia-platform-evidence", "source": {"commit": "d7b59add8c2bed1054a95d62d74547c36740f4f4", "manifest_sha256": "976c7a68e2837b1b4a9ff6b8d9126419960e0a3905c18a6e824af48820c46353", "tracked_files": 7453, "tree": "a606becabded947d439e5810221b8aea11cdcfe4"}, "status": "PASS"}
+2027-01-01T22:29:59.2093410Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2027-01-01T22:29:59.2093896Z with:
+2027-01-01T22:29:59.2094380Z   name: hia-portable-scalar-inputs-d7b59add8c2bed1054a95d62d74547c36740f4f4-1
+2027-01-01T22:29:59.2094909Z   path: /home/runner/work/_temp/hia-scalar-fixtures
+2027-01-01T22:29:59.2095386Z   if-no-files-found: error
+2027-01-01T22:29:59.2095727Z   retention-days: 7
+2027-01-01T22:29:59.2096038Z   compression-level: 6
+2027-01-01T22:29:59.2096367Z   overwrite: false
+2027-01-01T22:29:59.2096673Z   include-hidden-files: false
+2027-01-01T22:29:59.2097001Z env:
+2027-01-01T22:29:59.2097323Z   PYTHONDONTWRITEBYTECODE: 1
+2027-01-01T22:29:59.2097741Z   HIA_PLATFORM_SOURCE_SHA: d7b59add8c2bed1054a95d62d74547c36740f4f4
+2027-01-01T22:29:59.2098236Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2027-01-01T22:29:59.2098774Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2027-01-01T22:29:59.2099417Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2027-01-01T22:29:59.2099873Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2027-01-01T22:29:59.2100312Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2027-01-01T22:29:59.2100801Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2027-01-01T22:29:59.2101486Z ##[endgroup]
+2027-01-01T22:29:59.3660565Z (node:2291) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2027-01-01T22:29:59.3661720Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2027-01-01T22:29:59.3765526Z With the provided path, there will be 22 files uploaded
+2027-01-01T22:29:59.3767075Z Artifact name is valid!
+2027-01-01T22:29:59.3767814Z Root directory input is valid!
+2027-01-01T22:29:59.5868518Z Beginning upload of artifact content to blob storage
+2027-01-01T22:29:59.6255425Z (node:2291) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2027-01-01T22:29:59.6917674Z Uploaded bytes 11733
+2027-01-01T22:29:59.7087622Z Finished uploading artifact content to blob storage!
+2027-01-01T22:29:59.7088742Z SHA256 digest of uploaded artifact zip is 0e3aeaa56840f0c1c617d8c5dd7747b4d02d732ee18bd01b1cbe89a2c96db0f6
+2027-01-01T22:29:59.7090078Z Finalizing artifact upload
+2027-01-01T22:30:00.0012187Z Artifact hia-portable-scalar-inputs-d7b59add8c2bed1054a95d62d74547c36740f4f4-1.zip successfully finalized. Artifact ID 18428837787
+2027-01-01T22:30:00.0013595Z Artifact hia-portable-scalar-inputs-d7b59add8c2bed1054a95d62d74547c36740f4f4-1 has been successfully uploaded! Final size is 11733 bytes. Artifact ID is 18428837787
+2027-01-01T22:30:00.0014597Z Artifact download URL: https://github.com/TrillionniumFoundation/Hepta/actions/runs/53209536875/artifacts/18428837787
+2027-01-01T22:30:00.0178323Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2027-01-01T22:30:00.0178857Z with:
+2027-01-01T22:30:00.0179333Z   name: hia-linux-scalar-native-d7b59add8c2bed1054a95d62d74547c36740f4f4-1
+2027-01-01T22:30:00.0180201Z   path: /home/runner/work/_temp/hia-platform-evidence
+/home/runner/work/_temp/hia-scalar-fixtures
+
+2027-01-01T22:30:00.0180771Z   if-no-files-found: error
+2027-01-01T22:30:00.0181493Z   retention-days: 14
+2027-01-01T22:30:00.0182088Z   compression-level: 6
+2027-01-01T22:30:00.0182410Z   overwrite: false
+2027-01-01T22:30:00.0182789Z   include-hidden-files: false
+2027-01-01T22:30:00.0183127Z env:
+2027-01-01T22:30:00.0183477Z   PYTHONDONTWRITEBYTECODE: 1
+2027-01-01T22:30:00.0183921Z   HIA_PLATFORM_SOURCE_SHA: d7b59add8c2bed1054a95d62d74547c36740f4f4
+2027-01-01T22:30:00.0184433Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2027-01-01T22:30:00.0184991Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2027-01-01T22:30:00.0185623Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2027-01-01T22:30:00.0186154Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2027-01-01T22:30:00.0186623Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2027-01-01T22:30:00.0187131Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2027-01-01T22:30:00.0187593Z ##[endgroup]
+2027-01-01T22:30:00.1812965Z (node:2303) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2027-01-01T22:30:00.1813997Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2027-01-01T22:30:00.2072871Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2027-01-01T22:30:00.2074784Z The least common ancestor is /home/runner/work/_temp. This will be the root directory of the artifact
+2027-01-01T22:30:00.2075777Z With the provided path, there will be 52 files uploaded
+2027-01-01T22:30:00.2076865Z Artifact name is valid!
+2027-01-01T22:30:00.2077461Z Root directory input is valid!
+2027-01-01T22:30:00.3801830Z Beginning upload of artifact content to blob storage
+2027-01-01T22:30:00.5217093Z (node:2303) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2027-01-01T22:30:00.6207254Z Uploaded bytes 1075810
+2027-01-01T22:30:00.6376970Z Finished uploading artifact content to blob storage!
+2027-01-01T22:30:00.6378304Z SHA256 digest of uploaded artifact zip is 853c9384dad4e27d52e11edb607ddaa0dcfa31382a46665ba18fd3e1b83a37a1
+2027-01-01T22:30:00.6379149Z Finalizing artifact upload
+2027-01-01T22:30:00.9353065Z Artifact hia-linux-scalar-native-d7b59add8c2bed1054a95d62d74547c36740f4f4-1.zip successfully finalized. Artifact ID 18428787865
+2027-01-01T22:30:00.9354889Z Artifact hia-linux-scalar-native-d7b59add8c2bed1054a95d62d74547c36740f4f4-1 has been successfully uploaded! Final size is 1075810 bytes. Artifact ID is 18428787865
+2027-01-01T22:30:00.9356534Z Artifact download URL: https://github.com/TrillionniumFoundation/Hepta/actions/runs/53209536875/artifacts/18428787865
+2027-01-01T22:30:00.9520675Z Post job cleanup.
+2027-01-01T22:30:01.0648283Z (node:2315) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2027-01-01T22:30:01.0649219Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2027-01-01T22:30:01.0821407Z Post job cleanup.
+2027-01-01T22:30:01.1794342Z [command]/usr/bin/git version
+2027-01-01T22:30:01.1873318Z git version 2.56.1
+2027-01-01T22:30:01.1913681Z Temporarily overriding HOME='/home/runner/work/_temp/5333ef57-91c3-4058-9e8b-1b6b776d8eb2' before making global git config changes
+2027-01-01T22:30:01.1917189Z Adding repository directory to the temporary git global config as a safe directory
+2027-01-01T22:30:01.1923371Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Hepta/Hepta
+2027-01-01T22:30:01.1984857Z Removing SSH command configuration
+2027-01-01T22:30:01.1992370Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2027-01-01T22:30:01.2073290Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2027-01-01T22:30:01.2374415Z Removing HTTP extra header
+2027-01-01T22:30:01.2380065Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2027-01-01T22:30:01.2425484Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2027-01-01T22:30:01.2643518Z Removing includeIf entries pointing to credentials config files
+2027-01-01T22:30:01.2649018Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2027-01-01T22:30:01.2679900Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2027-01-01T22:30:01.3178278Z Evaluate and set job outputs
+2027-01-01T22:30:01.3184996Z Set output 'fixture_id'
+2027-01-01T22:30:01.3187329Z Cleaning up orphan processes
+2027-01-01T22:30:01.3497959Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065, actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

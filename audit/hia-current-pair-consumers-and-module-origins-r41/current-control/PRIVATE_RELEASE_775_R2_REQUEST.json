@@ -1,0 +1,43 @@
+{
+  "request": {
+    "host": "pocket4",
+    "executable": "/usr/bin/gh",
+    "args": [
+      "workflow",
+      "run",
+      "419120552",
+      "--repo",
+      "TrillionniumFoundation/hepta-runtime",
+      "--ref",
+      "codex/hia-runtime-frozen-main-pair-a79e-r1"
+    ],
+    "env": {
+      "GH_PROMPT_DISABLED": "1"
+    },
+    "timeout_seconds": 60,
+    "idempotency_key": "hia-core69-runtime775-private-release-dispatch-a79e-r2"
+  },
+  "expected_source_pair": {
+    "core": "69ba20ce81f3145cccdcd785db3cbc18cae9a64c",
+    "runtime": "775fe613f04bc41fe3371b70491508762ef4993c"
+  },
+  "observed_ref": {
+    "ref": "refs/heads/codex/hia-runtime-frozen-main-pair-a79e-r1",
+    "node_id": "REF_kwDOU4ANVdoANXJlZnMvaGVhZHMvY29kZXgvaGlhLXJ1bnRpbWUtZnJvemVuLW1haW4tcGFpci1hNzllLXIx",
+    "url": "https://api.github.com/repos/TrillionniumFoundation/hepta-runtime/git/refs/heads/codex/hia-runtime-frozen-main-pair-a79e-r1",
+    "object": {
+      "sha": "775fe613f04bc41fe3371b70491508762ef4993c",
+      "type": "commit",
+      "url": "https://api.github.com/repos/TrillionniumFoundation/hepta-runtime/git/commits/775fe613f04bc41fe3371b70491508762ef4993c"
+    }
+  },
+  "first_attempt_preserved": "1a2d35b98e1-5600-2757",
+  "first_attempt_failed_cause": "HTTP 403 core API rate limit exhausted",
+  "quota_after_original_reset": {
+    "limit": 5000,
+    "used": 522,
+    "remaining": 4478,
+    "reset": 1798847317
+  }
+}
+

@@ -1,0 +1,48 @@
+{
+  "schema": "hepta.audit.private-release-original-dispatch.v1",
+  "expected_core": "69ba20ce81f3145cccdcd785db3cbc18cae9a64c",
+  "expected_runtime": "775fe613f04bc41fe3371b70491508762ef4993c",
+  "workflow": {
+    "id": 419120552,
+    "path": ".github/workflows/release.yml",
+    "git_blob": "f43774bc505095f272259a515cca6ee6f7eb7e8d",
+    "bytes": 16859,
+    "sha256": "fac3224d8956fafffc040138f4e47ac3e14e5193231f0e6134b598859631a26f",
+    "private_artifacts_only": true,
+    "contents_permission": "read"
+  },
+  "request": {
+    "host": "pocket4",
+    "executable": "/usr/bin/gh",
+    "args": [
+      "workflow",
+      "run",
+      "419120552",
+      "--repo",
+      "TrillionniumFoundation/hepta-runtime",
+      "--ref",
+      "codex/hia-runtime-frozen-main-pair-a79e-r1"
+    ],
+    "env": {
+      "GH_PROMPT_DISABLED": "1"
+    },
+    "timeout_seconds": 60,
+    "idempotency_key": "hia-core69-runtime775-private-release-dispatch-a79e-r1"
+  },
+  "ref_readback": {
+    "ref": "refs/heads/codex/hia-runtime-frozen-main-pair-a79e-r1",
+    "node_id": "REF_kwDOU4ANVdoANXJlZnMvaGVhZHMvY29kZXgvaGlhLXJ1bnRpbWUtZnJvemVuLW1haW4tcGFpci1hNzllLXIx",
+    "url": "https://api.github.com/repos/TrillionniumFoundation/hepta-runtime/git/refs/heads/codex/hia-runtime-frozen-main-pair-a79e-r1",
+    "object": {
+      "sha": "775fe613f04bc41fe3371b70491508762ef4993c",
+      "type": "commit",
+      "url": "https://api.github.com/repos/TrillionniumFoundation/hepta-runtime/git/commits/775fe613f04bc41fe3371b70491508762ef4993c"
+    }
+  },
+  "original_limits_changed": false,
+  "public_release_requested": false,
+  "service_activation_requested": false,
+  "previous_tuple_qualification_inherited": false,
+  "automatic_retry": false,
+  "route_provenance": "Existing gh workflow dispatch route recovered from original R27 db57 request. The older failed request is retained separately; this is a new request for the exact 69/775 source pair."
+}
