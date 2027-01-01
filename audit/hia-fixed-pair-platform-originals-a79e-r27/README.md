@@ -1,0 +1,13 @@
+# 固定组合、原字节与普通源码准备
+
+本次只追加审计原件，不修改产品源码或工作流。固定 Core b9319740f37d115735655490a5f3a89a5132cd19 / Runtime db57d18fba2ea3b3cee3cc5a97ab5467a6d32d2f。
+
+保留 run53142682852 的 common、audited complete、explicit complete、generation 四份完整原日志。原 job 成功；日志包含1330/1330语言检查、原cold replay、175次generation原生调用及普通Worker路径。日志不替代原artifact内部文件核验；Mac Rust、ARM consumer与私有发布结果仍须单独完成。
+
+本次私有发布调度被GitHub额度耗尽403拒绝，原stderr及只读remaining=0结果保留；没有成功启动结果。调度观测不包含native launch manifest。
+
+Android狭窄只读SSH修复保留原10秒绝对截止，仅对精确255返回码、空stdout及40字节连接关闭消息增加一次尝试，不重试设备效果。原测试失败和成功均保留。CRLF被文本封包转为LF的问题已用323份真实文件原字节重封并逐个核对原REPORT身份。Android现场链属于C7/R4，不能移作b931/db57资格。
+
+Mac包含当前Core的4个真实变化对象、父版本参照与当前Runtime原提交，逐个重建Git身份，供普通源码准备。AI395官方HTTPS候选具有10个完整可逆跨度、8个不变函数和12个原本地元控制；保留原PREPARE、私有nlink1、fsck/source/index/物理尾查，以及一次120秒fetch、180+3/240预算。源审通过不等于获取或安装通过：后续原d75 fetch已在120秒超时，组消失未确认，该失败仍开放且不触发重取。
+
+MANIFEST逐一列出完整负载身份；不含Library私有回执、凭证或签名下载链接。每个执行仍归属实际tuple与原预算。

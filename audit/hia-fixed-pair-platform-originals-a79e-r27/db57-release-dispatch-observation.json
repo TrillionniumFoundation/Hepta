@@ -1,0 +1,107 @@
+{
+  "schema": "hepta.audit.db57-release-dispatch-observation.v1",
+  "scope": "Dispatch request and complete terminal status/streams, excluding native launch manifest.",
+  "workflow_id": 419120552,
+  "expected_runtime": "db57d18fba2ea3b3cee3cc5a97ab5467a6d32d2f",
+  "expected_core": "b9319740f37d115735655490a5f3a89a5132cd19",
+  "request": {
+    "host": "pocket4",
+    "executable": "/usr/bin/gh",
+    "args": [
+      "workflow",
+      "run",
+      "419120552",
+      "--repo",
+      "TrillionniumFoundation/hepta-runtime",
+      "--ref",
+      "codex/hia-runtime-frozen-main-pair-a79e-r1"
+    ],
+    "env": {
+      "GH_PROMPT_DISABLED": "1"
+    },
+    "idempotency_key": "hia-db57-b931-private-release-dispatch-a79e-r1",
+    "timeout_seconds": 60
+  },
+  "status": {
+    "at_unix_ms": 1798810939221,
+    "audit_recorded": true,
+    "automatic_retry": false,
+    "cancelled": false,
+    "exit_code": 1,
+    "job_id": "1a2d17c9e32-5600-d8d",
+    "launch_nonce": "b3714c68f1f8e6de57e3ec6560c46e1c",
+    "log_bytes": {
+      "stderr": {
+        "seen": 533,
+        "stored": 533
+      },
+      "stdout": {
+        "seen": 0,
+        "stored": 0
+      }
+    },
+    "log_errors": {
+      "stderr": null,
+      "stdout": null
+    },
+    "log_synced": {
+      "stderr": true,
+      "stdout": true
+    },
+    "log_truncated": {
+      "stderr": false,
+      "stdout": false
+    },
+    "output_complete": true,
+    "output_durable": true,
+    "state": "failed",
+    "terminal_publication_confirmed": true,
+    "terminal_publication_protocol": 1,
+    "timed_out": false
+  },
+  "streams": {
+    "audit_recorded": true,
+    "job_id": "1a2d17c9e32-5600-d8d",
+    "stderr": {
+      "bytes_hex": "636f756c64206e6f742063726561746520776f726b666c6f77206469737061746368206576656e743a2048545450203430333a204150492072617465206c696d697420657863656564656420666f722075736572204944203130323135393234302e20496620796f75207265616368206f757420746f2047697448756220537570706f727420666f722068656c702c20706c6561736520696e636c75646520746865207265717565737420494420363938423a3144373633383a333237393931343a333539424645463a364233374144333920616e642074696d657374616d7020323032372d30312d30312031333a34323a3138205554432e20466f72206d6f7265206f6e207363726170696e672047697448756220616e6420686f77206974206d61792061666665637420796f7572207269676874732c20706c6561736520726576696577206f7572205465726d73206f662053657276696365202868747470733a2f2f646f63732e6769746875622e636f6d2f656e2f736974652d706f6c6963792f6769746875622d7465726d732f6769746875622d7465726d732d6f662d7365727669636529202868747470733a2f2f6170692e6769746875622e636f6d2f7265706f732f5472696c6c696f6e6e69756d466f756e646174696f6e2f68657074612d72756e74696d652f616374696f6e732f776f726b666c6f77732f3431393132303535322f64697370617463686573290a",
+      "eof": true,
+      "next_offset": 533,
+      "offset": 0,
+      "size": 533,
+      "text": "could not create workflow dispatch event: HTTP 403: API rate limit exceeded for user ID 102159240. If you reach out to GitHub Support for help, please include the request ID 698B:1D7638:3279914:359BFEF:6B37AD39 and timestamp 2027-01-01 13:42:18 UTC. For more on scraping GitHub and how it may affect your rights, please review our Terms of Service (https://docs.github.com/en/site-policy/github-terms/github-terms-of-service) (https://api.github.com/repos/TrillionniumFoundation/hepta-runtime/actions/workflows/419120552/dispatches)\n"
+    },
+    "stdout": {
+      "bytes_hex": "",
+      "eof": true,
+      "next_offset": 0,
+      "offset": 0,
+      "size": 0,
+      "text": ""
+    }
+  },
+  "rate_observation": {
+    "audit_recorded": true,
+    "job_id": "1a2d17d7777-5600-d99",
+    "stderr": {
+      "bytes_hex": "",
+      "eof": true,
+      "next_offset": 0,
+      "offset": 0,
+      "size": 0,
+      "text": ""
+    },
+    "stdout": {
+      "bytes_hex": "7b22636f7265223a7b226c696d6974223a353030302c2272656d61696e696e67223a302c227265736574223a313739383831313238332c2275736564223a353030307d2c226772617068716c223a7b226c696d6974223a353030302c2272656d61696e696e67223a343936322c227265736574223a313739383831333937312c2275736564223a33387d2c22696e746567726174696f6e5f6d616e6966657374223a7b226c696d6974223a353030302c2272656d61696e696e67223a353030302c227265736574223a313739383831343539312c2275736564223a307d7d0a",
+      "eof": true,
+      "next_offset": 223,
+      "offset": 0,
+      "size": 223,
+      "text": "{\"core\":{\"limit\":5000,\"remaining\":0,\"reset\":1798811283,\"used\":5000},\"graphql\":{\"limit\":5000,\"remaining\":4962,\"reset\":1798813971,\"used\":38},\"integration_manifest\":{\"limit\":5000,\"remaining\":5000,\"reset\":1798814591,\"used\":0}}\n"
+    }
+  },
+  "manual_runs": {
+    "workflow_runs": []
+  },
+  "native_launch_manifest_included": false,
+  "automatic_retry": false
+}
