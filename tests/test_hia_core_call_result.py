@@ -4,6 +4,7 @@ The retained 87 inputs are consumed by the new call image only. This is not a
 replay of either incomplete old flow owner or its prior/candidate 177-call plan.
 """
 from __future__ import annotations
+import hashlib
 import ast,base64,json,struct,unittest
 from dataclasses import replace
 from functools import lru_cache
