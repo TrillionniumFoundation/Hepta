@@ -1,0 +1,75 @@
+name: Existing artifact consumer evidence readback only
+on:
+  push:
+    branches: ['codex/hia-artifact-cli-pin-observation-a79e-r1']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  existing-original-readback:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3]
+    steps:
+      - name: Download immutable completed consumer artifact
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52860642859
+          artifact-ids: '18286969490'
+          merge-multiple: true
+          path: ${{ runner.temp }}/existing-consumer-originals
+      - name: Complete fixed archive readback; zero project executions
+        env:
+          INPUT_ROOT: ${{ runner.temp }}/existing-consumer-originals
+          READBACK_PART: ${{ matrix.part }}
+        run: |
+          python3 -I -B - <<'PYREADBACK'
+          import base64, hashlib, json, os, stat, zipfile
+          from pathlib import Path
+          root = Path(os.environ["INPUT_ROOT"]).resolve(strict=True)
+          part = int(os.environ["READBACK_PART"])
+          expected = {"bytes":10236236,"sha256":"a6f0f322e7e9c17a0bd56a39b40f95de90d36dee22a8b32dd1631c817e607a95"}
+          report_pin = {"bytes":16164,"sha256":"a0aa7339faa4dcdb1ca738eeefb72d8c9929f5f42c1172245e649225e3088faa"}
+          def require(value, message):
+              if not value: raise ValueError(message)
+          def read(name, pin):
+              path = root / name
+              before = path.lstat()
+              require(stat.S_ISREG(before.st_mode) and not path.is_symlink(), "regular input required")
+              raw = path.read_bytes()
+              after = path.lstat()
+              require((before.st_dev,before.st_ino,before.st_size,before.st_mtime_ns,before.st_ctime_ns) ==
+                      (after.st_dev,after.st_ino,after.st_size,after.st_mtime_ns,after.st_ctime_ns), "input changed")
+              require(len(raw)==pin["bytes"] and hashlib.sha256(raw).hexdigest()==pin["sha256"], "input pin differs")
+              return raw
+          source_report = read("REPORT.json", report_pin)
+          value = json.loads(source_report)
+          require(value["status"]=="PASS_COMPLETE_ORIGINAL_CONSUMER_OBSERVATION"
+                  and value["original110_status"]=="QUALIFICATION_TIMEOUT"
+                  and value["source_author_complete_gate_qualified"] is False, "original scope differs")
+          raw = read("CONSUMER_OBSERVATION_READBACK.zip", expected)
+          require(0 <= part < 4, "readback part")
+          width = (len(raw)+3)//4
+          start = part*width
+          selected = raw[start:min(len(raw),start+width)]
+          with zipfile.ZipFile(root / "CONSUMER_OBSERVATION_READBACK.zip") as z:
+              names=z.namelist()
+              require(len(names)==len(set(names)) and all(not n.startswith("/") and ".." not in Path(n).parts for n in names), "archive names")
+              require(z.testzip() is None, "archive CRC")
+          data=base64.b64encode(selected).decode("ascii")
+          chunks=[data[i:i+4096] for i in range(0,len(data),4096)] or [""]
+          meta={"schema":"hepta.audit.existing-consumer-archive-readback.v1",
+                "part":part,"parts":4,"start":start,"bytes":len(selected),
+                "sha256":hashlib.sha256(selected).hexdigest(),"archive":expected,
+                "source_report":report_pin,"chunk_count":len(chunks),"archive_members":len(names),
+                "project_executions":0,"source_authors":0,"native_executions":0,
+                "qualification_granted":False}
+          print("HIA_CONSUMER_ARCHIVE_PART "+json.dumps(meta,sort_keys=True),flush=True)
+          for index,chunk in enumerate(chunks):
+              print("HIA_CONSUMER_ARCHIVE_PART_CHUNK "+json.dumps({"part":part,"index":index,"count":len(chunks),"base64":chunk},sort_keys=True),flush=True)
+          
+          PYREADBACK
