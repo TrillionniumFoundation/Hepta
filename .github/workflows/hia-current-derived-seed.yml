@@ -14,7 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 3
+          fetch-depth: 4
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -73,7 +73,7 @@ jobs:
               value.update(raw)
               return value.hexdigest()
           manifest_raw, physical = read(folder / "MANIFEST.json")
-          require(len(manifest_raw) == 1601 and hashlib.sha256(manifest_raw).hexdigest() == "07e3b3d5ec9a035de32e473e5d5b61dee6547bb6b5acb494d3f7e118e6c22f9e", "fixed complete manifest")
+          require(len(manifest_raw) == 1601 and hashlib.sha256(manifest_raw).hexdigest() == "3a27f5d6ec92d62a2609a2fa5603c56b020d375f58acd5b7fbb6327aa139e1e2", "fixed complete manifest")
           manifest = json.loads(manifest_raw)
           require(manifest["schema"] == "hepta.audit.current-derived-carrier-manifest.v1" and manifest["directory"] == ".github/hia-current-derived-seed", "explicit carrier schema")
           require(sorted(path.name for path in folder.iterdir()) == manifest["directory_names"], "closed carrier directory")
@@ -87,7 +87,7 @@ jobs:
                   ast.parse(raw.decode("utf-8"), filename=str(path))
               records[row["path"]] = {**{key: row[key] for key in ("bytes", "sha256", "git_blob")}, "physical": observed}
           data = json.loads((folder / "INPUT.json").read_bytes())
-          require(data["ready"] is True and len(data["primary"]) == 9 and len(data["control_ids"]) == 100, "closed reviewed candidate")
+          require(data["ready"] is True and len(data["primary"]) == 15 and len(data["control_ids"]) == 100, "closed reviewed candidate")
           for row in data["primary"]:
               path = root / row["path"]
               raw, observed = read(path)
@@ -97,8 +97,8 @@ jobs:
               records[row["path"]] = {**expected, "physical": observed}
           target = Path(os.environ["RUNNER_TEMP"]) / "hia-current-derived-prerequisites" / "CARRIER_ADMISSION.json"
           with target.open("x", encoding="utf-8") as stream:
-              stream.write(json.dumps({"status": "PASS", "scope": "carrier and nine primary metadata only", "python": sys.version, "records": records}, sort_keys=True, indent=2) + "\n")
-          print("Complete carrier and nine primary AST/bytes admission PASS; 0 product gates in this step.", flush=True)
+              stream.write(json.dumps({"status": "PASS", "scope": "carrier and fifteen primary metadata only", "python": sys.version, "records": records}, sort_keys=True, indent=2) + "\n")
+          print("Complete carrier and fifteen primary AST/bytes admission PASS; 0 product gates in this step.", flush=True)
           PY
       - name: Original author300 and complete candidate100 owners
         shell: bash

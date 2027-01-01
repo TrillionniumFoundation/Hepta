@@ -170,6 +170,18 @@ def finish_scalar_proof(result, scope, *, started_ns=None, deadline_ms=None):
                  "runtime": {"implementation": platform.python_implementation(), "version": platform.python_version()},
                  "solver": deepcopy(solver), "machine_checked_implementation": False},
         execution_authority=False)
+    # Source/scope hashing, detached identities and runtime metadata are part
+    # of an explicitly requested whole-proof deadline. The elapsed sample
+    # precedes any late-result cleanup; it does not time its own publication.
+    if (started_ns is not None and type(deadline_ms) is int and deadline_ms > 0
+            and result["status"] in {"proved", "disproved"}):
+        result["wall_ns"] = time.monotonic_ns() - started_ns
+        if result["wall_ns"] > deadline_ms * 1_000_000:
+            _unestablished(result, "proof_deadline_exhausted")
+            if not any(row["id"] == "requested_property"
+                       for row in result["unproved_obligations"]):
+                result["unproved_obligations"].append(_item("requested_property",
+                    "The requested property is not established by this result; inspect status, reason and any replayed counterexample."))
     return result
 
 

@@ -74,6 +74,99 @@ class ScalarProofScopeTests(unittest.TestCase):
                     self.assertEqual(len(result["subject"][key]), 64)
         self.assertEqual(len(properties), 5)
 
+    def test_whole_totality_deadline_includes_complete_scope_construction(self):
+        import hepta.hia_scalar_proof_contract as contract
+        producers = (
+            ("primitive", lambda source: validate_scalar_totality(source, timeout_ms=1000),
+             total_division(), arithmetic("int.div.checked", "u8")),
+            ("calls", lambda source: validate_scalar_call_totality(
+                source, function="calculate", timeout_ms=1000),
+             guarded_call_division(), signed_calls()),
+        )
+        original_copy = contract.deepcopy
+        for name, check, total, trapping in producers:
+            for outcome, source in (("proved", total), ("disproved", trapping)):
+                for elapsed in (999_999_999, 1_000_000_000, 1_000_000_001):
+                    with self.subTest(producer=name, outcome=outcome, elapsed=elapsed):
+                        clock, metadata = {"now": 0}, []
+
+                        def retain_identity(value):
+                            copied = original_copy(value)
+                            if (type(value) is dict
+                                    and {"binding_sha256", "library_sha256"} <= value.keys()):
+                                metadata.append(copied)
+                                clock["now"] = elapsed
+                            return copied
+
+                        with patch.object(contract.time, "monotonic_ns",
+                                          side_effect=lambda: clock["now"]), \
+                             patch.object(contract, "deepcopy",
+                                          side_effect=retain_identity):
+                            result = check(source)
+                        self.assertEqual(len(metadata), 1)
+                        self.assertEqual(clock["now"], elapsed)
+                        self.assertEqual(result["wall_ns"], elapsed)
+                        self.assert_scope(result)
+                        self.assertEqual(result["solver"]["result"],
+                                         "unsat" if outcome == "proved" else "sat")
+                        if elapsed <= 1_000_000_000:
+                            self.assertEqual(result["status"], outcome, result)
+                            self.assertEqual(bool(result["counterexample"]), outcome == "disproved")
+                        else:
+                            self.assertEqual(result["status"], "unknown", result)
+                            self.assertEqual(result["reason"], "proof_deadline_exhausted")
+                            self.assertIsNone(result["counterexample"])
+                            self.assertFalse(any(value is True for value in result["claims"].values()))
+                            self.assertEqual(sum(row["id"] == "requested_property"
+                                                 for row in result["unproved_obligations"]), 1)
+
+    def test_late_real_totality_scope_cannot_enter_native_admission(self):
+        import hepta.hia_scalar_proof_contract as contract
+        from hepta.hia_multiversion import _admit, MultiversionRejected
+        original_copy = contract.deepcopy
+        clock, metadata = {"now": 0}, []
+
+        def retain_identity(value):
+            copied = original_copy(value)
+            if (type(value) is dict
+                    and {"binding_sha256", "library_sha256"} <= value.keys()):
+                metadata.append(copied)
+                clock["now"] = 1_000_000_001
+            return copied
+
+        with patch.object(contract.time, "monotonic_ns", side_effect=lambda: clock["now"]), \
+             patch.object(contract, "deepcopy", side_effect=retain_identity), \
+             patch("hepta.hia_multiversion.build_program_native") as build:
+            with self.assertRaisesRegex(MultiversionRejected, "fresh scalar totality"):
+                _admit(total_division(), prove_total=True, timeout_ms=1000)
+            build.assert_not_called()
+        self.assertEqual(len(metadata), 1)
+        self.assertEqual(clock["now"], 1_000_000_001)
+
+    def test_scope_tail_does_not_invent_a_whole_deadline_for_solver_only_profiles(self):
+        import hepta.hia_scalar_proof_contract as contract
+        original_copy = contract.deepcopy
+        for name, check in self.public_checks(timeout_ms=1000).items():
+            if "totality" in name:
+                continue
+            with self.subTest(producer=name):
+                clock, metadata = {"now": 0}, []
+
+                def retain_identity(value):
+                    copied = original_copy(value)
+                    if (type(value) is dict
+                            and {"binding_sha256", "library_sha256"} <= value.keys()):
+                        metadata.append(copied)
+                        clock["now"] = 10_000_000_000
+                    return copied
+
+                with patch.object(contract.time, "monotonic_ns", side_effect=lambda: clock["now"]), \
+                     patch.object(contract, "deepcopy", side_effect=retain_identity):
+                    result = check()
+                self.assertTrue(metadata)
+                self.assertEqual(result["status"], "proved", result)
+                self.assert_scope(result)
+
     def test_bad_timeout_is_scoped_unknown_for_every_entrypoint(self):
         for name, check in self.public_checks(timeout_ms=0).items():
             with self.subTest(producer=name):

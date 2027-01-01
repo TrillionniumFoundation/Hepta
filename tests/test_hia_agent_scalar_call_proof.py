@@ -256,9 +256,9 @@ class AgentScalarCallProofTests(AgentToolCase):
         candidate, admitted, built = self.prepare()
         for remaining, status in ((1, "proved"), (0, "unknown")):
             with self.subTest(remaining=remaining):
-                with patch.object(self.service, "_remaining_ms", side_effect=[60000, 1, remaining]) as clock:
+                with patch.object(self.service, "_remaining_ms", side_effect=[60000, 1, remaining, remaining]) as clock:
                     result = self.proof(candidate, built)
-                self.assertEqual(clock.call_count, 3)
+                self.assertEqual(clock.call_count, 4 if remaining > 0 else 3)
                 record, evidence = self.retained(result)
                 self.assertEqual(result["checks"][0]["status"], status)
                 self.assertEqual(record["checks"][0]["status"], status)
@@ -276,6 +276,142 @@ class AgentScalarCallProofTests(AgentToolCase):
                             baseline_artifact=built["native_artifact"], candidate_artifact=built["native_artifact"],
                             build_receipt=built["build_receipt"],
                             verification_receipts=[admitted["verification_receipt"], result["verification_receipt"]]))
+
+    def test_artifact_and_receipt_serialization_cannot_publish_a_late_native_conclusion(self):
+        stages = ("verification-assumptions", "verification-evidence", "verification-receipt")
+        for outcome in ("proved", "refuted"):
+            if outcome == "refuted":
+                with patch.object(Code, "add", Code.sub):
+                    candidate, _admitted, built = self.prepare()
+            else:
+                candidate, _admitted, built = self.prepare()
+            for stage in stages:
+                for remaining in (1, 0):
+                    with self.subTest(outcome=outcome, stage=stage, remaining=remaining):
+                        clock, retained = {"remaining": 60000}, []
+                        original_json = self.service.store.json
+
+                        def publish(value, kind, metadata=None):
+                            reference = original_json(value, kind, metadata)
+                            if kind in stages:
+                                retained.append((kind, reference, deepcopy(value)))
+                            if kind == stage:
+                                clock["remaining"] = remaining
+                            return reference
+
+                        arguments = self.arguments(candidate, built)
+                        with patch.object(self.service, "_remaining_ms",
+                                          side_effect=lambda _context: clock["remaining"]), \
+                             patch.object(self.service.store, "json", side_effect=publish):
+                            if remaining:
+                                response = self.client.call("hia_verify", arguments)
+                                self.assertEqual(response["status"], "completed", response)
+                                self.assertEqual(response["result"]["checks"][0]["status"], outcome)
+                            else:
+                                response = self.reject("hia_verify", arguments)
+                                self.assertEqual(response["error"]["code"], "E_HIA_BUDGET")
+                                self.assertIn("receipt serialization", response["error"]["message"])
+                        self.assertEqual([kind for kind, _ref, _value in retained], list(stages))
+                        reference, record = retained[-1][1:]
+                        self.assertEqual(record["checks"][0]["status"], outcome)
+                        self.assertEqual(self.service.store.get_json(
+                            reference, kind="verification-receipt")[0], record)
+                        evidence = retained[1][2]
+                        obligations = evidence["validation"]["obligations"]
+                        if outcome == "proved":
+                            self.assertEqual([row["result"] for row in obligations],
+                                             ["sat", "unsat", "unsat", "unsat", "unsat"])
+                        else:
+                            self.assertTrue(all(row["result"] == row["expected"]
+                                                for row in obligations[:-1]))
+                            self.assertEqual((obligations[-1]["result"], obligations[-1]["expected"]),
+                                             ("sat", "unsat"))
+                            self.assertIsInstance(evidence["counterexample"], dict)
+                        self.assertEqual(clock["remaining"], remaining)
+                        if not remaining:
+                            self.assertEqual(response["error"]["details_artifact"], reference)
+                            # Retained diagnostics preserve the original bytes;
+                            # an expired context cannot consume them as approval.
+                            with patch.object(self.service, "_remaining_ms", return_value=0), \
+                                 patch("hepta.hia_agent_runner.run_native_batch",
+                                       side_effect=AssertionError("late image executed")):
+                                with self.assertRaises(AgentRejected) as caught:
+                                    self.service._verification(reference, self.session.context, candidate)
+                            self.assertEqual(caught.exception.code, "E_HIA_BUDGET")
+
+    def test_retained_native_scope_sealing_obeys_its_original_context_deadline(self):
+        import hepta.hia_agent_service as service_module
+        candidate, _admitted, built = self.prepare()
+        result = self.proof(candidate, built)
+        original_result = service_module.proof_result
+        for remaining in (1, 0):
+            with self.subTest(remaining=remaining):
+                clock, scopes = {"remaining": 60000}, []
+
+                def seal(**arguments):
+                    scoped = original_result(**arguments)
+                    if scoped["checker"]["method"] == METHOD:
+                        scopes.append(deepcopy(scoped))
+                        clock["remaining"] = remaining
+                    return scoped
+
+                with patch.object(self.service, "_remaining_ms",
+                                  side_effect=lambda _context: clock["remaining"]), \
+                     patch.object(service_module, "proof_result", side_effect=seal), \
+                     patch("hepta.hia_agent_runner.run_native_batch",
+                           side_effect=AssertionError("receipt consumption executed native code")):
+                    if remaining:
+                        record = self.service._verification(
+                            result["verification_receipt"], self.session.context, candidate)
+                        self.assertEqual(record["checks"][0]["status"], "proved")
+                    else:
+                        with self.assertRaises(AgentRejected) as caught:
+                            self.service._verification(
+                                result["verification_receipt"], self.session.context, candidate)
+                        self.assertEqual(caught.exception.code, "E_HIA_BUDGET")
+                        self.assertIn("retained native proof", str(caught.exception))
+                self.assertEqual(len(scopes), 1)
+                self.assertEqual(clock["remaining"], remaining)
+
+    def test_cached_native_result_rechecks_the_deadline_after_full_replay_binding(self):
+        candidate, _admitted, built = self.prepare()
+        arguments = self.arguments(candidate, built)
+        original_response = self.client.call("hia_verify", arguments)
+        self.assertEqual(original_response["result"]["checks"][0]["status"], "proved")
+        original_verification = self.service._verification
+        original_fields = self.service._selected_proof_fields
+        for remaining in (1, 0):
+            with self.subTest(remaining=remaining):
+                clock, consumed, fields = {"remaining": 60000}, [], []
+
+                def consume(*args, **kwargs):
+                    record = original_verification(*args, **kwargs)
+                    consumed.append(record)
+                    return record
+
+                def select_fields():
+                    selected = original_fields()
+                    if consumed:
+                        fields.append(deepcopy(selected))
+                        clock["remaining"] = remaining
+                    return selected
+
+                with patch.object(self.service, "_remaining_ms",
+                                  side_effect=lambda _context: clock["remaining"]), \
+                     patch.object(self.service, "_verification", side_effect=consume), \
+                     patch.object(self.service, "_selected_proof_fields", side_effect=select_fields), \
+                     patch("hepta.hia_agent_runner.run_native_batch",
+                           side_effect=AssertionError("cached proof executed native code")):
+                    if remaining:
+                        response = self.client.call("hia_verify", arguments)
+                        self.assertEqual(response, original_response)
+                    else:
+                        response = self.reject("hia_verify", arguments)
+                        self.assertEqual(response["error"]["code"], "E_HIA_BUDGET")
+                        self.assertIn("native proof replay", response["error"]["message"])
+                self.assertEqual(len(consumed), 1)
+                self.assertEqual(len(fields), 1)
+                self.assertEqual(clock["remaining"], remaining)
 
     def test_object_output_does_not_gain_shared_image_refinement(self):
         candidate, _admitted, built = self.prepare(kind="object")

@@ -13,8 +13,10 @@ CARRIER=ROOT/".github/hia-current-derived-seed"
 E=OUT/"evidence";TMP=OUT/"tmp"
 BASE="d311f0179b122c96494b069c2f390804e805a217"
 BASE_TREE="a78668e68c6d95d1cdaf6e5d2efb58040193a55d"
-SEED_PARENT="8077f158f177b886db007399ecde8c1ee369291b"
-SEED_PARENT_TREE="12d4cd29c7eb2c56632bce554108dbfaf03af739"
+SEED_PARENT="0ff8fcae3f58fa8b43083142a8df8e40b0e66d04"
+SEED_PARENT_TREE="5a3f2ec1174eff9aaa2ba435ecc4efeb438fd9bf"
+SEED_ANCESTOR="8077f158f177b886db007399ecde8c1ee369291b"
+SEED_ANCESTOR_TREE="12d4cd29c7eb2c56632bce554108dbfaf03af739"
 OWNER180_SHA="415fc329ce3feae64dc6d3dc10aa1863a992d7b6ac1e83bc0df6a4fbaf72ceea"
 OWNER300_SHA="6e90eff85e3798cea3e2e366c433292ae088e9d7a68a092b8f25209d4e58c6d4"
 VERSIONS={"setuptools":"78.1.1","wheel":"0.46.3","z3-solver":"4.15.4.0","jsonschema":"4.26.0"}
@@ -260,7 +262,8 @@ def main():
   require(INPUT["schema"]=="hepta.audit.current-derived-seed-input.v1" and INPUT["ready"] is True,"ready source input required")
   require(INPUT["base_commit"]==BASE and INPUT["base_tree"]==BASE_TREE and
           INPUT["seed_parent"]==SEED_PARENT and INPUT["seed_parent_tree"]==SEED_PARENT_TREE and
-          INPUT["versions"]==VERSIONS,"fixed product baseline, seed parent and dependencies")
+          INPUT["seed_ancestor"]==SEED_ANCESTOR and INPUT["seed_ancestor_tree"]==SEED_ANCESTOR_TREE and
+          INPUT["versions"]==VERSIONS,"fixed product baseline, complete seed lineage and dependencies")
   require(os.environ.get("GITHUB_REPOSITORY")=="TrillionniumFoundation/Hepta" and
           os.environ.get("GITHUB_REF")=="refs/heads/codex/hia-current-derived-seed-a79e-r1" and
           os.environ.get("GITHUB_EVENT_NAME")=="push","explicit unique source-only carrier push")
@@ -278,9 +281,15 @@ def main():
   seed_raw=git("cat-file","commit",SEED_PARENT);create(E/"SEED_PARENT_COMMIT.bin",seed_raw)
   require(object_sha("commit",seed_raw)==SEED_PARENT,"complete previous seed commit")
   seed_headers=seed_raw.split(b"\n\n",1)[0].splitlines()
-  require([line[7:].decode() for line in seed_headers if line.startswith(b"parent ")]==[BASE] and
+  require([line[7:].decode() for line in seed_headers if line.startswith(b"parent ")]==[SEED_ANCESTOR] and
           [line[5:].decode() for line in seed_headers if line.startswith(b"tree ")]==[SEED_PARENT_TREE],
-          "previous seed remains bound to exact C3 product baseline")
+          "previous seed100 remains bound to exact seed99")
+  ancestor_raw=git("cat-file","commit",SEED_ANCESTOR);create(E/"SEED_ANCESTOR_COMMIT.bin",ancestor_raw)
+  require(object_sha("commit",ancestor_raw)==SEED_ANCESTOR,"complete original seed99 commit")
+  ancestor_headers=ancestor_raw.split(b"\n\n",1)[0].splitlines()
+  require([line[7:].decode() for line in ancestor_headers if line.startswith(b"parent ")]==[BASE] and
+          [line[5:].decode() for line in ancestor_headers if line.startswith(b"tree ")]==[SEED_ANCESTOR_TREE],
+          "original seed99 remains bound to exact C3 product baseline")
   require(git("rev-parse","HEAD").strip().decode()==head and git("rev-parse","HEAD^{tree}").strip().decode()==trees[0],"actual head/tree checkout")
   require(git("rev-parse",BASE+"^{tree}").strip().decode()==BASE_TREE,"exact C3 product baseline tree")
   require(git("status","--porcelain=v1","--untracked-files=all")==b"","initial clean ordinary source")
@@ -292,7 +301,7 @@ def main():
   carrier=set(INPUT["carrier_paths"])
   require(len(carrier)==len(INPUT["carrier_paths"]) and carrier.isdisjoint(base_rows),"create-only carrier domain")
   primary={x["path"]:x for x in INPUT["primary"]}
-  require(len(primary)==9 and len(primary)==len(INPUT["primary"]) and set(primary)<=set(base_rows),"nine closed reviewed primary leaves")
+  require(len(primary)==15 and len(primary)==len(INPUT["primary"]) and set(primary)<=set(base_rows),"fifteen closed reviewed primary leaves")
   require(set(head_rows)==set(base_rows)|carrier,"only complete product source and explicit carrier")
   for name,old in base_rows.items():
    if name in primary:
@@ -317,6 +326,7 @@ def main():
   maps_before=mapped_snapshot();create(E/"MAPPED_BEFORE.json",wire(maps_before))
   report.update({"head":head,"tree":trees[0],"ordered_parents":parents,
                  "base_commit":BASE,"base_tree":BASE_TREE,"seed_parent":SEED_PARENT,"seed_parent_tree":SEED_PARENT_TREE,
+                 "seed_ancestor":SEED_ANCESTOR,"seed_ancestor_tree":SEED_ANCESTOR_TREE,
                  "product_before":logical_tree(product_before)["tree"],
                  "source_files":len(before),"product_files":len(product_before),"python":sys.version,
                  "tool_scope":"fresh hosted full prefix and selected tools"})

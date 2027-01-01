@@ -2466,6 +2466,12 @@ class HIAAgentService:
         if word64 and self._remaining_ms(context) <= 0:
             reject("E_HIA_BUDGET", "frozen context expired after word64 receipt serialization",
                    "verification", details_artifact=receipt)
+        if (any(check["status"] in {"proved", "refuted"}
+                and check["checker"]["method"] in {SAFE_CORE_METHOD, SCALAR_CALL_METHOD,
+                    SELFHOST_SHARED_METHOD, SELFHOST_LEAF_METHOD} for check in checks)
+                and self._remaining_ms(context) <= 0):
+            reject("E_HIA_BUDGET", "frozen context expired after native proof receipt serialization",
+                   "verification", details_artifact=receipt)
         return response
 
     def _verification(self, ref, context, candidate=None, *, program_reader=None):
@@ -2616,6 +2622,12 @@ class HIAAgentService:
         self._raw_intake_budget(context_record)
         if word64 and self._remaining_ms(context_record) <= 0:
             reject("E_HIA_BUDGET", "frozen context expired during retained word64 proof consumption", "verification")
+        if (any(check["status"] in {"proved", "refuted"}
+                and check["checker"]["method"] in {SAFE_CORE_METHOD, SCALAR_CALL_METHOD,
+                    SELFHOST_SHARED_METHOD, SELFHOST_LEAF_METHOD} for check in record["checks"])
+                and self._remaining_ms(context_record) <= 0):
+            reject("E_HIA_BUDGET", "frozen context expired during retained native proof consumption",
+                   "verification", details_artifact=ref)
         return record
 
     def _replay_verification(self, response, arguments):
@@ -2650,6 +2662,12 @@ class HIAAgentService:
         if (self._word64_profile_selection(arguments["validation_profile"]) is not None
                 and self._remaining_ms(self._context(arguments["context"])) <= 0):
             reject("E_HIA_BUDGET", "frozen context expired before word64 proof replay publication", "verification")
+        if (any(check["status"] in {"proved", "refuted"}
+                and check["checker"]["method"] in {SAFE_CORE_METHOD, SCALAR_CALL_METHOD,
+                    SELFHOST_SHARED_METHOD, SELFHOST_LEAF_METHOD} for check in retained["checks"])
+                and self._remaining_ms(self._context(arguments["context"])) <= 0):
+            reject("E_HIA_BUDGET", "frozen context expired before native proof replay publication",
+                   "verification", details_artifact=result["verification_receipt"])
 
     def _compile(self, program, kind, machine_plan, timeout_ms, *, foreign_buffer_exports=()):
         if self.module_selfhost is not None:
