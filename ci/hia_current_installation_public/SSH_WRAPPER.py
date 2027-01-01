@@ -3,7 +3,10 @@
 # SPDX-License-Identifier: Apache-2.0
 """Observe the current installed native Worker through actual Rust MCP and SSH.
 
-This external, opt-in driver owns one original disposable GitHub SSH fixture
+This separate operator profile owns one original rootless PrivateLocalSSH fixture
+using the official-origin strict Python3.14.10 transport and a copied Cargo seed.
+The original GitHub V4 wrapper and all product budgets remain separate.
+This external, opt-in driver owns that one explicitly selected SSH fixture
 across the unchanged nine-phase Core installation driver and a new Runtime
 debug-build/MCP observation. Runtime build plus MCP share 2700 seconds. The
 nine-phase driver retains 10800/+3 and its 10860 transport. This new coordinator
@@ -27,16 +30,20 @@ import subprocess
 import sys
 import time
 import traceback
+import tomllib
 from types import SimpleNamespace
 
 BUNDLE = Path(__file__).resolve().parent
 SCHEMA = "hepta.audit.current-installed-rust-mcp.v1"
 PLAN_SCHEMA_V2 = "hepta.audit.current-installed-rust-mcp-plan.v2"
 PLAN_SCHEMA_V3 = "hepta.audit.current-installed-rust-mcp-plan.v3"
+PLAN_SCHEMA_V4 = "hepta.audit.current-installed-rust-mcp-plan.v4"
+PLAN_SCHEMA_OPERATOR = "hepta.audit.current-installed-rust-mcp-operator-official-python-plan.v1"
+OFFICIAL_PYTHON_PROFILE = "actions-python-versions-3.14.10-40336797752-linux-26.04-x64"
 RUNTIME_API_PROFILE_MODULE_SELFHOST = "hepta.hia.agent.module-selfhost-object.v1"
 OWNER_SCHEMA = "hepta.audit.current-installed-rust-mcp-owner.v1"
 OWNER_SHA = "8e8e363935e31bdfcb405da71902d94902f745121e35f053e753daed13d91d40"
-DRIVER_SHA = "d26509788c9bfb6bae8ac785b8c6f4c47eb90c4de1aa2cf9f068a619564d92da"
+DRIVER_SHA = "9a4cb1bdeb9980760483d88872e584001c112f9b914e199dc8446d0c11f3a651"
 RUST_TRANSPORT_SHA = "6d8487692d4c298243dcc8f68f6c3bb3425f8dad8bd2dfdc05c528957db08275"
 CARGO_CAPTURE_SHA = "7bcaee9f9483c018c3711306c04e8c4d8c3c6b0f8440269d44083f4eb1c84f47"
 SECONDS, OUTER_SECONDS, RUNTIME_SECONDS = 13860, 13920, 2700
@@ -67,6 +74,26 @@ RUNTIME_MODULE_SELFHOST_LEAVES = {
     "src/mcp/hia_provider.rs": (114906, "6ceb20487fd427bd96fc4516cbfaecbee05fd58d23fb2d5405d382e0c7d129b6"),
     "config/hia-worker.example.json": (565, "fbcf5d6076457ec6e69fcf9522c44a1a6ee11dae177bac25724ac854d8564d8b"),
 }
+# Unbound preparation only. Replace both with full reviewed final-source pins;
+# v4 refuses before any source read while either mapping remains unbound.
+RUNTIME_MERGED_LEAVES = {
+    "tests/hia_native_helper_mcp_integration.py": (529252, "34567ace29e423551195b94a2de4f2bb9fc0b99b9a7df0f8df2fc47cdd53fd43"),
+    "tests/hia_private_local_ssh.py": (19331, "67aac151fcc6337766f3e52703ac49a12c700665b21a6ccf9c3725f9ebc7ede9"),
+    "src/mcp/hia_provider.rs": (116889, "3959062dd1b7ebe0edafbeecbc664906aeab803c0152b37797508d00374b58ff"),
+    "config/hia-worker.example.json": (565, "fbcf5d6076457ec6e69fcf9522c44a1a6ee11dae177bac25724ac854d8564d8b"),
+}
+RUNTIME_MERGED_MAIN_ROUTER_PINS = {
+    "tools/cloud-compute/router/hepta_compute.py": {
+        "bytes": 67640,
+        "sha256": "e60cb179f72779827cf3da2a0123a95191320a34df9326ad74d433290e9ddc25",
+        "blob": "fb7f3662d7fa79fcbae41b2ee74ea1bdbaff1680"
+    },
+    "tools/cloud-compute/router/test_hepta_compute.py": {
+        "bytes": 51725,
+        "sha256": "50c6f9d4bd7db5716c23caa2a8b64041e19344c1fff0950cadf58dde7ce7b0de",
+        "blob": "44c5e85753d9304c3e1eac6092026d6b69a893fa"
+    }
+}
 CORE_CLIENT_LEAVES = {
     "tools/hia_agent_native_qualification.py": (26017, "6c3cc066fec04a9a70963c0c974c14a81af73a5dc3a21ae295cfd9dbaab05dbd"),
     "tools/hia_agent_native_transport.py": (14525, "86c100d949c1740f040e2aa3759b2709a0e5fb153a6c9860931fc67720e06dc4"),
@@ -83,7 +110,7 @@ DATA_FIELDS = {
     "schema", "plan", "plan_value", "core_plan", "core_root", "runtime_root", "transport_root",
     "runtime_identity", "transport_identity", "transport_head", "rust_toolchain", "python_report",
     "tools", "tool_aliases", "ssh_tools", "ssh_aliases", "privileged_fixture_tools", "environment",
-    "private_ssh", "rust_report", "cargo_workspace",
+    "private_ssh", "rust_report", "cargo_workspace", "operator_root_identity",
 }
 RUNTIME_DATA_FIELDS = DATA_FIELDS | {
     "core_chain", "coordination", "explicit_configuration", "installation", "full37",
@@ -280,10 +307,34 @@ def provider_profile(config):
         item.encode("utf-8", errors="strict")
     return profile
 
+def runtime_source_maps(schema):
+    """Select only explicitly reviewed versioned API and main-router bytes."""
+    if schema == SCHEMA or schema == PLAN_SCHEMA_V2:
+        return RUNTIME_LEAVES, MAIN_ROUTER_PINS
+    if schema == PLAN_SCHEMA_V3:
+        return RUNTIME_MODULE_SELFHOST_LEAVES, MAIN_ROUTER_PINS
+    require(schema in (PLAN_SCHEMA_V4, PLAN_SCHEMA_OPERATOR), "explicit supported SSH plan schema required")
+    require(type(RUNTIME_MERGED_LEAVES) is dict
+            and set(RUNTIME_MERGED_LEAVES) == set(RUNTIME_LEAVES)
+            and type(RUNTIME_MERGED_MAIN_ROUTER_PINS) is dict
+            and set(RUNTIME_MERGED_MAIN_ROUTER_PINS) == set(MAIN_ROUTER_PINS),
+            "reviewed merged Runtime source maps are not bound")
+    for name, row in RUNTIME_MERGED_LEAVES.items():
+        require(type(row) is tuple and len(row) == 2
+                and type(row[0]) is int and row[0] > 0 and d.hex_value(row[1], 64),
+                "closed merged Runtime API source pin required: " + name)
+    for name, row in RUNTIME_MERGED_MAIN_ROUTER_PINS.items():
+        d.exact(row, {"bytes", "sha256", "blob"}, "closed merged main router source pin")
+        require(type(row["bytes"]) is int and row["bytes"] > 0
+                and d.hex_value(row["sha256"], 64) and d.hex_value(row["blob"], 40),
+                "complete merged main router source pin required: " + name)
+    return RUNTIME_MERGED_LEAVES, RUNTIME_MERGED_MAIN_ROUTER_PINS
+
+
 def runtime_identity_schema(schema):
     if schema == SCHEMA:
         return d.SCHEMA
-    require(schema in (PLAN_SCHEMA_V2, PLAN_SCHEMA_V3), "explicit supported SSH plan schema required")
+    require(schema in (PLAN_SCHEMA_V2, PLAN_SCHEMA_V3, PLAN_SCHEMA_V4, PLAN_SCHEMA_OPERATOR), "explicit supported SSH plan schema required")
     return d.PLAN_SCHEMA_V3
 
 
@@ -294,20 +345,24 @@ def selected_runtime_checkout(runtime, plan, output, environment, held):
 
 
 def plan_shape(value):
+    require(type(value) is dict and value.get("schema") == PLAN_SCHEMA_OPERATOR,
+            "this distinct operator transport requires its explicit versioned plan")
     fields = {"schema", "ready", "expected_runtime", "required_main_router",
         "core_plan_sha256", "budgets", "source_format", "environment_profile",
-        "rust_version", "final_runtime_tuple"}
-    if type(value) is dict and value.get("schema") == PLAN_SCHEMA_V3:
+        "rust_version", "final_runtime_tuple", "operator_root", "python_transport_profile", "cargo_seed"}
+    if type(value) is dict and value.get("schema") in (PLAN_SCHEMA_V3, PLAN_SCHEMA_V4, PLAN_SCHEMA_OPERATOR):
         fields.add("runtime_api_profile")
     d.exact(value, fields, "closed SSH plan required")
-    if value["schema"] == PLAN_SCHEMA_V3:
+    if value["schema"] in (PLAN_SCHEMA_V3, PLAN_SCHEMA_V4, PLAN_SCHEMA_OPERATOR):
         require(type(value["runtime_api_profile"]) is str
                 and value["runtime_api_profile"] == RUNTIME_API_PROFILE_MODULE_SELFHOST,
                 "explicit supported Runtime API profile required")
-    require(value["schema"] in (SCHEMA, PLAN_SCHEMA_V2, PLAN_SCHEMA_V3) and value["ready"] is True
+    require(value["schema"] == PLAN_SCHEMA_OPERATOR and value["ready"] is True
             and value["final_runtime_tuple"] is None
             and value["source_format"] == "hia-asm.v2"
-            and value["environment_profile"] == "github-disposable-ssh-v1"
+            and value["environment_profile"] == "private-local-ssh-v1"
+            and value["python_transport_profile"] == OFFICIAL_PYTHON_PROFILE
+            and type(value["operator_root"]) is str and Path(value["operator_root"]).is_absolute()
             and value["rust_version"] == "1.95.0"
             and d.same(value["budgets"], EXPECTED_BUDGETS)
             and d.hex_value(value["core_plan_sha256"], 64), "unbound or changed SSH plan")
@@ -323,8 +378,14 @@ def plan_shape(value):
     d.exact(value["required_main_router"],
         {"tools/cloud-compute/router/hepta_compute.py", "tools/cloud-compute/router/test_hepta_compute.py"},
         "both independently reconciled main router leaves required")
-    require(d.same(value["required_main_router"], MAIN_ROUTER_PINS),
-            "exact reconciled main41091 router bytes are required")
+    _, router_pins = runtime_source_maps(value["schema"])
+    require(d.same(value["required_main_router"], router_pins),
+            "exact reconciled merged Runtime router bytes are required"
+            if value["schema"] in (PLAN_SCHEMA_V4, PLAN_SCHEMA_OPERATOR) else "exact reconciled main41091 router bytes are required")
+    d.exact(value["cargo_seed"], {"path", "bytes", "sha256"}, "explicit complete dependency seed report required")
+    require(type(value["cargo_seed"]["path"]) is str and Path(value["cargo_seed"]["path"]).is_absolute()
+            and type(value["cargo_seed"]["bytes"]) is int and 0 < value["cargo_seed"]["bytes"] <= 4 << 20
+            and d.hex_value(value["cargo_seed"]["sha256"], 64), "complete dependency seed pin differs")
     return value
 
 def owner_module(held, core):
@@ -354,8 +415,7 @@ def owner_module(held, core):
 
 def runtime_leaves(held, root, plan):
     plan_shape(plan)
-    leaves = (RUNTIME_MODULE_SELFHOST_LEAVES
-              if plan["schema"] == PLAN_SCHEMA_V3 else RUNTIME_LEAVES)
+    leaves, _ = runtime_source_maps(plan["schema"])
     result = {}
     for name, (size, digest) in leaves.items():
         raw = held.read(root / name)
@@ -369,14 +429,20 @@ def runtime_leaves(held, root, plan):
         result[name] = d.pin(raw, root / name)
     return result
 
-def github_environment(tmp):
-    env = d.clean_environment(tmp)
-    for name in ("GITHUB_ACTIONS", "RUNNER_ENVIRONMENT", "RUNNER_TEMP"):
-        require(name in os.environ, "actual GitHub fixture environment is absent: " + name)
-        env[name] = os.environ[name]
-    require(env["GITHUB_ACTIONS"] == "true" and env["RUNNER_ENVIRONMENT"] == "github-hosted",
-            "original disposable GitHub authorization is absent")
-    return env
+def operator_root_binding(path):
+    root = d.canonical(path)
+    info = root.lstat()
+    require(stat.S_ISDIR(info.st_mode) and info.st_uid == os.geteuid()
+            and os.geteuid() != 0 and stat.S_IMODE(info.st_mode) == 0o700,
+            "explicit private operator root must be owned by the actual non-root user")
+    return {"path": str(root), "native5": {name: getattr(info, name)
+        for name in ("st_dev", "st_ino", "st_mode", "st_uid", "st_gid")}}
+
+def operator_environment(tmp):
+    require(not any(name in os.environ for name in
+        ("GITHUB_ACTIONS", "RUNNER_ENVIRONMENT", "RUNNER_TEMP")),
+        "operator profile must not manufacture or inherit GitHub fixture flags")
+    return d.clean_environment(tmp)
 
 def command(input_ref, output, request, mode):
     return [str(Path(sys.executable).resolve(strict=True)), "-I", "-B",
@@ -486,6 +552,8 @@ def check_sources(data, held):
     for name in ("runtime", "transport"):
         root = Path(data[name + "_root"])
         d.check_snapshot(root, held, d.document(held.pinned(data[name + "_identity"]["snapshot"])))
+    require(d.same(operator_root_binding(data["plan_value"]["operator_root"]),
+                   data["operator_root_identity"]), "actual operator root identity changed")
 
 def read_selected_module(held, root, relative, module_name):
     return module_bytes(root / relative, held.read(root / relative), module_name)
@@ -633,42 +701,51 @@ def close_fixture_capture_imports(state, held):
 
 
 def original_fixture(helper, data, private, evidence):
-    args = SimpleNamespace(environment_profile=helper.GITHUB_ENVIRONMENT,
-        allow_disposable_sshd=True, allow_private_local_sshd=False, private_local_root=None,
+    require(data["plan_value"]["schema"] == PLAN_SCHEMA_OPERATOR
+            and helper.PRIVATE_LOCAL_ENVIRONMENT == data["plan_value"]["environment_profile"]
+            == "private-local-ssh-v1", "explicit original private-local fixture profile required")
+    root = Path(data["plan_value"]["operator_root"])
+    require(d.same(operator_root_binding(root), data["operator_root_identity"]),
+            "actual operator root changed before fixture")
+    args = SimpleNamespace(environment_profile=helper.PRIVATE_LOCAL_ENVIRONMENT,
+        allow_disposable_sshd=False, allow_private_local_sshd=True, private_local_root=root,
         existing_dev_root=None, existing_dev_ssh_target=None,
         expected_runtime_source=data["plan_value"]["expected_runtime"]["head"])
     env = data["environment"]
-    require(helper.GITHUB_ENVIRONMENT == data["plan_value"]["environment_profile"]
-            and env["GITHUB_ACTIONS"] == os.environ["GITHUB_ACTIONS"] == "true"
-            and env["RUNNER_ENVIRONMENT"] == os.environ["RUNNER_ENVIRONMENT"] == "github-hosted"
-            and env["RUNNER_TEMP"] == os.environ["RUNNER_TEMP"],
-            "original fixture authorization must be actual inherited runner state")
+    require(not any(name in env for name in ("GITHUB_ACTIONS", "RUNNER_ENVIRONMENT", "RUNNER_TEMP")),
+            "private-local fixture does not accept GitHub authorization flags")
     workspace = helper.environment_workspace(args, env)
     require(private.parent == workspace and evidence.is_relative_to(workspace),
-            "fixture private and public evidence must belong to the actual runner temp root")
+            "private fixture/evidence must belong to the actual operator root")
     fixture = helper.environment_ssh(args, runtime_source=Path(data["runtime_root"]),
         private=private, output=evidence, environment=env)
-    require(type(fixture) is helper.DisposableSSH, "selected original fixture class differs")
+    leaves, _ = runtime_source_maps(data["plan_value"]["schema"])
+    require(type(fixture).__name__ == "PrivateLocalSSH"
+            and type(fixture).__module__ == "hia_selected_private_local_ssh"
+            and fixture.source_sha256 == leaves["tests/hia_private_local_ssh.py"][1]
+            and fixture.env["HOME"] == env["HOME"]
+            and fixture.env["PATH"] == env["PATH"] == "/usr/bin:/bin",
+            "complete selected original private-local class or actual user environment differs")
+    # The original fixture supplies its actual user-systemd bus. Retain it while
+    # adding the unchanged explicit metadata/owner environment needed by children.
+    fixture.env.update(env)
     return fixture
 
 def fixture_running(fixture):
-    require(fixture.agent is not None and fixture.daemon is not None
-            and fixture.agent.poll() is None and fixture.daemon.poll() is None,
-            "the one original SSH fixture did not remain live")
-    require(fixture.known is not None, "original fixture host key file is absent")
-    known_raw = initial_read(fixture.known)
-    known_identity = d.native9(fixture.known.lstat())
-    require(known_raw == fixture.known_after, "fixture's exact host key selection changed")
-    socket_path = Path(fixture.env["SSH_AUTH_SOCK"])
-    socket_identity = d.native9(socket_path.lstat())
-    require(stat.S_ISSOCK(socket_identity["st_mode"])
-            and socket_identity["st_uid"] == os.geteuid() and socket_path.is_absolute(),
-            "actual owned SSH agent socket is absent")
-    return {"agent_pid": fixture.agent.pid, "daemon_pid": fixture.daemon.pid,
-            "target": fixture.target, "port": fixture.port,
-            "known_hosts_sha256": d.digest(fixture.known_after),
-            "known_hosts_native9": known_identity, "agent_socket_native9": socket_identity,
-            "agent_socket": fixture.env["SSH_AUTH_SOCK"]}
+    require(fixture.started and fixture.child is not None and fixture.child.poll() is None,
+            "the one original private SSH daemon did not remain live")
+    fixture.check_selection()
+    require(fixture.process_identity(fixture.child.pid) == fixture.child_identity,
+            "actual private SSH daemon identity changed")
+    config = fixture.ssh_config_file
+    require(config in fixture.files and config.is_file(),
+            "original private SSH configuration is absent")
+    return {"profile": "private-local-ssh-v1", "daemon_pid": fixture.child.pid,
+            "daemon_identity": list(fixture.child_identity), "target": fixture.target,
+            "port": fixture.port, "source_sha256": fixture.source_sha256,
+            "ssh_config_file": str(config),
+            "private_inputs": {str(path): {"identity": list(identity), "sha256": digest}
+                               for path, (identity, digest) in fixture.files.items()}}
 
 def explicit_configuration(core, output, core_output, fixture):
     workspace = d.new_directory(output / "mcp-workspace")
@@ -682,6 +759,7 @@ def explicit_configuration(core, output, core_output, fixture):
         "hosts": {"r": {
             "execution_mode": "operator", "ssh_target": fixture.target,
             "platform": "linux", "remote_state_dir": str(state / "remote-owner"),
+            "ssh_config_file": str(fixture.ssh_config_file),
             "allow_execute": True, "allow_write": True, "allow_job_network": True,
             "allow_detached_fallback": False,
             "allowed_read_path_prefixes": [str(core), str(output),
@@ -814,10 +892,8 @@ def scenario(input_path, output, owner_request):
                 report["fixture_close_errors"] = errors
                 report["fixture_closed"] = not errors
                 report["closure"].extend({"original_fixture_cleanup": x} for x in errors)
-                require(fixture.agent is None or fixture.agent.poll() is not None,
-                        "original SSH agent is still running")
-                require(fixture.daemon is None or fixture.daemon.poll() is not None,
-                        "original SSH daemon is still running")
+                require(fixture.child is None or fixture.child.poll() is not None,
+                        "original private SSH daemon is still running")
             except BaseException as error:
                 report["closure"].append({"fixture": repr(error)})
         if data is not None:
@@ -892,6 +968,135 @@ def retained_command(argv, cwd, environment, output, label, deadline, *, maximum
     d.check_time(deadline, reserve)
     return record
 
+def copy_private_cargo_seed(data, held, cargo_home, output, deadline):
+    """Copy immutable seed bytes; all four original Cargo commands still execute."""
+    def pinned_native(reference):
+        d.exact(reference, {"path", "bytes", "sha256", "native9"}, "complete seed native reference")
+        d.exact(reference["native9"], {"st_dev", "st_ino", "st_mode", "st_uid", "st_gid",
+            "st_nlink", "st_size", "st_mtime_ns", "st_ctime_ns"}, "complete seed native9 required")
+        require(all(type(v) is int for v in reference["native9"].values()),
+                "integer-only complete seed native identity")
+        d.check_time(deadline)
+        raw = held.pinned(d.raw_pin(reference), 64 << 20)
+        require(d.same(held.records[reference["path"]]["native9"], reference["native9"]),
+                "immutable seed native9 changed")
+        return raw
+    reference = data["plan_value"]["cargo_seed"]
+    seed_raw = held.pinned(reference, 4 << 20)
+    seed = d.document(seed_raw)
+    d.exact(seed, {"actual_python", "archives", "cargo_calls", "closure", "copies",
+        "elapsed_seconds", "error", "final_runtime", "input", "input_after", "input_before",
+        "input_originals", "lock", "project_executions", "registry_configs", "schema",
+        "seed_after", "seed_before", "seed_root", "source", "source_group_write_policy",
+        "source_witness", "sparse_indices", "status", "whole_seconds"},
+        "entire dependency-only seed observation required")
+    require(seed["schema"] == "hepta.audit.locked-cargo-private-seed.v1"
+            and seed["status"] == "PASS_COMPLETE_LOCKED_PRIVATE_SEED"
+            and seed["closure"] == [] and seed["error"] is None and seed["final_runtime"] is None
+            and seed["cargo_calls"] == seed["project_executions"] == 0
+            and seed["archives"] == 360 and seed["sparse_indices"] == 352
+            and seed["registry_configs"] == 1 and seed["whole_seconds"] == 300
+            and 0 <= seed["elapsed_seconds"] < 300,
+            "complete dependency-only seed status or scope differs")
+    source = pinned_native(seed["source"])
+    require(len(source) == 10052
+            and d.digest(source) == "a1775be83a533ec6b01ce21846e86617d6ea912a0c9ad81f32f659bd9345e53b",
+            "complete reviewed dependency seed preparation differs")
+    lock = pinned_native(seed["lock"])
+    require(lock == held.read(Path(data["runtime_root"]) / "Cargo.lock"),
+            "actual current Runtime lock differs from immutable dependency seed")
+    packages = tomllib.loads(lock.decode("utf-8"))["package"]
+    require(not any(row.get("source", "").startswith("git+") for row in packages),
+            "Git dependencies are outside this explicit registry seed")
+    locked = {(row["name"], row["version"]): row["checksum"] for row in packages
+        if row.get("source") == "registry+https://github.com/rust-lang/crates.io-index"}
+    require(len(locked) == 360, "complete current lock package domain differs")
+    before_raw, after_raw = pinned_native(seed["seed_before"]), pinned_native(seed["seed_after"])
+    require(before_raw == after_raw, "complete original seed closure differs")
+    rows = d.document(before_raw)
+    copies = d.document(pinned_native(seed["copies"]))
+    require(type(rows) is list and len(rows) == 713
+            and type(copies) is list and len(copies) == 713
+            and d.same(rows, [record["destination"] for record in copies]),
+            "complete dependency copy/list relation differs")
+    root = d.canonical(seed["seed_root"])
+    require(root != cargo_home and not root.is_relative_to(cargo_home)
+            and not cargo_home.is_relative_to(root),
+            "immutable seed must be separate from the fresh Cargo cache")
+    snapshot = d.tree_snapshot(root, held, maximum=64 << 20)
+    expected = {}
+    for row in rows:
+        relative = Path(row["path"]).relative_to(root).as_posix()
+        require(relative not in expected, "duplicate seed member")
+        expected[relative] = row
+    require(set(snapshot["files"]) == set(expected), "complete immutable seed namespace differs")
+    copied, archives, indices, configs = [], set(), {}, 0
+    registry = "index.crates.io-1949cf8c6b5b557f"
+    for row, original in zip(rows, copies, strict=True):
+        raw = pinned_native(row)
+        relative = Path(row["path"]).relative_to(root)
+        d.relative(relative.as_posix())
+        require(relative.parts[0] == "registry"
+                and d.same({key: snapshot["files"][relative.as_posix()][key]
+                            for key in ("path", "bytes", "sha256", "native9")}, row),
+                "complete selected private seed row differs")
+        if original["kind"] == "archive":
+            key = (original["name"], original["version"])
+            require(key in locked and key not in archives
+                    and relative == Path("registry") / "cache" / registry / (key[0] + "-" + key[1] + ".crate")
+                    and original["checksum"] == locked[key] == d.digest(raw),
+                    "private archive does not match the actual current lock")
+            archives.add(key)
+        elif original["kind"] == "sparse-index":
+            name = original["name"]
+            require(name not in indices and relative.parts[:4] == ("registry", "index", registry, ".cache")
+                    and relative.name == name, "private index namespace differs")
+            versions = {}
+            for item in raw.split(b"\0"):
+                if item.startswith(b"{"):
+                    entry = d.document(item)
+                    require(entry["name"] == name and entry["vers"] not in versions,
+                            "private sparse index contains an ambiguous package/version")
+                    versions[entry["vers"]] = entry["cksum"]
+            for (package, version), checksum in locked.items():
+                if package == name:
+                    require(versions.get(version) == checksum,
+                            "private sparse index differs from the current lock")
+            indices[name] = True
+        else:
+            require(original["kind"] == "registry-config"
+                    and relative == Path("registry") / "index" / registry / "config.json"
+                    and d.document(raw) == {"dl": "https://static.crates.io/crates", "api": "https://crates.io"},
+                    "closed public registry configuration differs")
+            configs += 1
+        target = cargo_home / relative
+        missing, directory = [], target.parent
+        while directory != cargo_home and not directory.exists():
+            missing.append(directory)
+            directory = directory.parent
+        require(directory.resolve(strict=True) == directory and directory.is_dir(),
+                "mutable Cargo parent became an alias")
+        for directory in reversed(missing):
+            d.new_directory(directory)
+        ref = d.new_file(target, raw, mode=0o600)
+        copied_reader = d.Held()
+        try:
+            require(copied_reader.read(target, 64 << 20) == raw,
+                    "actual independent Cargo cache copy differs")
+        finally:
+            copied_reader.close()
+        copied.append({"source": row, "copy": ref, "copy_native9": d.native9(target.lstat())})
+        d.check_time(deadline)
+    require(archives == set(locked) and set(indices) == {x[0] for x in locked}
+            and configs == 1, "complete selected dependency seed is incomplete")
+    result = {"schema": "hepta.audit.current-cargo-seed-copy.v1",
+        "source_report": reference, "actual_runtime": data["runtime_identity"],
+        "actual_lock": d.pin(lock, Path(data["runtime_root"]) / "Cargo.lock"),
+        "historical_witness": seed["source_witness"], "qualification_transferred": False,
+        "copies": copied, "source_snapshot": snapshot,
+        "original_cargo_commands_changed": False, "fetch_environment_offline": False}
+    return d.new_file(output / "CARGO_SEED_INPUTS.json", d.wire(result))
+
 def build_runtime(data, held, output, deadline):
     runtime = Path(data["runtime_root"])
     rust_state = rust_admission(data, held, deadline)
@@ -904,7 +1109,9 @@ def build_runtime(data, held, output, deadline):
                 "actual ordinary Rust executable required")
         tools[name] = d.pin(raw, path)
     workspace = d.canonical(data["cargo_workspace"], fresh=True)
-    runner = d.canonical(data["environment"]["RUNNER_TEMP"])
+    runner = d.canonical(data["plan_value"]["operator_root"])
+    require(d.same(operator_root_binding(runner), data["operator_root_identity"]),
+            "actual private Cargo workspace root changed")
     require(workspace.parent == runner and workspace.name.endswith(".cargo-private")
             and not any(workspace.is_relative_to(Path(data[k])) or Path(data[k]).is_relative_to(workspace)
                         for k in ("runtime_root", "core_root", "transport_root", "private_ssh"))
@@ -920,6 +1127,7 @@ def build_runtime(data, held, output, deadline):
         RUSTDOC=tools["rustdoc"]["path"], CARGO_NET_OFFLINE="false")
     reports, dependency_domains, result = [], {}, None
     try:
+        seed_ref = copy_private_cargo_seed(data, held, cargo_home, output, deadline)
         for name, argv in (
                 ("cargo-version", [tools["cargo"]["path"], "--version"]),
                 ("rustc-version", [tools["rustc"]["path"], "--version", "--verbose"])):
@@ -948,7 +1156,7 @@ def build_runtime(data, held, output, deadline):
             "source": data["runtime_identity"], "cargo_lock": d.pin(held.read(runtime / "Cargo.lock"),
                                                                  runtime / "Cargo.lock"),
             "command": argv, "environment": env, "tools": tools, "rust_transport": data["rust_report"],
-            "dependency_inputs": dependency_ref, "commands": reports,
+            "dependency_inputs": dependency_ref, "cargo_seed_inputs": seed_ref, "commands": reports,
             "binary": d.raw_pin(relation["ordinary_copy"]), "binary_transport": relation,
             "cargo_workspace": str(workspace),
             "cargo_workspace_native9_after_build": d.native9(workspace.lstat()),
@@ -1671,13 +1879,14 @@ def outer(args):
         require(not any(output.is_relative_to(root) or root.is_relative_to(output) for root in roots),
                 "outputs overlap an immutable ordinary source")
         tmp = d.canonical(args.tmpdir)
-        env = github_environment(tmp)
+        env = operator_environment(tmp)
         require(os.environ.get("PATH") == env["PATH"] and os.environ.get("TMPDIR") == env["TMPDIR"]
                 and not any(name in os.environ for name in ("PYTHONHOME", "PYTHONPATH", "LD_LIBRARY_PATH")),
                 "launch through the explicit clean private-Python environment")
-        runner_temp = d.canonical(env["RUNNER_TEMP"])
+        runner_temp = d.canonical(plan["operator_root"])
+        operator_identity = operator_root_binding(runner_temp)
         require(output.parent == runner_temp and tmp.is_relative_to(runner_temp),
-                "task output and private temporary root must belong to the actual GitHub runner")
+                "task output and private temporary root must belong to the actual operator root")
         private = d.canonical(output.with_name(output.name + ".ssh-private"), fresh=True)
         cargo_workspace = d.canonical(output.with_name(output.name + ".cargo-private"), fresh=True)
         output = d.new_directory(output)
@@ -1714,7 +1923,7 @@ def outer(args):
             "ssh_tools": ssh_tools, "ssh_aliases": ssh_aliases, "privileged_fixture_tools": privilege_tools,
             "environment": env,
             "private_ssh": str(private), "rust_report": rust_report_ref,
-            "cargo_workspace": str(cargo_workspace)}
+            "cargo_workspace": str(cargo_workspace), "operator_root_identity": operator_identity}
         rust_state = rust_admission(data, held, deadline)
         report["rust_prefix_before_any_project"] = rust_report_ref
         report["cargo_workspace"] = {"path": str(cargo_workspace), "outside_evidence": True,

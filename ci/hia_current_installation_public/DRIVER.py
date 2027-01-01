@@ -1,4 +1,6 @@
-"""External CI coordination of one ordinary Core's complete current installation.
+"""External coordination with an explicit official-archive Python 3.14.10 origin.
+
+This separate tool profile retains the original setup-python driver unchanged.
 
 A separate 10800/+3 owner coordinates the unchanged cold, producer, preparation,
 native installation and full37 gates using one explicit caller-supplied Worker
@@ -42,7 +44,7 @@ SECONDS, CLEANUP = 10800, 3
 FIELDS = ("st_dev", "st_ino", "st_mode", "st_uid", "st_gid", "st_nlink",
           "st_size", "st_mtime_ns", "st_ctime_ns")
 FILES_LIMIT, TOTAL_LIMIT = 65536, 16 << 30
-PRIVATE_PYTHON_SHA256 = "7f82d1bf59d00371f696c42d0f57d56c5d55ded1ca96ac05af19f3a6dc82ebf0"
+PRIVATE_PYTHON_SHA256 = "8664facc3515fec8a050fd7f493f1c77ee2a7f272efc5dd4f952f365c2fca108"
 PLANNER_SHA256 = "48d768643c19e972d3a923eaa16be6c71dedd2b9c501280fe132fc719fc556b6"
 CARGO_CAPTURE_SHA256 = "7bcaee9f9483c018c3711306c04e8c4d8c3c6b0f8440269d44083f4eb1c84f47"
 OWNER_SHA256 = "2b78912ef1f2f76a6176fbbcadbbfde965c03933f7cfa379dfe8702c09cf63b8"
@@ -460,12 +462,48 @@ def transported_record(held, reference, maximum=64 << 20):
 
 def python_admission(reference, plan, held):
     report = document(held.pinned(reference))
-    require(report["schema"] == "hepta.audit.public-python-private-transport.v2"
+    require(report["schema"] == "hepta.audit.official-python-private-transport.v1"
+            and report["source_origin_profile"] == "actions-python-versions-3.14.10-40336797752-linux-26.04-x64"
             and report["status"] == "PASS_PRIVATE_PYTHON_RELOCATION" and report["closure"] == []
             and report["project_executions"] == 0 and report["source_mutations"] == 0,
             "complete original private Python transport required")
     prefix = canonical(report["destination"])
     public = canonical(report["source"])
+    origin = document(transported_record(held, report["origin_report"]))
+    extraction = document(transported_record(held, report["origin_extraction_report"]))
+    require(origin["schema"] == "hepta.audit.official-python31410-fixed-dependencies.v1"
+            and origin["status"] == "PASS_FIXED_PYTHON31410_DEPENDENCIES"
+            and origin["closure"] == [] and origin["project_executions"] == 0
+            and origin["shared_mutations"] == 0 and origin["original_source_mutations"] == 0
+            and origin["source_prefix"] == str(public)
+            and origin["observed"]["version"] == [3, 14, 10]
+            and origin["observed"]["prefix"] == str(public)
+            and origin["observed"]["base_prefix"] == str(public)
+            and same(origin["dependency_versions"], plan["dependency_versions"])
+            and same(origin["source_after"], report["origin_source_manifest"])
+            and same(origin["origin_report"], report["origin_extraction_report"]),
+            "complete explicit official dependency origin differs")
+    require(extraction["schema"] == "hepta.audit.official-python31410-source-extraction.v1"
+            and extraction["status"] == "PASS_OFFICIAL_PYTHON31410_SOURCE"
+            and extraction["closure"] == [] and extraction["project_executions"] == 0
+            and extraction["official_installer_executions"] == 0
+            and extraction["probe"]["observed"]["version"] == [3, 14, 10]
+            and extraction["archive_before"]["bytes"] == 111103265
+            and extraction["archive_before"]["sha256"] == "a4b03a22c609f6dd69228aee1b40d245d8b904724d7311d1c4d84c9cc38247cd"
+            and same(extraction["archive_before"], extraction["archive_after"]),
+            "actual official Python archive origin differs")
+    origin_manifest = document(transported_record(held, report["origin_source_manifest"], 16 << 20))
+    require(type(origin_manifest) is dict and 1 <= len(origin_manifest) <= 50000,
+            "bounded complete official origin manifest required")
+    relation = report["official_origin_after"]
+    exact(relation, {"report", "source_manifest", "source_prefix", "profile", "complete_equal"},
+          "complete official source origin tail required")
+    require(same(relation["report"], report["origin_report"])
+            and same(relation["source_manifest"], report["origin_source_manifest"])
+            and relation["source_prefix"] == str(public)
+            and relation["profile"] == report["source_origin_profile"]
+            and relation["complete_equal"] is True,
+            "actual complete official source origin tail differs")
     require(Path(sys.base_prefix).resolve(strict=True) == prefix
             and Path(sys.executable).resolve(strict=True) == prefix / "bin/python3.14"
             and sys.version_info[:3] == (3, 14, 10), "actual private Python identity differs")
@@ -763,7 +801,10 @@ def load_public(core, held, rows, plan):
     names = {"sv": "hia_current_release_source_view", "preparation": "hia_current_installation_inputs",
         "capture": "hia_current_input_capture", "production": "hia_current_worker_production_graph",
         "native": "hia_current_native_installation", "full37": "hia_current_worker_config_qualification",
-        "cold": "replay_hia_selfhost_cold", "owner": "hia_selfhost_process_owner"}
+        "cold": "replay_hia_selfhost_cold", "owner": "hia_selfhost_process_owner",
+        # Product construction imports its concurrency dependencies lazily.
+        # Admit that ordinary module before Python mappings are frozen.
+        "products": "hia_current_worker_products"}
     modules = {}
     for key, name in names.items():
         module = importlib.import_module("tools." + name)

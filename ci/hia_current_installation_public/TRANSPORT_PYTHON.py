@@ -1,4 +1,5 @@
-"""Transport public setup-python bytes to a private ordinary tool prefix.
+"""Transport a pinned official Python 3.14.10 archive source to a private prefix.
+This explicit profile is separate from the setup-python public-prefix transport.
 Source transport is observational; only the strict private derivative is qualified.
 The sole derived executable change relocates its admitted ELF library-search string.
 This script runs no project imports or tests and does not mutate public tools.
@@ -8,6 +9,9 @@ from pathlib import Path
 SOURCE=Path(sys.base_prefix).resolve(strict=True)
 DEST=Path(sys.argv[1])
 META=Path(sys.argv[2]);META.mkdir(mode=0o700)
+ORIGIN_REPORT=Path(sys.argv[3]);ORIGIN_BYTES=int(sys.argv[4]);ORIGIN_SHA256=sys.argv[5]
+ORIGIN_PROFILE='actions-python-versions-3.14.10-40336797752-linux-26.04-x64'
+COMPILED_LIB='/opt/hostedtoolcache/Python/3.14.10/x64/lib'
 FIELDS=('st_dev','st_ino','st_mode','st_uid','st_gid','st_nlink','st_size','st_mtime_ns','st_ctime_ns')
 BEGAN=time.monotonic()
 def require(v,m):
@@ -153,6 +157,78 @@ def relocation_controls():
   except ValueError:continue
   raise ValueError('relocation rejection control accepted: '+label)
  return {'positive':['loader_field_only','complete_inverse'],'negative':sorted(cases),'count':len(cases)+2}
+def admitted_record(reference,maximum=16<<20):
+ require(type(reference) is dict and set(reference)=={'path','bytes','sha256','native9'},
+         'complete official origin physical reference required')
+ require(type(reference['bytes']) is int and 0<=reference['bytes']<=maximum
+         and type(reference['sha256']) is str and len(reference['sha256'])==64,
+         'bounded official origin reference required')
+ require(Path(reference['path']).lstat().st_size==reference['bytes'],'official origin declared size differs')
+ raw,observed=ordinary(Path(reference['path']))
+ require(observed==reference,'complete official origin reference differs')
+ return raw
+def origin_source_recheck(captured):
+ require(time.monotonic()-BEGAN<=180,'official origin metadata deadline')
+ raw,ref=ordinary(ORIGIN_REPORT)
+ require(ref==captured['report'] and sha(raw)==ORIGIN_SHA256 and len(raw)==ORIGIN_BYTES,
+         'complete official dependency origin changed')
+ manifest=admitted_record(captured['source_manifest'])
+ require(manifest==captured['manifest_raw'],'complete official origin manifest changed')
+ rows=json.loads(manifest);require(type(rows) is dict and 1<=len(rows)<=50000,'official origin domain bound')
+ actual={'.',*(p.relative_to(SOURCE).as_posix() for p in SOURCE.rglob('*'))}
+ require(set(rows)==actual,'complete official source origin domain differs')
+ total=0
+ for name,row in rows.items():
+  require(time.monotonic()-BEGAN<=180,'official source origin metadata deadline')
+  require(name=='.' or name and not name.startswith('/') and '\\' not in name
+          and '..' not in Path(name).parts and Path(name).as_posix()==name,'official source origin path refused')
+  p=SOURCE if name=='.' else SOURCE/name;s=p.lstat()
+  if row['kind']=='directory':
+   require(stat.S_ISDIR(s.st_mode) and stamp(s)==row['native9'],'official source directory changed')
+  elif row['kind']=='symlink':
+   target=p.resolve(strict=True)
+   require(stat.S_ISLNK(s.st_mode) and target.is_relative_to(SOURCE)
+           and stamp(s)==row['native9'] and os.readlink(p)==row['link']
+           and str(target)==row['resolved'] and stamp(target.stat())==row['target_native9'],
+           'official source alias changed')
+  else:
+   require(row['kind']=='file' and row['reference']['path']==str(p),'official source file relation differs')
+   content=admitted_record(row['reference'],512<<20);total+=len(content)
+   require(total<=2<<30,'official source prefix byte bound')
+ return {'report':captured['report'],'source_manifest':captured['source_manifest'],
+         'source_prefix':str(SOURCE),'profile':ORIGIN_PROFILE,'complete_equal':True}
+def admit_origin():
+ require(ORIGIN_REPORT.is_absolute() and ORIGIN_REPORT.resolve(strict=True)==ORIGIN_REPORT
+         and 0<ORIGIN_BYTES<=1<<20 and len(ORIGIN_SHA256)==64,
+         'explicit complete official dependency origin required')
+ require(ORIGIN_REPORT.lstat().st_size==ORIGIN_BYTES,'official origin report declared size differs')
+ raw,reference=ordinary(ORIGIN_REPORT)
+ require(len(raw)==ORIGIN_BYTES and sha(raw)==ORIGIN_SHA256,'explicit official dependency report pin differs')
+ origin=json.loads(raw)
+ require(origin['schema']=='hepta.audit.official-python31410-fixed-dependencies.v1'
+         and origin['status']=='PASS_FIXED_PYTHON31410_DEPENDENCIES' and origin['closure']==[]
+         and origin['project_executions']==0 and origin['shared_mutations']==0
+         and origin['original_source_mutations']==0 and origin['source_prefix']==str(SOURCE)
+         and origin['observed']['version']==[3,14,10]
+         and origin['observed']['prefix']==str(SOURCE) and origin['observed']['base_prefix']==str(SOURCE),
+         'actual official dependency prefix relation differs')
+ require(origin['dependency_versions']=={'jsonschema':'4.26.0','z3-solver':'4.15.4.0',
+                                       'setuptools':'78.1.1','wheel':'0.46.3'},
+         'original four fixed dependency versions required')
+ extraction=json.loads(admitted_record(origin['origin_report'],1<<20))
+ require(extraction['schema']=='hepta.audit.official-python31410-source-extraction.v1'
+         and extraction['status']=='PASS_OFFICIAL_PYTHON31410_SOURCE' and extraction['closure']==[]
+         and extraction['project_executions']==0 and extraction['official_installer_executions']==0
+         and extraction['probe']['observed']['version']==[3,14,10]
+         and extraction['archive_before']['bytes']==111103265
+         and extraction['archive_before']['sha256']=='a4b03a22c609f6dd69228aee1b40d245d8b904724d7311d1c4d84c9cc38247cd'
+         and extraction['archive_after']==extraction['archive_before'],
+         'complete actual official archive source relation differs')
+ manifest=admitted_record(origin['source_after'])
+ captured={'report':reference,'source_manifest':origin['source_after'],'manifest_raw':manifest,
+           'extraction_report':origin['origin_report']}
+ origin_source_recheck(captured)
+ return captured
 def mapped_observations(names):
  rows={}
  for name in sorted(names):
@@ -170,11 +246,13 @@ def mapped_observations(names):
   except BaseException as e:reasons.append('physical_observation');row['error']=repr(e)
   rows[name]=row
  return rows
-report={'schema':'hepta.audit.public-python-private-transport.v2','status':'STARTED','source':str(SOURCE),'destination':str(DEST),'project_executions':0,'source_mutations':0,'public_permissions_changed':False,'public_source_qualification_transferred':False,'metadata_whole_seconds':180,'closure':[]}
-before=None
+report={'schema':'hepta.audit.official-python-private-transport.v1','source_origin_profile':ORIGIN_PROFILE,'status':'STARTED','source':str(SOURCE),'destination':str(DEST),'project_executions':0,'source_mutations':0,'public_permissions_changed':False,'public_source_qualification_transferred':False,'metadata_whole_seconds':180,'closure':[]}
+before=None;origin_capture=None
 try:
  require(sys.version_info[:3]==(3,14,10),'public Python version differs')
- require(SOURCE==Path('/opt/hostedtoolcache/Python/3.14.10/x64'),'public Python source prefix differs')
+ origin_capture=admit_origin()
+ report['origin_report']=origin_capture['report'];report['origin_source_manifest']=origin_capture['source_manifest']
+ report['origin_extraction_report']=origin_capture['extraction_report']
  require(DEST.is_absolute() and not DEST.exists() and DEST.parent.resolve(strict=True)==DEST.parent,'destination must be fresh and canonical')
  report['relocation_controls']=relocation_controls()
  before=source_snapshot()
@@ -196,7 +274,7 @@ try:
  original,original_ref=ordinary(executable)
  report['original_private_executable']=save(META/'ORIGINAL_PYTHON_EXECUTABLE.bin',original)
  report['copied_before_relocation']=save(META/'PRIVATE_COPIES_BEFORE_RELOCATION.json',wire(copied))
- patched,layout=relocate_python_elf(original,str(SOURCE/'lib'))
+ patched,layout=relocate_python_elf(original,COMPILED_LIB)
  derived={}
  for name,reference in list(copied.items()):
   if reference['bytes']!=len(original) or reference['sha256']!=sha(original):continue
@@ -232,12 +310,16 @@ try:
  report['source_after']=save(META/'SOURCE_AFTER.json',wire(after))
  report['copied_files']=save(META/'PRIVATE_FILES.json',wire(copied))
  report['actual_loader_files']=loaded;report['executable']=copied['bin/python3.14'];report['file_count']=len(copied);report['bytes']=sum(x['bytes'] for x in copied.values())
+ report['official_origin_after']=origin_source_recheck(origin_capture)
  report['elapsed_seconds']=time.monotonic()-BEGAN;require(report['elapsed_seconds']<=180,'metadata publication deadline')
  report['status']='PASS_PRIVATE_PYTHON_RELOCATION'
  save(META/'REPORT.json',wire(report))
  print(json.dumps({k:report[k] for k in ('status','file_count','bytes','elapsed_seconds','project_executions','source_mutations')},sort_keys=True))
 except BaseException:
  report['status']='FAIL_PRIVATE_PYTHON_RELOCATION';report['error']=traceback.format_exc()
+ if origin_capture is not None:
+  try:report['official_origin_failed_after']=origin_source_recheck(origin_capture)
+  except BaseException as e:report['closure'].append('official origin: '+repr(e))
  if before is not None:
   try:
    after=source_snapshot();report['source_failed_after']=save(META/'SOURCE_FAILED_AFTER.json',wire(after))
