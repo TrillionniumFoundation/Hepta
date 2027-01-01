@@ -14,8 +14,17 @@ activated by installing this source resource.
 
 ## Exact boundary
 
-The producer implements the raw `program_shape` structure policy. The normal
-host `_decode` path has an additional decimal integer materialization boundary.
+The producer implements the raw `program_shape` structure policy. Both this raw
+policy and ordinary Core `_decode` accept the existing integer-only JSON number
+grammar. Valid general-JSON spellings such as `1.0`, `1e0`, `-0.0` and `1e999`
+are refused at the scanner boundary, including inside uninterpreted instruction
+`attrs`. A permanent regression checks all four spellings against the retained
+raw producer, the result-producing HIA module and ordinary `_decode`, preserving
+the actual `E_HIA_FORMAT` tuple. This is an inherited Core wire restriction, not
+a regression introduced by the diagnostic producer. The separate full-JSON
+Agent data decoder has a different input domain.
+
+The normal host `_decode` path also has a decimal integer materialization boundary.
 For example, a 4,301-digit integer in an instruction's uninterpreted `attrs` can
 pass the raw structure stage while `_decode` rejects it under its 4,300-digit
 host limit. A permanent test retains this difference. This component must not be

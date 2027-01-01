@@ -27,11 +27,30 @@ service ordinal 12 and metadata service ordinals 13–15 remain fixed. Full inpu
 and output schemas are retained, including null constants and unsigned 64-bit
 output checks. No functions are removed to fit a compiler budget.
 
-The complete source can exceed a single native module's bounds. In the current
-author set, the output schema has 176 functions, 2,253 blocks and 8,945 operations;
-the input schema has 71 functions, 962 blocks and 8,299 operations before explicit
-word64 lowering. A complete module workspace and its own native qualification
-are required for such consumers. Source replay supplies no native acceptance.
+The complete source can exceed a single native module's bounds. The exact
+`e66065090e86ea406850b7b0bbb157406a9a6d62` source set has an output schema with
+186 functions, 2,404 blocks and 9,457 non-terminator operations, and an input
+schema with 71 functions, 962 blocks and 8,347 non-terminator operations.
+Including terminators gives 11,861 and 9,309 respectively. The explicit module
+workspace counts non-terminator operations against its 8,192-operation bound;
+the monolithic classic compiler has its own operation-count convention.
+
+The [complete source partition record](audit/PUBLIC_MCP_62_SOURCE_PARTITION_CAPACITY_E660_V1.json)
+checks all 64 roles / 62 unique sources using the existing four-part SCC
+partitioner. All 2,112 functions, including unreachable functions, retain their
+complete bodies. The 248 modules retain every SCC and satisfy the unchanged
+workspace limits. Across these modules, the largest function-plus-import
+inventory is 94, block count 800, operation count 2,845, function block count
+201 and function SSA count 1,390. The complete source tree was checked before
+and after the original source-only run.
+
+Partition acceptance performs no native graph, frontend, object, linker or
+service entry. Complete native qualification still requires the original
+current-cold modular chain, recursive/bool successors, precise word64 object,
+complete consumers, slot bridges and package/service behavior. The existing
+[full role rebuild driver](../experiments/hia_mcp_native_rebuild/README.md)
+preserves the complete domain. Source replay and source partition evidence
+supply no native acceptance.
 
 ## Reproduction
 

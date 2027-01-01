@@ -257,7 +257,8 @@ class DerivedSourceMaintenanceTests(unittest.TestCase):
                             + '  python -B -m "tools.generate_hia_$installation_component"\n'
                             + '  python -B -m "tools.generate_hia_$installation_component" --check\n'
                             + 'done\n'
-                            + 'python -B -m tools.generate_hia_current_native_source_authority --check\n')
+                            + 'python -B -m tools.generate_hia_current_native_source_authority --check\n'
+                            + 'python -B -m tools.generate_hia_current_release_inventory --core-root "$PWD" --check\n')
         workflow.chmod(0o644)
         return workflow
 
@@ -555,8 +556,9 @@ class CurrentStructuredResultAuthorDomainTests(unittest.TestCase):
         refresh.check_author_domain(ROOT)
         authors = refresh.CORE_AUTHORS
         start = authors.index('function_shape')
-        self.assertEqual(authors[start:start + 4], (
-            'function_shape', 'core_admission_result', 'program_admission_result', 'artifact_publication'))
+        self.assertEqual(authors[start:start + 6], (
+            'function_shape', 'core_admission_result', 'program_admission_result',
+            'core_backend_support_result', 'core_value_result', 'artifact_publication'))
         commands = tuple(refresh.maintenance_commands())
         labels = [label for label, _ in commands]
         self.assertEqual(dict(commands)['core:core_admission_result'],
@@ -579,9 +581,11 @@ class CurrentStructuredResultAuthorDomainTests(unittest.TestCase):
         import hashlib
         import json
         additions = {'core:core_admission_result', 'core:program_admission_result',
-                     'selfhost:semantic-contract', 'authority:current-native-source'}
+                     'selfhost:semantic-contract', 'authority:current-native-source',
+                     'core:core_backend_support_result', 'core:core_value_result',
+                     'inventory:current-core-paths'}
         complete = tuple(refresh.maintenance_commands())
-        self.assertEqual(sum(label in additions for label, _ in complete), 4)
+        self.assertEqual(sum(label in additions for label, _ in complete), 7)
         retained = tuple(row for row in complete if row[0] not in additions)
         self.assertEqual(len(retained), 110)
         raw = (json.dumps(retained, sort_keys=True, separators=(',', ':')) + '\n').encode()
@@ -591,16 +595,79 @@ class CurrentStructuredResultAuthorDomainTests(unittest.TestCase):
 
     def test_missing_reordered_or_duplicate_result_author_refuses_before_capture(self):
         original = (ROOT / '.github/workflows/hia-core.yml').read_text()
-        before = 'function_shape core_admission_result program_admission_result artifact_publication'
+        before = 'function_shape core_admission_result program_admission_result core_backend_support_result core_value_result artifact_publication'
         self.assertEqual(original.count(before), 1)
-        for after in ('function_shape program_admission_result artifact_publication',
-                      'core_admission_result function_shape program_admission_result artifact_publication',
-                      'function_shape core_admission_result core_admission_result program_admission_result artifact_publication',
-                      'function_shape core_admission_result artifact_publication',
-                      'function_shape program_admission_result core_admission_result artifact_publication',
-                      'function_shape core_admission_result program_admission_result program_admission_result artifact_publication'):
+        for after in ('function_shape program_admission_result core_backend_support_result core_value_result artifact_publication',
+                      'core_admission_result function_shape program_admission_result core_backend_support_result core_value_result artifact_publication',
+                      'function_shape core_admission_result core_admission_result program_admission_result core_backend_support_result core_value_result artifact_publication',
+                      'function_shape core_admission_result core_backend_support_result core_value_result artifact_publication',
+                      'function_shape program_admission_result core_admission_result core_backend_support_result core_value_result artifact_publication',
+                      'function_shape core_admission_result program_admission_result program_admission_result core_backend_support_result core_value_result artifact_publication'):
             with self.subTest(declaration=after), tempfile.TemporaryDirectory(
                     prefix='hia-result-author-domain-') as directory:
+                root = Path(directory)
+                workflow = root / '.github/workflows/hia-core.yml'
+                workflow.parent.mkdir(parents=True)
+                workflow.write_text(original.replace(before, after))
+                workflow.chmod(0o644)
+                for check in (True, False):
+                    records = []
+                    with (patch.object(refresh, 'capture') as capture,
+                          patch.object(refresh.tempfile, 'TemporaryDirectory') as temporary,
+                          patch.object(refresh, 'run_stage') as replay):
+                        with self.assertRaisesRegex(ValueError, 'original CI author domain differs'):
+                            refresh.refresh(root, check=check, records=records)
+                        capture.assert_not_called()
+                        temporary.assert_not_called()
+                        replay.assert_not_called()
+                        self.assertEqual(records, [])
+
+
+class CurrentBackendAndValueAuthorDomainTests(unittest.TestCase):
+    def test_complete_new_authors_and_outputs_are_in_the_captured_domain(self):
+        refresh.check_author_domain(ROOT)
+        commands = tuple(refresh.maintenance_commands())
+        labels = [label for label, _ in commands]
+        start = labels.index('core:program_admission_result')
+        self.assertEqual(labels[start:start + 4], [
+            'core:program_admission_result', 'core:core_backend_support_result',
+            'core:core_value_result', 'core:artifact_publication'])
+        paths = set(refresh.input_paths(ROOT))
+        for component in ('core_backend_support_result', 'core_value_result'):
+            self.assertEqual(dict(commands)['core:' + component],
+                             ('-m', 'tools.generate_hia_' + component))
+            for name in ('tools/generate_hia_' + component + '.py',
+                         'tools/qualify_hia_' + component + '.py',
+                         'examples/hia_bootstrap/' + component + '.hepta'):
+                self.assertIn(name, paths)
+
+    def test_complete_467_author_sequence_is_preserved_byte_for_byte(self):
+        import hashlib
+        import json
+        additions = {'core:core_backend_support_result', 'core:core_value_result',
+                     'inventory:current-core-paths'}
+        commands = tuple(refresh.maintenance_commands())
+        self.assertEqual(sum(label in additions for label, _ in commands), 3)
+        original = tuple(row for row in commands if row[0] not in additions)
+        self.assertEqual(len(original), 114)
+        raw = (json.dumps(original, sort_keys=True, separators=(',', ':')) + '\n').encode()
+        # Actual complete command bytes from 4674035adabe4377de6556ba0cd76153fc16a6b5.
+        self.assertEqual(hashlib.sha256(raw).hexdigest(),
+                         '86a3e6476151e137338c1736f48e8f3572490fe54155190e7191b296500043d9')
+
+    def test_new_result_omission_reordering_and_duplicates_refuse_before_capture(self):
+        original = (ROOT / '.github/workflows/hia-core.yml').read_text()
+        before = 'program_admission_result core_backend_support_result core_value_result artifact_publication'
+        self.assertEqual(original.count(before), 1)
+        for after in (
+                'program_admission_result core_value_result artifact_publication',
+                'program_admission_result core_backend_support_result artifact_publication',
+                'program_admission_result artifact_publication',
+                'program_admission_result core_value_result core_backend_support_result artifact_publication',
+                'program_admission_result core_backend_support_result core_backend_support_result core_value_result artifact_publication',
+                'program_admission_result core_backend_support_result core_value_result core_value_result artifact_publication'):
+            with self.subTest(declaration=after), tempfile.TemporaryDirectory(
+                    prefix='hia-backend-value-author-domain-') as directory:
                 root = Path(directory)
                 workflow = root / '.github/workflows/hia-core.yml'
                 workflow.parent.mkdir(parents=True)
@@ -726,11 +793,13 @@ class CurrentInstallationSourceRefreshTests(unittest.TestCase):
 
     def test_original_hundred_commands_remain_in_order_before_final_support(self):
         original = tuple(refresh.commands())
-        complete = tuple(refresh.maintenance_commands())
+        complete = tuple(row for row in refresh.maintenance_commands()
+                         if row[0] != 'inventory:current-core-paths')
         additions = {'core:core_admission_result', 'core:program_admission_result',
-                     'selfhost:semantic-contract', 'authority:current-native-source'}
+                     'selfhost:semantic-contract', 'authority:current-native-source',
+                     'core:core_backend_support_result', 'core:core_value_result'}
         self.assertEqual(len(tuple(row for row in original if row[0] not in additions)), 100)
-        self.assertEqual(len(original), 103)
+        self.assertEqual(len(original), 105)
         self.assertEqual(tuple(row for row in complete
                                if not row[0].startswith(('installation:', 'construction:', 'authority:'))), original)
         added = tuple(refresh.installation_commands())
@@ -742,8 +811,8 @@ class CurrentInstallationSourceRefreshTests(unittest.TestCase):
         ))
         self.assertEqual(complete[-3:], (*added, original[-1]))
         self.assertEqual(complete[-11:-3], tuple(refresh.construction_commands()))
-        self.assertEqual(len(complete), 114)
-        self.assertEqual(len({label for label, _ in complete}), 114)
+        self.assertEqual(len(complete), 116)
+        self.assertEqual(len({label for label, _ in complete}), 116)
 
     def test_current_three_source_domain_matches_the_original_authors(self):
         self.assertEqual(self.author.OUTPUTS, (
@@ -934,6 +1003,189 @@ class CurrentInstallationSourceRefreshTests(unittest.TestCase):
                 self.assertEqual(refresh.regular_bytes(ROOT / name), raw)
                 self.assertGreater(len(raw), 0)
                 self.assertLessEqual(len(raw), self.author.MAX_SOURCE_BYTES)
+
+
+
+class CurrentCoreInventoryRefreshTests(unittest.TestCase):
+    def test_inventory_is_one_original_author_before_final_support_and_keeps_prior_commands(self):
+        original = tuple(refresh.commands())
+        retained = []
+        for label, arguments in original:
+            if label == 'selfhost:semantic-contract':
+                retained.extend(refresh.authority_commands())
+            if label == 'selfhost:source-contract':
+                retained.extend(refresh.construction_commands())
+                retained.extend(refresh.installation_commands())
+            retained.append((label, arguments))
+        complete = tuple(refresh.maintenance_commands())
+        addition = tuple(refresh.current_inventory_commands())
+        self.assertEqual(addition, (
+            ('inventory:current-core-paths', ('-c', refresh.CURRENT_INVENTORY_REPLAY)),
+        ))
+        self.assertEqual(complete[-2], addition[0])
+        self.assertEqual(complete[-1], original[-1])
+        self.assertEqual(tuple(row for row in complete if row[0] != addition[0][0]), tuple(retained))
+        self.assertEqual(len(complete), len(retained) + 1)
+        self.assertEqual(len({label for label, _ in complete}), len(complete))
+        self.assertEqual(refresh.CURRENT_INVENTORY_REPLAY,
+            'from pathlib import Path\n'
+            'from tools import generate_hia_current_release_inventory as author\n'
+            'root = str(Path.cwd())\n'
+            "author.main(['--core-root', root])\n"
+            "author.main(['--core-root', root, '--check'])\n")
+
+    def test_original_inventory_domain_and_output_are_explicit_capture_inputs(self):
+        from tools import generate_hia_current_release_inventory as author
+        self.assertEqual(refresh.CURRENT_INVENTORY_OUTPUTS, frozenset((author.OUTPUT,)))
+        with tempfile.TemporaryDirectory(prefix='hia-inventory-capture-') as directory:
+            with patch('tools.hia_selfhost_contract.bootstrap_source_files', return_value=()):
+                paths = set(refresh.input_paths(Path(directory)))
+            self.assertIn(author.OUTPUT, paths)
+            self.assertNotIn('examples/hia_bootstrap/source_current_release_inventory_extra.hepta', paths)
+            self.assertTrue(refresh.generated(author.OUTPUT))
+
+    def test_missing_duplicate_or_other_root_ci_check_refuses_before_capture(self):
+        original = (ROOT / '.github/workflows/hia-core.yml').read_text()
+        line = '        run: python -B -m tools.generate_hia_current_release_inventory --core-root "$PWD" --check\n'
+        self.assertEqual(original.count(line), 1)
+        changes = (original.replace(line, '', 1),
+                   original.replace(line, line + line, 1),
+                   original.replace('--core-root "$PWD" --check', '--core-root /other/checkout --check', 1),
+                   original.replace('--core-root "$PWD" --check', '--core-root "$PWD"', 1))
+        for changed in changes:
+            with self.subTest(workflow=changed[-40:]), tempfile.TemporaryDirectory(
+                    prefix='hia-inventory-ci-control-') as directory:
+                root = Path(directory)
+                workflow = root / '.github/workflows/hia-core.yml'
+                workflow.parent.mkdir(parents=True)
+                workflow.write_text(changed)
+                workflow.chmod(0o644)
+                before = workflow.read_bytes(), refresh.stamp(workflow)
+                for check in (True, False):
+                    with (patch.object(refresh, 'capture') as capture,
+                          patch.object(refresh.tempfile, 'TemporaryDirectory') as temporary,
+                          patch.object(refresh, 'run_stage') as replay):
+                        with self.assertRaisesRegex(ValueError, 'current Core inventory CI check differs'):
+                            refresh.refresh(root, check=check, records=[])
+                        capture.assert_not_called()
+                        temporary.assert_not_called()
+                        replay.assert_not_called()
+                    self.assertEqual((workflow.read_bytes(), refresh.stamp(workflow)), before)
+
+    def inventory_stage(self, root, raw=b'retained stale inventory\n'):
+        from tools import generate_hia_current_release_inventory as author
+        path = root / author.OUTPUT
+        path.parent.mkdir(parents=True)
+        path.write_bytes(raw)
+        path.chmod(0o644)
+        rows = {author.OUTPUT: (raw, refresh.stamp(path))}
+        return path, rows, {author.OUTPUT: refresh.stamp(path)}
+
+    def test_unreplayed_or_empty_inventory_is_rejected(self):
+        with tempfile.TemporaryDirectory(prefix='hia-inventory-replay-control-') as directory:
+            stage = Path(directory)
+            path, rows, stamps = self.inventory_stage(stage)
+            with (patch.object(refresh, 'DERIVED_DOCUMENTS', frozenset()),
+                  patch.object(refresh, 'DERIVED_CODE', frozenset())):
+                for raw in (None, b''):
+                    with self.subTest(raw=raw):
+                        if raw is not None:
+                            path.write_bytes(raw)
+                        with self.assertRaisesRegex(ValueError, 'inventory author did not replay'):
+                            refresh.expected_outputs(stage, rows, stamps)
+
+    def test_equal_full_replay_is_admitted_but_an_extra_output_is_not(self):
+        with tempfile.TemporaryDirectory(prefix='hia-inventory-domain-control-') as directory:
+            stage = Path(directory)
+            path, rows, stamps = self.inventory_stage(stage, b'complete reviewed projector\n')
+            replacement = path.with_suffix('.replacement')
+            replacement.write_bytes(rows[next(iter(rows))][0])
+            replacement.chmod(0o644)
+            replacement.replace(path)
+            with (patch.object(refresh, 'DERIVED_DOCUMENTS', frozenset()),
+                  patch.object(refresh, 'DERIVED_CODE', frozenset())):
+                self.assertEqual(refresh.expected_outputs(stage, rows, stamps),
+                                 {name: value[0] for name, value in rows.items()})
+                extra = path.with_name('undeclared_inventory.hepta')
+                extra.write_bytes(b'not a declared output\n')
+                extra.chmod(0o644)
+                with self.assertRaisesRegex(ValueError, 'declared file domain'):
+                    refresh.expected_outputs(stage, rows, stamps)
+
+    def test_actual_author_replays_the_complete_selected_root_and_rejects_stale_bytes(self):
+        import contextlib
+        import io
+        from tools import generate_hia_current_release_inventory as author
+        from tools import hia_selfhost_contract as contract
+        with tempfile.TemporaryDirectory(prefix='hia-inventory-root-control-') as directory:
+            root = Path(directory).resolve()
+            path, _rows, _stamps = self.inventory_stage(root)
+            selected = root / 'hepta/selected_inventory_control.py'
+            selected.parent.mkdir()
+            selected.write_bytes(b'# selected root source\n')
+            selected.chmod(0o644)
+            paths = author.checked_paths(tuple(sorted((*contract._source_paths(root), contract.CONTRACT_PATH))))
+            self.assertIn('hepta/selected_inventory_control.py', paths)
+            original = path.read_bytes(), refresh.stamp(path)
+            with contextlib.redirect_stdout(io.StringIO()):
+                with self.assertRaisesRegex(ValueError, 'current inventory source differs'):
+                    author.main(['--core-root', str(root), '--check'])
+            self.assertEqual((path.read_bytes(), refresh.stamp(path)), original)
+            before = Path.cwd()
+            stream = io.StringIO()
+            try:
+                refresh.os.chdir(root)
+                with contextlib.redirect_stdout(stream):
+                    exec(compile(refresh.CURRENT_INVENTORY_REPLAY, '<original-inventory-replay>', 'exec'), {})
+            finally:
+                refresh.os.chdir(before)
+            reports = [refresh.json.loads(line) for line in stream.getvalue().splitlines()]
+            self.assertEqual(len(reports), 2)
+            self.assertEqual(reports[0], reports[1])
+            self.assertEqual(reports[0]['source_count'], len(paths))
+            self.assertEqual(path.read_bytes(), author.generate(paths))
+            complete = path.read_bytes()
+            path.write_bytes(complete[:-1] + bytes((complete[-1] ^ 1,)))
+            changed = path.read_bytes(), refresh.stamp(path)
+            with contextlib.redirect_stdout(io.StringIO()):
+                with self.assertRaisesRegex(ValueError, 'current inventory source differs'):
+                    author.main(['--core-root', str(root), '--check'])
+            self.assertEqual((path.read_bytes(), refresh.stamp(path)), changed)
+
+    def test_failed_inventory_author_prevents_final_support_and_publication(self):
+        with tempfile.TemporaryDirectory(prefix='hia-inventory-failure-control-') as directory:
+            root = Path(directory).resolve() / 'checkout'
+            path, rows, _stamps = self.inventory_stage(root)
+            records = []
+            failure = refresh.subprocess.CompletedProcess([], 1, b'', b'original inventory refusal')
+            with (patch.object(refresh, 'check_author_domain'),
+                  patch.object(refresh, 'check_ci_dependencies'),
+                  patch.object(refresh, 'check_staged_ci_dependencies'),
+                  patch.object(refresh, 'input_paths', return_value=tuple(rows)),
+                  patch.object(refresh, 'construction_commands', return_value=()),
+                  patch.object(refresh, 'installation_commands', return_value=()),
+                  patch.object(refresh, 'commands', return_value=(
+                      ('selfhost:source-contract', ('tools/generate_hia_selfhost_contract.py',)),)),
+                  patch.object(refresh.subprocess, 'run', return_value=failure) as child,
+                  patch.object(refresh, 'publish') as publish):
+                with self.assertRaisesRegex(ValueError, 'original author failed: inventory:current-core-paths'):
+                    refresh.refresh(root, check=False, records=records)
+                child.assert_called_once()
+                self.assertEqual(child.call_args.args[0][-2:], ['-c', refresh.CURRENT_INVENTORY_REPLAY])
+                publish.assert_not_called()
+            self.assertEqual([row['stage'] for row in records], ['inventory:current-core-paths'])
+            self.assertEqual((path.read_bytes(), refresh.stamp(path)), rows[next(iter(rows))])
+
+    def test_current_repository_projector_passes_the_unchanged_complete_binding(self):
+        from tools import hia_release_current_cold as cold
+        from tools import hia_selfhost_contract as contract
+        from tools import generate_hia_current_release_inventory as author
+        paths = author.checked_paths(tuple(sorted((*contract._source_paths(ROOT), contract.CONTRACT_PATH))))
+        binding = cold.inventory_binding(ROOT)
+        self.assertEqual(binding['paths'], paths)
+        self.assertEqual(binding['count'], len(paths))
+        self.assertEqual((ROOT / author.OUTPUT).read_bytes(), author.generate(paths))
+        self.assertEqual(author.support_paths((ROOT / contract.CONTRACT_PATH).read_bytes()), paths)
 
 
 if __name__ == '__main__':

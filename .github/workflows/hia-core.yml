@@ -42,6 +42,8 @@ jobs:
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_module_compiler_v9_generation_core tests.test_hia_module_compiler_v9_core_producer
       - name: Private M3 JSON and Core composition source controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_module_compiler_v9_generation_json
+      - name: Fixed complete compiler-object service and original issuer source controls
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_compiler_object_service tests.test_hia_compiler_object_service_qualification
       - name: Frozen caller inventory controls without native execution
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_caller_inventory
       - name: Explicit six-owner same-call Core JSON positions source controls
@@ -79,6 +81,8 @@ jobs:
         run: python -I -B experiments/hia_word64_behavior/test_word64_behavior.py --compiler-root "$GITHUB_WORKSPACE"
       - name: Complete current MCP package source and custody controls
         run: python -I -B experiments/hia_current_mcp_package/test_current_mcp_package.py --compiler-root "$GITHUB_WORKSPACE"
+      - name: Current-source MCP readmission and qualifier custody controls
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_mcp_native_current
       - name: Regenerate the separate complete-owner operation source
         run: |
           set -euo pipefail
@@ -165,7 +169,7 @@ jobs:
       - name: Regenerate actual HIA sources
         run: |
           set -eu
-          for component in agent_schema core_workspace_pipeline core_workspace_facts core_workspace_facts_cli core_workspace_materialize core_workspace_cli capability_renaming core_module_graph scalar_module_object scalar_helper_module_object scalar_helper_module_frontend borrowed_module_object borrowed_module_frontend borrowed_module_linker borrowed_write_module_object borrowed_write_module_frontend borrowed_write_module_linker borrowed_cfg_module_object borrowed_cfg_module_frontend borrowed_cfg_module_linker core_loan_module_object core_loan_module_linker core_workspace_json core_workspace_json_cli agent_identity agent_slice elf_linker native_filter core_json_cli agent_stdio agent_snapshot agent_snapshot_json agent_snapshot_json_cli sha256_stream native_observer sha256 json_preflight json_decode json_source_positions json_canonical core_json_frontend assembly_v2_frontend assembly_core_frontend assembly_renderer selfhost selfhost_keyword_modules agent_binary64 agent_data_json instruction_policy program_shape function_shape core_admission_result program_admission_result artifact_publication core_admission_cli core_admission agent_binary64_format core_patch core_patch_cli core_patch_result_cli composite_types task_helpers composite_functions composite_constructor composite_outer worker_request subprocess release_install release_selection retirement_state installed_release_ledger agent_journal execution_budget candidate_budget source_build nominal_json slot_ledger slot_result cli_control cli_format json_wire worker_report machine_encoding arm64_encoding arm64_object_container arm64_scalar_packet machine_state machine_instructions machine_plan core_lowering core_emitter byte_wrapper machine_object execution_observation continuation fd_transfer; do
+          for component in agent_schema core_workspace_pipeline core_workspace_facts core_workspace_facts_cli core_workspace_materialize core_workspace_cli capability_renaming core_module_graph scalar_module_object scalar_helper_module_object scalar_helper_module_frontend borrowed_module_object borrowed_module_frontend borrowed_module_linker borrowed_write_module_object borrowed_write_module_frontend borrowed_write_module_linker borrowed_cfg_module_object borrowed_cfg_module_frontend borrowed_cfg_module_linker core_loan_module_object core_loan_module_linker core_workspace_json core_workspace_json_cli agent_identity agent_slice elf_linker native_filter core_json_cli agent_stdio agent_snapshot agent_snapshot_json agent_snapshot_json_cli sha256_stream native_observer sha256 json_preflight json_decode json_source_positions json_canonical core_json_frontend assembly_v2_frontend assembly_core_frontend assembly_renderer selfhost selfhost_keyword_modules agent_binary64 agent_data_json instruction_policy program_shape function_shape core_admission_result program_admission_result core_backend_support_result core_value_result artifact_publication core_admission_cli core_admission agent_binary64_format core_patch core_patch_cli core_patch_result_cli composite_types task_helpers composite_functions composite_constructor composite_outer worker_request subprocess release_install release_selection retirement_state installed_release_ledger agent_journal execution_budget candidate_budget source_build nominal_json slot_ledger slot_result cli_control cli_format json_wire worker_report machine_encoding arm64_encoding arm64_object_container arm64_scalar_packet machine_state machine_instructions machine_plan core_lowering core_emitter byte_wrapper machine_object execution_observation continuation fd_transfer; do
             python -B -m "tools.generate_hia_$component"
           done
           git diff --exit-code
@@ -187,6 +191,8 @@ jobs:
           git diff --exit-code
       - name: Check complete current native source authority
         run: python -B -m tools.generate_hia_current_native_source_authority --check
+      - name: Check complete current Core inventory projector
+        run: python -B -m tools.generate_hia_current_release_inventory --core-root "$PWD" --check
       - run: python -B tools/check_hia_core_only.py
       - run: python -B tools/generate_hia_selfhost_contract.py --check
       - name: Owned compiler completion notification and capture controls
@@ -357,6 +363,10 @@ jobs:
               'tests.test_hia_core_admission_result.FunctionShapeResultProtocolTests',
               'tests.test_hia_program_admission_result.ProgramStructureResultSourceTests',
               'tests.test_hia_program_admission_result.ProgramStructureResultProtocolTests',
+              'tests.test_hia_core_backend_support_result.BackendSupportSelectionSourceTests',
+              'tests.test_hia_core_backend_support_result.OwnedBackendSupportTests',
+              'tests.test_hia_core_value_result.CoreValueSourceTests',
+              'tests.test_hia_core_value_result.CoreValueSelectionSourceTests',
               'tests.test_hia_artifact_publication_native.ArtifactPublicationPolicyTests',
               'tests.test_hia_artifact_publication_route.PublicationRouteSourceTests',
               'tests.test_hia_core_admission_native.CoreAdmissionSourceTests',
@@ -455,6 +465,76 @@ jobs:
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_complete_pipeline_agent.CompletePipelineAgentSourceTests
       - name: Native scalar-record source export controls in an isolated process
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_scalar_record_pipeline_source.ScalarRecordPipelineSourceTests
+  compiler_object_service:
+    runs-on: ubuntu-24.04
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+      - name: Install original cold seed prerequisites
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y binutils gcc
+          python -m pip install jsonschema==4.26.0
+      - name: Prepare private evidence directory and source controls
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir "$RUNNER_TEMP/hia-fixed-compiler-service"
+          python -I -B tools/run_hia_unittest_gate.py tests.test_hia_compiler_object_service tests.test_hia_compiler_object_service_qualification \
+            2>&1 | tee "$RUNNER_TEMP/hia-fixed-compiler-service/source-controls.log"
+      - name: Run the original complete B3 cold replay
+        run: |
+          set -euo pipefail
+          python -I -B tools/replay_hia_selfhost_cold.py \
+            --output "$RUNNER_TEMP/hia-fixed-compiler-service/cold.json" \
+            2>&1 | tee "$RUNNER_TEMP/hia-fixed-compiler-service/cold.log"
+      - name: Build the current complete M0 compiler installation
+        run: |
+          set -euo pipefail
+          umask 077
+          python -I -B experiments/hia_compiler_modules_v9_worker/build.py \
+            --root "$GITHUB_WORKSPACE" --expected-head "$GITHUB_SHA" \
+            --cold "$RUNNER_TEMP/hia-fixed-compiler-service/cold.json" \
+            --output "$RUNNER_TEMP/hia-fixed-compiler-service/module-build" \
+            2>&1 | tee "$RUNNER_TEMP/hia-fixed-compiler-service/module-build.log"
+      - name: Issue the object through the original installed M0 Worker
+        run: |
+          set -euo pipefail
+          manifest="$RUNNER_TEMP/hia-fixed-compiler-service/module-build/installation-files/module-manifest.json"
+          manifest_sha=$(sha256sum "$manifest" | cut -d' ' -f1)
+          python -I -B experiments/hia_compiler_modules_v9_worker/run_worker_qualification.py \
+            --manifest "$manifest" --manifest-sha256 "$manifest_sha" \
+            --output "$RUNNER_TEMP/hia-fixed-compiler-service/module-worker" \
+            2>&1 | tee "$RUNNER_TEMP/hia-fixed-compiler-service/module-worker.log"
+      - name: Execute the original object, two successors and all fixed consumer inputs
+        run: |
+          set -euo pipefail
+          manifest="$RUNNER_TEMP/hia-fixed-compiler-service/module-build/installation-files/module-manifest.json"
+          issuer="$RUNNER_TEMP/hia-fixed-compiler-service/module-worker/report.json"
+          manifest_sha=$(sha256sum "$manifest" | cut -d' ' -f1)
+          issuer_sha=$(sha256sum "$issuer" | cut -d' ' -f1)
+          python -I -B tools/qualify_hia_compiler_object_service.py \
+            --expected-commit "$GITHUB_SHA" \
+            --operator-profile hepta.hia.operator.fixed-current-compiler-object-service.v1 \
+            --module-manifest "$manifest" --module-manifest-sha256 "$manifest_sha" \
+            --issuer-report "$issuer" --issuer-report-sha256 "$issuer_sha" \
+            --output "$RUNNER_TEMP/hia-fixed-compiler-service/consumer" \
+            2>&1 | tee "$RUNNER_TEMP/hia-fixed-compiler-service/consumer.log"
+      - name: Preserve original compiler-service execution records
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hia-fixed-compiler-object-service
+          path: ${{ runner.temp }}/hia-fixed-compiler-service/
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 7
+
   native:
     runs-on: ubuntu-24.04
     env:
@@ -1477,6 +1557,24 @@ jobs:
           PYTHONDONTWRITEBYTECODE: "1"
           GIT_NO_LAZY_FETCH: "1"
           GIT_OPTIONAL_LOCKS: "0"
+      - name: Native owned-arena backend support and full JSON numeric boundaries
+        run: >-
+          python -B tools/qualify_hia_core_backend_support_result.py
+          --expected-commit "$GITHUB_SHA"
+          --output "$RUNNER_TEMP/hia-core-backend-support-result"
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+          GIT_NO_LAZY_FETCH: "1"
+          GIT_OPTIONAL_LOCKS: "0"
+      - name: Native Core value-resolution diagnostics and same-call custody
+        run: >-
+          python -B tools/qualify_hia_core_value_result.py
+          --expected-commit "$GITHUB_SHA"
+          --output "$RUNNER_TEMP/hia-core-value-result"
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+          GIT_NO_LAZY_FETCH: "1"
+          GIT_OPTIONAL_LOCKS: "0"
       - name: Native complete local instruction policy
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_instruction_policy_native
         env:
@@ -1938,6 +2036,8 @@ jobs:
             ${{ runner.temp }}/hia-complete-pipeline-agent/
             ${{ runner.temp }}/hia-core-admission-result/
             ${{ runner.temp }}/hia-program-admission-result/
+            ${{ runner.temp }}/hia-core-backend-support-result/
+            ${{ runner.temp }}/hia-core-value-result/
             ${{ runner.temp }}/hia-scalar-record-pipeline/
             ${{ runner.temp }}/hia-leaf-v2-fixture/
             ${{ runner.temp }}/hia-core-loan-post-cold/

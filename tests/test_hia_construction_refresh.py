@@ -46,9 +46,16 @@ class CurrentConstructionSourceRefreshTests(unittest.TestCase):
         self.assertEqual(len(refresh.CONSTRUCTION_AUTHORS), 4)
         self.assertEqual(len(refresh.CONSTRUCTION_OUTPUTS), 11)
         complete = tuple(refresh.maintenance_commands())
+        expected = []
+        for label, arguments in refresh.commands():
+            if label == 'selfhost:semantic-contract':
+                expected.extend(refresh.authority_commands())
+            if label == 'selfhost:source-contract':
+                expected.extend(refresh.installation_commands())
+                expected.extend(refresh.current_inventory_commands())
+            expected.append((label, arguments))
         self.assertEqual(tuple(row for row in complete if not row[0].startswith('construction:')),
-                         (*tuple(refresh.commands())[:-1], *tuple(refresh.installation_commands()),
-                          tuple(refresh.commands())[-1]))
+                         tuple(expected))
         added = tuple(refresh.construction_commands())
         self.assertEqual(len(added), 8)
         for index, author in enumerate(refresh.CONSTRUCTION_AUTHORS):
