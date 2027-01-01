@@ -1,0 +1,141 @@
+{
+  "schema": "hepta.audit.core-ci-source-repair-overlay.v1",
+  "status": "SEVEN_INPUT_CANDIDATE_FOR_INDEPENDENT_REVIEW",
+  "base_commit": "b2abd9abc022385b6ca06d2a088aa2522a8d83a2",
+  "base_tree": "9787c46ce0a95e4641414757e88e7fab6a02c719",
+  "base_files": 7428,
+  "base_bytes": 300304934,
+  "inputs": [
+    {
+      "path": "tools/refresh_hia_derived.py",
+      "mode": "100644",
+      "type": "blob",
+      "before": {
+        "git_blob": "e03ad49920d781da7fdf265aac247bff91b12be5",
+        "bytes": 30821,
+        "sha256": "c0e28e8f7f60d85945b956ffa52c4578c8400feed50a3296da45d5678dcee55c"
+      },
+      "after": {
+        "git_blob": "14b6803490aed943871e1362942c6976ca8fead4",
+        "bytes": 30843,
+        "sha256": "c90b02d111ae0c7facf31841c7d29fea2f80f9e222c1cfa235005edc48307ebf"
+      }
+    },
+    {
+      "path": ".github/workflows/hia-core.yml",
+      "mode": "100644",
+      "type": "blob",
+      "before": {
+        "git_blob": "8ac009c0c92721dacb2f9684edd5b11823d68077",
+        "bytes": 139056,
+        "sha256": "d87f56497b0087fabc94f4ee52ec6f3f2c2d10febfae714a342e6c9239cc198d"
+      },
+      "after": {
+        "git_blob": "3ab618478dd4f317dbcc7d5dd38bea49b762c0a9",
+        "bytes": 139391,
+        "sha256": "41f8f64083320567f00b9a84d66af1a381eacee200f2cb37b4e25fd34668674a"
+      }
+    },
+    {
+      "path": "tests/test_hia_derived_refresh.py",
+      "mode": "100644",
+      "type": "blob",
+      "before": {
+        "git_blob": "346b2b0985f3555a9aa2868fc5031cab80fd3235",
+        "bytes": 85781,
+        "sha256": "250aa4dc65e846f57811398e97c2c688446c45c761f9da5b071211d3a697f7e1"
+      },
+      "after": {
+        "git_blob": "523b0003d5cf6dec0e51b1b7daed94e30cd0cb8d",
+        "bytes": 91482,
+        "sha256": "bbb483da29a0e2063fefd802efe2f53cdd62b75d9ef8702811ba22bc68687234"
+      }
+    },
+    {
+      "path": "docs/HIA_DERIVED_SOURCE_REFRESH.md",
+      "mode": "100644",
+      "type": "blob",
+      "before": {
+        "git_blob": "c2f12364be2d107bc4751f8373c45f9c00d0b0a8",
+        "bytes": 17760,
+        "sha256": "f77ca4af76e159c05cc83f74ae148fe23c1273a39c3602b33abd247a7a335f0a"
+      },
+      "after": {
+        "git_blob": "88fa0f8886fe7569820001315ab4a8298ae780d8",
+        "bytes": 19999,
+        "sha256": "f31698246f3c84b7f8a424eec85d833971b8e4ebcc276f6ddfd94661dceccd75"
+      }
+    },
+    {
+      "path": "tests/test_hia_core_emitter_native.py",
+      "mode": "100644",
+      "type": "blob",
+      "before": {
+        "git_blob": "5265a7544b2028110145929b3410ce975326d849",
+        "bytes": 31091,
+        "sha256": "a0774785d99c36c6a920f9abe65e5a3409cfc2bfd72c9e301f817ce8cf004e5e"
+      },
+      "after": {
+        "git_blob": "8a9ffe5de3e2655b3b0b81f3b9656df1f70ccba0",
+        "bytes": 30168,
+        "sha256": "00a11a6351c759f4c86cbc8cc6625e959f4a678286606318d4b62dabe628be3e"
+      }
+    },
+    {
+      "path": "tests/test_hia_continuation_build.py",
+      "mode": "100644",
+      "type": "blob",
+      "before": {
+        "git_blob": "6183a1cbe4ebbe8857cd312e0486b5c9cc19a2da",
+        "bytes": 6950,
+        "sha256": "8cd0293f599196c8fbb933c35ca2aad07e4a0cff19d8119f82ba7609c1721034"
+      },
+      "after": {
+        "git_blob": "5cca7fcc67ea3d291b321f222fd801a314ea837d",
+        "bytes": 7727,
+        "sha256": "6947e0c4bea3dc7d66ca11cca7e7c777b370064d5b57fa56c6a8f3338f8f766e"
+      }
+    },
+    {
+      "path": "tests/test_hia_current_native_source_authority.py",
+      "mode": "100644",
+      "type": "blob",
+      "before": {
+        "git_blob": "0804c12735a90776fa5cd6849c911c2d30955ef6",
+        "bytes": 19137,
+        "sha256": "80f71cbfc203e72d0e74f2ea6a5629d0de198116b3a7acba6ff79e0f033b4369"
+      },
+      "after": {
+        "git_blob": "4274c6965ce00c7cd0ce36be15122593694893a1",
+        "bytes": 19164,
+        "sha256": "090976fc57450c484a3564872d70bc5d21e4f0c0d99f0b327bae68618db987a5"
+      }
+    }
+  ],
+  "actual_generation_required": [
+    "examples/hia_bootstrap/continuation_build.hepta"
+  ],
+  "source_gate_only": true,
+  "original_VM_and_native_scopes_not_replayed": true,
+  "historical_native_image_pins_unchanged": true,
+  "full_refresh_121_commands_not_planned": true,
+  "independent_reviews": {
+    "source_tests": "93e1cd6ecd0bc7aaa2d0862ffb6ee35998706af5",
+    "registration": "393b462e572132ccb8f622030cc34e1000665401",
+    "registration_manifest": "2139c53c766a8312fccb1aeca60b5c3cb19e53aa"
+  },
+  "published": false,
+  "amendment": {
+    "reason": "The actual source-gates-v2 final historical sequence check retained the newly registered continuation_build author and failed 114 != 113. Exclude that new author only when projecting the original history; retain 113, 114 and original ordered SHA256 assertions.",
+    "prior_failure": {
+      "owner": "1a2d01e7071-17916-944",
+      "failure_sha256": "1634ac842309e6e09b469828e9261e38ae8eb79b7426132170ba771b2ce6e108",
+      "original_failure_preserved": true
+    },
+    "original_six_inputs_unchanged": true,
+    "additional_source_changes": 1,
+    "prior_plan_source_methods_unchanged": true,
+    "original_limits_and_guards_unchanged": true,
+    "new_execution_not_yet_performed": true
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "schema": "hepta.audit.core-source-ci-failure-followup.v1",
+  "audit_batch": "20261231",
+  "scope": "Original GitHub source job read-only review, separate from any subsequent local repair execution.",
+  "head": "6c170c6d8551dda37012ce02f650331bad498414",
+  "run_id": 53101604054,
+  "job_id": 164435616351,
+  "status": "completed",
+  "conclusion": "failure",
+  "step": {
+    "number": 70,
+    "name": "Core source and independent reference controls",
+    "tests": 2026,
+    "failures": 3,
+    "elapsed_seconds": 1193.397,
+    "returncode": 1
+  },
+  "full_original_log": {
+    "job_id": 164435616351,
+    "bytes": 945933,
+    "sha256": "38b7745adab8393b715315276e8d7de996a1d23178cab0ddbc82cf995aa7d01e"
+  },
+  "failures": [
+    {
+      "line": 5236,
+      "name": "test_original_hundred_commands_remain_in_order_before_final_support (tests.test_hia_derived_refresh.CurrentInstallationSourceRefreshTests.test_original_hundred_commands_remain_in_order_before_final_support)",
+      "trace": [
+        "2027-01-01T07:10:47.8160167Z FAIL: test_original_hundred_commands_remain_in_order_before_final_support (tests.test_hia_derived_refresh.CurrentInstallationSourceRefreshTests.test_original_hundred_commands_remain_in_order_before_final_support)",
+        "2027-01-01T07:10:47.8161068Z ----------------------------------------------------------------------",
+        "2027-01-01T07:10:47.8161443Z Traceback (most recent call last):",
+        "2027-01-01T07:10:47.8169086Z   File \"/home/runner/work/Hepta/Hepta/tests/test_hia_derived_refresh.py\", line 1050, in test_original_hundred_commands_remain_in_order_before_final_support",
+        "2027-01-01T07:10:47.8169748Z     self.assertEqual(len(tuple(row for row in original if row[0] not in additions)), 100)",
+        "2027-01-01T07:10:47.8170377Z     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "2027-01-01T07:10:47.8170667Z AssertionError: 101 != 100",
+        "2027-01-01T07:10:47.8170812Z ",
+        "2027-01-01T07:10:47.8170927Z ======================================================================",
+        "2027-01-01T07:10:47.8171566Z FAIL: test_rebuild_and_header_equivalence_preserve_all_unit_extents (tests.test_hia_continuation_build.ContinuationBuildTests.test_rebuild_and_header_equivalence_preserve_all_unit_extents)",
+        "2027-01-01T07:10:47.8172180Z ----------------------------------------------------------------------",
+        "2027-01-01T07:10:47.8172466Z Traceback (most recent call last):",
+        "2027-01-01T07:10:47.8172991Z   File \"/home/runner/work/Hepta/Hepta/tests/test_hia_continuation_build.py\", line 34, in test_rebuild_and_header_equivalence_preserve_all_unit_extents",
+        "2027-01-01T07:10:47.8173509Z     self.assertEqual(generate(), OUTPUT.read_bytes())",
+        "2027-01-01T07:10:47.8173777Z     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "2027-01-01T07:10:47.8174296Z AssertionError: b'hia[20228 chars]ue\":89}\\n  v5:bool = compare.ne(v3,v4)\\n  bran[118329 chars]nd\\n' != b'hia[20228 chars]ue\":81}\\n  v5:bool = compare.ne(v3,v4)\\n  bran[118032 chars]nd\\n'",
+        "2027-01-01T07:10:47.8174970Z ",
+        "2027-01-01T07:10:47.8175080Z ======================================================================",
+        "2027-01-01T07:10:47.8175687Z FAIL: test_complete_original_Emitter_AST_and_constructor_transport (tests.test_hia_core_emitter_native.CoreEmitterSourceTests.test_complete_original_Emitter_AST_and_constructor_transport)",
+        "2027-01-01T07:10:47.8176297Z ----------------------------------------------------------------------"
+      ]
+    },
+    {
+      "line": 5245,
+      "name": "test_rebuild_and_header_equivalence_preserve_all_unit_extents (tests.test_hia_continuation_build.ContinuationBuildTests.test_rebuild_and_header_equivalence_preserve_all_unit_extents)",
+      "trace": [
+        "2027-01-01T07:10:47.8171566Z FAIL: test_rebuild_and_header_equivalence_preserve_all_unit_extents (tests.test_hia_continuation_build.ContinuationBuildTests.test_rebuild_and_header_equivalence_preserve_all_unit_extents)",
+        "2027-01-01T07:10:47.8172180Z ----------------------------------------------------------------------",
+        "2027-01-01T07:10:47.8172466Z Traceback (most recent call last):",
+        "2027-01-01T07:10:47.8172991Z   File \"/home/runner/work/Hepta/Hepta/tests/test_hia_continuation_build.py\", line 34, in test_rebuild_and_header_equivalence_preserve_all_unit_extents",
+        "2027-01-01T07:10:47.8173509Z     self.assertEqual(generate(), OUTPUT.read_bytes())",
+        "2027-01-01T07:10:47.8173777Z     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "2027-01-01T07:10:47.8174296Z AssertionError: b'hia[20228 chars]ue\":89}\\n  v5:bool = compare.ne(v3,v4)\\n  bran[118329 chars]nd\\n' != b'hia[20228 chars]ue\":81}\\n  v5:bool = compare.ne(v3,v4)\\n  bran[118032 chars]nd\\n'",
+        "2027-01-01T07:10:47.8174970Z ",
+        "2027-01-01T07:10:47.8175080Z ======================================================================",
+        "2027-01-01T07:10:47.8175687Z FAIL: test_complete_original_Emitter_AST_and_constructor_transport (tests.test_hia_core_emitter_native.CoreEmitterSourceTests.test_complete_original_Emitter_AST_and_constructor_transport)",
+        "2027-01-01T07:10:47.8176297Z ----------------------------------------------------------------------",
+        "2027-01-01T07:10:47.8176574Z Traceback (most recent call last):",
+        "2027-01-01T07:10:47.8177077Z   File \"/home/runner/work/Hepta/Hepta/tests/test_hia_core_emitter_native.py\", line 102, in test_complete_original_Emitter_AST_and_constructor_transport",
+        "2027-01-01T07:10:47.8177641Z     self.assertEqual(ast.dump(reviewed_emitter_dispatch(original)), ast.dump(current))",
+        "2027-01-01T07:10:47.8178001Z                               ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^",
+        "2027-01-01T07:10:47.8178422Z   File \"/home/runner/work/Hepta/Hepta/tests/test_hia_core_emitter_native.py\", line 50, in reviewed_emitter_dispatch",
+        "2027-01-01T07:10:47.8198979Z ##[error]    raise AssertionError('complete original Emitter policy differs')",
+        "2027-01-01T07:10:47.8205182Z AssertionError: complete original Emitter policy differs",
+        "2027-01-01T07:10:47.8205413Z ",
+        "2027-01-01T07:10:47.8205550Z ----------------------------------------------------------------------"
+      ]
+    },
+    {
+      "line": 5254,
+      "name": "test_complete_original_Emitter_AST_and_constructor_transport (tests.test_hia_core_emitter_native.CoreEmitterSourceTests.test_complete_original_Emitter_AST_and_constructor_transport)",
+      "trace": [
+        "2027-01-01T07:10:47.8175687Z FAIL: test_complete_original_Emitter_AST_and_constructor_transport (tests.test_hia_core_emitter_native.CoreEmitterSourceTests.test_complete_original_Emitter_AST_and_constructor_transport)",
+        "2027-01-01T07:10:47.8176297Z ----------------------------------------------------------------------",
+        "2027-01-01T07:10:47.8176574Z Traceback (most recent call last):",
+        "2027-01-01T07:10:47.8177077Z   File \"/home/runner/work/Hepta/Hepta/tests/test_hia_core_emitter_native.py\", line 102, in test_complete_original_Emitter_AST_and_constructor_transport",
+        "2027-01-01T07:10:47.8177641Z     self.assertEqual(ast.dump(reviewed_emitter_dispatch(original)), ast.dump(current))",
+        "2027-01-01T07:10:47.8178001Z                               ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^",
+        "2027-01-01T07:10:47.8178422Z   File \"/home/runner/work/Hepta/Hepta/tests/test_hia_core_emitter_native.py\", line 50, in reviewed_emitter_dispatch",
+        "2027-01-01T07:10:47.8198979Z ##[error]    raise AssertionError('complete original Emitter policy differs')",
+        "2027-01-01T07:10:47.8205182Z AssertionError: complete original Emitter policy differs",
+        "2027-01-01T07:10:47.8205413Z ",
+        "2027-01-01T07:10:47.8205550Z ----------------------------------------------------------------------",
+        "2027-01-01T07:10:47.8205848Z Ran 2026 tests in 1193.397s",
+        "2027-01-01T07:10:47.8205989Z ",
+        "2027-01-01T07:10:47.8206084Z FAILED (failures=3)",
+        "2027-01-01T07:10:47.9803272Z ##[error]Process completed with exit code 1.",
+        "2027-01-01T07:10:47.9893614Z Post job cleanup.",
+        "2027-01-01T07:10:48.0566890Z [command]/usr/bin/git version",
+        "2027-01-01T07:10:48.0599744Z git version 2.56.1",
+        "2027-01-01T07:10:48.0625264Z Temporarily overriding HOME='/home/runner/work/_temp/65e95939-d120-4bd3-9310-f6d442370222' before making global git config changes",
+        "2027-01-01T07:10:48.0628126Z Adding repository directory to the temporary git global config as a safe directory"
+      ]
+    }
+  ],
+  "current_candidate_covers_three_source_issues": true,
+  "qualification_not_inherited_from_repair": true,
+  "current_core_native_result": "IN_PROGRESS_AT_THIS_OBSERVATION",
+  "current_core_compiler_object_service": "SUCCESS",
+  "complete_core_ci_success": false,
+  "new_local_VM_or_native_execution": false
+}

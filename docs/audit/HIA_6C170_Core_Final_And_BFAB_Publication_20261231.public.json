@@ -1,0 +1,173 @@
+{
+  "schema": "hepta.audit.core-final-failure-and-source-publication.v1",
+  "audit_batch": "20261231",
+  "prior_run": {
+    "id": 53101604054,
+    "head": "6c170c6d8551dda37012ce02f650331bad498414",
+    "status": "completed",
+    "conclusion": "failure",
+    "updated_at": "2027-01-01T07:48:32Z",
+    "source": {
+      "job_id": 164435616351,
+      "tests": 2026,
+      "failures": 3,
+      "original_log": {
+        "job_id": 164435616351,
+        "bytes": 945933,
+        "sha256": "38b7745adab8393b715315276e8d7de996a1d23178cab0ddbc82cf995aa7d01e"
+      }
+    },
+    "native": {
+      "job_id": 164435616037,
+      "failed_step": 68,
+      "tests": 13,
+      "failures": 1,
+      "elapsed_seconds": 15.281,
+      "passed_native_methods_in_failed_step": 7,
+      "passed_native_verbose_lines": [
+        "2027-01-01T07:46:26.1662389Z test_actual_installed_wheel_uses_complete_bundle_without_authoring (tests.test_hia_core_emitter_native.CoreEmitterNativeTests.test_actual_installed_wheel_uses_complete_bundle_without_authoring) ... ok",
+        "2027-01-01T07:46:26.1665053Z test_import_from_attribute_fallback_and_ImportError_match_original_opcodes (tests.test_hia_core_emitter_native.CoreEmitterNativeTests.test_import_from_attribute_fallback_and_ImportError_match_original_opcodes) ... ok",
+        "2027-01-01T07:46:26.1678184Z test_layout_lookups_errors_and_foreign_iadd_keep_exact_order (tests.test_hia_core_emitter_native.CoreEmitterNativeTests.test_layout_lookups_errors_and_foreign_iadd_keep_exact_order) ... ok",
+        "2027-01-01T07:46:26.6951782Z test_ordinary_emission_matches_all_metadata_with_retained_Emitter_forbidden (tests.test_hia_core_emitter_native.CoreEmitterNativeTests.test_ordinary_emission_matches_all_metadata_with_retained_Emitter_forbidden) ... ok",
+        "2027-01-01T07:46:26.6962509Z test_original_import_hook_globals_fromlist_level_and_refusal_are_preserved (tests.test_hia_core_emitter_native.CoreEmitterNativeTests.test_original_import_hook_globals_fromlist_level_and_refusal_are_preserved) ... ok",
+        "2027-01-01T07:46:26.6965665Z test_protocol_reserved_bytes_refuse_without_overwriting_canaries (tests.test_hia_core_emitter_native.CoreEmitterNativeTests.test_protocol_reserved_bytes_refuse_without_overwriting_canaries) ... ok",
+        "2027-01-01T07:46:26.7090132Z test_selected_scope_is_captured_and_warm_source_drift_refuses (tests.test_hia_core_emitter_native.CoreEmitterNativeTests.test_selected_scope_is_captured_and_warm_source_drift_refuses) ... ok"
+      ],
+      "later_skipped_steps": 73,
+      "original_log": {
+        "job_id": 164435616037,
+        "bytes": 544776,
+        "sha256": "0fa86b6b5809e296115d61a53b6099865b888ad275b03a40b3252d972210322f"
+      }
+    },
+    "compiler_object_service": {
+      "job_id": 164435616507,
+      "conclusion": "success"
+    }
+  },
+  "published_source_repair": {
+    "commit": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+    "parent": "b2abd9abc022385b6ca06d2a088aa2522a8d83a2",
+    "tree": "165754ede99b6863eb9d846cdc7fe2ef55b9fc3c",
+    "changed_paths": 9,
+    "files": 7428,
+    "bytes": 300313402,
+    "nonforce_main_update_confirmed": true,
+    "source_commands": 14,
+    "unique_source_methods": 28,
+    "compatibility_occurrences": 28,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0,
+    "original_result_sha256": "a65be6d0119575400ee8e0b67c70aea98a93dfdf9cca86f7b96984153f49f973",
+    "completion_sha256": "9033eba9d7da43008bd1fc4e10ccf612e23fd37c10df0d9af8d624291c127fdb",
+    "full_121_refresh": false,
+    "VM_qualification": false,
+    "native_qualification": false
+  },
+  "new_push_runs": [
+    {
+      "id": 53108945961,
+      "name": "HIA Core-only",
+      "head": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+      "status": "queued",
+      "conclusion": null
+    },
+    {
+      "id": 53108945918,
+      "name": "HIA native platform execution",
+      "head": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+      "status": "queued",
+      "conclusion": null
+    },
+    {
+      "id": 53108945932,
+      "name": "HIA formal and final machine bytes",
+      "head": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+      "status": "queued",
+      "conclusion": null
+    },
+    {
+      "id": 53108945934,
+      "name": "HIA cross-host preflight role controls",
+      "head": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+      "status": "queued",
+      "conclusion": null
+    },
+    {
+      "id": 53108945938,
+      "name": "HIA module MCP installed paths",
+      "head": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+      "status": "queued",
+      "conclusion": null
+    },
+    {
+      "id": 53108945923,
+      "name": "HIA certificate-extended selected proof",
+      "head": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+      "status": "queued",
+      "conclusion": null
+    }
+  ],
+  "prior_failures_preserved": true,
+  "new_complete_CI_result_claimed": false,
+  "observed_order": "The original failed-run record and the new source-repair publication were independently read back. The six named workflow runs were queued at the recorded API observation; no completion or causal timing is inferred.",
+  "subsequent_api_observation": [
+    {
+      "id": 53108945961,
+      "name": "HIA Core-only",
+      "head": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+      "status": "queued",
+      "conclusion": null,
+      "updated_at": "2027-01-01T07:47:43Z"
+    },
+    {
+      "id": 53108945918,
+      "name": "HIA native platform execution",
+      "head": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+      "status": "queued",
+      "conclusion": null,
+      "updated_at": "2027-01-01T07:47:43Z"
+    },
+    {
+      "id": 53108946234,
+      "name": "Push on main",
+      "head": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+      "status": "queued",
+      "conclusion": null,
+      "updated_at": "2027-01-01T07:47:43Z"
+    },
+    {
+      "id": 53108945932,
+      "name": "HIA formal and final machine bytes",
+      "head": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+      "status": "queued",
+      "conclusion": null,
+      "updated_at": "2027-01-01T07:47:43Z"
+    },
+    {
+      "id": 53108945934,
+      "name": "HIA cross-host preflight role controls",
+      "head": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+      "status": "queued",
+      "conclusion": null,
+      "updated_at": "2027-01-01T07:47:43Z"
+    },
+    {
+      "id": 53108945938,
+      "name": "HIA module MCP installed paths",
+      "head": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+      "status": "queued",
+      "conclusion": null,
+      "updated_at": "2027-01-01T07:47:43Z"
+    },
+    {
+      "id": 53108945923,
+      "name": "HIA certificate-extended selected proof",
+      "head": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+      "status": "queued",
+      "conclusion": null,
+      "updated_at": "2027-01-01T07:47:43Z"
+    }
+  ]
+}

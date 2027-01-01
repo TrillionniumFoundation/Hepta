@@ -42,7 +42,8 @@ CORE_AUTHORS = (
     'json_decode', 'json_source_positions', 'json_canonical', 'core_json_frontend',
     'assembly_v2_frontend', 'assembly_core_frontend', 'assembly_renderer', 'selfhost',
     'selfhost_keyword_modules', 'agent_binary64', 'agent_data_json', 'instruction_policy',
-    'program_shape', 'function_shape', 'core_admission_result', 'artifact_publication', 'core_admission_cli',
+    'program_shape', 'function_shape', 'core_admission_result', 'program_admission_result',
+    'core_backend_support_result', 'core_value_result', 'core_call_result', 'artifact_publication', 'core_admission_cli',
     'core_admission', 'agent_binary64_format', 'core_patch', 'core_patch_cli',
     'core_patch_result_cli', 'composite_types', 'task_helpers', 'composite_functions',
     'composite_constructor', 'composite_outer', 'worker_request', 'subprocess',
@@ -50,10 +51,11 @@ CORE_AUTHORS = (
     'agent_journal', 'execution_budget', 'candidate_budget', 'source_build',
     'nominal_json', 'slot_ledger', 'slot_result', 'cli_control',
     'cli_format', 'json_wire', 'worker_report', 'machine_encoding',
+    'owned_scalar_wrappers',
     'arm64_encoding', 'arm64_object_container', 'arm64_scalar_packet', 'machine_state',
     'machine_instructions', 'machine_plan', 'core_lowering', 'core_emitter',
-    'byte_wrapper', 'machine_object', 'execution_observation', 'continuation',
-    'fd_transfer',
+    'byte_wrapper', 'machine_object', 'execution_observation', 'continuation', 'continuation_build',
+    'fd_transfer', 'checked_shift_proof',
 )
 
 # Keep the current source-CI commands intact. This independent current domain
@@ -90,6 +92,7 @@ CONSTRUCTION_OUTPUTS = frozenset((
 
 DERIVED_DOCUMENTS = frozenset((
     'docs/CURRENT.md',
+    'docs/HIA_NATIVE_SOURCE_AUTHORITY.json',
     'docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json',
     'docs/HIA_AGENT_NATIVE_CONTRACT_SCHEMA_CHECK.json',
     'docs/HIA_AGENT_MACOS_ARM64_SCALAR_TOOL_CATALOG.json',
@@ -129,6 +132,17 @@ CORE_ADMISSION_RESULT_OUTPUTS = frozenset((
 ))
 EXTRA_INPUTS = (SELF, DOC, TEST, 'docs/HIA_AGENT_NATIVE_RUNTIME_CONTRACT.md')
 
+CURRENT_INVENTORY_OUTPUTS = frozenset((
+    'examples/hia_bootstrap/source_current_release_inventory.hepta',
+))
+
+CURRENT_INVENTORY_REPLAY = '''from pathlib import Path
+from tools import generate_hia_current_release_inventory as author
+root = str(Path.cwd())
+author.main(['--core-root', root])
+author.main(['--core-root', root, '--check'])
+'''
+
 MCP_REPLAY = '''from pathlib import Path
 from tools.hia_mcp_author_closure import current_component_sources, current_supplemental_sources
 from tools.qualify_hia_mcp_author_closure import shape
@@ -144,6 +158,16 @@ for name, raw in sorted({**sources, **supplement}.items()):
     Path(name).write_bytes(raw)
 Path('tools/hia_mcp_request_audit_syscalls.S').write_bytes(audit.adapter_source().encode())
 print('MCP authors replayed: 64 roles, 62 unique sources, 1 HTTP supplement, 1 syscall adapter')
+'''
+
+NATIVE_AUTHORITY_REPLAY = '''from tools import generate_hia_current_native_source_authority as author
+raw, _report = author.generated(author.ROOT)
+target = author.ROOT / author.SOURCE_PATH
+if target.exists():
+    author.captured_document(target)
+    target.unlink()
+author.publish(target, raw)
+author.main(['--root', str(author.ROOT), '--check'])
 '''
 
 
@@ -195,6 +219,7 @@ def input_paths(root):
              | set(AGENT_SCHEMA_OUTPUTS) | set(CORE_ADMISSION_RESULT_OUTPUTS)
              | set(INSTALLATION_OUTPUTS)
              | set(CONSTRUCTION_OUTPUTS) | {CONTRACT_PATH})
+    paths.update(CURRENT_INVENTORY_OUTPUTS)
     paths.update(path.relative_to(root).as_posix() for path in (root / 'hepta').rglob('*.py'))
     for name in ('tools/__init__.py', 'tests/__init__.py'):
         if (root / name).exists():
@@ -259,6 +284,14 @@ def check_author_domain(root):
             and len(set(CONSTRUCTION_AUTHORS)) == len(CONSTRUCTION_AUTHORS)
             and not set(CONSTRUCTION_AUTHORS).intersection(INSTALLATION_AUTHORS),
             'current construction CI author domain differs')
+    authority = re.findall(
+        r'(?m)^[ \t]*(?:run:[ \t]*)?python -B -m '
+        r'tools\.generate_hia_current_native_source_authority --check[ \t]*$', workflow)
+    require(len(authority) == 1, 'current native authority CI check differs')
+    inventory = re.findall(
+        r'(?m)^[ \t]*(?:run:[ \t]*)?python -B -m '
+        r'tools\.generate_hia_current_release_inventory --core-root "\$PWD" --check[ \t]*$', workflow)
+    require(len(inventory) == 1, 'current Core inventory CI check differs')
 
 
 def check_ci_dependencies(root):
@@ -357,6 +390,9 @@ def commands():
     yield 'mcp:64-roles-and-http', ('-c', MCP_REPLAY)
     yield 'mcp:source-manifest', ('tools/qualify_hia_mcp_author_closure.py', '--update-contract')
     yield 'language:registry', ('tools/generate_hia_language_registry.py',)
+    # The inventory binds the semantic support projection. Replay that original
+    # author first; the final pass still binds every completed output byte.
+    yield 'selfhost:semantic-contract', ('tools/generate_hia_selfhost_contract.py',)
     yield 'language:inventory', ('tests/test_hia_selfhost_language_coverage.py', '--generate-inventory')
     yield 'selfhost:source-contract', ('tools/generate_hia_selfhost_contract.py',)
 
@@ -375,13 +411,26 @@ def construction_commands():
         yield 'construction:' + component + ':check', (*arguments, '--check')
 
 
+def authority_commands():
+    yield 'authority:current-native-source', ('-c', NATIVE_AUTHORITY_REPLAY)
+
+
+def current_inventory_commands():
+    yield 'inventory:current-core-paths', ('-c', CURRENT_INVENTORY_REPLAY)
+
+
 def maintenance_commands():
     # The final support identity must see the actual new installation bytes.
     # Removing this explicit group recovers every original command in order.
     for label, arguments in commands():
+        if label == 'selfhost:semantic-contract':
+            yield from authority_commands()
         if label == 'selfhost:source-contract':
             yield from construction_commands()
             yield from installation_commands()
+            # This separate projector binds the complete current Core path
+            # domain. Rebuild it before the final support hashes its bytes.
+            yield from current_inventory_commands()
         yield label, arguments
 
 
@@ -441,6 +490,10 @@ def expected_outputs(stage, rows, staged_stamps):
     require(required_construction <= set(outputs)
             and all(outputs[name] for name in required_construction),
             'current construction author did not replay a complete declared source')
+    required_inventory = CURRENT_INVENTORY_OUTPUTS.intersection(rows)
+    require(required_inventory <= set(outputs)
+            and all(outputs[name] for name in required_inventory),
+            'current Core inventory author did not replay its complete declared source')
     return outputs
 
 
@@ -520,6 +573,10 @@ def refresh(root, *, check, records):
             'installation_source_outputs': len(INSTALLATION_OUTPUTS),
             'construction_author_stages': len(tuple(construction_commands())),
             'construction_source_outputs': len(CONSTRUCTION_OUTPUTS),
+            'native_authority_author_stages': len(tuple(authority_commands())),
+            'native_authority_source_outputs': 1,
+            'current_inventory_author_stages': len(tuple(current_inventory_commands())),
+            'current_inventory_source_outputs': len(CURRENT_INVENTORY_OUTPUTS),
             'mcp_syscall_adapters': 1, 'source_files': len(rows),
             'generated_outputs_replayed': len(outputs), 'changed': changed,
             'native_execution_qualified': False, 'formal_qualified': False, 'release_qualified': False}

@@ -1,0 +1,106 @@
+{
+  "schema": "hepta.audit.live-hia-discovery-client-projection.v1",
+  "status": "LIVE_READ_ONLY_DISCOVERY_OBSERVED",
+  "catalog_sha256": "e2f7a2377812edd8fe500e27da70aa702ca5be16fe9510f7feb405b6e5ec84a9",
+  "issued_manifest_sha256": "e9525cc95adda2b6a3600f56c1f710dad75708733dfd114104622cf754a68e53",
+  "installed_components": {
+    "backend_sha256": "b657c65daaf6932af8847853e0952514b5ea973421d827917ef54504b2f52e98",
+    "catalog_sha256": "e2f7a2377812edd8fe500e27da70aa702ca5be16fe9510f7feb405b6e5ec84a9",
+    "native_helpers_sha256": "7989f17fd12929886b3dc33c00a51efbc42fe886bffd9d5850e1fed090f7f9cc",
+    "worker_sha256": "66cafa9be89f637b5cff3ac4d66430d2282c16830399542db4920a44426d7498"
+  },
+  "server_tools": [
+    "hia_describe",
+    "hia_artifact",
+    "hia_read",
+    "hia_context",
+    "hia_inspect",
+    "hia_candidate",
+    "hia_verify",
+    "hia_emit",
+    "hia_evaluate",
+    "hia_adopt",
+    "hia_rollback",
+    "hia_slot_status"
+  ],
+  "client_tools": [
+    "hia_adopt",
+    "hia_artifact",
+    "hia_candidate",
+    "hia_context",
+    "hia_describe",
+    "hia_emit",
+    "hia_evaluate",
+    "hia_inspect",
+    "hia_read",
+    "hia_rollback",
+    "hia_verify"
+  ],
+  "missing_client_tools": [
+    "hia_slot_status"
+  ],
+  "selected_compiler": {
+    "backend": "hia-direct",
+    "producer": null,
+    "worker_owner": "hosted-python",
+    "whole_worker_self_hosted": false
+  },
+  "selected_frontend": {
+    "assembly_core_schemas": [
+      "hepta.hia.program.v6",
+      "hepta.hia.program.v7",
+      "hepta.hia.program.v8",
+      "hepta.hia.program.v9"
+    ],
+    "assembly_parser_owner": "hosted-python",
+    "assembly_position_presentation_owner": "hosted-python",
+    "assembly_renderer_owner": "hosted-python",
+    "assembly_source_positions_owner": "hosted-python",
+    "canonical_assembly_format": "hia-asm.v1",
+    "core_admission": "existing whole-program verifier",
+    "core_schemas": [
+      "hepta.hia.program.v1",
+      "hepta.hia.program.v2",
+      "hepta.hia.program.v3",
+      "hepta.hia.program.v4",
+      "hepta.hia.program.v5",
+      "hepta.hia.program.v6",
+      "hepta.hia.program.v7",
+      "hepta.hia.program.v8",
+      "hepta.hia.program.v9"
+    ],
+    "module_interface_wrapper_available": true,
+    "native_assembly_binding": null,
+    "native_assembly_core_selected": false,
+    "native_assembly_renderer_binding": null,
+    "native_assembly_renderer_selected": false,
+    "native_compiler_text_contract": "canonical hia-asm.v1 after public frontend admission",
+    "native_stdio_frontend_selected": false,
+    "source_formats": [
+      "core-json",
+      "hia-asm.v1",
+      "hia-asm.v2"
+    ]
+  },
+  "selected_execution": {
+    "authority": "administrator selection and each operation's original admission gates",
+    "discovery_executed_target": false,
+    "execution_authority_granted": false,
+    "selected_profile_permits_target_execution": true,
+    "whole_native_delivery_qualified": false
+  },
+  "new_target_executions": 0,
+  "scope": "Actual current hia_describe and complete immutable hia_read manifest/catalog observations. Component hashes do not infer a product commit. The discovery does not grant execution authority, change any profile, qualify current source, or repair the client tool projection.",
+  "server_candidate_formats": [
+    "hia-asm.v1",
+    "hia-asm.v2",
+    "core-json",
+    "core-workspace-json.v1",
+    "module-workspace-json.v1"
+  ],
+  "client_candidate_formats": [
+    "hia-asm.v1",
+    "core-json"
+  ],
+  "client_schema_refresh_available_in_this_session": false
+}

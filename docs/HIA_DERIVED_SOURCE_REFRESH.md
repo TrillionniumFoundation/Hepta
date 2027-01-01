@@ -47,9 +47,13 @@ explicitly after temporary-directory creation; neither check runs an author.
 The entry first checks its explicit `CORE_AUTHORS` tuple against the actual
 source-CI loop in `.github/workflows/hia-core.yml`. A missing, added, reordered or
 duplicated author requires an explicit update; it cannot silently escape this
-entry. The current tuple has 95 authors. `agent_schema` runs immediately after the
+entry. The current tuple has 102 authors. `agent_schema` runs immediately after the
 catalog and rewrites all five current input, response, verify, payload and plan
-schema sources. The remaining authors retain their order, including `json_source_positions`
+schema sources. All 96 authors from commit `4674035adabe4377de6556ba0cd76153fc16a6b5`
+retain their order. The incoming `core_backend_support_result` and
+`core_value_result` authors run immediately after `program_admission_result`;
+`core_call_result` follows `core_value_result`, before `artifact_publication`. The existing `core_admission_result` and
+`program_admission_result` authors remain after `function_shape` in that order. This includes `json_source_positions`
 immediately after `json_decode`, and `assembly_v2_frontend`,
 `assembly_core_frontend`, and `assembly_renderer` after `core_json_frontend`
 and before `selfhost`. These three existing authors rewrite their captured
@@ -65,23 +69,105 @@ empty bytes cannot stand in for replay. This number is descriptive, not a perman
 | 3 | `current_component_sources()`, `current_supplemental_sources()`, and the audit adapter author | Regenerate all 64 current MCP roles / 62 unique HIA sources, the HTTP supplement and the syscall adapter; apply the original shape/roundtrip check to every emitted HIA source. |
 | 4 | `qualify_hia_mcp_author_closure.py --update-contract` | Bind the complete actual current author closure to its generated sources. |
 | 5 | `generate_hia_language_registry.py` | Regenerate the shared language registry, prose and MCP projection. |
-| 6 | The original language inventory generator | Regenerate the source-facing language support inventory. |
-| 7 | `generate_hia_direct_load_plan.py`, `generate_hia_release_build_entry.py`, `generate_hia_worker_install_entry.py`, `generate_hia_worker_config_bind.py`, each followed by `--check` | Regenerate and fully compare the eleven tracked direct-load, release/Worker entry and Worker configuration sources. |
-| 8 | `generate_hia_worker_install_sources.py`, then its `--check` entry | Run the current binder and installed-entry authors for the three tracked installation sources, then compare every full output byte. |
-| 9 | `generate_hia_selfhost_contract.py` | Regenerate the final selfhost source identity after all preceding outputs. |
+| 6 | `generate_hia_current_native_source_authority.py` | Replay the complete current native path projection through its original create-only publisher and exact read-only check in the private stage. |
+| 7 | `generate_hia_selfhost_contract.py` | Regenerate the semantic support projection before its language-inventory consumer. |
+| 8 | The original language inventory generator | Regenerate the source-facing language support inventory. |
+| 9 | `generate_hia_direct_load_plan.py`, `generate_hia_release_build_entry.py`, `generate_hia_worker_install_entry.py`, `generate_hia_worker_config_bind.py`, each followed by `--check` | Regenerate and fully compare the eleven tracked direct-load, release/Worker entry and Worker configuration sources. |
+| 10 | `generate_hia_worker_install_sources.py`, then its `--check` entry | Run the current binder and installed-entry authors for the three tracked installation sources, then compare every full output byte. |
+| 11 | `generate_hia_current_release_inventory.py`, then its `--check` entry | Regenerate the complete current Core path projector using the selected private stage as its explicit root, then compare every output byte. |
+| 12 | `generate_hia_selfhost_contract.py` | Regenerate the final selfhost source identity after all preceding outputs. |
 
-The current 101 author stages consist of the 95 Core authors and six surrounding
-stages. Removing the single `core_admission_result` stage recovers the original
-100-stage order. The four current construction authors add eight writer/check
-commands. The original current-installation writer and check remain the final
-two commands before support, for 111 maintenance commands.
+The original 100 author stages remain an unchanged ordered subsequence: the 94
+Core authors and six surrounding stages. The four current construction authors
+add eight writer/check commands. The original current-installation writer and check
+remain ordered immediately before the current Core inventory projector. The new function-shape and program-structure result authors
+and the original support author's semantic prepass extend these 110 commands to
+113 maintenance commands; removing exactly those three additions recovers every
+original command byte in its original order. The current native authority replay
+adds one further stage, for 114 total; removing that one stage recovers the
+complete 113-command sequence from commit `310350b201595f5180b9ed7223beb370d9493b5d`.
+The two incoming backend-support and value-result authors extend that sequence
+to 116 maintenance commands. Removing exactly these two complete commands
+recovers all 114 predecessor commands byte for byte and in order; the source
+controls bind that original sequence independently. Both new HIA outputs are
+regenerated by their original authors and enter the complete captured source
+closure. The separate current Core inventory replay adds one further command,
+for 117 total. Removing only that command restores the complete 116-command
+sequence; removing the two incoming result authors as well restores the original
+114-command sequence. This author replay does not establish native qualification.
+
+The finite checked-shift coordinator adds one author after `fd_transfer`, for
+99 Core authors and 118 maintenance commands. Removing only
+`core:checked_shift_proof` recovers every byte of the complete preceding
+117-command sequence (SHA256
+`70be8ee95ef2d3f1212b51e5377358901953174de16977d563c1b9f15b7b5b45`).
+The coordinator author, generated HIA, finite VM controls and documentation
+enter the complete source inventory together with the current MCP readmission
+sources and controls. These Python readmission entries are source inputs,
+not additional HIA authors. Native execution and installed Worker qualification
+remain separate gates.
+
+The owned scalar wrapper author runs immediately after `machine_encoding`,
+before `arm64_encoding`, for 100 Core authors and 119 maintenance commands.
+Removing only `core:owned_scalar_wrappers` restores all 118 predecessor
+commands byte for byte and in order (SHA256
+`ad06a9324f57e6aedd7afc0722cb4182204e9c8b8549917d394539a74b17e63e`).
+The three current controller entrypoints, their original source controls and
+qualification document also enter the complete captured inventory. They are
+source inputs; the single new HIA author is `owned_scalar_wrappers`.
+
+The Core call result author follows `core_value_result`, before
+`artifact_publication`, for 101 Core authors and 120 maintenance commands at
+`b2abd9abc022385b6ca06d2a088aa2522a8d83a2`. Removing only
+`core:core_call_result` from that stage restores all 119 predecessor commands
+byte for byte and in order (SHA256
+`9e18df20f7b3c35d8341d7387da03d758a0312310c7214a0aa79d4823424ca4b`).
+The imported flow author remains an input of the call author, not a separate
+replay command or separately registered HIA resource.
+
+The existing continuation header author is now explicit in both source loops:
+`continuation_build` runs immediately after `continuation`, before
+`fd_transfer`. All five ABI producers, `core_lowering`, `core_emitter`,
+`byte_wrapper`, `machine_object` and `execution_observation`, precede it.
+It reads their actual ABI JSON and regenerates the complete tracked
+`examples/hia_bootstrap/continuation_build.hepta`; updating only a support
+digest cannot repair a stale unit count in that HIA program. This makes 102 Core
+authors and 121 maintenance commands. Removing only
+`core:continuation_build` restores the exact 120-command sequence at
+`b2abd9abc022385b6ca06d2a088aa2522a8d83a2` (SHA256
+`6474e289d93eb09223f3274f288f1d7734b0a79866d00197c06ccc8142efa80c`).
+The existing older sequence hashes and count assertions remain unchanged;
+historical controls project the explicitly added authors away before comparing
+their original stage.
+
+Source CI checks the complete Emitter dispatch and the continuation header
+source contract early, through
+`CoreEmitterSourceTests.test_complete_original_Emitter_AST_and_constructor_transport`
+and `ContinuationBuildSourceTests`. This gate selects source controls only.
+The mixed reference-VM `ContinuationBuildTests` and all existing native gates
+remain separate. Registering and regenerating this author does not update
+`tools/hia_continuation_native_build.py`'s pinned machine-command digest,
+rewrite historical experiment results, or qualify an installed continuation.
+Those claims require their original execution and admission routes. The
+refresh entry still requires complete replay and final source-contract generation
+before publication.
+
 Each domain has its own exact CI declaration, checked independently before any
 generation. The original hundred commands and original installation pair remain
 ordered subsequences of this complete entry.
 Catalog-bound sources are emitted after the catalog. The full MCP replay
 runs after the legacy source loop because some current MCP authors compose these
-earlier products. Registry precedes language inventory. The selfhost identity is
-last so it covers the final source bytes.
+earlier products. Registry and the current semantic support prepass precede language inventory.
+The native path authority runs before the semantic support prepass. Its complete
+path set must equal the native projection of the full current source registry;
+source CI checks the tracked document through the original author's `--check`
+entry. The maintenance replay validates and removes only the private staged
+preimage, then invokes the original create-only publisher and complete readback.
+The original checkout is still published only after all stages succeed. Symlink,
+hardlink, invalid-document and concurrent-source refusals remain enforced.
+The final selfhost identity remains last so it covers every final source byte.
+The prepass invokes the same original support author; it does not substitute or
+skip any author or custody check.
 
 The current installation entry invokes the complete existing binder author and
 the installed-entry policy and packer authors. Its closed output set is
@@ -144,8 +230,14 @@ captured bytes. Keeping a stale tracked binder untouched cannot count as replay.
 Every captured construction output must likewise be nonempty and physically
 rewritten in the private stage. The construction and installation checks compare
 complete output bytes without changing tracked files. The final source contract
-is generated only after all eight construction and both installation commands
-succeed; a failed check prevents publication of all staged outputs.
+is generated only after all eight construction commands, both installation
+commands and the current Core inventory replay succeed; a failed check prevents
+publication of all staged outputs. The inventory step calls the original author
+and its read-only check with the complete selected stage as the explicit root.
+Its declared HIA projector must be nonempty and physically rewritten, including
+when the emitted bytes equal the captured bytes. The CI inventory check is
+independently required before capture; a missing, duplicated or different-root
+check is refused.
 
 `docs/CURRENT.md` is a required captured input as well as an output of the
 original registry author. Only its one compiler-capacity section is generated.

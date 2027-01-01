@@ -1,0 +1,713 @@
+{
+  "schema": "hepta.audit.current1865-core-call-phase-b-independent-review.v1",
+  "status": "INDEPENDENT_ORIGINAL_PHASE_B_RECONCILIATION_PASS",
+  "source_binding": {
+    "base_commit": "1865c09114f039395a7e6f9060cb10e9e8dfb91a",
+    "base_tree": "c17f14c0c20ffe31a05d8e7677a875edb2adb210",
+    "base_files": 7399,
+    "candidate_files": 7412,
+    "candidate_bytes_before": 300082124,
+    "candidate_bytes_after": 300085962,
+    "qualification_kind": "Explicit candidate overlay, not a newly committed clean Git HEAD",
+    "original_full_history_asserted": false,
+    "original_shallow_source": true,
+    "original_no_promisor_or_alternates": true
+  },
+  "original_execution": {
+    "authoritative_status": "succeeded",
+    "exit_code": 0,
+    "output_complete": true,
+    "output_durable": true,
+    "terminal_publication_confirmed": true,
+    "timed_out": false,
+    "stdout_bytes": 961,
+    "stderr_bytes": 0,
+    "original_owner_replayed": false,
+    "original_stdio_drained_by_reviewer": false
+  },
+  "original_records": [
+    {
+      "name": "PLAN.json",
+      "bytes": 26410,
+      "sha256": "03d11e1a68abf0be5449d01ba569317040b07909420d16b03be57a86dee5325a",
+      "git_blob": "eeaa46c2ff48ea15cf970c8f2e81c8bf48b2c065"
+    },
+    {
+      "name": "PREPARATION.json",
+      "bytes": 88826,
+      "sha256": "9d1ea09607b7e6b258547dadb9985d63c756909119b47fac967ac760a8633507"
+    },
+    {
+      "name": "RESULT.json",
+      "bytes": 101290,
+      "sha256": "33ee1f5be80fdfc45c6751856258cc91907e83df9803362b7c74293346db4f51",
+      "git_blob": "eb706ca007193c9dda5bde0377d57ae7e9b32a19"
+    },
+    {
+      "name": "COMPLETION.json",
+      "bytes": 1139,
+      "sha256": "36fccc302f2502cbe963b98767251046f09db47ad6e9fd6adedd64258ae3e546"
+    },
+    {
+      "name": "RETENTION.json",
+      "bytes": 757,
+      "sha256": "8600a593a5b431481a7f07dea35beec5b0b39d88b4902f47b89975a51024aac6"
+    },
+    {
+      "name": "generated/3.14.4/OUTPUTS.json",
+      "bytes": 10550,
+      "sha256": "933d0367627d72739de4a7db510bf56b473789052ffd55193ee4f0262a6eba37"
+    }
+  ],
+  "outcome": {
+    "phase": "B",
+    "original_result_status": "CHECKS_PASS_PENDING_RETENTION",
+    "original_completion_status": "SOURCE_INTEGRATION_PASS",
+    "original_retention_status": "ARCHIVE_VERIFIED",
+    "commands": 14,
+    "generator_and_check_commands": 9,
+    "source_gate_commands": 5,
+    "methods_unique": 36,
+    "method_occurrences": 36,
+    "actual_python_versions": [
+      "3.14.4"
+    ],
+    "original_failed_tests": 0,
+    "original_errors": 0,
+    "original_skips": 0,
+    "expected_failures": 0,
+    "unexpected_successes": 0,
+    "all_owner_and_child_original_returns_integer_zero": true,
+    "all_required_guard_counter_names_present": true,
+    "guard_counters": {
+      "HIA_VM_entry_attempts": 0,
+      "native_loader_attempts": 0,
+      "native_entry_attempts": 0,
+      "subprocess_attempts": 0
+    },
+    "parent_owned_project_children": 14,
+    "all_direct_child_ECHILD_records": true,
+    "all_descendant_quiescence_asserted": false,
+    "original_limits": {
+      "per_project_child_wall_seconds": 180,
+      "per_project_child_CPU_seconds": 90,
+      "nice": 15,
+      "cleanup_seconds": 3,
+      "per_stream_bytes": 16777216
+    },
+    "original_native_budgets_changed": false
+  },
+  "actual_runtime": {
+    "python_version": "3.14.4",
+    "interpreter_bytes": 7477160,
+    "interpreter_sha256": "52e0a13e60a981d8c4b6478be2ba5176f69da07948a056bf49cf6f077e30cb41",
+    "dependency_distribution_versions": {
+      "attrs": "25.4.0",
+      "jsonschema": "4.19.2",
+      "jsonschema-specifications": "2023.12.1",
+      "referencing": "0.36.2",
+      "rpds-py": "0.27.1",
+      "typing_extensions": "4.15.0"
+    },
+    "fresh_preparation_external_dependency_files": 156,
+    "original_loaded_file_records_unique": 435,
+    "original_loader_events": 1171,
+    "denominator_scope": "Preparation dependency files, recorded loader events, loaded-file identities, project commands and test methods are distinct counts.",
+    "reviewer_live_dependency_rehash": false
+  },
+  "test_groups": [
+    {
+      "label": "py3144-original-call-source-12",
+      "methods": 12,
+      "original_stderr_bytes": 2455,
+      "original_stderr_sha256": "27460cd60aebe7badf77b379d50e43d6d6a4976d0e8d5fe380394d2467dc73bd",
+      "original_verbose_test_ids": [
+        "tests.test_hia_core_call_result.CoreCallResultSourceTests.test_01_original_algorithms_and_compiler_caps",
+        "tests.test_hia_core_call_result.CoreCallResultSourceTests.test_02_frozen_matrix_and_retained_87",
+        "tests.test_hia_core_call_result.CoreCallResultSourceTests.test_03_complete_reference_tuples_and_call_precedence",
+        "tests.test_hia_core_call_result.CoreCallResultSourceTests.test_04_fixed_input_domain",
+        "tests.test_hia_core_call_result_qualification.CoreCallResultQualificationSourceTests.test_01_all_qualification_sources_and_counters_are_bound",
+        "tests.test_hia_core_call_result_qualification.CoreCallResultQualificationSourceTests.test_02_missing_observed_fixture_refuses_before_read_or_input_policy",
+        "tests.test_hia_core_call_result_qualification.CoreCallResultQualificationSourceTests.test_03_wrong_observed_hash_refuses_before_json_or_input_policy",
+        "tests.test_hia_core_call_result_qualification.CoreCallResultQualificationSourceTests.test_04_incomplete_or_other_source_observed_record_refuses",
+        "tests.test_hia_core_call_result_qualification.CoreCallResultQualificationSourceTests.test_05_observed_row_identity_precedes_input_reference_evaluation",
+        "tests.test_hia_core_call_result_qualification.CoreCallResultQualificationSourceTests.test_06_full_matrix_protocol_and_tuple_denominators",
+        "tests.test_hia_core_call_result_qualification.CoreCallResultQualificationSourceTests.test_07_parent_refusal_prevents_execute_in_mock_checkout_context",
+        "tests.test_hia_core_call_result_qualification.CoreCallResultQualificationSourceTests.test_08_retained_source_ffi_tuple_and_owner_helpers_match_original_AST"
+      ],
+      "all_original_verbose_rows_ok": true,
+      "original_summary_has_OK": true
+    },
+    {
+      "label": "py3144-installed-resource-source-5",
+      "methods": 5,
+      "original_stderr_bytes": 1218,
+      "original_stderr_sha256": "95529b4a4b634cdd007590fe473da4a8ca2b273f41b6bfd074c47fef48a09067",
+      "original_verbose_test_ids": [
+        "tests.test_hia_agent_installed_resources.AgentInstalledResourceSourceTests.test_actual_build_hook_uses_distinct_discovery_and_native_resource_paths",
+        "tests.test_hia_agent_installed_resources.AgentInstalledResourceSourceTests.test_complete_source_binding_map_matches_each_actual_runtime_bridge",
+        "tests.test_hia_agent_installed_resources.AgentInstalledResourceSourceTests.test_every_actual_worker_asset_is_in_source_release_and_shared_identity",
+        "tests.test_hia_agent_installed_resources.AgentInstalledResourceSourceTests.test_sdist_manifest_explicitly_preserves_every_agent_resource",
+        "tests.test_hia_agent_installed_resources.AgentInstalledResourceSourceTests.test_source_builder_roles_remain_closed_and_compiler_data_remains_packaged"
+      ],
+      "all_original_verbose_rows_ok": true,
+      "original_summary_has_OK": true
+    },
+    {
+      "label": "py3144-current-layout-source-2",
+      "methods": 2,
+      "original_stderr_bytes": 524,
+      "original_stderr_sha256": "ee54d8aebea0318dfd02ff9c0e2b31ce066f9ef2c0f7a48a61f0669acab5bd8b",
+      "original_verbose_test_ids": [
+        "tests.test_hia_core_call_result.CurrentCoreCallLayoutSourceTests.test_consumer_allocation_tracks_current_owner_and_keeps_none_guard",
+        "tests.test_hia_core_call_result.CurrentCoreCallLayoutSourceTests.test_current_retained_diagnostic_constants_expand_before_host_authoring"
+      ],
+      "all_original_verbose_rows_ok": true,
+      "original_summary_has_OK": true
+    },
+    {
+      "label": "py3144-retained-and-new-author-source-14",
+      "methods": 14,
+      "original_stderr_bytes": 3134,
+      "original_stderr_sha256": "648f80a4db2e04b87de6b72cc3b0aaab918e378865d1ede573cdc4376f309bd7",
+      "original_verbose_test_ids": [
+        "tests.test_hia_derived_refresh.CurrentStructuredResultAuthorDomainTests.test_all_f50_commands_are_an_exact_ordered_subsequence",
+        "tests.test_hia_derived_refresh.CurrentStructuredResultAuthorDomainTests.test_missing_reordered_or_duplicate_result_author_refuses_before_capture",
+        "tests.test_hia_derived_refresh.CurrentStructuredResultAuthorDomainTests.test_result_author_and_semantic_support_precede_their_consumers",
+        "tests.test_hia_derived_refresh.CurrentBackendAndValueAuthorDomainTests.test_complete_467_author_sequence_is_preserved_byte_for_byte",
+        "tests.test_hia_derived_refresh.CurrentBackendAndValueAuthorDomainTests.test_complete_new_authors_and_outputs_are_in_the_captured_domain",
+        "tests.test_hia_derived_refresh.CurrentBackendAndValueAuthorDomainTests.test_new_result_omission_reordering_and_duplicates_refuse_before_capture",
+        "tests.test_hia_derived_refresh.CurrentCheckedShiftAuthorDomainTests.test_complete_checked_shift_and_readmission_source_domain_is_registered",
+        "tests.test_hia_derived_refresh.CurrentCheckedShiftAuthorDomainTests.test_missing_reordered_or_duplicate_checked_shift_author_refuses_before_capture",
+        "tests.test_hia_derived_refresh.CurrentCheckedShiftAuthorDomainTests.test_one_new_author_retains_the_complete_117_command_sequence",
+        "tests.test_hia_derived_refresh.CurrentOwnedScalarWrapperAuthorDomainTests.test_complete_wrapper_and_controller_source_inputs_are_captured",
+        "tests.test_hia_derived_refresh.CurrentOwnedScalarWrapperAuthorDomainTests.test_missing_reordered_duplicate_or_retargeted_wrapper_author_refuses_before_capture",
+        "tests.test_hia_derived_refresh.CurrentOwnedScalarWrapperAuthorDomainTests.test_one_new_author_retains_the_complete_118_command_sequence",
+        "tests.test_hia_derived_refresh.CurrentCoreCallAuthorDomainTests.test_call_omission_reordering_duplicate_and_retargeting_refuse_before_capture",
+        "tests.test_hia_derived_refresh.CurrentCoreCallAuthorDomainTests.test_one_call_author_retains_exact1865_complete_119_command_sequence"
+      ],
+      "all_original_verbose_rows_ok": true,
+      "original_summary_has_OK": true
+    },
+    {
+      "label": "py3144-authority-source-3",
+      "methods": 3,
+      "original_stderr_bytes": 779,
+      "original_stderr_sha256": "e0c7786397a022ea6cc9bd200e7519db0e3e6bfa08d203d9b714036b0b1289bd",
+      "original_verbose_test_ids": [
+        "tests.test_hia_current_native_source_authority.NativeAuthorityMaintenanceControls.test_tracked_authority_matches_the_complete_current_source_registry",
+        "tests.test_hia_current_native_source_authority.NativeAuthorityMaintenanceControls.test_complete_310_author_sequence_is_retained_before_final_support",
+        "tests.test_hia_current_native_source_authority.NativeAuthorityMaintenanceControls.test_missing_duplicate_or_retargeted_ci_check_refuses_before_capture"
+      ],
+      "all_original_verbose_rows_ok": true,
+      "original_summary_has_OK": true
+    }
+  ],
+  "command_records": [
+    {
+      "label": "py3144-registry",
+      "kind": "generator",
+      "original_returncode": 0,
+      "tests": 0,
+      "owner_record_sha256": "3d69c47241654fc95bed193ba1ccb299372b97aa251645fbc61c36368fb3d493",
+      "child_record_bytes": 199528,
+      "child_record_sha256": "729ab63fcc12b89a448fb37ef54e45f5bc2f34f703c66b115baaf76afbb63125",
+      "original_streams": {
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 258,
+          "sha256": "beff9e5f52af24ca60719fddbdd731cfed6164d6fb930dfbec8a725d87ed2e07"
+        }
+      }
+    },
+    {
+      "label": "py3144-native-authority-path-projection",
+      "kind": "generator",
+      "original_returncode": 0,
+      "tests": 0,
+      "owner_record_sha256": "24f091888620d052d0a15acbb261fa511d995aa9ce2116c47b7b48b656769db7",
+      "child_record_bytes": 149209,
+      "child_record_sha256": "ce5b8ebfe531aa8ee29aaceb7ec06ea066b4c719c0240a7c5c31261f6e457151",
+      "original_streams": {
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 660,
+          "sha256": "83a4ee1ea06e81f277f5439c9253ef6438acdb445cae1a119578c25c33c70ea0"
+        }
+      }
+    },
+    {
+      "label": "py3144-current-release-path-inventory",
+      "kind": "generator",
+      "original_returncode": 0,
+      "tests": 0,
+      "owner_record_sha256": "dab998b6563dc5b848333068d5e7649b5a06b9f0a1d017d80d813ba7ef3360f5",
+      "child_record_bytes": 165300,
+      "child_record_sha256": "6b1eac5a1885c5e7f4d7297700025981b92f4c10f45dab194813632a55473587",
+      "original_streams": {
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 808,
+          "sha256": "cac1031927cfacad188b8c7dfacbf7518b10e99df539cd1d435c2d57a4903d65"
+        }
+      }
+    },
+    {
+      "label": "py3144-coverage-inventory",
+      "kind": "generator",
+      "original_returncode": 0,
+      "tests": 0,
+      "owner_record_sha256": "5dac5c2fe655402ecf844d4313ccc8e68dfeeca19dd098df415d7dbe9d787c7e",
+      "child_record_bytes": 164416,
+      "child_record_sha256": "2455cfa89c9e8ea5af3b5fa6af5050c1e440264036e6ed8fd6e57430429e9de2",
+      "original_streams": {
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 376,
+          "sha256": "afef5ccf439cd8d612e97fa935c0808f507a1586880b874c72e4ab8a60ef8e7d"
+        }
+      }
+    },
+    {
+      "label": "py3144-mcp-author-manifest",
+      "kind": "generator",
+      "original_returncode": 0,
+      "tests": 0,
+      "owner_record_sha256": "f8b2e78372bdede79ef7e37b228a3760a9559164400cf524c10cbda3efc851e6",
+      "child_record_bytes": 121215,
+      "child_record_sha256": "91ae491f019875092e436e73a2adf093f7595da8f338b250e199331be94dbb39",
+      "original_streams": {
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 402,
+          "sha256": "600cbfed4e8dcb7c80b150e25bbccd234ce796002d9ebfc4ca190cd9d3cb69c4"
+        }
+      }
+    },
+    {
+      "label": "py3144-final-support-contract",
+      "kind": "generator",
+      "original_returncode": 0,
+      "tests": 0,
+      "owner_record_sha256": "ba39e7b2194b09d3ab320bd387f7c2a2c88c4dfed7bba4a333295cefc329fb94",
+      "child_record_bytes": 146022,
+      "child_record_sha256": "1d6608a2d3f5170604d7281ee74a13a1f3f9c5917dcfea0212456adff42137ec",
+      "original_streams": {
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 423,
+          "sha256": "9d461d42d55730ea12292b200fa883b25d94c6008d634576bd613a2fa08bfbbc"
+        }
+      }
+    },
+    {
+      "label": "py3144-registry-check",
+      "kind": "generator",
+      "original_returncode": 0,
+      "tests": 0,
+      "owner_record_sha256": "16d22256f5e1681ff693fd8adedb692cdee8c3f628276a74c727983ffaa69292",
+      "child_record_bytes": 199579,
+      "child_record_sha256": "f70878f1b15bca877129024cc6e463d2793963d21cb6735f30d0dfe356f83a39",
+      "original_streams": {
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 262,
+          "sha256": "20c7ec3f568edda9929e43787eeea4347eea7c854a3889de2c4e4a67a5f1ee4c"
+        }
+      }
+    },
+    {
+      "label": "py3144-mcp-author-check",
+      "kind": "generator",
+      "original_returncode": 0,
+      "tests": 0,
+      "owner_record_sha256": "f00bd19657a6ac3d68db91a167d884ca0cecfd7bdfd17f8d1a69685686cde6cb",
+      "child_record_bytes": 121208,
+      "child_record_sha256": "4431a56a491654676481e9bdfea487aeddf3525d3ce8398ccbbba0dc8ad59035",
+      "original_streams": {
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 399,
+          "sha256": "cecbcbea7ff48c650c5c795066261b5bf8cc7b359f8699f64b1696d4c17fc56f"
+        }
+      }
+    },
+    {
+      "label": "py3144-support-check",
+      "kind": "generator",
+      "original_returncode": 0,
+      "tests": 0,
+      "owner_record_sha256": "5fad27808feaa567afcdc0ab99f80a197beb75336c0a8fd36c7602b390fdd926",
+      "child_record_bytes": 146058,
+      "child_record_sha256": "32272b2cbcb61b19e557024facc9b471183d5e7c0de027b5f945343106953128",
+      "original_streams": {
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 414,
+          "sha256": "cc7aea07b7a7f3a0ba41988d853c93b054f634aea5c9fe489464d884cbe8ad8e"
+        }
+      }
+    },
+    {
+      "label": "py3144-original-call-source-12",
+      "kind": "source_gate",
+      "original_returncode": 0,
+      "tests": 12,
+      "owner_record_sha256": "861f9e47c3e843fae3d1a8fd071a75b25fc2533eeaea0d9c46ffa76d4d31b22a",
+      "child_record_bytes": 173072,
+      "child_record_sha256": "21af3a45cd825a2614cec1108fb9533a61124125fc508a0b99b4b832bf735d28",
+      "original_streams": {
+        "stderr": {
+          "bytes": 2455,
+          "sha256": "27460cd60aebe7badf77b379d50e43d6d6a4976d0e8d5fe380394d2467dc73bd"
+        },
+        "stdout": {
+          "bytes": 245,
+          "sha256": "87ba52b39789b3f85e3e569461c5655300ac5a2b8ad974905eaec64be7e5bccd"
+        }
+      }
+    },
+    {
+      "label": "py3144-installed-resource-source-5",
+      "kind": "source_gate",
+      "original_returncode": 0,
+      "tests": 5,
+      "owner_record_sha256": "371d964c1e071c8cf7cb91dfc60a67edc28fcfbcbedb636e7ad7c6d17eac91d4",
+      "child_record_bytes": 236372,
+      "child_record_sha256": "4e98e685b5cca5ab1c9553b701e18e0f4bffdebec4995a22d8f120cded32082f",
+      "original_streams": {
+        "stderr": {
+          "bytes": 1218,
+          "sha256": "95529b4a4b634cdd007590fe473da4a8ca2b273f41b6bfd074c47fef48a09067"
+        },
+        "stdout": {
+          "bytes": 249,
+          "sha256": "77650ecb0822c3c255e4796958c2470814f488889be66684e48c00e3d07d7e0f"
+        }
+      }
+    },
+    {
+      "label": "py3144-current-layout-source-2",
+      "kind": "source_gate",
+      "original_returncode": 0,
+      "tests": 2,
+      "owner_record_sha256": "681ea34159f7ecf6a85006da692c75f237af930122d3d18177698225c696b7e7",
+      "child_record_bytes": 160629,
+      "child_record_sha256": "fd1886cb6a9e295da063824e20d44c94f6f1d3d2643968b996a9ca27f03b47a5",
+      "original_streams": {
+        "stderr": {
+          "bytes": 524,
+          "sha256": "ee54d8aebea0318dfd02ff9c0e2b31ce066f9ef2c0f7a48a61f0669acab5bd8b"
+        },
+        "stdout": {
+          "bytes": 245,
+          "sha256": "d9c54ce9974c462de5675230060c007d8b9882b64f6bd29d0b7b62838424f25c"
+        }
+      }
+    },
+    {
+      "label": "py3144-retained-and-new-author-source-14",
+      "kind": "source_gate",
+      "original_returncode": 0,
+      "tests": 14,
+      "owner_record_sha256": "96eea2f7f19be4b0369d337e88184d28a6ca13a5aa09bdf23b03ceaef59124ae",
+      "child_record_bytes": 171388,
+      "child_record_sha256": "db7bb99f2d4cf052fde49cd6c6fcf0ff2520d60c73cd27a65cb58a7e75bf7b01",
+      "original_streams": {
+        "stderr": {
+          "bytes": 3134,
+          "sha256": "648f80a4db2e04b87de6b72cc3b0aaab918e378865d1ede573cdc4376f309bd7"
+        },
+        "stdout": {
+          "bytes": 255,
+          "sha256": "b7d964d619cff00535a5b6be60e6730fc84804171fa6b938d150387cab8c28e9"
+        }
+      }
+    },
+    {
+      "label": "py3144-authority-source-3",
+      "kind": "source_gate",
+      "original_returncode": 0,
+      "tests": 3,
+      "owner_record_sha256": "98312a0de69cd2a96fa0bd98b9cc86deadd1bb1541a4c5caab57c8c18b0a478c",
+      "child_record_bytes": 198761,
+      "child_record_sha256": "a0fcdb6a81fffed3da63e92f1e609b5f8dd7d5a33d7bdcb52be2422938d772ce",
+      "original_streams": {
+        "stderr": {
+          "bytes": 779,
+          "sha256": "e0c7786397a022ea6cc9bd200e7519db0e3e6bfa08d203d9b714036b0b1289bd"
+        },
+        "stdout": {
+          "bytes": 240,
+          "sha256": "e3f492c87a8affd7198fa41cab36d8d11a7dc76817f369f7de83360546baf273"
+        }
+      }
+    }
+  ],
+  "source_and_outputs": {
+    "entire_recorded_source_transition_chain_reconstructed": true,
+    "source_before_sha256": "41339878ff224a457ed1c80cd2732279e4d055760937985c55564eec73095a02",
+    "source_after_sha256": "c883b8ff41b6525cc4bea2dcb1f4e108def465582461a5b3d1f953e6fe82d643",
+    "all_original_source_modes_preserved": true,
+    "physical_write_paths": [
+      "docs/CURRENT.md",
+      "docs/HIA_LANGUAGE_REGISTRY.json",
+      "docs/HIA_LANGUAGE_REGISTRY.md",
+      "docs/HIA_MCP_CURRENT_AUTHOR_SOURCES_V1.json",
+      "docs/HIA_MCP_SCHEMA_PROJECTION.json",
+      "docs/HIA_NATIVE_SOURCE_AUTHORITY.json",
+      "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+      "docs/HIA_SELFHOST_LANGUAGE_COVERAGE.json",
+      "examples/hia_bootstrap/source_current_release_inventory.hepta"
+    ],
+    "content_write_paths": [
+      "docs/HIA_MCP_CURRENT_AUTHOR_SOURCES_V1.json",
+      "docs/HIA_NATIVE_SOURCE_AUTHORITY.json",
+      "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+      "docs/HIA_SELFHOST_LANGUAGE_COVERAGE.json",
+      "examples/hia_bootstrap/source_current_release_inventory.hepta"
+    ],
+    "same_byte_producer_rewrites": [
+      "docs/CURRENT.md",
+      "docs/HIA_LANGUAGE_REGISTRY.json",
+      "docs/HIA_LANGUAGE_REGISTRY.md",
+      "docs/HIA_MCP_SCHEMA_PROJECTION.json"
+    ],
+    "retained_output_count": 10,
+    "outputs": [
+      {
+        "bytes": 61542,
+        "content_changed_in_B": false,
+        "git_blob": "03797e65db7e0f3f6bd3696ec32ddbec2c4118b2",
+        "mode": 420,
+        "path": "docs/CURRENT.md",
+        "sha256": "9e3786f81657ccdb558a82cbb78e059bf12c7ddd5d2e2914e0aae0ce8b2341d7"
+      },
+      {
+        "bytes": 902143,
+        "content_changed_in_B": false,
+        "git_blob": "09d55571b88fe7b210ebab856912a1a6bc571d9b",
+        "mode": 420,
+        "path": "docs/HIA_LANGUAGE_REGISTRY.json",
+        "sha256": "9cc6c1eb96a9e91c6a49d2e601792623d6f9b37423c4021d4edb540e3bb2df48"
+      },
+      {
+        "bytes": 40693,
+        "content_changed_in_B": false,
+        "git_blob": "1607c51a8a537e5ad89ac780ae3ce2f0c014588e",
+        "mode": 420,
+        "path": "docs/HIA_LANGUAGE_REGISTRY.md",
+        "sha256": "7f46d0f23385986f3be4b24a103fe8115521a6fe65b806618a4f07ad8b849f1d"
+      },
+      {
+        "bytes": 46382,
+        "content_changed_in_B": true,
+        "git_blob": "e3ec5de442ea5ae747360f9827c44f4f3a73f304",
+        "mode": 420,
+        "path": "docs/HIA_MCP_CURRENT_AUTHOR_SOURCES_V1.json",
+        "sha256": "9c9dfdf6153e37e21d9ab5af6d8704668fd937390c0908b4f390b2b74964f07d"
+      },
+      {
+        "bytes": 460030,
+        "content_changed_in_B": false,
+        "git_blob": "2ccc534b6fb20f022e8425ef37317503ed7f4eac",
+        "mode": 420,
+        "path": "docs/HIA_MCP_SCHEMA_PROJECTION.json",
+        "sha256": "ab93fcf0212a446303ff618db03165f20c26e9b70d919084b8c3f971ae2a5a0f"
+      },
+      {
+        "bytes": 58212,
+        "content_changed_in_B": true,
+        "git_blob": "8b3a86d57f21696270dd7cdd73c56978e3a210ec",
+        "mode": 420,
+        "path": "docs/HIA_NATIVE_SOURCE_AUTHORITY.json",
+        "sha256": "f2f995eddf2b9350e6fef94e3b0caf714103fe3315ebf9465daff95f642a9e44"
+      },
+      {
+        "bytes": 482276,
+        "content_changed_in_B": true,
+        "git_blob": "46d9b4d3fed828085da52bfd36ac8fd7f082e2bc",
+        "mode": 420,
+        "path": "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+        "sha256": "d9d395081c9d38ebb4b1d6a5f4fd8d57c8e49ec39c0f4fcfcda3728466b7b67e"
+      },
+      {
+        "bytes": 187892,
+        "content_changed_in_B": true,
+        "git_blob": "20b91d45f09176972e3d3190749c75df741d61c6",
+        "mode": 420,
+        "path": "docs/HIA_SELFHOST_LANGUAGE_COVERAGE.json",
+        "sha256": "349c1050185c7a5d1382e492a98d3830478d009f23bfc38616feaa2148b161f2"
+      },
+      {
+        "bytes": 400145,
+        "content_changed_in_B": false,
+        "git_blob": "51276d15a538f2c9a1c14500ae53a82028270a14",
+        "mode": 420,
+        "path": "examples/hia_bootstrap/core_call_result.hepta",
+        "sha256": "ec837bcb0d0c697638e0bd537228d7a6803cd810d2919e8609ded90901b2d177"
+      },
+      {
+        "bytes": 149365,
+        "content_changed_in_B": true,
+        "git_blob": "b28efa20ad40f13f4db0aba0137d0b122be16c15",
+        "mode": 420,
+        "path": "examples/hia_bootstrap/source_current_release_inventory.hepta",
+        "sha256": "e574f81cc2913974f44015db9fd1c69d390bf9949dad212f96444ce0bcca192f"
+      }
+    ],
+    "frozen_candidate_input_pairs_verified": 23,
+    "full_live_7412_file_source_rehash_by_this_reviewer": false,
+    "actual_generated_HIA_literal_matches": true,
+    "OBSERVED_CASES_SHA256": null,
+    "original_missing_observed_fixture_refusal_preserved": true
+  },
+  "archive": {
+    "name": "source-integration-evidence.tar.gz",
+    "all_original_payload_files_rechecked": true,
+    "all_regular_member_hashes_verified": true,
+    "bytes": 3009763,
+    "members": 166,
+    "original_archive_unchanged": true,
+    "payload_bytes": 18246211,
+    "sha256": "658a501c2797493a69a73da3ec1c44ee9419c129949bf1a7a0fdb60b0a5d86ec",
+    "verification_method": "Read-only stdlib streamed parsing and SHA verification of every regular member; exact inventory, member sizes and modes; all original payload files rechecked against recorded physical identities and bytes; archive bytes and physical identity stable before and after.",
+    "extracted": false,
+    "downloaded_to_reviewer_workspace": false,
+    "includes_complete_checkout": false,
+    "preserves_original_inode_after_copy": false,
+    "post_archive_RETENTION_and_COMPLETION_are_separate": true
+  },
+  "independent_reviewer_execution": {
+    "status": "succeeded",
+    "exit_code": 0,
+    "output_complete": true,
+    "output_durable": true,
+    "terminal_publication_confirmed": true,
+    "timed_out": false,
+    "script_bytes": 17354,
+    "script_sha256": "1a0f378be5fa1075e8221ffdb7705b97b369df72687cc13ba82bd96ce50a9ef7",
+    "stdout_bytes": 12725,
+    "stdout_sha256": "7518a1b89f4c42cf5f435223a984f7a45420b7e8309089d3e1f2f31d9717dd26",
+    "stderr_bytes": 0,
+    "operation": "Existing evidence reads, JSON/AST data parsing and hashing only. No project imports, project tests, HIA VM or native calls.",
+    "original_records_mutated": false,
+    "raw_original_five_unittest_stderr_streams_also_read_separately": true,
+    "nanosecond_integer_identity_compared_without_JavaScript_rounding": true
+  },
+  "phase_A_boundary": {
+    "separate_independent_review_blob": "c611991203fcc957db5e45b4c9b953bd048624c6",
+    "phase_A_completion_sha256": "fe9254f746a6ff0868b46a8d4176e948e01d8211191bcb500983587a5bc7ec04",
+    "phase_A_retention_sha256": "009987ec5f37d87510baaf9beec182c3ab0ec05d4d59cea7456d4597574e8d88",
+    "B_preserves_actual_A_HIA_sha256": "ec837bcb0d0c697638e0bd537228d7a6803cd810d2919e8609ded90901b2d177",
+    "A_generation_is_not_an_additional_source_test_method": true
+  },
+  "publication_scope": [
+    "This is the actual new 1865 candidate source integration. The old 2c9 2a1 dual-Python 17-method result and its 20-command denominator are not inherited.",
+    "The 36 methods ran once under the actual fresh Python 3.14.4 and recorded system dependencies. No second-version compatibility run is claimed.",
+    "The scope contains one separate Phase A host-author invocation and the 14 original Phase B commands. The complete historical 119/120-command refresh chain and the original full source CI selector domain were not executed here.",
+    "All 36 original verbose method IDs were compared with the frozen plan and original child observations. Generator paths recorded no unittest run.",
+    "The four zero guard counters cover the project child HIA/descendant operations. They do not claim that the supervisor created no processes: fourteen supervised project children are separately recorded.",
+    "The archive covers original source-only records, original input preimages and final inputs, controls and derived outputs. The post-archive completion/retention and original outer job API remain distinct evidence.",
+    "Source-record and archive verification is not a new physical rehash of all 7412 live candidate files or a replay of the source gate.",
+    "OBSERVED_CASES_SHA256 remains None. The unfinished 489-VM/540-observation campaign, its exit137 history, and the closed native frontdoor are not promoted to PASS.",
+    "No new HIA native, 8-MiB extension, target-ABI expansion, installed Worker lifecycle, deployment, whole CI or universal performance result follows from this review.",
+    "A future Git publication changes the exact commit/tree. Its CI and any new native qualification remain separate obligations.",
+    "An initial reviewer-side in-memory byte-assembly type error was corrected using the same already retained version-pinned chunks. It did not reread or replay a project command and is not a qualification failure."
+  ],
+  "preservation": {
+    "full_small_original_records_and_original_verbose_logs_retained_in_reviewer_session": true,
+    "complete_original_archive_verified_in_place": true,
+    "original_archive_and_source_left_unchanged": true,
+    "library_upload_performed_by_this_review": false,
+    "public_receipt_has_no_private_absolute_paths_or_runtime_authentication_values": true
+  },
+  "public_redaction": {
+    "removed_fields": [
+      "original_execution.owner_id",
+      "independent_reviewer_execution.owner_id",
+      "phase_A_boundary.separate_original_owner"
+    ],
+    "reason": "Internal runtime handles remain in private execution records.",
+    "original_review_sha256": "dbfc9654606ad48c142dff0db7a4b317dd5402d6c9101169e633642bb6421f32"
+  },
+  "publication_binding": {
+    "code_commit": "deeb579ca145bc07593f423b6d51eadf2fd4b5cb",
+    "code_tree": "3eae6d122abc871b2f91f39d65ad9eb6cca4e278",
+    "base_commit": "1865c09114f039395a7e6f9060cb10e9e8dfb91a",
+    "changed_paths": 28,
+    "added": 13,
+    "modified": 15,
+    "complete_candidate_files": 7412,
+    "complete_candidate_bytes": 300085962,
+    "exact_code_tree_independently_reconstructed": true,
+    "new_whole_CI_or_native_qualification": false
+  },
+  "combined_source_summary": {
+    "phase_A_commands": 1,
+    "phase_B_commands": 14,
+    "total_fixed_commands": 15,
+    "source_methods_unique": 36,
+    "source_method_occurrences": 36,
+    "python_versions": [
+      "3.14.4"
+    ],
+    "full_120_stage_refresh": false,
+    "original_complete_integration_plan_fields_remain_false": true,
+    "VM": false,
+    "native": false
+  },
+  "phase_A_actual_summary": {
+    "status": "SOURCE_GENERATION_PASS",
+    "source_methods": 0,
+    "original_author_commands": 1,
+    "generated_hia": {
+      "bytes": 400145,
+      "sha256": "ec837bcb0d0c697638e0bd537228d7a6803cd810d2919e8609ded90901b2d177",
+      "git_blob": "51276d15a538f2c9a1c14500ae53a82028270a14"
+    },
+    "shape": {
+      "functions": 82,
+      "blocks": 1482,
+      "operations_including_terminators": 7653,
+      "max_blocks_per_function": 217,
+      "max_function_params": 7,
+      "max_block_params": 15
+    },
+    "original_caps_unchanged": true,
+    "original_owner_archive": {
+      "bytes": 2163189,
+      "members": 67,
+      "sha256": "81c41e2e46e5147db9a989137fffc1c8073f717fcffba467a1559a90da1ac07c"
+    },
+    "independent_small_record_and_full_generated_HIA_review": true,
+    "independent_full_A_archive_reconciliation": false
+  }
+}

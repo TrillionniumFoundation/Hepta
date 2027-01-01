@@ -1,0 +1,151 @@
+{
+  "schema": "hepta.audit.core-ci-source-nice-independent-review.v1",
+  "status": "APPROVE_FOR_OUTER_NICE_ONLY_CORRECTION",
+  "scope": "Independent read-only original-record and frozen-source review; no new source gate, project import, reference VM, native execution or ref change.",
+  "baseline_commit": "b2abd9abc022385b6ca06d2a088aa2522a8d83a2",
+  "baseline_tree": "9787c46ce0a95e4641414757e88e7fab6a02c719",
+  "frozen_plan": {
+    "git_blob": "ea0d67e6b7560b7d9e8d3449f442967afa178dc9",
+    "bytes": 26226,
+    "sha256": "aa002ae3214571d3dff9828b5fd21e013ea9e37d0fddddad5c6a0cb09570e8ee",
+    "commands": 14,
+    "source_methods": 28
+  },
+  "original_record_input": {
+    "bytes": 24728,
+    "sha256": "d65a2080eabf0dcec5676e4201f667ab8555f09b9296159fa0435d7467c6210c",
+    "scope": "Private original requests, original status/read responses and raw failure records; identifiers and private paths are excluded from this public projection."
+  },
+  "original_failure": {
+    "outer_status": "failed",
+    "outer_exit_code": 1,
+    "timed_out": false,
+    "terminal_publication_confirmed": true,
+    "output_complete": true,
+    "output_durable": true,
+    "outer_stream_bytes": {
+      "stdout": 0,
+      "stderr": 1345
+    },
+    "result_status": "HOLD",
+    "complete_integration_plan": false,
+    "observed_child_owner_results": 1,
+    "child_original_returncode": 1,
+    "original_cleanup_returned": true,
+    "child_result_present": false,
+    "first_target": "tools.generate_hia_continuation_build",
+    "first_target_started": false,
+    "subsequent_planned_commands_dispatched": 0,
+    "forbidden_operation_counter_values": null,
+    "counter_scope": "The child failed before COUNTS and RECORD were initialized. No numeric zero counters are inferred from the missing child result.",
+    "stderr_first_error": "AssertionError: exact source-only niceness required",
+    "original_files": [
+      {
+        "name": "FAILURE.json",
+        "bytes": 5098,
+        "sha256": "f2e557d4134f2d052e6f8d03077547aa1f4a5f832144d4405f9e2851ba2fbc98"
+      },
+      {
+        "name": "owner-result.json",
+        "bytes": 3571,
+        "sha256": "186f610b020fe759cc2e202407753621cd72fe6d4cb3cbcdf08ca67cad46a565"
+      },
+      {
+        "name": "original.stderr",
+        "bytes": 616,
+        "sha256": "ad5a9c6022aad2b532c24e675f0eccb2fd60b87f4c8f8daba8a54262309b5c7e"
+      }
+    ]
+  },
+  "scheduling_comparison": {
+    "successful_prior_source_integration": {
+      "outer_request_nice": 0,
+      "state": "succeeded",
+      "exit_code": 0,
+      "output_complete": true,
+      "output_durable": true,
+      "terminal_publication_confirmed": true
+    },
+    "failed_new_source_integration": {
+      "outer_request_nice": 15
+    },
+    "frozen_child_increment": 15,
+    "frozen_child_required_actual_nice": 15,
+    "observation": "The failed original stderr identifies the exact-niceness guard. The frozen child applies the increment before checking the required value. The parent and original subprocess owner contain no priority reset before launching that child.",
+    "inference": "The new outer nice=15 is inconsistent with the frozen child increment and required value. Returning only the outer launch request to the previously successful nice=0 restores the intended scheduling relationship.",
+    "actual_failed_child_nice_value": null,
+    "unknown_boundary": "The failed child did not retain its numeric effective niceness. This review does not claim a measured value of 19 or any other unrecorded value."
+  },
+  "code_evidence": [
+    {
+      "role": "frozen child",
+      "git_blob": "4da793e61bf1a78ee48290eeccb24e9cc955d88a",
+      "bytes": 15089,
+      "sha256": "725259c6d29dfd971958e2dd5acc0e23c214bf21292406b75da70d9d161da2b4",
+      "locations": [
+        "run_source_command.py:25-30",
+        "run_source_command.py:40-43"
+      ],
+      "facts": [
+        "RLIMIT_CPU remains 90 seconds.",
+        "os.nice(15) precedes the exact actual-nice==15 guard.",
+        "Project source path insertion, forbidden-operation counter initialization and child result construction follow that guard."
+      ]
+    },
+    {
+      "role": "frozen parent",
+      "git_blob": "9e1de5d2c27be32d21b06d17c548dc8cafc48b01",
+      "bytes": 20617,
+      "sha256": "73a00a7ffb8fab2b8aa2be23589e8b6a272bf8ac24b036e56594a78fbac1ae5a",
+      "facts": [
+        "No priority reset is added by this parent.",
+        "The first nonzero original child return is retained and then rejects the remaining command sequence."
+      ]
+    },
+    {
+      "role": "original subprocess capture owner",
+      "path": "hepta/clang_capture.py",
+      "git_blob": "6b6c431c6dd5c34ccef6180906c9a4b945d5e188",
+      "bytes": 20223,
+      "sha256": "9e57d955ec8456ebee4b78148c8542faaf3142f9521b17e171749ca7349733a7",
+      "locations": [
+        "hepta/clang_capture.py:303-308"
+      ],
+      "facts": [
+        "Linux subprocess.Popen uses start_new_session=True and the selected environment without resetting scheduling priority."
+      ]
+    }
+  ],
+  "recorded_source_after": {
+    "checked": true,
+    "files": 7428,
+    "total_bytes": 300313085,
+    "before_sha256": "5da59d421e48761cff3b85fea4ba92538bfc37d3383230b92abc240d6d4b8a21",
+    "after_sha256": "5da59d421e48761cff3b85fea4ba92538bfc37d3383230b92abc240d6d4b8a21",
+    "differences": {},
+    "scope": "Independently read and reconciled original source-check records; this review did not repeat a full live source scan."
+  },
+  "correction_boundary": {
+    "permitted_change": "Only the outer launch request nice value, 15 to 0, for a separately identified and authorized new execution.",
+    "unchanged": [
+      "Frozen source and controls",
+      "Plan, 14 commands and 28 method identities",
+      "Child effective-niceness requirement of 15",
+      "180-second wall, 90-second CPU and 3-second cleanup limits",
+      "16 MiB per-stream capture limit",
+      "Four forbidden-operation guards",
+      "Native observed-fixture None refusal"
+    ],
+    "historical_failure_preserved": true,
+    "new_execution_result": "NOT_ESTABLISHED_BY_THIS_REVIEW",
+    "required_next_evidence": "The new owner's original terminal status, every planned child result and stream, actual method identities, complete source/runtime after checks and archive/retention completion must be reconciled independently."
+  },
+  "mandatory_source_changes": [],
+  "review_execution": {
+    "project_imports": 0,
+    "source_tests": 0,
+    "HIA_reference_VM_calls": 0,
+    "native_calls": 0,
+    "remote_launches": 0
+  }
+}

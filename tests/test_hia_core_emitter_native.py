@@ -73,7 +73,8 @@ class CoreEmitterSourceTests(unittest.TestCase):
     def test_complete_original_Emitter_AST_and_constructor_transport(self):
         original = next(n for n in original_nodes().body
                         if isinstance(n, ast.ClassDef) and n.name == '_Emitter')
-        # Project the frozen six-method baseline once, then compare both complete classes.
+        # Keep the frozen six-method baseline unchanged and apply the reviewed
+        # dispatch extension once before both complete-class comparisons.
         expected = reviewed_emitter_dispatch(original)
         policy = ast.parse((ROOT / 'tools/hia_core_emitter_policy.py').read_text()).body[-1]
         self.assertEqual(ast.dump(expected), ast.dump(policy))

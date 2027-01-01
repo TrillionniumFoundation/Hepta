@@ -1,0 +1,79 @@
+{
+  "base": "9a26894ff9da20a9da97e616205b28c9f58c65ad",
+  "changes": [
+    {
+      "after_sha256": "dfaa69a7863e42de00407c951973245dc4ff896788d5e2f4f8692135d56abc6a",
+      "before_sha256": "706dea5aec018e07e8c995924c064080ca9c0ee416e1c82515c460eba82e77eb",
+      "bytes": 19084,
+      "git_blob": "6b0d6172c50971a81e5dd66926f82ce3f47aa63d",
+      "path": "tools/hia_core_backend_support_cases.py"
+    },
+    {
+      "after_sha256": "dc5bd184badf74e0bab24b842d7e474661c5e9787e8509f44fa37a7062da189b",
+      "before_sha256": "466d0c398a9f2398af657c28f749909af5244ef94c734d315ac84a920bdb97b4",
+      "bytes": 25022,
+      "git_blob": "70adc47f6a1aac615622fe0aa3c85cfdb018d6a1",
+      "path": "tests/test_hia_core_backend_support_result.py"
+    }
+  ],
+  "commands": [
+    {
+      "argv": [
+        "/usr/bin/git",
+        "clone",
+        "--no-hardlinks",
+        "--shared",
+        "--no-checkout",
+        "/var/tmp/hepta-hia-5ff1fe7-core-branch-audit-ai-v1/repo.git",
+        "/var/tmp/hepta-hia-5ff1fe7-core-prefix-ast-review-ai-v1/repo"
+      ],
+      "cwd": null,
+      "elapsed_seconds": 0.015680102980695665,
+      "name": "clone",
+      "returncode": 0
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "checkout",
+        "--detach",
+        "9a26894ff9da20a9da97e616205b28c9f58c65ad"
+      ],
+      "cwd": "/var/tmp/hepta-hia-5ff1fe7-core-prefix-ast-review-ai-v1/repo",
+      "elapsed_seconds": 0.6153872080030851,
+      "name": "checkout",
+      "returncode": 0
+    },
+    {
+      "argv": [
+        "/var/tmp/hepta-hia-5ff1fe7-core-input-storage-ai-v1/venv/bin/python",
+        "-B",
+        "tools/run_hia_unittest_gate.py",
+        "tests.test_hia_core_backend_support_result",
+        "tests.test_hia_core_value_result"
+      ],
+      "cwd": "/var/tmp/hepta-hia-5ff1fe7-core-prefix-ast-review-ai-v1/repo",
+      "elapsed_seconds": 108.19435047102161,
+      "name": "source-controls",
+      "returncode": 0
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "diff",
+        "--check"
+      ],
+      "cwd": "/var/tmp/hepta-hia-5ff1fe7-core-prefix-ast-review-ai-v1/repo",
+      "elapsed_seconds": 0.36461028299527243,
+      "name": "diff-check",
+      "returncode": 0
+    }
+  ],
+  "patch": {
+    "bytes": 3657,
+    "path": "/var/tmp/hepta-hia-5ff1fe7-core-prefix-ast-review-ai-v1/prefix-empty-fields-source.patch",
+    "sha256": "0510c0e97caa191ccdc47a3969075477b8f963a536b74f647afb6fa0f5899eb9"
+  },
+  "production_native_qualified": false,
+  "status": "passed"
+}

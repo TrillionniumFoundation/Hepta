@@ -239,5 +239,114 @@ class CurrentNativeAuthorityControls(unittest.TestCase):
         self.assertEqual(typed.SOURCE_DIGESTS_AT + 32 * len(typed.PRODUCT_SOURCES), typed.FRAME_BYTES)
 
 
+class NativeAuthorityMaintenanceControls(unittest.TestCase):
+    def test_tracked_authority_matches_the_complete_current_source_registry(self):
+        raw, record = author.generated(ROOT)
+        self.assertEqual(author.captured_document(ROOT / author.SOURCE_PATH), raw)
+        names = current_names()
+        self.assertEqual(author.admit(raw, names, author.native_paths(names)),
+                         tuple(json.loads(raw)['paths']))
+        self.assertFalse(record['qualification_granted'])
+
+    def test_complete_310_author_sequence_is_retained_before_final_support(self):
+        from tools import refresh_hia_derived as refresh
+        commands = tuple(row for row in refresh.maintenance_commands()
+                         if row[0] not in {'inventory:current-core-paths',
+                                           'core:core_backend_support_result', 'core:core_value_result',
+                                           'core:checked_shift_proof', 'core:owned_scalar_wrappers',
+                                            'core:core_call_result', 'core:continuation_build'})
+        addition = tuple(row for row in commands if row[0].startswith('authority:'))
+        self.assertEqual(addition, (('authority:current-native-source',
+                                    ('-c', refresh.NATIVE_AUTHORITY_REPLAY)),))
+        retained = tuple(row for row in commands if not row[0].startswith('authority:'))
+        self.assertEqual(len(retained), 113)
+        raw = (json.dumps(retained, sort_keys=True, separators=(',', ':')) + '\n').encode()
+        self.assertEqual(sha256(raw).hexdigest(),
+                         'c081202293229ff8d3757c811258f5d355243a1f258b2af72055f08d45e8c518')
+        labels = [label for label, _ in commands]
+        self.assertEqual(len(labels), 114)
+        self.assertLess(labels.index('language:registry'),
+                        labels.index('authority:current-native-source'))
+        self.assertLess(labels.index('authority:current-native-source'),
+                        labels.index('selfhost:semantic-contract'))
+        self.assertEqual(labels[-1], 'selfhost:source-contract')
+        self.assertIn(author.SOURCE_PATH, refresh.DERIVED_DOCUMENTS)
+        self.assertTrue(refresh.generated(author.SOURCE_PATH))
+
+    def test_missing_duplicate_or_retargeted_ci_check_refuses_before_capture(self):
+        from tools import refresh_hia_derived as refresh
+        original = (ROOT / '.github/workflows/hia-core.yml').read_text()
+        command = 'python -B -m tools.generate_hia_current_native_source_authority --check'
+        self.assertEqual(original.count(command), 1)
+        for index, replacement in enumerate(('', command + '\n        run: ' + command,
+                                              command + ' --root /another-core')):
+            with self.subTest(case=index), tempfile.TemporaryDirectory(
+                    prefix='hia-native-authority-ci-') as temporary:
+                root = Path(temporary).resolve()
+                path = root / '.github/workflows/hia-core.yml'
+                path.parent.mkdir(parents=True)
+                path.write_text(original.replace(command, replacement))
+                path.chmod(0o644)
+                before = (path.read_bytes(), refresh.stamp(path))
+                for check in (True, False):
+                    with (patch.object(refresh, 'capture') as capture,
+                          patch.object(refresh, 'run_stage') as replay):
+                        with self.assertRaisesRegex(ValueError, 'native authority CI check differs'):
+                            refresh.refresh(root, check=check, records=[])
+                        capture.assert_not_called()
+                        replay.assert_not_called()
+                self.assertEqual((path.read_bytes(), refresh.stamp(path)), before)
+
+    def test_private_stage_uses_original_create_only_author_and_complete_readback(self):
+        import contextlib
+        import io
+        from tools import refresh_hia_derived as refresh
+        names = current_names()
+        retained = tuple(name for name in names
+                         if name != 'examples/hia_bootstrap/program_admission_result.hepta')
+        with tempfile.TemporaryDirectory(prefix='hia-native-authority-stage-') as temporary:
+            root = Path(temporary).resolve()
+            path = root / author.SOURCE_PATH
+            path.parent.mkdir(parents=True)
+            old = author.document(retained)
+            author.publish(path, old)
+            before = refresh.stamp(path)
+            with (patch.object(author, 'ROOT', root),
+                  patch.object(contract, '_source_paths',
+                               return_value=[name for name in names if name != author.CONTRACT_PATH]),
+                  contextlib.redirect_stdout(io.StringIO()) as output):
+                exec(compile(refresh.NATIVE_AUTHORITY_REPLAY, '<native-authority-replay>', 'exec'), {})
+            self.assertEqual(author.captured_document(path), author.document(names))
+            self.assertNotEqual(refresh.stamp(path), before)
+            self.assertFalse(json.loads(output.getvalue())['qualification_granted'])
+
+    def test_private_stage_rejects_aliased_preimage_before_unlink(self):
+        import contextlib
+        import io
+        from tools import refresh_hia_derived as refresh
+        names = current_names()
+        for alias in ('symlink', 'hardlink'):
+            with self.subTest(alias=alias), tempfile.TemporaryDirectory(
+                    prefix='hia-native-authority-alias-') as temporary:
+                root = Path(temporary).resolve()
+                path = root / author.SOURCE_PATH
+                path.parent.mkdir(parents=True)
+                retained = root / 'retained.json'
+                author.publish(retained, author.document(names))
+                if alias == 'symlink':
+                    path.symlink_to(retained)
+                else:
+                    os.link(retained, path)
+                before = (refresh.stamp(path), retained.read_bytes(), refresh.stamp(retained))
+                with (patch.object(author, 'ROOT', root),
+                      patch.object(contract, '_source_paths',
+                                   return_value=[name for name in names if name != author.CONTRACT_PATH]),
+                      contextlib.redirect_stdout(io.StringIO())):
+                    with self.assertRaises(ValueError):
+                        exec(compile(refresh.NATIVE_AUTHORITY_REPLAY,
+                                     '<native-authority-replay>', 'exec'), {})
+                self.assertEqual((refresh.stamp(path), retained.read_bytes(), refresh.stamp(retained)), before)
+
+
 if __name__ == '__main__':
     unittest.main()

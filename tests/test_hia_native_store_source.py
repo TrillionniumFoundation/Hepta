@@ -5,6 +5,7 @@ in for the separately required native compiler, Store engine or subprocesses.
 """
 from __future__ import annotations
 
+import ast
 import json
 from pathlib import Path
 import subprocess
@@ -164,6 +165,59 @@ class NativeStoreSourceTests(unittest.TestCase):
             self.assertNotEqual(process.returncode, 0)
             self.assertIn(b"original assertion checks to remain enabled", process.stderr)
             self.assertFalse(output.exists())
+
+
+    def test_reused_helper_dump_keeps_recorded_compact_pin_and_original_tree(self):
+        from tools import hia_native_store_contract as contract
+        path = ROOT / "tools/hia_native_store_build_support.py"
+        node = next(item for item in ast.parse(path.read_bytes()).body
+                    if isinstance(item, ast.FunctionDef) and item.name == "digest")
+        options = {"show_empty": True} if sys.version_info >= (3, 13) else {}
+        before = ast.dump(node, include_attributes=True, **options)
+        expected = (
+            "FunctionDef(name='digest', args=arguments(args=[arg(arg='data')]), "
+            "body=[Return(value=Call(func=Attribute(value=Call(func=Name(id='sha256', "
+            "ctx=Load()), args=[Name(id='data', ctx=Load())]), attr='hexdigest', "
+            "ctx=Load())))])"
+        )
+        actual = contract._helper_ast_dump(node)
+        self.assertEqual(actual, expected)
+        self.assertEqual(contract.digest(actual.encode()),
+                         "21d8a89596629f71df9d71b206509064d2c15dbd466f68c9f628eeb312d0232b")
+        self.assertEqual(ast.dump(node, include_attributes=True, **options), before)
+        identity = json.loads((ROOT / contract.IDENTITY).read_bytes())
+        self.assertEqual(identity["reused_helper_bodies"][path.relative_to(ROOT).as_posix()]
+                         ["functions"]["digest"], contract.digest(actual.encode()))
+
+    def test_changed_reused_helper_ast_refuses_before_plan_without_repinning(self):
+        from tools import hia_native_store_contract as contract
+        name = "tools/hia_native_store_build_support.py"
+        target = ROOT / name
+        read_bytes = Path.read_bytes
+        original = read_bytes(target)
+        body = b"def digest(data):\n    return sha256(data).hexdigest()\n"
+        self.assertEqual(original.count(body), 1)
+        changes = (
+            b"def digest(data):\n    return sha256(data + b'changed').hexdigest()\n",
+            b"def digest(data):\n    return sha256(data).digest()\n",
+            b"def digest(payload):\n    return sha256(payload).hexdigest()\n",
+            b"def digest_changed(data):\n    return sha256(data).hexdigest()\n",
+        )
+        for replacement in changes:
+            with self.subTest(replacement=replacement.decode()):
+                altered = original.replace(body, replacement, 1)
+                def read_changed(path):
+                    return altered if path == target else read_bytes(path)
+                with patch.object(Path, "read_bytes", new=read_changed), patch.object(
+                        contract, "original_plan",
+                        side_effect=AssertionError("changed helper reached plan admission")) as plan:
+                    with self.assertRaisesRegex(
+                            ValueError,
+                            "^original Store build helper body changed: "
+                            "tools/hia_native_store_build_support[.]py:digest$"):
+                        contract.validate_original_sources(ROOT)
+                    plan.assert_not_called()
+        self.assertEqual(read_bytes(target), original)
 
 
 if __name__ == "__main__":

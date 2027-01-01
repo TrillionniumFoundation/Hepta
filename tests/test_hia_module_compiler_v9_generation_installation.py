@@ -1185,6 +1185,231 @@ class CurrentModuleBundleBoundaryTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "source, original checkout"):
                 self.bundle.close_inputs(self.checkout, b"{}\n", (), [], [])
 
+class GenerationSourceCaptureTests(unittest.TestCase):
+    """Real-file captures with a small, explicit source inventory.
+
+    The inventory and compiler-source pin select the fixture. File reads,
+    snapshots, directory traversal, metadata and final rechecks stay real.
+    """
+
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temporary.cleanup)
+        self.folder = Path(self.temporary.name).resolve()
+        self.contents = {
+            "examples/hia_bootstrap/selfhost.hepta": b"fixture compiler\n",
+            "tools/driver.py": b"value = 'A'\n",
+        }
+        roles = {}
+        for role, (name, _source_sha, image_sha, size) in policy.module.OWNER_ROLES.items():
+            raw = ("fixture " + role + "\n").encode()
+            self.contents[name] = raw
+            roles[role] = (name, sha256(raw).hexdigest(), image_sha, size)
+        for name, raw in self.contents.items():
+            path = self.folder / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(raw)
+            path.chmod(0o600)
+        self.names = tuple(sorted(self.contents))
+        self.enterContext(mock.patch.object(policy, "ROOT", self.folder))
+        self.enterContext(mock.patch.object(policy.module, "ROOT", self.folder))
+        self.enterContext(mock.patch.object(policy.module, "SOURCE_SHA",
+            sha256(self.contents["examples/hia_bootstrap/selfhost.hepta"]).hexdigest()))
+        self.enterContext(mock.patch.object(policy.module, "OWNER_ROLES", roles))
+        self.paths = self.enterContext(mock.patch.object(policy.module, "source_paths",
+                                                       return_value=self.names))
+        self.enterContext(mock.patch.object(policy, "SOURCE_EXTRA", ("tools/driver.py",)))
+
+    def expected_wire(self, contents=None):
+        files = self.contents if contents is None else contents
+        value = {"schema": policy.SOURCE_SCHEMA, "files": {
+            name: {"bytes": len(raw), "sha256": sha256(raw).hexdigest()}
+            for name, raw in files.items()}}
+        return (json.dumps(value, sort_keys=True, indent=2, allow_nan=False) + "\n").encode()
+
+    def after_base_capture(self, action):
+        capture = policy.module.capture_sources
+
+        def invoke():
+            result = capture()
+            action()
+            return result
+
+        return mock.patch.object(policy.module, "capture_sources", side_effect=invoke)
+
+    def test_stable_source_map_keeps_exact_original_wire_and_final_full_reads(self):
+        original_read = policy.module._read
+        with mock.patch.object(policy.module, "_read", wraps=original_read) as reads:
+            raw, snapshots = policy.capture_sources()
+        self.assertEqual(raw, self.expected_wire())
+        self.assertEqual(tuple(item.path.relative_to(self.folder).as_posix()
+                               for item in snapshots), self.names)
+        self.assertEqual(tuple(item.raw for item in snapshots),
+                         tuple(self.contents[name] for name in self.names))
+        # The base takes and rechecks each real snapshot. The generation then
+        # performs its own final full read, without a redundant middle capture.
+        self.assertEqual([call.args[0].relative_to(self.folder).as_posix()
+                          for call in reads.call_args_list], list(self.names) * 3)
+        self.assertTrue(all(call.args[1] == policy.module.SOURCE_FILE_LIMIT
+                            for call in reads.call_args_list))
+
+    def test_true_extra_source_is_captured_and_rechecked_with_the_same_bound(self):
+        name = "tools/new-driver.py"
+        path = self.folder / name
+        raw = b"new source\n"
+        path.write_bytes(raw)
+        path.chmod(0o600)
+        original_read = policy.module._read
+        with (mock.patch.object(policy, "SOURCE_EXTRA", ("tools/driver.py", name)),
+              mock.patch.object(policy.module, "_read", wraps=original_read) as reads):
+            encoded, snapshots = policy.capture_sources()
+        self.assertEqual(encoded, self.expected_wire({**self.contents, name: raw}))
+        self.assertEqual(tuple(item.path.relative_to(self.folder).as_posix()
+                               for item in snapshots), tuple(sorted((*self.names, name))))
+        calls = [call.args[0].relative_to(self.folder).as_posix()
+                 for call in reads.call_args_list]
+        for base in self.names:
+            self.assertEqual(calls.count(base), 3)
+        self.assertEqual(calls.count(name), 2)
+        self.assertTrue(all(call.args[1] == policy.module.SOURCE_FILE_LIMIT
+                            for call in reads.call_args_list))
+
+    def test_content_change_after_base_capture_is_refused_even_with_restored_mtime(self):
+        path = self.folder / "tools/driver.py"
+
+        def change():
+            before = path.stat()
+            path.write_bytes(b"value = 'B'\n")
+            os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
+
+        with self.after_base_capture(change):
+            with self.assertRaisesRegex(SelfhostBuildRejected, "source changed during capture"):
+                policy.capture_sources()
+
+    def test_equal_bytes_inode_replacement_after_base_capture_is_refused(self):
+        path = self.folder / "tools/driver.py"
+
+        def change():
+            before = path.stat()
+            replacement = self.folder / "replacement"
+            replacement.write_bytes(path.read_bytes())
+            replacement.chmod(0o600)
+            os.utime(replacement, ns=(before.st_atime_ns, before.st_mtime_ns))
+            os.replace(replacement, path)
+            self.assertNotEqual(path.stat().st_ino, before.st_ino)
+
+        with self.after_base_capture(change):
+            with self.assertRaisesRegex(SelfhostBuildRejected, "source changed during capture"):
+                policy.capture_sources()
+
+    def test_metadata_change_after_base_capture_is_refused(self):
+        path = self.folder / "tools/driver.py"
+        with self.after_base_capture(lambda: path.chmod(0o400)):
+            with self.assertRaisesRegex(SelfhostBuildRejected, "source changed during capture"):
+                policy.capture_sources()
+
+    def test_symlink_substitution_after_base_capture_is_refused(self):
+        path = self.folder / "tools/driver.py"
+
+        def change():
+            target = self.folder / "replacement"
+            target.write_bytes(path.read_bytes())
+            target.chmod(0o600)
+            path.unlink()
+            path.symlink_to(target)
+
+        with self.after_base_capture(change):
+            with self.assertRaises((SelfhostBuildRejected, OSError)):
+                policy.capture_sources()
+
+    def test_final_full_read_refuses_base_content_change_after_map_encoding(self):
+        path = self.folder / "tools/driver.py"
+        encode = policy.wire
+
+        def change(value):
+            raw = encode(value)
+            path.write_bytes(b"value = 'B'\n")
+            return raw
+
+        with mock.patch.object(policy, "wire", side_effect=change):
+            with self.assertRaisesRegex(SelfhostBuildRejected, "source changed during capture"):
+                policy.capture_sources()
+
+    def test_final_full_read_refuses_extra_change_after_map_encoding(self):
+        name = "tools/new-driver.py"
+        path = self.folder / name
+        path.write_bytes(b"original extra\n")
+        path.chmod(0o600)
+        encode = policy.wire
+
+        def change(value):
+            raw = encode(value)
+            path.write_bytes(b"modified extra\n")
+            return raw
+
+        with (mock.patch.object(policy, "SOURCE_EXTRA", (name,)),
+              mock.patch.object(policy, "wire", side_effect=change)):
+            with self.assertRaisesRegex(SelfhostBuildRejected, "source changed during capture"):
+                policy.capture_sources()
+
+    def test_a_later_capture_reads_fresh_physical_bytes(self):
+        before, snapshots_before = policy.capture_sources()
+        path = self.folder / "tools/driver.py"
+        changed = b"value = 'B'\n"
+        path.write_bytes(changed)
+        after, snapshots_after = policy.capture_sources()
+        self.assertEqual(before, self.expected_wire())
+        self.assertEqual(after, self.expected_wire({**self.contents, "tools/driver.py": changed}))
+        self.assertNotEqual(before, after)
+        before_driver = next(item for item in snapshots_before if item.path == path)
+        after_driver = next(item for item in snapshots_after if item.path == path)
+        self.assertEqual(before_driver.raw, self.contents["tools/driver.py"])
+        self.assertEqual(after_driver.raw, changed)
+        self.assertIsNot(before_driver, after_driver)
+
+    def test_base_compiler_and_all_owner_source_pins_are_still_enforced(self):
+        names = ("examples/hia_bootstrap/selfhost.hepta",
+                 *(row[0] for row in policy.module.OWNER_ROLES.values()))
+        for name in names:
+            path = self.folder / name
+            with self.subTest(source=name):
+                path.write_bytes(b"different compiler source\n")
+                try:
+                    with self.assertRaises(SelfhostBuildRejected):
+                        policy.capture_sources()
+                finally:
+                    path.write_bytes(self.contents[name])
+
+    def test_original_module_inventory_change_is_still_refused(self):
+        self.paths.side_effect = (self.names, (*self.names, "tools/new-driver.py"))
+        with self.assertRaisesRegex(SelfhostBuildRejected, "source inventory changed"):
+            policy.capture_sources()
+
+    def test_source_map_size_limit_keeps_its_exact_inclusive_boundary(self):
+        expected = self.expected_wire()
+        with mock.patch.object(policy, "LIMIT", len(expected)):
+            self.assertEqual(policy.capture_sources()[0], expected)
+        with mock.patch.object(policy, "LIMIT", len(expected) - 1):
+            with self.assertRaisesRegex(SelfhostBuildRejected, "source map exceeds"):
+                policy.capture_sources()
+
+    def test_extra_source_size_and_regular_file_policy_are_not_bypassed(self):
+        name = "tools/new-driver.py"
+        path = self.folder / name
+        with (mock.patch.object(policy, "SOURCE_EXTRA", (name,)),
+              mock.patch.object(policy.module, "SOURCE_FILE_LIMIT", 64)):
+            for data in (b"", b"X" * 65):
+                with self.subTest(length=len(data)):
+                    path.write_bytes(data)
+                    path.chmod(0o600)
+                    with self.assertRaisesRegex(SelfhostBuildRejected, "bounded regular file"):
+                        policy.capture_sources()
+            path.write_bytes(b"safe extra\n")
+            path.chmod(0o620)
+            with self.assertRaisesRegex(SelfhostBuildRejected, "bounded regular file"):
+                policy.capture_sources()
+
+
 
 class GenerationSourceCaptureTests(unittest.TestCase):
     """Real-file captures with a small, explicit source inventory.

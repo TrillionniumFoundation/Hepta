@@ -447,6 +447,60 @@ class PrivateDescriptionIdentityTests(unittest.TestCase):
             expected_reads = [(item, limit) for item, limit, _code, _message in expected]
             self.assertEqual(observed, expected_reads + expected_reads)
 
+            # Preserve the complete composition check as well as the child's
+            # original requirements and complete physical read observations.
+            complete = (child.baseline.snapshots + child.snapshots
+                        + producer.composition.snapshots)
+            self.assertEqual([item.path for item, _limit in complete],
+                             [paths[name] for name in
+                              ("module-source", "generation-source", "core-package")])
+            self.assertEqual(checked.call_count, 2)
+            for invocation in checked.call_args_list:
+                self.assertEqual(invocation.kwargs, {})
+                self.assertEqual(len(invocation.args), 1)
+                requirements = invocation.args[0]
+                self.assertEqual(len(requirements), len(complete))
+                for requirement, (original, limit) in zip(requirements, complete):
+                    self.assertEqual(len(requirement), 4)
+                    self.assertIs(requirement[0], original)
+                    self.assertEqual(requirement[1], limit)
+
+    def test_description_rechecks_every_composed_source_at_both_boundaries(self):
+        for name in ("module-source", "generation-source", "core-package"):
+            for boundary in ("entry", "exit"):
+                for mutation in ("bytes", "same-bytes-replacement"):
+                    with self.subTest(source=name, boundary=boundary, mutation=mutation):
+                        with self.metadata_fixture() as (producer, _child, selected, paths, base):
+                            def change_source():
+                                source = paths[name]
+                                if mutation == "bytes":
+                                    source.write_bytes(b"changed captured source\n")
+                                else:
+                                    replacement = source.with_name("replacement")
+                                    replacement.write_bytes(source.read_bytes())
+                                    replacement.chmod(0o600)
+                                    replacement.replace(source)
+
+                            if boundary == "entry":
+                                change_source()
+                                with patch.object(policy.module.SelfhostProducer,
+                                                  "description") as fields:
+                                    with self.assertRaises(ValueError):
+                                        producer.description()
+                                    fields.assert_not_called()
+                            else:
+                                original = selected.owner_identities
+
+                                def change_after_fields():
+                                    value = original()
+                                    change_source()
+                                    return value
+
+                                with patch.object(selected, "owner_identities",
+                                                  side_effect=change_after_fields):
+                                    with self.assertRaises(ValueError):
+                                        producer.description()
+
     def test_preexisting_invalid_metadata_is_refused_before_field_assembly(self):
         with self.metadata_fixture() as (producer, _child, selected, _paths, _base):
             selected.value["source_map_sha256"] = "0" * 64

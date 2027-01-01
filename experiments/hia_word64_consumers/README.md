@@ -148,9 +148,11 @@ python3.14 -I -B experiments/hia_word64_consumers/verify_word64_selfhost.py \
   --output /absolute/new-word64-fixed-point
 ```
 
-Then compile actual complete consumers, starting with the 8,299-operation input
-diagnostic source (including all 1,205 word stores) and the complete current MCP
-response schema. Retain every original function and the actual source digest:
+Then compile actual complete consumers, including the current input diagnostic
+and complete MCP response schema. The source-pinned counts and unchanged
+four-module capacity checks are recorded in the
+[current author closure](../../docs/HIA_MCP_CURRENT_AUTHORS_V1.md).
+Retain every original function, word operation and actual source digest:
 
 ```sh
 python3.14 -I -B experiments/hia_word64_consumers/run_word64_consumer.py \
