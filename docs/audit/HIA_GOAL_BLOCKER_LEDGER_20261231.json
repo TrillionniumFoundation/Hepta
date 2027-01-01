@@ -108,7 +108,8 @@
       "original_result_sha256": "a65be6d0119575400ee8e0b67c70aea98a93dfdf9cca86f7b96984153f49f973",
       "original_completion_sha256": "9033eba9d7da43008bd1fc4e10ccf612e23fd37c10df0d9af8d624291c127fdb",
       "original_result_pending_retention_field_preserved": true,
-      "original_complete_integration_plan_field_preserved_as_false": true
+      "original_complete_integration_plan_field_preserved_as_false": true,
+      "independent_full_archive_review_blob": "cd889dde3077db4a6e6735916d1638e0afa96186"
     }
   ],
   "open": [
@@ -143,9 +144,10 @@
     {
       "id": "CLIENT_PROJECTION",
       "priority": "P0",
-      "state": "EXTERNAL_INTEGRATION_OPEN",
+      "state": "SOURCE_CONTRACT_COMPLETE_EXTERNAL_DISCOVERY_MISMATCH",
       "acceptance": "客户端与实际服务12工具、5import格式的版本化能力投影一致",
-      "current": "实际客户端11工具且缺slot_status、只有2import格式；原因未确认，无可用刷新接口"
+      "current": "Hepta1fe和Runtimeac普通MCP源码完整12工具/5formats，producer:null不裁发现schema；workspace实际操作仍需Typed producer。当前客户端11/2与历史retained61325对应字段精确相符，根因层未确定。需实际外部tools/list与部署身份；当前会话无相应查询/刷新入口。",
+      "public_review_git_blob": "dd4d6687acbc7b65e3bd72c087908c33c30c6001"
     },
     {
       "id": "INSTALLED_IDENTITY",
@@ -206,17 +208,60 @@
     {
       "id": "SOURCE_REFRESH_COVERAGE",
       "priority": "P0",
-      "state": "CONFIRMED_STATIC_COVERAGE_GAP",
+      "state": "FROZEN_CANDIDATE_PREPARATION_UNKNOWN_GATES_NOT_DISPATCHED",
       "acceptance": "把实际消费的默认源码作者纳入一致维护域及CI声明，保留旧完整命令序列，实际生成并核对源码后再更新support；历史原生image pins和安装资格单独保持。",
-      "current": "固定b2全3068 Python/workflow静态索引和62+HTTP维护闭包审阅发现另22作者/27产物不在维护写入闭包；21有现行workflow选中的完整字节比较，另source_envelope有实际native入口消费者。未观测新的字节过期或执行失败。",
-      "public_summary_blob": "0a4e4b7b87945ca3f104e4998cbb6f8f6483a01e"
+      "current": "22默认作者/27消费产物的6文件V2候选完成双路独立静审；CORE102和旧121条参数/顺序保持，143条维护链已设计。独立1fe全7445文件基线和84项输入绑定通过，50命令/48方法/36输出可执行计划冻结。candidate PREP原调用及一次同key精确对账均MCP超时、未取得owner身份；50门未派发，未授予源码执行资格，候选尚未合入功能源码。",
+      "public_summary_blob": "0a4e4b7b87945ca3f104e4998cbb6f8f6483a01e",
+      "candidate": {
+        "manifest_git_blob": "11b097994a91fd1d99192cd3a96ec9414bfe2db6",
+        "patch_git_blob": "b8408038b2147e836b0c0ee4ebe5ec74e0b86c4b",
+        "plan_git_blob": "3086788d9c9b9a02fdf43cb4dc15803c5052012a",
+        "static_review_git_blob": "a1f131ce0b71a1929a8cdbd552a7d968c091b1d4",
+        "six_file_overlay_tree": "759342bd65a4a7386f7f78b2ecb68211c7854495",
+        "candidate_preparation": "UNKNOWN",
+        "source_gate_dispatches": 0
+      }
     },
     {
       "id": "CURRENT_CORE_CI",
       "priority": "P0",
       "state": "SOURCE_FIX_PUBLISHED_FULL_CI_PENDING",
       "acceptance": "修复真实失败并取得新源码绑定的完整CI结果；选定源码门通过不替代整个CI/native/安装结果。",
-      "current": "1865与6c完整Core均实际失败；6c source2026项3fail，native失败step内13项1fail、7个原生方法PASS、73后续步骤跳过。bfab九路径源码修复已非强制推main，新原始14命令及28方法全部通过；新提交六个CI在首次观察时排队，未授予完整CI/native/安装资格。"
+      "current": "bfab9路径源码修复已发布，原14命令/28方法成功；新compiler-object-service完整日志46395B已核，34源码+11cold+38native-module+安装15/49process+6独立目标调用成功。原source/native完整任务仍在执行；不以该子任务代替完整Core CI或NEXT22资格。",
+      "bounded_compiler_service_observation": {
+        "schema": "hepta.audit.bfab-current-compiler-service-log.v1",
+        "commit": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+        "run": 53108945961,
+        "job": 164458323501,
+        "status": "SUCCESS",
+        "log": {
+          "job": 164458323501,
+          "bytes": 46395,
+          "sha256": "066173f048e65ecf1d6ca300f64bade0aca6004faa8cfaf131183fae757c2f95"
+        },
+        "source_methods": 34,
+        "cold_checks": 11,
+        "native_module_calls": 38,
+        "new_target_calls": 6,
+        "qualified_scope": "Original bounded current-v9 compiler object service and explicit development producer. Does not qualify default whole Worker, current NEXT22 successor, whole Core CI, or full artifact-member independent reconciliation.",
+        "whole_core_run_status": "IN_PROGRESS_AT_JOB_READ",
+        "full_archive_independent_review": false,
+        "installed_worker": {
+          "status": "ACTUAL_INSTALLED_CURRENT_V9_MODULE_WORKER_TOOL_PATH_PASS",
+          "checks": 15,
+          "worker_processes": 49,
+          "rust_mcp_exercised": false,
+          "ssh_exercised": false,
+          "generated_object_invocations": 0
+        }
+      }
+    },
+    {
+      "id": "CURRENT_RUNTIME_SOURCE_CI",
+      "priority": "P0",
+      "state": "CONCURRENT_SOURCE_FIX_OBSERVED_FULL_CI_PENDING",
+      "acceptance": "将明确注册的新增来源与测试完整绑定，修复实际祖先链输入；在精确 Runtime/Core 配对上取得各原门完整终态，保留平台拒绝和旧失败。",
+      "current": "Runtime并发ac0031已保持原3321约束并将当前3841/508显式域绑定，96原始commit祖先链亦核；根树12519/495397444。原20完整源码结果和另一次3项祖先结果已核，70只核成功owner而缺完整stderr；原combined-v2保持FAIL。当前ac原CI排队、106c Worker EACCES未找到唯一内核因果证据，生产/全栈资格未取得。"
     }
   ],
   "unconditional_goals": [
@@ -440,7 +485,9 @@
       "archive_sha256": "76561302bd20ed2d524d3bfce7a58c2e7d92590f7f3ca03b339d9c3bf84ff7cd",
       "archive_bytes": 3314877,
       "archive_members": 168,
-      "independent_full_archive_review_pending": true
+      "independent_full_archive_review_pending": false,
+      "independent_full_archive_review_verified": true,
+      "independent_review_blob": "cd889dde3077db4a6e6735916d1638e0afa96186"
     }
   },
   "current_source_repair_publication": {
@@ -462,5 +509,43 @@
     "full_121_refresh": false,
     "VM_qualification": false,
     "native_qualification": false
+  },
+  "latest_runtime_source_observation": {
+    "commit": "ac0031e993b8d5c4c739bf0e9ade89b723af48b9",
+    "tree": "f65001648a5066763bd8700113e0f6aad70e1f57",
+    "files": 12519,
+    "bytes": 495397444,
+    "previous_e8_qualification_not_inherited": true,
+    "selected_Core": "1419c7764ec2dbcb469ed55aa0055104289b3b2a",
+    "public_independent_review_git_blob": "0645440b120b6e6c2734fbe9f19f02bf28b43f9e"
+  },
+  "new_source_preparation_reconciliation": {
+    "status": "UNKNOWN",
+    "original_idempotency_key_retained": true,
+    "exact_same_request_reconciliation_attempts": 1,
+    "source_gate_commands_dispatched": 0,
+    "changed_key_or_budget": false,
+    "native_or_VM_dispatched": false,
+    "prior_passes_not_reclassified": true,
+    "public_status_git_blob": "37c54ed585e7908ca305cea0edd947c224a369cf",
+    "private_original_archive": {
+      "bytes": 309314,
+      "sha256": "56074036565dadb78a51db3fde30ccff7c0155e3916d8ee2fd3b2d00e1652154",
+      "members": 36
+    }
+  },
+  "latest_formal_observation": {
+    "commit": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+    "tree": "165754ede99b6863eb9d846cdc7fe2ef55b9fc3c",
+    "formal_run": 53108945932,
+    "selected_run": 53108945923,
+    "both_success": true,
+    "original_log_bytes": 8158401,
+    "models": 10,
+    "model_declarations": 137,
+    "selected_embedded_members": 96,
+    "large_formal_actions_artifact_rehashed": false,
+    "whole_language_or_default_runtime_proof": false,
+    "public_review_git_blob": "7d2214e2473006000393079a8869a1910d322366"
   }
 }

@@ -1,0 +1,651 @@
+{
+  "schema": "hepta.audit.runtime-current-source-106c-ac0031-independent-readback.v1",
+  "status": "STATIC_CURRENT_DOMAIN_AND_ORIGINAL_RECORDS_RECONCILED_WITH_EXPLICIT_LIMITS",
+  "scope": "Independent read-only source/Git/data and retained original-record review. No Runtime or Hepta project program, generator, source test, VM, native image, Rust command or publication was executed by this reviewer.",
+  "repository": "TrillionniumFoundation/hepta-runtime",
+  "heads": {
+    "failed": "106c4a8f63918bafd2018ba2ae5af1f9f1931956",
+    "prior_count_fixture": "9979c0fc0ef6404120f31d13a9b6d51718d37ca8",
+    "concurrent_current": "ac0031e993b8d5c4c739bf0e9ade89b723af48b9",
+    "current_parent": "106c4a8f63918bafd2018ba2ae5af1f9f1931956",
+    "current_changes": [
+      "config/hia-product-ancestry.json",
+      "scripts/test_hia_current_source_registry.py"
+    ],
+    "duplicate_repair_created": false
+  },
+  "original_failure": {
+    "job_id": 164443655779,
+    "log_bytes": 184980,
+    "log_sha256": "ef8e78d26530b700234a5d0065b30afe3f1c91f1545ebe44c9ba4e43d6504c07",
+    "test_id": "CurrentSourceRegistrationTests.test_original_source_author_replays_the_complete_current_binding",
+    "test_source_line": 75,
+    "assertion": "self.assertEqual(result[\"current_source_count\"], 3826)",
+    "observed": "3841 != 3826",
+    "observed_tests": 20,
+    "observed_failures": 1,
+    "exit_code": 1,
+    "limitation": "The following reviewed_source_inputs assertion and subsequent assertions in that method were not reached in this failed invocation."
+  },
+  "domain_reconciliation": {
+    "immutable_predecessor_count": 3321,
+    "old": {
+      "reviewed_inputs": 493,
+      "new_paths": 472,
+      "replaced_predecessor_paths": 21,
+      "framework_paths": 33,
+      "current_binding": 3826,
+      "formula": "3321 + 472 + 33 = 3826"
+    },
+    "current": {
+      "reviewed_inputs": 508,
+      "new_paths": 486,
+      "replaced_predecessor_paths": 22,
+      "framework_paths": 34,
+      "current_binding": 3841,
+      "formula": "3321 + 486 + 34 = 3841"
+    },
+    "added_reviewed_inputs": [
+      {
+        "path": "authoring/current_g3_fresh_profile_v1/README.md",
+        "bytes": 1561,
+        "git_blob": "682bfeb8a19ed419dfe19eefdc3909fb5dd421cd",
+        "mode": 420,
+        "sha256": "0b1d2469477bbf765540a881cd02a2da2e09ab2ca1267516f0435ddbfe1e6d69",
+        "category": "current G3 fresh-profile source documentation",
+        "path_relative_to": "hia/",
+        "new_to_immutable_3321": true
+      },
+      {
+        "path": "authoring/current_g3_fresh_profile_v1/generate_profile.py",
+        "bytes": 4507,
+        "git_blob": "3f366d080ea4e4e96ed44b3c921ce7f0d9f18363",
+        "mode": 420,
+        "sha256": "840268ac706e164edf343d2e41c0025b77539c55bda11b92154a09f2f5d8bb5f",
+        "category": "current G3 fresh-profile source author",
+        "path_relative_to": "hia/",
+        "new_to_immutable_3321": true
+      },
+      {
+        "path": "authoring/current_g3_fresh_profile_v1/source_controls.py",
+        "bytes": 31248,
+        "git_blob": "30aa222a030009433a0c7efc2a86ec3f09b58a37",
+        "mode": 420,
+        "sha256": "f7d075cfd38f853049f5d99d42c55979147150120b3fffa28ddc94e3bd57b0dd",
+        "category": "current G3 fresh-profile controls",
+        "path_relative_to": "hia/",
+        "new_to_immutable_3321": true
+      },
+      {
+        "path": "authoring/current_g3_read_policy_v1/README.md",
+        "bytes": 1209,
+        "git_blob": "8aa6f437a4620596214ce059566c514e8a7e5a8d",
+        "mode": 420,
+        "sha256": "827de8b7ae968fb4e349e3aa659b959e739a1c5adcda855c529df1192d54b9e6",
+        "category": "current G3 read-policy source documentation",
+        "path_relative_to": "hia/",
+        "new_to_immutable_3321": true
+      },
+      {
+        "path": "authoring/current_g3_read_policy_v1/generate_profile.py",
+        "bytes": 6228,
+        "git_blob": "86b5072192983dca201780cd2ea959b7434e1f1d",
+        "mode": 420,
+        "sha256": "8b8bbc2f4ab9b2165aa88635937580ed6bab73f3e26d403f6387cf0ef0cca4cf",
+        "category": "current G3 read-policy source author",
+        "path_relative_to": "hia/",
+        "new_to_immutable_3321": true
+      },
+      {
+        "path": "authoring/current_g3_read_policy_v1/source_controls.py",
+        "bytes": 5307,
+        "git_blob": "61cf12dea24a71b3ec8cc44c62c1290afc9c6dcf",
+        "mode": 420,
+        "sha256": "1424c5773415172fd918d44d64e6ad1bac8d8b521ebcdc55eb8b71ad1198ed93",
+        "category": "current G3 read-policy controls",
+        "path_relative_to": "hia/",
+        "new_to_immutable_3321": true
+      },
+      {
+        "path": "authoring/current_g3_session_v1/test_fork_read_worker_policy.py",
+        "bytes": 12156,
+        "git_blob": "d154fb88a98ff19eeab8dc6ed9359c8ed51c32a1",
+        "mode": 420,
+        "sha256": "757dd4ea7cf252e139c13b09993c8571ba4b945a498e5d52682a06a241e370b1",
+        "category": "current G3 session fork/read-policy control",
+        "path_relative_to": "hia/",
+        "new_to_immutable_3321": true
+      },
+      {
+        "path": "authoring/current_g3_session_v1/test_parallel_frozen_reads.py",
+        "bytes": 25801,
+        "git_blob": "26c721c4ac4bbcd17834821a575aba034293cb25",
+        "mode": 420,
+        "sha256": "3807226f91bec6e3e5aed0206557d60b0c144b7371d751adf7abdac944e4e2cb",
+        "category": "current G3 session frozen-read control",
+        "path_relative_to": "hia/",
+        "new_to_immutable_3321": true
+      },
+      {
+        "path": "native/public_hia_service_compiler_1419_fresh_serial_v1.json",
+        "bytes": 2359,
+        "git_blob": "a3e27914ffe38371101d5123902d3ab89378cf11",
+        "mode": 420,
+        "sha256": "2c53eaf0c622ea5e066db4836b1872245ace28e65fe6884f152ac3cbfc9a28e6",
+        "category": "fresh serial compiler-profile declaration",
+        "path_relative_to": "hia/",
+        "new_to_immutable_3321": true
+      },
+      {
+        "path": "native/public_hia_service_compiler_1419_fresh_v1.json",
+        "bytes": 2329,
+        "git_blob": "22a886463a2a0bfe97b40351f554c43831c05500",
+        "mode": 420,
+        "sha256": "e9db624cb33847f865888ffe2c1aeb0d219603dff7717c679dbe1b0a97a28c7f",
+        "category": "fresh compiler-profile declaration",
+        "path_relative_to": "hia/",
+        "new_to_immutable_3321": true
+      },
+      {
+        "path": "native/public_hia_service_compiler_1419_serial_v1.json",
+        "bytes": 1526,
+        "git_blob": "36471bd47e98f4a717a37b2595e699aec70922dd",
+        "mode": 420,
+        "sha256": "0da8b65a011bdf7866396f3790110a28d7050ffc891bf421c09b7d6011b1e221",
+        "category": "serial compiler-profile declaration",
+        "path_relative_to": "hia/",
+        "new_to_immutable_3321": true
+      },
+      {
+        "path": "native/request_history_page_v1.hepta",
+        "bytes": 122315,
+        "git_blob": "01b65800034dc7e38a88b2f4a3c1b49511a1e461",
+        "mode": 420,
+        "sha256": "f4d2b36a89bf353a216f98deec8089e5491aa11187711e945b8e5a76b55bc354",
+        "category": "retained request-history-page HIA source",
+        "path_relative_to": "hia/",
+        "new_to_immutable_3321": true
+      },
+      {
+        "path": "scripts/public_linux_elf_toolchain.py",
+        "bytes": 19742,
+        "git_blob": "7239d27678581c02264b65d954fadf54f09d2821",
+        "mode": 420,
+        "sha256": "d6ceff39267b3cac2b59676154412075c9e2859c0ad2b9ead6de686a9043b5ae",
+        "category": "public Linux ELF toolchain host implementation",
+        "path_relative_to": "hia/",
+        "new_to_immutable_3321": true
+      },
+      {
+        "path": "scripts/public_nine_build.py",
+        "bytes": 80688,
+        "git_blob": "75a8bce85e99c4a21a8d1fbe15953948ebb1f98c",
+        "mode": 420,
+        "sha256": "725ed8e485732e25553399c3e217523c3fc972be391f15ce05966a2d00a6686a",
+        "category": "existing public build implementation replaced with reviewed current bytes",
+        "path_relative_to": "hia/",
+        "new_to_immutable_3321": false
+      },
+      {
+        "path": "tests/test_hia_public_linux_elf_toolchain.py",
+        "bytes": 26001,
+        "git_blob": "ed8059a241bacc71344a1581e17ca1bb5c2e7463",
+        "mode": 420,
+        "sha256": "f44511cd3705d5b28c1a6e25959ecb37267512135a334fe312f1c6a8af432481",
+        "category": "public Linux ELF toolchain controls",
+        "path_relative_to": "hia/",
+        "new_to_immutable_3321": true
+      }
+    ],
+    "removed_reviewed_inputs": [],
+    "existing_reviewed_inputs_with_new_bytes": [
+      "authoring/current_g3_session_v1/SOURCE_INVERSE.json",
+      "authoring/current_service_helper_g3/SOURCE_INVERSE.json",
+      "scripts/public_hia_service_g3.py",
+      "scripts/service_current_g3/current_consumer_admission.py"
+    ],
+    "extra_framework_retention": {
+      "path": "hia/authoring/current_registry_source_v2/retained/scripts/public_nine_build.py",
+      "bytes": 78920,
+      "git_blob": "d28f4c5b0561699a8657997617f461900ac5588c",
+      "sha256": "fcb150db82c1ee0d0d849bc89dd7c8c071fb5700619d852a1f0c06691a716fcb",
+      "reason": "public_nine_build.py already existed in the immutable predecessor. Its reviewed replacement adds one retained original to the framework instead of adding a new live path."
+    },
+    "actual_binding_delta": {
+      "old_count": 3826,
+      "current_count": 3841,
+      "added": [
+        "authoring/current_g3_fresh_profile_v1/README.md",
+        "authoring/current_g3_fresh_profile_v1/generate_profile.py",
+        "authoring/current_g3_fresh_profile_v1/source_controls.py",
+        "authoring/current_g3_read_policy_v1/README.md",
+        "authoring/current_g3_read_policy_v1/generate_profile.py",
+        "authoring/current_g3_read_policy_v1/source_controls.py",
+        "authoring/current_g3_session_v1/test_fork_read_worker_policy.py",
+        "authoring/current_g3_session_v1/test_parallel_frozen_reads.py",
+        "authoring/current_registry_source_v2/retained/scripts/public_nine_build.py",
+        "native/public_hia_service_compiler_1419_fresh_serial_v1.json",
+        "native/public_hia_service_compiler_1419_fresh_v1.json",
+        "native/public_hia_service_compiler_1419_serial_v1.json",
+        "native/request_history_page_v1.hepta",
+        "scripts/public_linux_elf_toolchain.py",
+        "tests/test_hia_public_linux_elf_toolchain.py"
+      ],
+      "removed": [],
+      "changed": [
+        ".github/scripts/hia_runtime_public_source_relation.json",
+        "authoring/current_g3_session_v1/SOURCE_INVERSE.json",
+        "authoring/current_registry_source_v2/BASELINE.json",
+        "authoring/current_registry_source_v2/INPUTS.json",
+        "authoring/current_registry_source_v2/SOURCE_RELATION.json",
+        "authoring/current_registry_source_v2/integrate_source.py",
+        "authoring/current_registry_source_v2/source_controls.py",
+        "authoring/current_service_helper_g3/SOURCE_INVERSE.json",
+        "scripts/hia_native_public_source.py",
+        "scripts/public_hia_service_g3.py",
+        "scripts/public_nine_build.py",
+        "scripts/service_current_g3/current_consumer_admission.py"
+      ]
+    },
+    "current_binding_domain_exact": true,
+    "all_15_input_git_blobs_read_in_full_and_hash_verified": true,
+    "inverse_binding": {
+      "mode": "static JSON field reversal; explicit lexical key serializer; no project source execution",
+      "encoded_bytes_equal_retained": true,
+      "restored_bytes": 686058,
+      "restored_sha256": "9b5d3b26a6fb61e34e0b6d80cfe1c338bdfbb321f3dc9fce398936511c09dee5",
+      "original_sha256": "9b5d3b26a6fb61e34e0b6d80cfe1c338bdfbb321f3dc9fce398936511c09dee5",
+      "firstDifference": -1,
+      "initial_JS_serializer_property_order_mismatch_preserved": true
+    },
+    "inverse_map": {
+      "mode": "static JSON field reversal only; no project code execution",
+      "encoded_bytes_equal_retained": true,
+      "restored_bytes": 967320,
+      "restored_sha256": "ecaed667b124fdf014ba61a97eb8302a0f89ae262fda065ceaea8df05963e781",
+      "original_sha256": "ecaed667b124fdf014ba61a97eb8302a0f89ae262fda065ceaea8df05963e781",
+      "all_declared_inverse_anchors_checked": true
+    },
+    "preserved_author_functions": [
+      {
+        "name": "retained",
+        "whole_source_text_unchanged": true
+      },
+      {
+        "name": "inputs",
+        "whole_source_text_unchanged": true
+      },
+      {
+        "name": "source_paths",
+        "whole_source_text_unchanged": true
+      },
+      {
+        "name": "expected_relation",
+        "whole_source_text_unchanged": true
+      },
+      {
+        "name": "mapping_from",
+        "whole_source_text_unchanged": true
+      },
+      {
+        "name": "inverse_mapping",
+        "whole_source_text_unchanged": true
+      },
+      {
+        "name": "inverse_binding",
+        "whole_source_text_unchanged": true
+      },
+      {
+        "name": "generate",
+        "whole_source_text_unchanged": true
+      }
+    ],
+    "qualification_flags": "All current INPUTS qualification/activation/old-pin-replacement flags remain false; path registration and exact inverse do not grant native, installed, production or whole-runtime replacement qualification."
+  },
+  "current_repair": {
+    "test": {
+      "bytes": 9356,
+      "sha256": "d7002fa2b36e88cc810349b58830aacde6c4be42d6ae43a3536bf1e4652b1863",
+      "git_blob": "29e4e2c99c1746baa84588a52ed3de52e01b4b75"
+    },
+    "author": {
+      "bytes": 52336,
+      "sha256": "0e207cb2f4a249a0882473150601e098e3da8ce6bd6d20b985af8dc609eabedc",
+      "git_blob": "d246a148bd5a56c850bf047aefd427f085026468"
+    },
+    "source_controls": {
+      "bytes": 66756,
+      "sha256": "5855d240b58546c89328a97c413d66edb603be5ba4887fb21a85d33ff63a7800",
+      "git_blob": "a7f90434b2a05fb68bb15b61b3f644d553774630"
+    },
+    "change": "Only the positive current successor counts change from 3826/493 to 3841/508, with one explanatory comment. The immutable 3321 assertion, exact inverse predicates, false flags and negative controls remain unchanged.",
+    "author_and_source_controls_unchanged_106c_to_ac0031": true,
+    "author_regeneration_for_test_only_change_required": false
+  },
+  "ancestry": {
+    "capsule": {
+      "bytes": 133898,
+      "sha256": "338901f477e869a4a088b3d968bffe9e676b7d93a110d5de9f2a474129a17ad4",
+      "git_blob": "b3cc5e1a0bf3a7c02a6661024b7f505432cb9e35"
+    },
+    "author": {
+      "bytes": 11772,
+      "sha256": "61caecfe7a37ff9e328792dc6cd233a9db49d77bb7ccf4758660027c66810314",
+      "git_blob": "a8d8fbda0e934126aa1443b89c082de51c16ad8e"
+    },
+    "decoder": {
+      "bytes": 128101,
+      "sha256": "d328480a8a12ba7c3c80734a0d9bd36295a9451b763f904225c3aaddf44f6e84",
+      "git_blob": "e44b6060812fa5b42d191b9d0144fb0923f68c60"
+    },
+    "test_source": {
+      "bytes": 6950,
+      "sha256": "9361edf93b8ba6259f7b906d88bcf8c8f902d96e1a5fed89d0d9346e59658b1d",
+      "git_blob": "c3cee076162356c35f4a9b9c1810d010e64739de"
+    },
+    "raw_commit_records": 96,
+    "raw_commit_bytes": 85456,
+    "verified_parent_edges": 95,
+    "anchor": "106c4a8f63918bafd2018ba2ae5af1f9f1931956",
+    "required_ancestor": "e4f87155d28e06759d2331fe0a597df30d4bfce2",
+    "all_record_sizes_sha256_and_git_commit_ids_verified": true,
+    "anchor_is_actual_ac0031_direct_parent": true,
+    "decoder_and_author_changed_in_ac0031": false,
+    "strict_predicate": "decode_product_ancestry still requires current HEAD == anchor or anchor in the actual current raw commit's direct parent list; every retained edge and both endpoints remain checked.",
+    "limits": {
+      "nodes": 256,
+      "one_raw_commit_bytes": 65536,
+      "total_raw_commit_bytes": 1048576,
+      "json_bytes": 2097152,
+      "recorded_gate_seconds": 10,
+      "author_seconds": 20
+    },
+    "scope": "This is a bounded original raw-commit parent path, not a complete Git history or native product-execution qualification."
+  },
+  "retained_original_evidence": {
+    "archive": {
+      "name": "Hepta_Runtime_Main_CI_And_Complete_Read_Controls_20261231_H18.zip",
+      "bytes": 188930,
+      "sha256": "709ef4dd14318294543333bd440d1a5d8f187ed89c1b1bf30b670ba74720c7c0",
+      "members": 32,
+      "manifest_payloads": 31,
+      "payload_bytes": 862451,
+      "all_members_crc_read": true,
+      "all_manifest_payloads_size_sha256_verified": true
+    },
+    "retained_result": {
+      "member": "controls/main_combined_v2/RESULT.json",
+      "bytes": 42698,
+      "sha256": "0d268b0d059e06252bcab695384cb1f076737dc1a373d57bfee4696f5d3be220",
+      "status": "FAIL",
+      "head": "106c4a8f63918bafd2018ba2ae5af1f9f1931956",
+      "head_after": "106c4a8f63918bafd2018ba2ae5af1f9f1931956",
+      "bound_sources": [
+        {
+          "path": ".github/scripts/test_hia_cloud_source_pair_ancestry.py",
+          "bytes": 6950,
+          "git_blob": "c3cee076162356c35f4a9b9c1810d010e64739de",
+          "sha256": "9361edf93b8ba6259f7b906d88bcf8c8f902d96e1a5fed89d0d9346e59658b1d",
+          "after_same": true
+        },
+        {
+          "path": "config/hia-product-ancestry.json",
+          "bytes": 133898,
+          "git_blob": "b3cc5e1a0bf3a7c02a6661024b7f505432cb9e35",
+          "sha256": "338901f477e869a4a088b3d968bffe9e676b7d93a110d5de9f2a474129a17ad4",
+          "after_same": true
+        },
+        {
+          "path": "scripts/generate_hia_product_ancestry.py",
+          "bytes": 11772,
+          "git_blob": "a8d8fbda0e934126aa1443b89c082de51c16ad8e",
+          "sha256": "61caecfe7a37ff9e328792dc6cd233a9db49d77bb7ccf4758660027c66810314",
+          "after_same": true
+        },
+        {
+          "path": "scripts/test_hia_current_source_registry.py",
+          "bytes": 9356,
+          "git_blob": "29e4e2c99c1746baa84588a52ed3de52e01b4b75",
+          "sha256": "d7002fa2b36e88cc810349b58830aacde6c4be42d6ae43a3536bf1e4652b1863",
+          "after_same": true
+        },
+        {
+          "path": "tests/hia_scalar_call_mcp_integration.py",
+          "bytes": 128101,
+          "git_blob": "e44b6060812fa5b42d191b9d0144fb0923f68c60",
+          "sha256": "d328480a8a12ba7c3c80734a0d9bd36295a9451b763f904225c3aaddf44f6e84",
+          "after_same": true
+        },
+        {
+          "path": "tests/test_hia_scalar_call_mcp_integration.py",
+          "bytes": 72475,
+          "git_blob": "a96fef56f6664b08f5c9e8bbade276bdba3146d5",
+          "sha256": "94da6af4d1e45259334087cccb130748f207d3d3488b444666e2c9c208cf6dfb",
+          "after_same": true
+        }
+      ],
+      "stages": [
+        {
+          "name": "ancestry-write",
+          "declared_tests": null,
+          "budget_wall_seconds": 20,
+          "exit_code": 0,
+          "supervisor_exit_code": 0,
+          "timeout": false,
+          "cleanup_seconds": 3,
+          "cleanup_complete": true,
+          "observed_echild": true,
+          "request_sha256": "e0cb692bcbdb62e4db896246d5511844ae97bc0b2cd83d9d34b9037387061d0c",
+          "owner_receipt_sha256": "b8430855beb94a7807a2826bccc1ea3ea99d6bffc88bd4f43ca4d3820b15a1f9"
+        },
+        {
+          "name": "ancestry-check",
+          "declared_tests": null,
+          "budget_wall_seconds": 20,
+          "exit_code": 0,
+          "supervisor_exit_code": 0,
+          "timeout": false,
+          "cleanup_seconds": 3,
+          "cleanup_complete": true,
+          "observed_echild": true,
+          "request_sha256": "d7b7928e48762c7db7f7f83279a6728a8b640a18ccbbee2a4ba79c9c947dc4f3",
+          "owner_receipt_sha256": "8ef27c33f1bbbcee3ffaf9819c7dccf545b48683281ce500a8caf5be2883a21c"
+        },
+        {
+          "name": "original-source20",
+          "declared_tests": 20,
+          "budget_wall_seconds": 180,
+          "exit_code": 0,
+          "supervisor_exit_code": 0,
+          "timeout": false,
+          "cleanup_seconds": 3,
+          "cleanup_complete": true,
+          "observed_echild": true,
+          "request_sha256": "69e5c52fb513a4be6de892b1ec0fcced48ecfa4d23130ff07209c55b72a5b66d",
+          "owner_receipt_sha256": "5b5eb177edd2ad86efc15864c313481288bd16843ebce0fa7802ea1442967070"
+        },
+        {
+          "name": "original-scalar70",
+          "declared_tests": 70,
+          "budget_wall_seconds": 180,
+          "exit_code": 0,
+          "supervisor_exit_code": 0,
+          "timeout": false,
+          "cleanup_seconds": 3,
+          "cleanup_complete": true,
+          "observed_echild": true,
+          "request_sha256": "23cf7e5b7609de383db3878a7b84f33ec63b3fd61aed3b6ffcbc17cac0db769b",
+          "owner_receipt_sha256": "c7ecb829f2e72957e2176472c81159a6404f588c041393b3f2b85731bf7a23e7"
+        },
+        {
+          "name": "original-ancestry3",
+          "declared_tests": 3,
+          "budget_wall_seconds": 180,
+          "exit_code": 1,
+          "supervisor_exit_code": 1,
+          "timeout": false,
+          "cleanup_seconds": 3,
+          "cleanup_complete": true,
+          "observed_echild": true,
+          "request_sha256": "98503c691d421b3bac66baecbe2c73c35c2b354856c4aa6d16fb92f0accb59be",
+          "owner_receipt_sha256": "3d82b4f26519447cb5cbad6ff7906d7ef98318e171d741a17419a9d6861d8f2b"
+        }
+      ]
+    },
+    "ancestry_followup": {
+      "member": "controls/main_extra_dependency/REPORT.json",
+      "bytes": 5566,
+      "sha256": "8284b3a461b5ee893c1de4aff80ad81d97c73a1ac040d268c471c3ec72a72c9e",
+      "status": "PASS",
+      "tests": 3,
+      "exit_code": 0,
+      "supervisor_exit_code": 0,
+      "request_sha256": "e3bde2c1e1e3835975d58c5f998177c39a58d66ec5ef718ed2071bc73b6eaa07",
+      "owner_receipt_sha256": "69cf421f93015f60196c2b40d1173c25cbab196540c9d04ccc32d5da07316798",
+      "cleanup_complete": true,
+      "observed_echild": true,
+      "pyyaml_version": "6.0.5",
+      "original_failure_preserved": true,
+      "raw_stderr": {
+        "member": "controls/main_combined_v2/original-ancestry3.stderr",
+        "bytes": 639,
+        "sha256": "962ecda4b43db6a1ad45f2e3961520ccd26238f49a2374737c073710454e6ff9",
+        "observed_tests": 3,
+        "observed_result": "OK"
+      }
+    },
+    "limit": "The retained main result binds six input files before/after at 106c with two modified paths. This is not a clean ac0031 source-wide qualification and does not provide a new full 12,519-file physical custody snapshot.",
+    "source20_independent_embedded_record": {
+      "member": "publication/source_count_exact_domain_review.json",
+      "embedded_result_bytes": 2927,
+      "embedded_result_sha256": "d34503aef0e7b0eab32227d0f8629d4a7f1a692b9a3c3a9ef319387dce9b28d6",
+      "stderr_bytes": 3431,
+      "stderr_sha256": "e1e3887e8d014e73d3e80c8cc4a85906e28ad49889d54b351ac2e80a5b4ee3d2",
+      "ids": [
+        "__main__.CurrentSourceRegistrationTests.test_actual_hia_selection_covers_complete_declaration_domain",
+        "__main__.CurrentSourceRegistrationTests.test_both_ci_lanes_run_checks_and_source_bytes_ignore_stale_pyc",
+        "__main__.CurrentSourceRegistrationTests.test_both_native_pending_profiles_keep_the_current_complete_source_guard",
+        "__main__.CurrentSourceRegistrationTests.test_builder_cannot_self_declare_an_unimplemented_route",
+        "__main__.CurrentSourceRegistrationTests.test_canonical_parameter_continuation_preserves_distinct_owner_routes",
+        "__main__.CurrentSourceRegistrationTests.test_compact_selection_rejects_predecessor_composition",
+        "__main__.CurrentSourceRegistrationTests.test_current_process_wait_has_a_distinct_continuation",
+        "__main__.CurrentSourceRegistrationTests.test_current_rust_declarations_remain_distinct_from_frozen_catalog",
+        "__main__.CurrentSourceRegistrationTests.test_current_validator_preserves_the_whole_prior_program",
+        "__main__.CurrentSourceRegistrationTests.test_current_validator_tamper_and_stale_selected_member_are_rejected",
+        "__main__.CurrentSourceRegistrationTests.test_frontend_integration_extent_is_checked",
+        "__main__.CurrentSourceRegistrationTests.test_hia_selector_removal_is_detected_even_after_composition_rebind",
+        "__main__.CurrentSourceRegistrationTests.test_manifest_drift_is_rejected",
+        "__main__.CurrentSourceRegistrationTests.test_original_source_author_replays_the_complete_current_binding",
+        "__main__.CurrentSourceRegistrationTests.test_readme_and_migration_drift_are_rejected_independently",
+        "__main__.CurrentSourceRegistrationTests.test_registered_owner_requires_actual_selected_source",
+        "__main__.CurrentSourceRegistrationTests.test_registration_cannot_promote_production_qualification",
+        "__main__.CurrentSourceRegistrationTests.test_runtime_ci_uses_current_source_guard_in_each_lane",
+        "__main__.CurrentSourceRegistrationTests.test_schema_change_needs_more_than_a_catalog_digest_update",
+        "__main__.CurrentSourceRegistrationTests.test_unknown_hia_operation_cannot_be_assumed_successful"
+      ],
+      "observed_methods": 20,
+      "observed_ok": 20,
+      "source_pin": {
+        "bytes": 9356,
+        "git_blob": "29e4e2c99c1746baa84588a52ed3de52e01b4b75",
+        "sha256": "d7002fa2b36e88cc810349b58830aacde6c4be42d6ae43a3536bf1e4652b1863"
+      },
+      "status": "PASS",
+      "base": "106c4a8f63918bafd2018ba2ae5af1f9f1931956",
+      "hia_git_tree_unchanged": true,
+      "owner": {
+        "returncode": 0,
+        "supervisor_returncode": 0,
+        "request_sha256": "945cd0030aa13b2f90bb52fbd74593f87ce98226f97e9f5c0cfa340170830095",
+        "receipt_sha256": "c4773d9a647441120ee0ddb3a27a3540c9501a9c634d7e0c99ea4ebc7d3a8718",
+        "cleanup_seconds": 3,
+        "cleanup_complete": true,
+        "observed_echild": true,
+        "timed_out": false
+      }
+    },
+    "scalar70_stream_limit": "The combined-v2 retained owner records an integer-zero original scalar child over its declared 70-method suite. This review has not obtained its complete original stderr or independently enumerated the 70 actual result rows. The single subsequent known-directory read timed out; no task or test was restarted.",
+    "important_separation": "The original combined-v2 aggregate remains FAIL because its ancestry3 child failed. The independent later ancestry3 owner and complete three-test stderr pass after a private dependency repair; these are not one successful 93-test invocation."
+  },
+  "actions_single_recorded_snapshot": {
+    "push_runs": [
+      {
+        "id": 53110444040,
+        "event": "push",
+        "workflow": ".github/workflows/ci.yml",
+        "head": "ac0031e993b8d5c4c739bf0e9ade89b723af48b9",
+        "status": "queued",
+        "conclusion": null,
+        "run_attempt": 1,
+        "original_updated_at": "2027-01-01T08:02:34Z",
+        "url": "https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/53110444040"
+      },
+      {
+        "id": 53110444027,
+        "event": "push",
+        "workflow": ".github/workflows/hia-ubuntu2204-source-pair.yml",
+        "head": "ac0031e993b8d5c4c739bf0e9ade89b723af48b9",
+        "status": "queued",
+        "conclusion": null,
+        "run_attempt": 1,
+        "original_updated_at": "2027-01-01T08:02:34Z",
+        "url": "https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/53110444027"
+      },
+      {
+        "id": 53110444012,
+        "event": "push",
+        "workflow": ".github/workflows/hia-explicit-product-integration.yml",
+        "head": "ac0031e993b8d5c4c739bf0e9ade89b723af48b9",
+        "status": "queued",
+        "conclusion": null,
+        "run_attempt": 1,
+        "original_updated_at": "2027-01-01T08:02:34Z",
+        "url": "https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/53110444012"
+      },
+      {
+        "id": 53110443991,
+        "event": "push",
+        "workflow": ".github/workflows/hia-common-native-integration.yml",
+        "head": "ac0031e993b8d5c4c739bf0e9ade89b723af48b9",
+        "status": "queued",
+        "conclusion": null,
+        "run_attempt": 1,
+        "original_updated_at": "2027-01-01T08:02:33Z",
+        "url": "https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/53110443991"
+      }
+    ],
+    "dynamic_runs": [
+      {
+        "id": 53110443131,
+        "event": "dynamic",
+        "workflow": "dynamic/github-code-scanning/codeql",
+        "head": "ac0031e993b8d5c4c739bf0e9ade89b723af48b9",
+        "status": "queued",
+        "conclusion": null,
+        "run_attempt": 1,
+        "original_updated_at": "2027-01-01T08:02:33Z",
+        "url": "https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/53110443131"
+      }
+    ],
+    "jobs_total": 23,
+    "queued_jobs": 19,
+    "skipped_jobs": 4,
+    "other_terminal_jobs": 0,
+    "limitation": "Statuses are the one recorded read; queued jobs provide no new pass. No rerun, dispatch, cancel or polling loop was performed."
+  },
+  "source_only_execution_conditions": {
+    "original_registry_command": "python -I -B scripts/test_hia_current_source_registry.py -v",
+    "original_current_author_controls": "python -I -B hia/authoring/current_registry_source_v2/source_controls.py --historical-fixture <original retained fixture MANIFEST.json>",
+    "fixture_domain": "Original historical preparation materializes 4532 retained files; this differs from the immutable 3321-source binding domain.",
+    "constraints": "Any separately authorized execution must retain the exact developer-server source/interpreter/dependencies, original historical fixture and source budgets. The source controls use host Python, filesystem copies and retained nested controls; they are not a promise of zero subprocess or filesystem effects. No such new execution was performed here."
+  },
+  "not_established": [
+    "Complete physical before/after custody of all 12519 current Runtime paths",
+    "A clean ac0031 run of the three prepublication source groups",
+    "Current Rust/nextest matrix success",
+    "Current scalar/complete native MCP product success",
+    "Resolution or historical cause of the independent Ubuntu24 Worker EACCES failure",
+    "Production activation, whole-worker retirement, universal performance or absolute security"
+  ],
+  "privacy": "Only repository-relative paths, public Git/Actions identities and bounded record hashes are included; private source roots, host names, network addresses, credentials and Library handles are omitted."
+}

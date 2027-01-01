@@ -1,10 +1,10 @@
 # HIA 整仓审计与当前阻塞项
 
-审计日期：2026-12-31（America/New_York）。整仓审计起点为 Hepta `1865c091` 与 hepta-runtime `e8ae5b5f`；本轮后续源码修复已推进至 Hepta `bfab4f1a`。源码实现、实际执行、形式化结论和安装交付分别记账，每项结果绑定其真实提交。
+审计日期：2026-12-31（America/New_York）。整仓审计起点为 Hepta `1865c091` 与 hepta-runtime `e8ae5b5f`；本轮后续源码修复已推进至 Hepta `bfab4f1a`，远端 Runtime 后续已推进至 `ac0031e9`，新增部分已完成完整树库存与重点代码复核。源码实现、实际执行、形式化结论和安装交付分别记账，每项结果绑定其真实提交。
 
 本轮源码修复记录在 [`deeb579c`](https://github.com/TrillionniumFoundation/Hepta/commit/deeb579ca145bc07593f423b6d51eadf2fd4b5cb)，代码树为 `3eae6d122abc871b2f91f39d65ad9eb6cca4e278`。它包含本轮实际验证的 28 个路径；本报告及公开证据属于其文档子提交。新增源码门的结果与基线原 CI 分别保留，没有把 1865 的完整 native/形式化/平台结果改标为新提交通过。
 
-后续针对完整 CI 实际失败的 **9 路径修复**已非强制快进发布至 [`bfab4f1a`](https://github.com/TrillionniumFoundation/Hepta/commit/bfab4f1a168e96a8ad3c1333811eb326eb27fe51)，实际源码树为 `165754ede99b6863eb9d846cdc7fe2ef55b9fc3c`。独立新执行的 14 条原命令及 28 个唯一源码方法全部通过；此前两次失败继续保留。新 push 的六个 CI run 已创建，在本次状态观察时仍排队，尚无该提交的完整 CI/native/安装资格。
+后续针对完整 CI 实际失败的 **9 路径修复**已非强制快进发布至 [`bfab4f1a`](https://github.com/TrillionniumFoundation/Hepta/commit/bfab4f1a168e96a8ad3c1333811eb326eb27fe51)，实际源码树为 `165754ede99b6863eb9d846cdc7fe2ef55b9fc3c`。独立新执行的 14 条原命令及 28 个唯一源码方法全部通过；此前两次失败继续保留。新 push 的原 compiler-object-service 已成功，完整原日志确认 34 源码方法、11 项冷启动、38 次模块原生调用、安装态 Worker 15 检查/49 进程，以及后续六次目标调用；完整 source/native 两大任务仍在运行。新增 NEXT22 候选尚未取得执行资格。
 
 此前 9a 阶段的详细执行历史保留在[同名报告的固定旧版](https://github.com/TrillionniumFoundation/Hepta/blob/1865c09114f039395a7e6f9060cb10e9e8dfb91a/docs/audit/HIA_FULL_AUDIT_20261231_ZH.md)。本版更新当前结论，旧失败、UNKNOWN 和各次独立执行结果继续按原来源保留。
 
@@ -29,7 +29,9 @@
 | --- | --- | --- |
 | 修复前 Hepta 审计基线 | `1865c09114f039395a7e6f9060cb10e9e8dfb91a`；tree `c17f14c0c20ffe31a05d8e7677a875edb2adb210` | 完整路径树、关键实现与当前独立源码副本 |
 | 本轮先前实际合入版本 | `2c9b23acfc4d25293797acc22221b1cf0e3e443c`；tree `e53d9139dc7886e9ebc45c99602843c882d52886` | 原源码门与冻结 Wrapper 资格后非强制快进 main；4 提交、32 路径 |
-| 当前 Runtime main | `e8ae5b5fd2dbf8ced7c7a443581cf4556198efed` | 自身 CI 与 release/恢复门；未自动切换生产默认服务 |
+| Runtime 原审计版本 | `e8ae5b5fd2dbf8ced7c7a443581cf4556198efed` | 原自身 CI 与 release/恢复门；这些资格不转授后继 |
+| 后续观察的 Runtime main | `ac0031e993b8d5c4c739bf0e9ade89b723af48b9`；tree `f65001648a5066763bd8700113e0f6aad70e1f57` | 完整树库存及两路径并发修复已核；12,519 文件/495,397,444 B；新完整 CI 待终态，Worker 原失败保持 |
+| NEXT22 实际独立基线 | `1fe82d439c037ae4895b3fe317e331fb77c6462e`；tree `709cb2862f7a3049d9fd7287c99c6e4074f450bf` | 7,445 文件/300,556,682 B，555 Git 树及全 blob/模式/fsck；该准备没有运行项目 |
 | 本轮 Core-call 源码修复 | 1865 上 28 路径；15 条原命令、36 个唯一源码方法通过 | 只授予受限源码接入资格；VM/native 与安装消费仍分别开放 |
 
 1865 合并了 `04e653d3` 与 2c9。完整递归树未截断：**7,399 文件、298,542,085 B**；独立重建 **566 个 Git 树对象**，根树一致。相对 2c9，完整差异为 **1,195 路径：960 新增、235 修改、零删除**。GitHub compare 返回的前 300 路径不代表全量差异。
@@ -66,7 +68,7 @@
 
 A 原包 2,163,189 B/67 成员，B 原包 3,009,763 B/166 成员均在原 owner 内完整校验并取得独立 COMPLETION。A 后续又经独立只读核对全部 67 成员/13,375,221 B payload，B 核对全部 166 成员/18,246,211 B payload、14 个 owner/child/intent、28 份原流和 36 条实际 verbose ID。两份完整原包均已单独保存，不能将较小的 API 补充包称为完整原包；该复核未再重哈希全部 7,412 live 源文件；B 的 26.885 秒是源码流程时间，不是生成代码性能。两个阶段各自保留 `complete_integration_plan:false`；这里报告的是本次 15 条固定源码命令完成，不能改写成完整工具链、VM 或原生资格。[本轮实际源码接入摘要](HIA_1865_CORE_CALL_SOURCE_INTEGRATION_20261231.public.json)。
 
-独立维护覆盖审计继续检查固定 b2 的全部 3,068 份 Python/workflow 源及显式 MCP 62＋HTTP 写入闭包，又确认 **22 个默认作者、27 份仍在消费的 HIA 产物未进入统一刷新写入链**。其中两份是已安装 scalar leaf，19 个为现役兼容构建作者，另一个为 source-envelope；21 个作者有当前 CI 选中的完整生成字节比较。全部 27 路径已在 native authority 中，但“被纳入来源清单”不等于“原作者会被调用”。这是确定的维护覆盖缺口，尚未观测这 27 份输出的新字节过期或执行失败。完整清单见[源码作者覆盖审计](HIA_B2_DERIVED_AUTHOR_COVERAGE_20261231.public.json)，后续作为独立源码批次处理。
+独立维护覆盖审计继续检查固定 b2 的全部 3,068 份 Python/workflow 源及显式 MCP 62＋HTTP 写入闭包，又确认 **22 个默认作者、27 份仍在消费的 HIA 产物未进入统一刷新写入链**。其中两份是已安装 scalar leaf，19 个为现役兼容构建作者，另一个为 source-envelope；21 个作者有当前 CI 选中的完整生成字节比较。全部 27 路径已在 native authority 中，但“被纳入来源清单”不等于“原作者会被调用”。这是确定的维护覆盖缺口，尚未观测这 27 份输出的新字节过期或执行失败。完整清单见[源码作者覆盖审计](HIA_B2_DERIVED_AUTHOR_COVERAGE_20261231.public.json)，六文件修正版及可执行计划现已独立静审完成；实际 candidate PREP 状态 UNKNOWN，50 条源码门未派发，详见第 3.6 节。
 
 最初准备曾因旧 seed 缺 2c9 对象、一次原 180 秒 Git 获取超时失败，当时测试未启动。该失败保留；后续使用现有精确源码准备，没有重放未知 VM owner。
 
@@ -82,7 +84,19 @@ A 原包 2,163,189 B/67 成员，B 原包 3,009,763 B/166 成员均在原 owner 
 
 修复后代码及文档提交 `6c170c6d` 的新 CI 也必须单独记账：模块 MCP、四平台、cross-host、selected-proof 和 formal runs 已 SUCCESS；完整 Core run 的 compiler-object-service 成功，source 在 2,026 项中有三项失败；native 随后也在 Emitter 步的 13 项中一项源码断言失败，该步七项 native 方法通过、后续 73 步跳过，整条 Core run 最终为 FAILURE。544,776 B 原生日志已完整读回。第三项失败是新增 Core-call 作者后，历史安装命令投影多计一个作者（101≠100）。完整 945,933 B source 日志已读回；本轮新候选明确覆盖这三处问题，并保持原历史计数断言。`b2abd9ab` 只修正报告表格，没有代码变动，提交使用 `[skip ci]`，不冒充新代码 CI 通过。
 
-### 3.4 当前 CI 源码修复的实测状态
+### 3.4 Runtime 远端并发更新的补充审计
+
+Runtime 从原审计版本 e8 前进 216 个提交至 [`106c4a8f`](https://github.com/TrillionniumFoundation/hepta-runtime/commit/106c4a8f63918bafd2018ba2ae5af1f9f1931956)。完整树库存从 **11,731 文件/458,198,758 B** 增至 **12,519 文件/495,417,133 B**。31 个不同顶层子树的完整递归列表分别重建 1,451 和 1,520 个 Git 树对象，两个根树吻合。完整差异为 **788 新增、183 修改、零删除，共 971 路径**；GitHub compare 的前 300 项不能表示全量。补查覆盖全部路径/模式/blob/大小和重点内容，没有逐字重新读取全部 495 MB。
+
+106c 的三项实际失败已全文读取原始日志：current-registration 原门执行 20 项，19 通过、一项当前来源数 3,841 与断言 3,826 不符；scalar 产品路径拒绝过期祖先 anchor；Ubuntu 24.04 sealed Worker 在 exec 前返回 errno 13。最后一项保留的内核窗口为 `NO_UNIQUE_MATCH`，匹配事件为零，实际加载策略仅部分可读，不能据此判定是某个具体安全策略或内核选项所致。
+
+随后并发提交 [`ac0031e9`](https://github.com/TrillionniumFoundation/hepta-runtime/commit/ac0031e993b8d5c4c739bf0e9ade89b723af48b9) 只修改原测试与产品祖先记录。两个文件已全文核对，完整树重新构造为 `f65001648a5066763bd8700113e0f6aad70e1f57`，**12,519 文件/495,397,444 B**。计数修正有完整来源依据：493→508 的新增审阅域包含 14 个新 live path 和一个已存在的 predecessor 文件的新版本；后者另保留旧原件，使 framework 33→34，因此当前绑定为 **3,321 + 486 + 34 = 3,841**。完整前驱 binding/map 已逐字逆还原，3,321 原断言、八个核心作者函数及原拒绝控制不变。祖先胶囊的 96 个原始 commit 全部核对长度、SHA 和 Git 对象身份，显式父链通向要求的祖先，anchor 为 ac 的真实直接父 106c；原 decoder 与预算不变。该修复来自并发主干，本审计没有再提交重复修改。
+
+H18 原证据包的 32 成员/31 payload 已完整核对 CRC、字节和 SHA。原注册 20 方法的完整成功 stderr 与 owner 已核；scalar 70 门有 exit 0/ECHILD 原 owner 记录，但该包缺完整 stderr，未独立逐行确认其 70 个结果。原 combined-v2 因 ancestry 组缺 PyYAML 而保持 FAIL；补齐独立环境依赖后，另一 owner 的原 ancestry 三方法和完整 stderr 通过。这些不是一轮 93 项成功，也不构成 clean ac 全 12,519 文件的物理来源资格。新 ac 原 CI 仍排队。[新增域及原控制独立审阅](HIA_Runtime_106C_AC0031_Source_Domain_And_Original_Controls_20261231.public.json)。
+
+同一 106c 的 complete-pipeline、显式 system-manager Worker 与 Ubuntu 22.04 same-keeper Worker 有各自 SUCCESS API 状态；本段未全文读取这三份成功日志，不能取代 Ubuntu 24.04 或 scalar 的原失败。Runtime 源码配对仍选择 **Hepta `1419c776`**、460,430 B catalog、hosted direct Worker，`production_activated=false`，尚未取得与本轮新 Hepta 主干的同版本配对资格。当前 Rust 144 个声明、HIA 冻结目标 136 个声明、39 条 source-registered 路由分别计数；注册不能当作生产替代。[完整并发补查](HIA_RUNTIME_CONCURRENT_SOURCE_REVIEW_20261231.public.json)。
+
+### 3.5 当前 CI 源码修复的实测状态
 
 本轮针对三项真实 CI 失败准备了独立源码修复：Emitter 的六方法历史 AST 只做一次既定变换，continuation 原作者根据五份当前 ABI 重建源文件，并登记进统一作者/CI 链；历史维护命令仍按原版本投影，保留完整有序哈希。候选登记为 **102 个 Core 作者、121 条维护命令**，原 120 条命令的参数与相对顺序不变。
 
@@ -90,7 +104,19 @@ A 原包 2,163,189 B/67 成员，B 原包 3,009,763 B/166 成员均在原 owner 
 
 实际生成的 continuation 源为 135,406 B，包含当前九单元 Emitter ABI 的请求头；历史原生镜像固定值保持原样。源码重建、宿主 assembly 检查和现役原生消费者资格分别记录，不能从源文件变更推定旧消费者已经取得新镜像资格。
 
-本轮最终为 **7 个手写输入变更＋2 份实际派生产物，共 9 路径**，源组合为 7,428 文件/300,313,402 B。完整原包为 3,314,877 B/168 成员，原 parent 已核完整保全；后续独立读包另行记录。14 条固定源码命令的完成不表示完整 121 步 refresh 已执行，原 `complete_integration_plan:false` 保持。[实际源码结果](HIA_B2_CORE_CI_SOURCE_REPAIR_20261231.public.json)；[逐路径 manifest](evidence/core-source-repair-b2/QUALIFIED_SOURCE_MANIFEST.json)；[原 CI 终态与发布](HIA_6C170_Core_Final_And_BFAB_Publication_20261231.public.json)。
+本轮最终为 **7 个手写输入变更＋2 份实际派生产物，共 9 路径**，源组合为 7,428 文件/300,313,402 B。完整原包为 3,314,877 B/168 成员，另由独立审计代理完整核对 167 条 payload manifest、19,436,770 B 解包内容；14 步源码变化、24 输入、10 产物、9 个发布路径及原始 owner/child/两流/后置完成记录逐项相符。[独立完整归档复核](HIA_Core_CI_V3_Independent_Archive_Review_20261231.public.json)。14 条固定源码命令的完成不表示完整 121 步 refresh 已执行，原 `complete_integration_plan:false` 保持。[实际源码结果](HIA_B2_CORE_CI_SOURCE_REPAIR_20261231.public.json)；[逐路径 manifest](evidence/core-source-repair-b2/QUALIFIED_SOURCE_MANIFEST.json)；[原 CI 终态与发布](HIA_6C170_Core_Final_And_BFAB_Publication_20261231.public.json)。
+
+精确 bfab 的新 compiler-object-service 原任务已 SUCCESS，46,395 B 原日志完整核对：34 个源码方法、11 项 cold 检查，B1=B2=B3 与修改后 M1≠M2=M3，38 次模块原生调用，以及安装态 Worker 15 项检查/49 个进程通过；后续另有六次目标调用。Worker 记录明确 Rust MCP 和 SSH 未执行，generated_object_invocations=0，不能将后六调用算进该 Worker 阶段，也不能当作默认整套服务已原生。[当前 compiler service 原日志观察](HIA_BFAB_Current_Compiler_Service_20261231.public.json)。原 source/native 两任务仍在运行，新候选并未继承其资格。
+
+### 3.6 NEXT22 当前消费源码作者候选
+
+本轮另补齐已确认的 **22 默认作者/27 消费产物**维护缺口。六文件候选保留 CORE102、原 121 条命令全部参数与相对顺序，新增独立 current-source 域，完整维护序列为 143 条。原 writer 与四个原字节比较方法不改。共享旧夹具最初会被新作者域检查提前拒绝，遮住三个原依赖错误；V2 只在夹具补三行作者循环，原三个方法、错误断言及全部 80 个方法的 AST 不变。
+
+已冻结的实际源码计划为 **50 条命令、48 个唯一方法、84 个固定输入、36 个可写输出**；两个 same-byte 约束保持。root 和独立审计代理分别全文核对六文件补丁、所有 pins、每步 argv/写入域/方法身份及控制文件。原 180 秒 wall、90 秒 CPU、nice15、3 秒 cleanup、四类禁止入口守卫、`OBSERVED_CASES_SHA256=None` 和原失败保存规则保持；外层 nice0 避免重复调整。静态批准不授予实际生成、完整 143 步维护、VM、native 或安装资格。[独立静态与派发审阅](HIA_NEXT22_V2_Independent_Source_and_Dispatch_Review_20261231.public.json)。
+
+实际准备已完成三个独立阶段：通过正常 Git 通道取得真实 1fe 对象；无 fetch/no-hardlink 的私有副本完整核对 7,445 文件/300,556,682 B、555 树对象及 strict fsck；再完成 84 项输入绑定。实际 Python 为 3.14.4，192 项依赖文件/2,616,488 B 前后一致。六个候选的预期文件树为 `759342bd65a4a7386f7f78b2ecb68211c7854495`、7,445 文件/300,584,994 B，此数是静态重建值。
+
+**新的 candidate PREP 原请求返回 MCP timeout，一次完全相同 key/参数的幂等对账也 timeout，未获得权威 owner ID 或完成记录。** 库存分页因原时间预算拒绝，预期完成文件读取未成功；这些都不能证明准备没有执行。故保持 PREP UNKNOWN，**50 条源码命令尚未派发，六文件功能候选尚未合入主干**。后续须先找回原准备身份并确认完整终态，再推进本批已审方案；没有更换 key、通道、预算，或把不确定结果改成通过。候选补丁和原计划保留供审阅与恢复。[原准备状态与回执身份](HIA_NEXT22_Preparation_Status_20261231.public.json)；[六文件候选补丁](evidence/next22-source-1fe/CANDIDATE.patch)；[冻结源码计划](evidence/next22-source-1fe/PLAN.json)。
 
 ## 4. 独立语言、直接后端与自举的准确含义
 
@@ -142,7 +168,7 @@ end
 | 检查与编码 | hia_verify、hia_emit |
 | 衡量与状态切换 | hia_evaluate、hia_adopt、hia_rollback、hia_slot_status |
 
-最终整合前再次调用 `hia_describe(manifest)` 已正常完成，返回的 manifest/catalog 身份与此前全文核对的原件相同。已完整读取的服务 manifest 是 17,930 B，catalog 是 451,950 B：服务登记 **12 工具**，当前客户端工具声明仍为 **11 工具，缺 hia_slot_status**。候选 import.format 服务声明五种：hia-asm.v1、hia-asm.v2、core-json、core-workspace-json.v1、module-workspace-json.v1；客户端仅声明 hia-asm.v1 与 core-json。原因尚未确认，当前无可用客户端刷新接口，不能把目录正确写成实际投影已修复。
+最终整合前再次调用 `hia_describe(manifest)` 已正常完成，返回的 manifest/catalog 身份与此前全文核对的原件相同。已完整读取的服务 manifest 是 17,930 B，catalog 是 451,950 B：服务登记 **12 工具**，当前客户端工具声明仍为 **11 工具，缺 hia_slot_status**。候选 import.format 服务声明五种：hia-asm.v1、hia-asm.v2、core-json、core-workspace-json.v1、module-workspace-json.v1；客户端仅声明 hia-asm.v1 与 core-json。两仓固定源码的普通目录/声明/投影均已核为12工具/5格式；producer:null不会删减发现schema，但实际workspace操作仍要求显式Typed producer。当前客户端的工具名、candidate说明、import两值和patch两值与历史retained61325契约对应字段相同；这定位到旧契约线索，尚不能区分旧服务前端、connector投影或客户端缓存。没有完整外部tools/list及绑定部署身份，不应改动已正确的源码去缩减目录。本会话没有可用的该外部查询或schema刷新接口。[源码与客户端投影复核](HIA_Runtime_AC0031_Hepta_1FE82_Client_Projection_Readonly_20261231.public.json)。
 
 两种 workspace 还需要特选 producer；本次安装 manifest 实值 **producer:null、worker_owner:hosted-python**，whole_worker_self_hosted、native_assembly_core_selected、native_stdio_frontend_selected、whole_native_delivery_qualified 均 false。选定 selfhost 编译/交付/执行也未开启。服务有 hia-direct 不等于整个 Worker 已原生，更不等于本轮新身份已部署。
 
@@ -162,7 +188,7 @@ end
 
 每次 specialization 必须绑定其前提、设备能力、输入范围和当前版本；前提失效应回到已验收路径。性能判断应包含搜索、证明、编译、装载、分发和回收成本。替换代码不会自动迁移任意存活对象、栈帧或并发状态，回滚代码也不能撤销已经发生的外部 I/O。
 
-本轮再次实际调用 `hia_describe` 并完整读取 17,930 B 清单，SHA 与先前完整读取的清单一致。`producer=null`、`worker_owner=hosted-python`，native assembly Core/renderer/stdio 均未选中，whole-worker 与 whole-native-delivery 标记为 false。工具目录 SHA 仍为先前完整核对的同一份；当前客户端实际可调用的 11 工具及 import 的两种格式也已再核。插件管理可用接口中没有 schema 刷新操作，目录查询未找到能完成该同步的相关工具；没有出现认证错误，也没有改变权限或连接。[实际能力读回](HIA_Live_Agent_Capabilities_20261231.public.json)。
+当前客户端的 11 工具和两种 import 格式已再次核对。现有插件管理接口没有 schema 刷新操作；没有改变权限或连接。[实际能力读回](HIA_Live_Agent_Capabilities_20261231.public.json)。
 
 ## 6. 形式化安全：哪些结论成立
 
@@ -182,6 +208,8 @@ end
 其中某些选定 u32 定理量化完整输入域；两个 u32 参数对应 **2^64 输入对的逻辑量化**，不是跑了 2^64 次测试。更宽的 Core、SSA、borrow、heap 模型也真实存在，不应把全部证明误说成只有一个单块加法。
 
 当前 1865 另增一个 5,296 B 的 recursive-prefix Lean 模型和 11 条定理，其余 Lean blob 不变。全树为 36 个 Lean 文件/34 个不同 blob、十个顶层模型/137 条模型源码定理声明。此次 [1865 formal 六任务][current-formal-ci]现已全部 SUCCESS；六份完整原日志共 356,036 B 已审阅，主 formal 日志真实输出 `kernel_checked_abstract_models` 与 137 条定理。精确源码中的资格器将新 prefix 模型纳入闭合清单，成功要求固定 Lean 4.19.0 实际返回 0、完整公理检查，以及 capability-kind 和两个 prefix 语义变异按预期被拒绝。因此新模型已经有匹配 1865 的原 CI kernel 执行证据，不再只是源码声明；原包内逐份 positive/mutant 文件尚未另行下载核验。
+
+后续对精确 **bfab** 的新 formal/selected-proof 两次原 CI 又完成独立补查，均为 attempt1/SUCCESS：formal 六任务加 selected 一任务的完整原日志共 **8,158,401 B**，七处 checkout 与 bfab/tree165754 及 Python3.14.11 对应。当前主 formal 任务确实输出 **十个模型、137 条 kernel-checked 声明**；selected 原日志内嵌的 472 个连续 frame 重建 5,788,145 B envelope，96 份原件/4,328,849 B 均逐项 SHA/字节核对，六个过程与完整多行公理输出一致。named 两个正例各28条，bridge 两个正例各96条，对应错误目标及原两项语义变异均按预期拒绝；这些集合不相加成整语言覆盖。三个 prefix/capability 负例由精确原 qualifier 的成功门强制执行，但大型 formal artifact 中的各份原负例 stdout 未另行下载重哈希。该原流程含1,112个有限 native observations，独立读者本次没有运行项目/Lean/VM/native。[bfab新形式化与原证明复核](HIA_BFAB_Fresh_Formal_And_Selected_Proof_Review_20261231.public.json)。
 
 该 prefix 模型在匹配 step relation 前提下证明有限事件前缀、首 trap、call-depth 和 continuation 性质。它不证明任意递归终止、无限行为等价、Python/SMT 编码器 soundness 或全语言/ISA 实现正确性。selected heap 的 201 条定理属于另一清单，不能叠加成整语言覆盖率。[新增模型][prefix-model]；[当前 formal 原日志审阅](HIA_1865_FORMAL_CORE_CI_20261231.public.json)。
 
@@ -275,10 +303,11 @@ CPU 兼容也不提供 GPU/NPU 执行能力。要覆盖局域网设备，应先�
 | 优先级 | 工作 | 当前状态及完成标准 |
 | --- | --- | --- |
 | P0 | 当前 Core-call 源码接入 | **已完成本轮受限源码范围。** 1865 上 28 路径修复已发布；A1+B14 条原命令、36 个唯一源码方法通过，实际 Python 3.14.4。完整 VM/native 行为与安装消费仍单独开放 |
-| P0 | 完整 Core CI | 9 路径源码修复已发布，14 条原命令与 28 个方法通过；新提交完整 CI 结果仍待实际终态，旧 1865/6c 失败保留 |
-| P0 | 维护作者覆盖 | 已精确定位 22 作者/27 产物遗漏，下一独立批次补齐；保留原 121 条命令的全部参数与相对顺序，再实际生成和验收 |
+| P0 | 完整 Core CI | 9路径修复与14命令/28方法已通过；bfab原compiler-object-service完整成功日志已核，source/native仍运行，旧1865/6c失败保持 |
+| P0 | 维护作者覆盖 | 六文件候选与50命令/48方法计划已完成双路静审；candidate PREP UNKNOWN、源码门未派发。先恢复原任务身份，再实际生成并核对27产物与完整来源 |
 | P0 | 完整原生 Core 消费 | 已有完整语义算法与多个原生组件；逐项移除宿主 raw-input/验证/对象桥接，保留首错、位置、资源和调用关系，取得匹配源码的执行结果 |
 | P0 | 源码与自举权威 | 区分 Python 作者生成、HIA 源码权威和执行自举；可重建冷启动入口实际覆盖全链 |
+| P0 | Runtime 新主干 CI | 并发 ac0031 的来源数及祖先链修复已独立复核，新完整 CI 排队；Ubuntu 24.04 Worker errno13 的原拒绝原因仍未唯一确定 |
 | P0 | 安装态与 Controller | 按新 Hepta/Runtime 身份完成原 stdio、stateful、工具、schema、安装/拒绝和 discovery；最终 MCP ELF 必须取得真实业务终态 |
 | P0 | 客户端投影 | 实际客户端与服务的 12 工具/5 import 格式一致，且 producer 能力匹配；当前缺 slot_status 与三格式声明仍开放 |
 | P0 | 原生检查协调器 | checked-shift 源/VM 控制已通过；实际 native、receipt consumer 和 installed route 仍需各自资格 |

@@ -1,0 +1,213 @@
+{
+  "schema": "hepta.audit.current-consumed-author-registration-handoff.v1",
+  "status": "STATIC_CANDIDATE_PENDING_INDEPENDENT_REVIEW_AND_ACTUAL_GATES",
+  "execution_base": {
+    "commit": "1fe82d439c037ae4895b3fe317e331fb77c6462e",
+    "tree": "709cb2862f7a3049d9fd7287c99c6e4074f450bf",
+    "parent": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+    "audit_only_files": [
+      "docs/audit/HIA_6C170_Actions_Followup_Observation_20261231.public.json",
+      "docs/audit/HIA_6C170_Actions_and_1865_Core_Failures_20261231.public.json",
+      "docs/audit/HIA_6C170_Core_Final_And_BFAB_Publication_20261231.public.json",
+      "docs/audit/HIA_6C170_Source_CI_Failure_20261231.public.json",
+      "docs/audit/HIA_B2_CORE_CI_SOURCE_REPAIR_20261231.public.json",
+      "docs/audit/HIA_B2_DERIVED_AUTHOR_COVERAGE_20261231.public.json",
+      "docs/audit/HIA_Core_CI_B2_Source_Failure_Independent_Review_20261231.public.json",
+      "docs/audit/HIA_Core_CI_History_Projection_Independent_Review_20261231.public.json",
+      "docs/audit/HIA_Core_CI_Source_Niceness_Failure_Independent_Review_20261231.public.json",
+      "docs/audit/HIA_FULL_AUDIT_20261231_ZH.md",
+      "docs/audit/HIA_GOAL_BLOCKER_LEDGER_20261231.json",
+      "docs/audit/HIA_Live_Agent_Capabilities_20261231.public.json",
+      "docs/audit/evidence/core-source-repair-b2/PLAN.json",
+      "docs/audit/evidence/core-source-repair-b2/QUALIFIED_SOURCE_MANIFEST.json",
+      "docs/audit/evidence/core-source-repair-b2/README.md",
+      "docs/audit/evidence/core-source-repair-b2/SOURCE_OVERLAY.json",
+      "docs/audit/evidence/core-source-repair-b2/run_source_command.py",
+      "docs/audit/evidence/core-source-repair-b2/run_source_integration.py",
+      "docs/audit/evidence/core-source-repair-b2/source_integration_common.py"
+    ],
+    "six_manual_before_blobs_unchanged": true
+  },
+  "code_before_anchor": "bfab4f1a168e96a8ad3c1333811eb326eb27fe51",
+  "files": [
+    {
+      "path": "tools/refresh_hia_derived.py",
+      "mode": "100644",
+      "status": "modify",
+      "before": {
+        "git_blob": "14b6803490aed943871e1362942c6976ca8fead4",
+        "bytes": 30843,
+        "sha256": "c90b02d111ae0c7facf31841c7d29fea2f80f9e222c1cfa235005edc48307ebf"
+      },
+      "after": {
+        "git_blob": "f86d82d23d1d1ac44d5ab83b17ca2944152972cc",
+        "bytes": 35045,
+        "sha256": "826d4f7a92b65c33ee22709231fef33842c6ae8a8712ebae8fb0d442ff18ba99"
+      },
+      "change": "Declare exact 22-author/27-output domain and required author files; strict separate CI loop check; insert original default commands; require all declared outputs on completed replay; preserve prior capture/recheck/publish and all existing domains.",
+      "full_readback_verified": true
+    },
+    {
+      "path": ".github/workflows/hia-core.yml",
+      "mode": "100644",
+      "status": "modify",
+      "before": {
+        "git_blob": "3ab618478dd4f317dbcc7d5dd38bea49b762c0a9",
+        "bytes": 139391,
+        "sha256": "41f8f64083320567f00b9a84d66af1a381eacee200f2cb37b4e25fd34668674a"
+      },
+      "after": {
+        "git_blob": "e1007a8ddab4c2b9e47ef7f2dbf828199f8e24b9",
+        "bytes": 140113,
+        "sha256": "e305f81dab280eaf5e3a5948c9ee6de91c5152c204b8eabfb8c0c25f32dce54a"
+      },
+      "change": "Add one explicit 22-author loop immediately after the original 102-Core loop and before its existing git diff check; add only a pure source registration-control selector. Preserve native/VM jobs and their limits.",
+      "full_readback_verified": true
+    },
+    {
+      "path": "tests/test_hia_derived_refresh.py",
+      "mode": "100644",
+      "status": "modify",
+      "before": {
+        "git_blob": "523b0003d5cf6dec0e51b1b7daed94e30cd0cb8d",
+        "bytes": 91482,
+        "sha256": "bbb483da29a0e2063fefd802efe2f53cdd62b75d9ef8702811ba22bc68687234"
+      },
+      "after": {
+        "git_blob": "65ede09a36a438b4be81ff56f52499be998d1287",
+        "bytes": 109563,
+        "sha256": "741ec8edc170fe44b3ee49261cfe9bc428ea09608b67a8e1a50d0a22e213e7d8"
+      },
+      "change": "Add independent exact current-domain controls; project current-source commands only in historical comparisons; update CurrentCoreInventory current relation to retain the new domain. Keep all original fixed hashes and counts. Complete the original dependency-workflow fixture so author-domain admission does not mask three existing dependency refusals.",
+      "full_readback_verified": true
+    },
+    {
+      "path": "tests/test_hia_current_native_source_authority.py",
+      "mode": "100644",
+      "status": "modify",
+      "before": {
+        "git_blob": "4274c6965ce00c7cd0ce36be15122593694893a1",
+        "bytes": 19164,
+        "sha256": "090976fc57450c484a3564872d70bc5d21e4f0c0d99f0b327bae68618db987a5"
+      },
+      "after": {
+        "git_blob": "396b6883b75ac2aecf9a1a55344e221f6d03b974",
+        "bytes": 19234,
+        "sha256": "e45b11e62093fe0d3b3177439dcaa67dd4e62dfdfeec9b7acc4a6808f86504ba"
+      },
+      "change": "After the separately reviewed continuation exclusion, remove the new current-source domain only from the fixed historical 113/114/c081 projection. Do not alter those literals.",
+      "full_readback_verified": true
+    },
+    {
+      "path": "tests/test_hia_construction_refresh.py",
+      "mode": "100644",
+      "status": "modify",
+      "before": {
+        "git_blob": "cc466d69f7eef9ab1329c21f1bc50cd8450fb470",
+        "bytes": 11406,
+        "sha256": "0e6c2001b3c0f46c711240090b8368108233833b312f49647dd0fc155e8aa87a"
+      },
+      "after": {
+        "git_blob": "c0f19cfaf86d92e847f5378dff63cddda0214af2",
+        "bytes": 11522,
+        "sha256": "8a68477739980545c60f9b502d9b8c94612e648e034e55edf5a2188fd48b09bb"
+      },
+      "change": "Its current full-stage expected relation must explicitly insert current_source_commands at the same pre-MCP boundary; do not hide the new current domain by projecting it out of this current relation.",
+      "full_readback_verified": true
+    },
+    {
+      "path": "docs/HIA_DERIVED_SOURCE_REFRESH.md",
+      "mode": "100644",
+      "status": "modify",
+      "before": {
+        "git_blob": "88fa0f8886fe7569820001315ab4a8298ae780d8",
+        "bytes": 19999,
+        "sha256": "f31698246f3c84b7f8a424eec85d833971b8e4ebcc276f6ddfd94661dceccd75"
+      },
+      "after": {
+        "git_blob": "6233cddd3cf16b9879661b7a30c5dcf4e48a9bc9",
+        "bytes": 25120,
+        "sha256": "4a3a6eb01e9caffaf5cbd33e8ad290f60443d8feae69c0eb0d3e40f4ee7d2bfd"
+      },
+      "change": "Document 102 retained Core authors, the distinct 22 current-source authors/27 outputs, 143 total current maintenance commands and the source-only/non-qualification boundary.",
+      "full_readback_verified": true
+    }
+  ],
+  "patch": {
+    "git_blob": "b8408038b2147e836b0c0ee4ebe5ec74e0b86c4b",
+    "bytes": 42714,
+    "sha256": "77bb2809323feca8c451a3a9de3ea2a6be696ae95b0734b1d2b4665743bc384a"
+  },
+  "static_result": {
+    "git_blob": "dd570eff6f003e82572cfe8624a511b21eeec6ec",
+    "bytes": 6536,
+    "sha256": "899d9fa3eb9f4cfc742fbf16d87b125525e5e2cffd753078ff47fe82eee39b6b"
+  },
+  "dependency_matrix": {
+    "git_blob": "0723511757ec6c67cf881b0febc50252c46492c2",
+    "bytes": 65479,
+    "sha256": "0e2c672c259dc282c6a62ffee8072fd58f5f37086d72a28d6f25124428fac0c5"
+  },
+  "source_plan": {
+    "git_blob": "f812e2c2bb530f047ebea299ad4441cdada771e7",
+    "bytes": 99108,
+    "sha256": "95ec249c28d29c1c2a7021032bdc3ef6e59c9438ea425b25ad58e111c4f14959"
+  },
+  "preserved": {
+    "new_domain": "CURRENT_SOURCE_AUTHORS",
+    "new_output_domain": "CURRENT_SOURCE_OUTPUTS",
+    "command_label_prefix": "current-source:",
+    "CORE_AUTHORS_unchanged": true,
+    "commands_function_unchanged": true,
+    "insertion": "maintenance_commands: immediately before the original mcp:64-roles-and-http command, after all 102 original Core authors",
+    "new_commands": 22,
+    "retained_commands": 121,
+    "total_proposed_commands": 143,
+    "retained121_sha256": "46c4ce2d792b26ecd4a71966bba6f4165d5966ff8cb1f7dc4efe8ec3134bfaff",
+    "new22_sha256": "526e720569a203c5cd1ad08f027520d497564e88ecd4f0def1207e0412ab9f9e",
+    "total143_sha256": "8b295f2b41410bbbdaa663da7667d890d1422930680c498a0342aea442b5480d",
+    "ordered_projection_exact": true,
+    "old_command_argv_changes": 0,
+    "old_command_deletions": 0,
+    "old_command_reordering": 0,
+    "CORE_author_count_at_bfab": 102
+  },
+  "new_methods": 9,
+  "planned_source_methods": 48,
+  "planned_commands": 50,
+  "project_execution": {
+    "imports": 0,
+    "generators": 0,
+    "tests": 0,
+    "VM": 0,
+    "native": 0,
+    "refs_changed": 0
+  },
+  "static_ast_parse_files": 8,
+  "original_observer_errors_retained": [
+    {
+      "scope": "stdlib data observer v1",
+      "status": "exit1",
+      "cause": "A copied119 expected hash was transcribed incorrectly in the observer. Corrected from exact retained test literal; candidate unchanged.",
+      "v2": "exit0; all old complete historical hashes recomputed"
+    },
+    {
+      "scope": "V8 static selector count",
+      "status": "initial assertion rejected39",
+      "cause": "NativeAuthorityMaintenanceControls has5 methods. Final41 current/history plus4 original bytes methods45; no project test was run."
+    }
+  ],
+  "qualification_granted": false,
+  "revision": {
+    "version": 2,
+    "prior_manifest": "3cc8693cb5736749268b00f6824d4c7661e5bd07",
+    "changed_after_file_only": "tests/test_hia_derived_refresh.py",
+    "fixture_change": "Insert the exact current-source author loop immediately after CORE in the original dependency_workflow fixture. All three original dependency refusal methods and expected exceptions remain unchanged.",
+    "verification": "Static AST and string-construction interpretation only; no project execution."
+  },
+  "original_dependency_methods_added_to_plan": [
+    "tests.test_hia_derived_refresh.DerivedSourceMaintenanceTests.test_real_distribution_mismatch_refuses_before_temporary_creation_or_author",
+    "tests.test_hia_derived_refresh.DerivedSourceMaintenanceTests.test_missing_jsonschema_refuses_before_temporary_creation_or_author",
+    "tests.test_hia_derived_refresh.DerivedSourceMaintenanceTests.test_parent_metadata_match_does_not_admit_a_different_author_dependency"
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "schema": "hepta.audit.next22.preparation-status.public.v1",
+  "status": "PREPARATION_UNKNOWN_SOURCE_GATES_NOT_DISPATCHED",
+  "base": {
+    "commit": "1fe82d439c037ae4895b3fe317e331fb77c6462e",
+    "tree": "709cb2862f7a3049d9fd7287c99c6e4074f450bf",
+    "tracked_files": 7445,
+    "tracked_bytes": 300556682,
+    "shallow": true,
+    "full_history": false
+  },
+  "completed_data_only_phases": [
+    {
+      "phase": "original_git_acquisition",
+      "status": "SUCCEEDED",
+      "exit_code": 0,
+      "terminal_publication_confirmed": true,
+      "record_bytes": 16597,
+      "record_sha256": "126bdb1a64363e00e93ec94441d0c278a0e8c04564a7f4ac02f34fb136b5c454",
+      "raw_commit_sha256": "baef11956797d0fed08eb086f03bc2f3f8f2a1dd76855fbb86fa76d15a37e50d"
+    },
+    {
+      "phase": "independent_base_preparation",
+      "status": "SUCCEEDED",
+      "exit_code": 0,
+      "terminal_publication_confirmed": true,
+      "record_bytes": 110643,
+      "record_sha256": "8ae22f5da141161170a45165299a39d958a179b01a5e0c4591a6f7fe1df9ae76",
+      "recursive_trees_verified": 555,
+      "strict_fsck_exit_code": 0,
+      "hardlinks": false,
+      "fetches_in_this_phase": 0
+    },
+    {
+      "phase": "selected_base_input_binding",
+      "status": "SUCCEEDED",
+      "exit_code": 0,
+      "terminal_publication_confirmed": true,
+      "inputs": 84,
+      "record_bytes": 44828,
+      "record_sha256": "9686f3a877345a32dc4aa2aca2c6698397f50d1c59062bc4f5eed2486695e7d5"
+    }
+  ],
+  "candidate_preparation": {
+    "status": "UNKNOWN",
+    "authoritative_owner_id_obtained": false,
+    "authoritative_business_terminal_obtained": false,
+    "original_request_calls": 1,
+    "exact_key_reconciliation_calls": 1,
+    "request_fields_changed": false,
+    "tool_results": [
+      "MCP_REQUEST_TIMED_OUT",
+      "MCP_REQUEST_TIMED_OUT"
+    ],
+    "durable_inventory_result": "TIME_BUDGET_EXCEEDED_NO_PARTIAL_INVENTORY",
+    "completion_read_result": "READ_COULD_NOT_COMPLETE",
+    "retained_request_json_bytes": 528584,
+    "retained_request_json_sha256": "6b53347e32287cfd901e890eba830f818827225d1ef8979083580c0501d0fe16",
+    "script_bytes": 17568,
+    "script_sha256": "6dfb217bdf373f9b2ae251d61b0a9d90d1ccbe9afa62e1223d174c5a664d0fc6",
+    "control_plane_observation_bytes": 1025,
+    "control_plane_observation_sha256": "e32b36ae6bccd159b420816b1034ae2ef00938ddc891b1e465d8fa4f1d128f52",
+    "inference_limit": "Timeouts and an unsuccessful read do not establish whether preparation ran, completed, failed, or produced files."
+  },
+  "reviewed_source_plan": {
+    "executable_plan_git_blob": "3086788d9c9b9a02fdf43cb4dc15803c5052012a",
+    "executable_plan_bytes": 62761,
+    "executable_plan_sha256": "b0308f975cffd18552b367fc7a2af3784b3d79e4095099a2bd73a1962f7db46c",
+    "planned_commands": 50,
+    "planned_unique_source_methods": 48,
+    "planned_output_paths": 36,
+    "actual_commands_dispatched": 0,
+    "actual_source_method_executions": 0,
+    "actual_vm_executions": 0,
+    "actual_native_entries": 0,
+    "execution_status": "NOT_DISPATCHED",
+    "static_review_is_execution_pass": false
+  },
+  "disposition": "Execution stopped after the exact-request reconciliation also timed out. No replacement key, alternate transport, budget change, repository ref change, or source-gate launch was made.",
+  "evidence_scope": "This status uses already-retained records only. Later remote state has not been probed. Prior failures and UNKNOWN records remain unchanged."
+}

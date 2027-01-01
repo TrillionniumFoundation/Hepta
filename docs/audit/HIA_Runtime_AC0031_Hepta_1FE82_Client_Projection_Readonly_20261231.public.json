@@ -1,0 +1,378 @@
+{
+  "schema": "hepta.audit.hia-client-projection-read-only-review.v1",
+  "status": "SOURCE_CONTRACT_COMPLETE_CLIENT_DISCOVERY_MISMATCH_CONFIRMED_ROOT_CAUSE_LAYER_UNKNOWN",
+  "fixed_sources": {
+    "runtime": {
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "commit": "ac0031e993b8d5c4c739bf0e9ade89b723af48b9"
+    },
+    "hepta": {
+      "repository": "TrillionniumFoundation/Hepta",
+      "commit": "1fe82d439c037ae4895b3fe317e331fb77c6462e"
+    }
+  },
+  "execution": {
+    "project_imports": 0,
+    "project_commands": 0,
+    "tests": 0,
+    "generators": 0,
+    "hia_vm": 0,
+    "hia_native": 0,
+    "live_service_calls": 0,
+    "tools_list_rpc_calls": 0,
+    "service_restarts": 0,
+    "permission_changes": 0,
+    "git_ref_changes": 0
+  },
+  "method": "Read exact Git source blobs and JSON catalog bytes; compare current session tool metadata. Byte lengths, SHA256 and Git blob identities were recomputed. Source control flow was inspected, not executed.",
+  "client": {
+    "client_hia_tool_count": 11,
+    "client_tools": [
+      "hia_adopt",
+      "hia_artifact",
+      "hia_candidate",
+      "hia_context",
+      "hia_describe",
+      "hia_emit",
+      "hia_evaluate",
+      "hia_inspect",
+      "hia_read",
+      "hia_rollback",
+      "hia_verify"
+    ],
+    "client_candidate_description": "Create an isolated candidate by importing source or applying an exact-base structured Core patch from a retained artifact. Existing HIA patch schemas define permitted edits and interface policy. Recheck the whole resulting Core. Success means admission only; it does not prove equivalence, execute native code, or adopt the candidate. Reuse a request key only with identical arguments.",
+    "client_candidate_import_formats": [
+      "hia-asm.v1",
+      "core-json"
+    ],
+    "client_candidate_patch_schemas": [
+      "hepta.hia.patch.v1",
+      "hepta.hia.patch.v2"
+    ],
+    "client_tool_metadata_sha256": "8a41d77712f8b5737417d40ea0ab35fa18a290940b08bc6d00182792ba405641",
+    "legacy_61325_same_tool_names": true,
+    "legacy_61325_exact_candidate_description": true,
+    "legacy_61325_import_formats": [
+      "hia-asm.v1",
+      "core-json"
+    ],
+    "legacy_61325_patch_schemas": [
+      "hepta.hia.patch.v1",
+      "hepta.hia.patch.v2"
+    ],
+    "limitations": [
+      "This is equality of selected disclosed schema/name/description fields, not a complete reconstructed client JSON Schema or proof of the deployed binary/version."
+    ]
+  },
+  "catalog_comparison": [
+    {
+      "scope": "Current fixed Runtime ordinary/default source",
+      "path": "src/mcp/hia_tool_catalog.json",
+      "bytes": 460430,
+      "sha256": "c48472aa177ddc81914cc59b10ed7a53d80d64a7aac122ad6ece1b97de0931fb",
+      "git_blob": "98504daeb14de9c560091bc0f024bf35867995d0",
+      "tool_count": 12,
+      "has_slot_status": true,
+      "import_formats": [
+        "hia-asm.v1",
+        "hia-asm.v2",
+        "core-json",
+        "core-workspace-json.v1",
+        "module-workspace-json.v1"
+      ],
+      "patch_schemas": [
+        "hepta.hia.patch.v1",
+        "hepta.hia.patch.v2"
+      ]
+    },
+    {
+      "scope": "Fixed Hepta ordinary catalog; independently read by verifier_arch at the fixed head",
+      "path": "docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json",
+      "bytes": 460430,
+      "sha256": "c48472aa177ddc81914cc59b10ed7a53d80d64a7aac122ad6ece1b97de0931fb",
+      "git_blob": "98504daeb14de9c560091bc0f024bf35867995d0",
+      "tool_count": 12,
+      "has_slot_status": true,
+      "import_formats": [
+        "hia-asm.v1",
+        "hia-asm.v2",
+        "core-json",
+        "core-workspace-json.v1",
+        "module-workspace-json.v1"
+      ]
+    },
+    {
+      "scope": "Retained e2f catalog whose full size/digest matches the earlier root live-service observation; no new live read in this review",
+      "path": "src/mcp/hia_tool_catalog_retained_e2f_v1.json",
+      "bytes": 451950,
+      "sha256": "e2f7a2377812edd8fe500e27da70aa702ca5be16fe9510f7feb405b6e5ec84a9",
+      "git_blob": "4a1d8df02cb007f3ecd8ddeb261a2ce5ccbc5957",
+      "tool_count": 12,
+      "has_slot_status": true,
+      "import_formats": [
+        "hia-asm.v1",
+        "hia-asm.v2",
+        "core-json",
+        "core-workspace-json.v1",
+        "module-workspace-json.v1"
+      ]
+    },
+    {
+      "scope": "Historical retained 61325 source catalog; selected-field comparison only",
+      "path": "src/mcp/hia_tool_catalog_retained_61325_v1.json",
+      "bytes": 226542,
+      "sha256": "61325aadc2fa6740c84037227c9410f5e299267d908cfbbd0be6b05eedfbfbf8",
+      "git_blob": "9b6ff8f96518a50b7d348ec732981610aa4c9ed1",
+      "tool_count": 11,
+      "has_slot_status": false,
+      "import_formats": [
+        "hia-asm.v1",
+        "core-json"
+      ],
+      "patch_schemas": [
+        "hepta.hia.patch.v1",
+        "hepta.hia.patch.v2"
+      ]
+    },
+    {
+      "scope": "Explicit build-selected C703 source catalog; not claimed active",
+      "path": "src/mcp/hia_tool_catalog_c703_native_v1.json",
+      "bytes": 237692,
+      "sha256": "5fa3f5dd168df0eb4c3017df5326d916da0983ccc70c9ad2f4d862bb9913ca68",
+      "git_blob": "6ddb73e18b593ecdb6b09e6c72ed2c49488f24bc",
+      "tool_count": 11,
+      "has_slot_status": false,
+      "import_formats": [
+        "hia-asm.v1",
+        "core-json",
+        "typed-workspace-json.v3",
+        "typed-workspace-json.v6"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "id": "DEFAULT_SOURCE_CONTRACT_COMPLETE",
+      "status": "CONFIRMED_BY_READ_ONLY_SOURCE_AND_JSON_COMPARISON",
+      "summary": "The fixed Runtime ordinary/default contract has 12 HIA tools including hia_slot_status and all five import formats. The fixed Hepta catalog/projection source retains the complete selected catalog.",
+      "evidence": [
+        "Runtime src/mcp/hia_contract.rs:19-55,116-169,775-788",
+        "Runtime src/mcp/server.rs:722-735,813-826",
+        "Hepta hepta/hia_agent_contract.py:267-298",
+        "Hepta hepta/hia_language_registry.py:63-72"
+      ]
+    },
+    {
+      "id": "RUST_SCHEMA_NOT_STRIPPED",
+      "status": "CONFIRMED_SOURCE_BEHAVIOR",
+      "summary": "Server list_tools explicitly returns registered HIA schemas unchanged before the generic schema-cleanup pass. Selected execution-mode projection is separate; ordinary/default keeps the catalog-derived fields.",
+      "evidence": [
+        "Runtime src/mcp/server.rs:4444-4527",
+        "Runtime src/mcp/hia_contract.rs:320-335"
+      ]
+    },
+    {
+      "id": "PRODUCER_NULL_DOES_NOT_FILTER_CATALOG",
+      "status": "CONFIRMED_SOURCE_BEHAVIOR",
+      "summary": "The inspected service constructs self.tools from the full catalog after selecting optional producers. Catalog selection uses explicit execution_mode, not producer presence. The Rust ordinary profile likewise returns ContractView::current and does not shrink import.enums by producer.",
+      "evidence": [
+        "Hepta hepta/hia_agent_service.py:342-367,1344-1346",
+        "Runtime src/mcp/hia_provider.rs:410-425,2840-2853",
+        "Runtime src/mcp/hia_macos_scalar_provider.rs:38-44",
+        "Runtime src/mcp/hia_linux_owned_provider.rs:145-154"
+      ]
+    },
+    {
+      "id": "SCHEMA_VISIBILITY_IS_NOT_OPERATION_AUTHORITY",
+      "status": "CONFIRMED_SOURCE_BOUNDARY",
+      "summary": "Absent the explicitly selected Typed producer, core-workspace-json.v1 and module-workspace-json.v1 imports are rejected with E_HIA_TYPED_WORKSPACE_PROFILE. Ordinary imports explicitly recognize both assembly versions and require the artifact header to match. No successful candidate, native execution, adoption or producer installation was established by this review.",
+      "evidence": [
+        "Hepta hepta/hia_agent_service.py:1842-1850,1885-1901",
+        "Runtime src/mcp/hia_provider.rs:1171-1223,1238-1285"
+      ]
+    },
+    {
+      "id": "CLIENT_DISCOVERY_GAP",
+      "status": "CONFIRMED_CURRENT_SESSION_METADATA_MISMATCH",
+      "summary": "This session exposes 11 HIA tools, no hia_slot_status, import formats hia-asm.v1/core-json only, and patch schemas v1/v2. These fields disagree with both the retained exact e2f service catalog and the fixed current ordinary source catalogs.",
+      "missing_tool": "hia_slot_status",
+      "missing_import_formats": [
+        "hia-asm.v2",
+        "core-workspace-json.v1",
+        "module-workspace-json.v1"
+      ]
+    },
+    {
+      "id": "LEGACY_SELECTED_FIELD_FINGERPRINT",
+      "status": "CONFIRMED_SELECTED_FIELDS_ONLY",
+      "summary": "The 11 disclosed tool names, candidate description, import-format enum, and patch-schema enum match the retained 61325 catalog. This is not a proof that the live server is that build, or that every client schema field equals that historical catalog."
+    },
+    {
+      "id": "C703_IS_NOT_THE_OBSERVED_TWO_FORMAT_SHAPE",
+      "status": "CONFIRMED_SOURCE_COMPARISON",
+      "summary": "The explicit frozen C703 build intentionally has 11 tools but four import formats: hia-asm.v1, core-json, typed-workspace-json.v3, typed-workspace-json.v6. Its candidate description also differs from the client description. A count of 11 alone therefore cannot identify the active build."
+    },
+    {
+      "id": "NO_PATCH_TO_CURRENT_SOURCE_JUSTIFIED",
+      "status": "NO_CONFIRMED_CURRENT_SOURCE_MAPPING_BUG",
+      "summary": "No catalog-name or import-enum omission was found in the inspected fixed Runtime/Hepta ordinary projection path. Changing service permissions, narrowing the service schema, adding duplicate tools, or bypassing the client declaration is not justified by these observations."
+    },
+    {
+      "id": "STALE_LAYER_UNRESOLVED",
+      "status": "UNKNOWN",
+      "summary": "The exact failing boundary is not established. Older deployed facade/schema publication, connector discovery state, and client caching remain possible. Source inspection and a service-issued catalog are not a fresh complete external MCP tools/list response bound to the deployed facade binary and effective configuration."
+    }
+  ],
+  "source_pair_caveat": {
+    "path": "config/hia-source-pair.json",
+    "core_commit": "1419c7764ec2dbcb469ed55aa0055104289b3b2a",
+    "catalog_bytes": 460430,
+    "catalog_sha256": "c48472aa177ddc81914cc59b10ed7a53d80d64a7aac122ad6ece1b97de0931fb",
+    "production_activated": false,
+    "statement": "This is the pinned source pair in Runtime ac. It is not proof of the effective live deployment, and is not silently relabeled to Hepta 1fe82."
+  },
+  "existing_verification_paths_not_run": [
+    {
+      "path": "src/mcp/hia_contract_tests.rs",
+      "methods": [
+        "all_tools_expose_the_exact_reviewed_schemas",
+        "hia_build_contract_exact_catalog_and_descriptions_are_fixed_at_build_time",
+        "hia_build_contract_workspace_formats_are_closed_to_the_selected_catalog",
+        "typed_workspace_formats_keep_owner_selection_out_of_the_caller_schema"
+      ],
+      "scope": "Existing Rust contract tests, not executed in this review."
+    },
+    {
+      "path": "deploy/hia_mcp_catalog.py",
+      "functions": [
+        "native_tools",
+        "verify_native"
+      ],
+      "lines": [
+        125,
+        164
+      ],
+      "scope": "Existing verifier accepts a complete actual tools/list, rejects pagination/incomplete/name mismatches, and compares full typed-canonical schema fields. No tools/list was fetched and this verifier was not run here."
+    }
+  ],
+  "next_boundary": {
+    "source_patch_proposed": false,
+    "missing_evidence": "A complete external tools/list from the actual facade, with the effective deployment/build contract identity, compared to the client-visible schema snapshot.",
+    "conditional_action": "If that external list is current and complete while the client remains 11/two-format, refresh or repair client/connector schema publication through the platform's supported administrative path. If the external list is older, reconcile the deployed facade identity first. Neither branch is assumed proven here.",
+    "session_capability": "No HIA/connector tool-schema refresh or tools/list endpoint is exposed by this session's available tools. No hidden tool or out-of-schema call was attempted.",
+    "producer_boundary": "Schema refresh alone does not select a Typed producer, install a Worker, enable execution/adoption, or relax any operation guard."
+  },
+  "runtime_source_pins": [
+    {
+      "path": "src/mcp/hia_contract.rs",
+      "bytes": 37052,
+      "sha256": "4836420b8c908fa01935fe2fa6e5bb4d2923b875ce5df1444cc64a1fe1b1489c",
+      "git_blob": "425dfc669336c686687b7cf098e3f525f2863d1a"
+    },
+    {
+      "path": "src/mcp/server.rs",
+      "bytes": 202703,
+      "sha256": "62ce972a9378526cc542895ac2ea94e5b2db068d045c0c5dae284b60d2b71dce",
+      "git_blob": "c05fe439212d88508596fc30aa386094fc20287b"
+    },
+    {
+      "path": "src/mcp/hia_provider.rs",
+      "bytes": 106143,
+      "sha256": "959a4c8e9d3f5b646e1e87f82d1f98c8781237774955d6e11007a1801ab424ae",
+      "git_blob": "4d486fe087cfb84c0d8bee3d7d078cf809044161"
+    },
+    {
+      "path": "src/mcp/hia_macos_scalar_provider.rs",
+      "bytes": 8569,
+      "sha256": "09511f42dcbcc7d6090acb57d0835993023b4df0b4e8ee936f40c65f8876d0f8",
+      "git_blob": "cba9b691d373176b3830138ee8b0997fa3d3b72d"
+    },
+    {
+      "path": "src/mcp/hia_linux_owned_provider.rs",
+      "bytes": 12866,
+      "sha256": "180cc4c20202bbe44c54cf9db4847f79be22ccf94049312c0a4130c9450bf531",
+      "git_blob": "0613a2ef65a654df097dd7103281efb9f27fd460"
+    },
+    {
+      "path": "src/mcp/hia_tool_catalog.json",
+      "bytes": 460430,
+      "sha256": "c48472aa177ddc81914cc59b10ed7a53d80d64a7aac122ad6ece1b97de0931fb",
+      "git_blob": "98504daeb14de9c560091bc0f024bf35867995d0"
+    },
+    {
+      "path": "src/mcp/hia_tool_catalog_retained_e2f_v1.json",
+      "bytes": 451950,
+      "sha256": "e2f7a2377812edd8fe500e27da70aa702ca5be16fe9510f7feb405b6e5ec84a9",
+      "git_blob": "4a1d8df02cb007f3ecd8ddeb261a2ce5ccbc5957"
+    },
+    {
+      "path": "src/mcp/hia_tool_catalog_retained_61325_v1.json",
+      "bytes": 226542,
+      "sha256": "61325aadc2fa6740c84037227c9410f5e299267d908cfbbd0be6b05eedfbfbf8",
+      "git_blob": "9b6ff8f96518a50b7d348ec732981610aa4c9ed1"
+    },
+    {
+      "path": "src/mcp/hia_tool_catalog_c703_native_v1.json",
+      "bytes": 237692,
+      "sha256": "5fa3f5dd168df0eb4c3017df5326d916da0983ccc70c9ad2f4d862bb9913ca68",
+      "git_blob": "6ddb73e18b593ecdb6b09e6c72ed2c49488f24bc"
+    },
+    {
+      "path": "src/mcp/hia_contract_tests.rs",
+      "bytes": 38534,
+      "sha256": "b6e3b515f6bfdfdd604c2f119e50723df907ee389b11a4bed0cb856ffa003eae",
+      "git_blob": "859d439d0efeef00859f9911d70fa461208019bc"
+    },
+    {
+      "path": "src/mcp/hia_current_catalog_tests.rs",
+      "bytes": 28155,
+      "sha256": "7455d1997b331a59483ca90afe857bf2f8f567d06571a5f5a4c47544f8851a73",
+      "git_blob": "adb5049711ed6660af46bc52d4e4a635046288fc"
+    },
+    {
+      "path": "deploy/hia_mcp_catalog.py",
+      "bytes": 21754,
+      "sha256": "ac0cd414d1a3c2717f9e88ca72175bf68481dc6f5f69deb724f9cd48cdda7f6d",
+      "git_blob": "4bf059d21b9b8d0d27572438601448e23a314ccb"
+    },
+    {
+      "path": "config/hia-source-pair.json",
+      "bytes": 1233,
+      "sha256": "0803a7369a452d668debfe006c5bbcfa5e8824585804a31f605ec47cec9fd83e",
+      "git_blob": "1f6fdfae96b364e88711e21975f78b1a64d0f10e"
+    }
+  ],
+  "hepta_source_pins": [
+    {
+      "path": "hepta/hia_agent_contract.py",
+      "git_blob": "132f70fbf562dc675eeb86f897b1a60c434b5be4",
+      "bytes": 35778,
+      "sha256": "978350836097d7d99a985433f0a25ff6b0ba3e88c9758c4da88452f858f2352c"
+    },
+    {
+      "path": "hepta/hia_agent_service.py",
+      "git_blob": "bc5ff81a47e0b10070f3712941a15d4ff9af8d57",
+      "bytes": 285420,
+      "sha256": "f75dbeeb69e49f644ad47bf623f71e43e55aeb0254c878b701b33a801b195fe0"
+    },
+    {
+      "path": "hepta/hia_language_registry.py",
+      "git_blob": "01b566c30d81083fae662f858d3d454909740f41",
+      "bytes": 36296,
+      "sha256": "6d1856ca588eb09f0e2dc0477017de96b930b00a7312689d7ecbdeb9efc9e04d"
+    },
+    {
+      "path": "tools/generate_hia_agent_native_contract.py",
+      "git_blob": "97629f69dc39fe1cd518831b877a32a8d4cb0aef",
+      "bytes": 104748,
+      "sha256": "451b77d08be2cb2981b91de3febc793528e895d62830e59672c57586db7cea5f"
+    }
+  ],
+  "review_boundaries": [
+    "No source-to-live deployment equivalence claim.",
+    "No fresh live manifest/catalog/status observation.",
+    "No current or historical source/test/native qualification is inherited or extended.",
+    "No statement that every one of the five formats is operational with producer=null.",
+    "No claim that the historical selected-field fingerprint uniquely identifies a cache or server process."
+  ]
+}
