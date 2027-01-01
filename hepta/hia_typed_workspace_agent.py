@@ -165,9 +165,19 @@ def create_candidate(service, args):
             mapping_observation["source_mapping"] = {
                 "status": "unavailable", "source_format": MODULE_INPUT_FORMAT,
                 "reason": str(failure)[:4096]}
+    from contextlib import nullcontext
+    from .hia_module_interface import ModuleInterfaceRejected, _module_interface_source_scope
     try:
-        program, graph, binding = producer.admit_workspace(
-            raw, entry=context["typed_workspace_entry"], **_format_options(input_format))
+        with _module_interface_source_scope(original_raw) if module_input else nullcontext():
+            program, graph, binding = producer.admit_workspace(
+                raw, entry=context["typed_workspace_entry"], **_format_options(input_format))
+    except ModuleInterfaceRejected as exc:
+        if module_input:
+            from .hia_module_source_map import module_interface_rejection
+            exc.pending_module_interface_diagnostic = module_interface_rejection(
+                exc, original_raw, positioned=module_positions, source_artifact=change["source"],
+                unavailable=mapping_observation.get("source_mapping", {}).get("reason"))
+        raise
     except HIAProgramRejected as exc:
         if change["format"] == MODULE_INPUT_FORMAT:
             from .hia_module_source_map import module_rejection

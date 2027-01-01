@@ -127,8 +127,16 @@ def create_candidate(service, args):
     except (ValueError, KeyError, OverflowError, OSError, RuntimeError) as failure:
         # Position availability never replaces the original graph/Core outcome.
         mapping_unavailable = str(failure)[:4096]
+    from .hia_module_interface import ModuleInterfaceRejected, _module_interface_source_scope
     try:
-        admitted = _admit(service, raw, context)
+        with _module_interface_source_scope(raw):
+            admitted = _admit(service, raw, context)
+    except ModuleInterfaceRejected as error:
+        from .hia_module_source_map import module_interface_rejection
+        error.pending_module_interface_diagnostic = module_interface_rejection(
+            error, raw, positioned=positioned, source_artifact=change["source"],
+            unavailable=mapping_unavailable)
+        raise
     except HIAProgramRejected as error:
         from .hia_module_source_map import module_rejection
         error.pending_core_diagnostic = module_rejection(

@@ -25,7 +25,7 @@ from .hia_json_source_positions import source_positions, SourcePositionsUnavaila
 from .hia_json_source_positions_native import MAX_BYTES, MAX_NODES, MAX_DEPTH
 from .hia_module_interface import (
     MCP_FORMAT, WORKSPACE_SCHEMA, _adapt_typed, _link_adapted_workspace,
-    _require, _target, _wire,
+    ModuleInterfaceRejected, _module_interface_source_scope, _require, _target, _wire,
 )
 from .hia_program import HIAProgramRejected
 from .hia_source_map import _source_name, locate_diagnostic
@@ -210,6 +210,79 @@ def module_rejection(error, raw, *, positioned, source_artifact, target, unavail
     return _core_rejection_document(error, raw, source_artifact=source_artifact, source_format=MCP_FORMAT)
 
 
+def bind_module_interface_diagnostic(error, raw, *, positioned, source_name, unavailable=None):
+    """Locate the original interface refusal without another parser or graph.
+
+    Only an explicit mapping caller enters the diagnostic scope. Check sites
+    retain JSON pointers from that exact input; unavailable or foreign position
+    observations cannot invent coordinates or replace the original refusal.
+    """
+    if not isinstance(error, ModuleInterfaceRejected) or type(raw) is not bytes:
+        raise TypeError('an original module-interface refusal and immutable bytes are required')
+    source_name = _source_name(source_name)
+    digest = sha256(raw).hexdigest()
+    diagnostic = {
+        'code': error.code, 'message': str(error), 'phase': 'module_interface',
+        'source_name': source_name, 'source_sha256': digest, 'source_bytes': len(raw),
+        'line': None, 'column': None, 'span': None, 'related': [],
+        'interface_location': None,
+        'source_mapping': {'status': 'unlocated', 'source_format': MCP_FORMAT,
+                           'mapping_grants_admission': False},
+    }
+    try:
+        origin = getattr(error, 'module_interface_origin', None)
+        if type(origin) is dict:
+            _require(origin.get('source_sha256') == digest and origin.get('source_bytes') == len(raw),
+                     'interface refusal paths belong to another original input')
+            primary = list(origin['paths'])
+            related = list(origin['related_paths'])
+            diagnostic['interface_location'] = {
+                'paths': primary, 'related_paths': related,
+                'paths_complete': origin['paths_complete'],
+                'related_paths_complete': origin['related_paths_complete'],
+            }
+        else:
+            primary, related = [], []
+        if positioned is None:
+            diagnostic['source_mapping'].update(
+                status='unavailable', reason=str(unavailable or 'original positions unavailable')[:4096])
+        elif primary:
+            _require(positioned.wire == raw and positioned.source_sha256 == digest,
+                     'interface diagnostic positions belong to another original input')
+            paths = list(dict.fromkeys(primary + related))
+            spans = positioned.spans(paths)
+            _require(len(spans) == len(paths) and all(row['path'] == path
+                     for path, row in zip(paths, spans)),
+                     'interface diagnostic positions changed their path inventory')
+            located = [{**bounded_location(row), 'source_path': row['path'],
+                        'kind': 'module_interface_field' if row['path'] in primary
+                                else 'related_module_declaration'} for row in spans]
+            diagnostic.update(line=located[0]['line'], column=located[0]['column'],
+                              span=located[0], related=located[1:])
+            diagnostic['source_mapping']['status'] = 'located'
+    except (ValueError, KeyError, TypeError, IndexError, OverflowError, OSError, RuntimeError) as failure:
+        diagnostic.update(line=None, column=None, span=None, related=[], interface_location=None)
+        diagnostic['source_mapping'].update(status='failed', reason=str(failure)[:4096])
+    # Ordinary interface APIs never attach this opt-in diagnostic document.
+    error.module_interface_diagnostic = diagnostic
+    return error
+
+
+def module_interface_rejection(error, raw, *, positioned, source_artifact, unavailable=None):
+    """Publish an interface refusal as metadata, without claiming Core admission."""
+    bind_module_interface_diagnostic(error, raw, positioned=positioned,
+        source_name=source_artifact['uri'], unavailable=unavailable)
+    return {
+        'schema': 'hepta.hia.module-interface-diagnostic.v1',
+        'source_format': MCP_FORMAT, 'accepted': False,
+        'source_sha256': sha256(raw).hexdigest(), 'source_bytes': len(raw),
+        'source_artifact': deepcopy(source_artifact),
+        'diagnostic': deepcopy(error.module_interface_diagnostic),
+        'deployment_authority': False, 'safety_certificate': False,
+        'native_artifact_created': False,
+    }
+
+
 def _mapping_for_module_link(checked, receipt, positioned, *, source_name, target):
     """Map a caller's same-invocation, already checked module-link observation."""
     raw = positioned.wire
@@ -250,18 +323,23 @@ def link_module_workspace_with_map(raw, *, native, target, source_name='<memory>
         raise SourcePositionsUnavailable('module mapping cannot enter the closed six-owner Core intake')
     # Refuse an unavailable selected position owner before any graph call.
     positioned = source_positions(raw)
-    legacy, required, frozen = _adapt_typed(raw, target)
-    _require(frozen == raw and positioned.wire == raw,
-             'module positions differ from the captured original wire')
-    _require(len(positioned.value['modules']) == len(legacy['modules'])
-             and all(source['core'] == adapted['core'] for source, adapted
-                     in zip(positioned.value['modules'], legacy['modules'])),
-             'positioned module bodies differ from the admitted projection')
     try:
-        checked, receipt = _link_adapted_workspace(
-            legacy, required, frozen, native=native, target=target)
-    except HIAProgramRejected as error:
-        _bind_refusal(error, positioned, legacy, source_name)
+        with _module_interface_source_scope(raw):
+            legacy, required, frozen = _adapt_typed(raw, target)
+            _require(frozen == raw and positioned.wire == raw,
+                     'module positions differ from the captured original wire')
+            _require(len(positioned.value['modules']) == len(legacy['modules'])
+                     and all(source['core'] == adapted['core'] for source, adapted
+                             in zip(positioned.value['modules'], legacy['modules'])),
+                     'positioned module bodies differ from the admitted projection')
+            try:
+                checked, receipt = _link_adapted_workspace(
+                    legacy, required, frozen, native=native, target=target)
+            except HIAProgramRejected as error:
+                _bind_refusal(error, positioned, legacy, source_name)
+                raise
+    except ModuleInterfaceRejected as error:
+        bind_module_interface_diagnostic(error, raw, positioned=positioned, source_name=source_name)
         raise
     if complete:
         from .hia_context_source_map import _complete_mapping_for_module_link

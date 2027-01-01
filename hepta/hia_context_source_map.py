@@ -24,7 +24,7 @@ from .hia_source_map import _source_name
 
 def context_source_map_profile():
     """The same declaration is projected through the language registry."""
-    from .hia_module_interface import MAX_BYTES, MCP_FORMAT, TARGETS
+    from .hia_module_interface import MAX_BYTES, MCP_FORMAT, TARGETS, _MAX_INTERFACE_DIAGNOSTIC_PATHS
     return {
         "schema": "hepta.hia.context-complete-source-map-profile.v1",
         "map_schema": SCHEMA,
@@ -81,6 +81,17 @@ def context_source_map_profile():
             "same_link_receipt_and_original_positions_required": True,
             "name_resolution": "actual graph function inventory; no generated-name decoding",
             "contract_locations": ["params", "results", "effects", "return_loans", "targets"],
+            "interface_refusals": {
+                "schema": "hepta.hia.module-interface-diagnostic.v1",
+                "source_paths": "original wrapper JSON pointers from the refusing check",
+                "coordinates": "same captured original position arena; no parser or graph replay",
+                "sdk_cli_mcp_preserve_module_error_code": True,
+                "unmapped_api_exception_shape_changed": False,
+                "refusal_paths_per_role_limit": _MAX_INTERFACE_DIAGNOSTIC_PATHS,
+                "truncated_path_inventory_explicit": True,
+                "unavailable_positions": "original refusal retained with explicit unavailable metadata",
+                "core_admission_claimed": False,
+            },
             "additional_native_owner": False,
             "typed_mcp_uses_existing_hosted_positions": True,
         },

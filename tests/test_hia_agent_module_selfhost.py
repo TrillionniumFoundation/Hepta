@@ -586,6 +586,77 @@ class ModuleSelfhostAgentSourceTests(_ModuleSourceFixture, unittest.TestCase):
         self.assertEqual(link.call_count, 2)
         compiler.assert_not_called()
 
+    def test_interface_refusal_details_survive_real_service_journal_replay(self):
+        from hepta import hia_module_source_map as maps
+        from hepta.hia_module_interface import _adapt_typed, TARGET, ModuleInterfaceRejected
+        from tests.test_hia_module_source_map import wrapper, assert_interface_span
+        from tests.test_hia_returned_loan_interfaces import choose_loan
+        service, session, _, link, compiler = self.service_fixture(version=9)
+        document = wrapper(choose_loan(9))
+        document['modules'][0]['interface']['exports'][0]['return_loans'] = [False]
+        raw = ('\r\n' + json.dumps(document, ensure_ascii=False, indent=2).replace('\n', '\r\n')
+               + '\r\n').encode('utf-8')
+        with self.assertRaises(ModuleInterfaceRejected) as ordinary:
+            _adapt_typed(raw, TARGET)
+        link.side_effect = lambda actual, **options: _adapt_typed(actual, TARGET)
+        source = service.store.put(raw, 'input')
+        original_positions = maps.typed_module_positions
+        for unavailable in (False, True):
+            request = session.arguments(change={'kind': 'import', 'format': producer_module.MCP_FORMAT,
+                                                'source': source})
+            with self.subTest(unavailable=unavailable), patch.object(
+                    maps, 'typed_module_positions',
+                    side_effect=ValueError('original arena unavailable') if unavailable
+                                else original_positions) as positions:
+                response = session.client.call('hia_candidate', request, expected_status='rejected')
+                repeated = session.client.call('hia_candidate', request, expected_status='rejected')
+            self.assertEqual(response, repeated)
+            self.assertEqual(positions.call_count, 1)
+            self.assertEqual(response['error']['code'], ordinary.exception.code)
+            self.assertEqual(response['error']['message'], str(ordinary.exception))
+            details = session.read_json(response['error']['details_artifact'])
+            self.assertEqual(details['schema'], 'hepta.hia.module-interface-diagnostic.v1')
+            self.assertEqual(details['source_artifact'], source)
+            self.assertFalse(details['accepted'])
+            self.assertFalse(details['native_artifact_created'])
+            if unavailable:
+                self.assertIsNone(details['diagnostic']['span'])
+                self.assertEqual(details['diagnostic']['source_mapping']['status'], 'unavailable')
+                self.assertEqual(details['diagnostic']['source_mapping']['reason'],
+                                 'original arena unavailable')
+            else:
+                assert_interface_span(self, details['diagnostic'], raw, document,
+                    '/modules/0/interface/exports/0/return_loans/0', ordinary.exception.code)
+        self.assertEqual(link.call_count, 2)
+        compiler.assert_not_called()
+
+    def test_large_invalid_signature_keeps_its_refusal_and_bounded_explicit_paths(self):
+        from hepta.hia_module_interface import _adapt_typed, TARGET, ModuleInterfaceRejected
+        from tests.test_hia_module_source_map import simple
+        service, session, _, link, compiler = self.service_fixture(version=9)
+        document = simple()
+        document['modules'][0]['interface']['exports'][0]['params'] = ['not-a-core-type'] * 4096
+        raw = json.dumps(document, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
+        with self.assertRaises(ModuleInterfaceRejected) as ordinary:
+            _adapt_typed(raw, TARGET)
+        link.side_effect = lambda actual, **options: _adapt_typed(actual, TARGET)
+        source = service.store.put(raw, 'input')
+        response = session.client.call('hia_candidate', session.arguments(change={
+            'kind': 'import', 'format': producer_module.MCP_FORMAT, 'source': source}),
+            expected_status='rejected')
+        self.assertEqual(response['error']['code'], ordinary.exception.code)
+        self.assertEqual(response['error']['message'], str(ordinary.exception))
+        details = session.read_json(response['error']['details_artifact'])
+        location = details['diagnostic']['interface_location']
+        self.assertEqual(len(location['paths']), 32)
+        self.assertFalse(location['paths_complete'])
+        self.assertTrue(location['related_paths_complete'])
+        self.assertEqual(location['paths'][0], '/modules/0/interface/exports/0/params/0')
+        self.assertEqual(details['source_sha256'], sha256(raw).hexdigest())
+        self.assertFalse(details['accepted'])
+        self.assertEqual(link.call_count, 1)
+        compiler.assert_not_called()
+
     def test_success_reuses_the_original_position_observation(self):
         from hepta import hia_module_source_map as module_maps
         service, session, checked, link, compiler = self.service_fixture()

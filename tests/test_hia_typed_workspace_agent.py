@@ -192,6 +192,68 @@ class TypedWorkspaceAgentSourceTests(unittest.TestCase):
             finally:
                 service.close()
 
+    def test_interface_refusal_mapping_is_only_for_the_explicit_module_input(self):
+        from hepta import hia_module_source_map as maps
+        from hepta.hia_module_interface import _adapt_typed, TARGET, ModuleInterfaceRejected
+        from tests.test_hia_module_source_map import wrapper, assert_interface_span
+        from tests.test_hia_returned_loan_interfaces import choose_loan
+        document = wrapper(choose_loan(9))
+        document['modules'][0]['interface']['exports'][0]['return_loans'] = [False]
+        raw = ('\r\n' + json.dumps(document, ensure_ascii=False, indent=2).replace('\n', '\r\n')
+               + '\r\n').encode('utf-8')
+        with self.assertRaises(ModuleInterfaceRejected) as original:
+            _adapt_typed(raw, TARGET)
+        with tempfile.TemporaryDirectory(prefix='hia-typed-interface-source-') as folder, \
+                helpers.native_helpers_scope(), no_target_processes(), patch.object(
+                    ModuleImageSelection, '__init__', side_effect=AssertionError('Typed native image mapping')):
+            service = HIAAgentService(Path(folder) / 'state')
+            try:
+                source = service.store.put(raw, 'input')
+                for input_format in ('core-workspace-json.v1', 'module-workspace-json.v1'):
+                    for unavailable in (False, True):
+                        request = {'context': profile_reference(), 'change': {
+                            'kind': 'import', 'format': input_format, 'source': source}}
+                        calls = []
+
+                        def refused(actual, **options):
+                            calls.append((actual, options))
+                            return _adapt_typed(actual, TARGET)
+
+                        original_positions = maps.typed_module_positions
+                        selected = SimpleNamespace(admit_workspace=refused)
+                        with self.subTest(format=input_format, unavailable=unavailable), patch.object(
+                                bridge, '_context', return_value={'typed_workspace_entry': 'entry'}), \
+                                patch.object(bridge, 'check_current', return_value=selected), patch.object(
+                                maps, 'typed_module_positions',
+                                side_effect=ValueError('original arena unavailable') if unavailable
+                                            else original_positions) as positions:
+                            with self.assertRaises(ModuleInterfaceRejected) as caught:
+                                bridge.create_candidate(service, request)
+                        error = caught.exception
+                        self.assertEqual((error.code, str(error)),
+                                         (original.exception.code, str(original.exception)))
+                        self.assertEqual(len(calls), 1)
+                        self.assertEqual(calls[0][0], raw)
+                        response = service._error('typed-interface-source', error)
+                        contract.validate(response, service.tools['hia_candidate']['outputSchema'])
+                        self.assertEqual(response['error']['code'], error.code)
+                        if input_format == 'core-workspace-json.v1':
+                            self.assertEqual(positions.call_count, 0)
+                            self.assertEqual(set(vars(error)), {'code'})
+                            self.assertIsNone(response['error']['details_artifact'])
+                        else:
+                            positions.assert_called_once_with(raw)
+                            details, _ = service.store.get_json(response['error']['details_artifact'])
+                            self.assertEqual(details['source_artifact'], source)
+                            if unavailable:
+                                self.assertEqual(details['diagnostic']['source_mapping']['status'], 'unavailable')
+                                self.assertIsNone(details['diagnostic']['span'])
+                            else:
+                                assert_interface_span(self, details['diagnostic'], raw, document,
+                                    '/modules/0/interface/exports/0/return_loans/0', error.code)
+            finally:
+                service.close()
+
     def test_partial_or_mixed_worker_selection_is_rejected_before_any_scope(self):
         values = (PROFILE, '/not-opened/graph.json', 'a' * 64,
                   '/not-opened/object.json', 'b' * 64,

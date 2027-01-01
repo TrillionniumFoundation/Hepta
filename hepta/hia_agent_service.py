@@ -1254,6 +1254,9 @@ class HIAAgentService:
         elif getattr(exc, "pending_core_diagnostic", None) is not None:
             from .hia_diagnostics import publish_assembly_rejection
             details = publish_assembly_rejection(self.store, exc.pending_core_diagnostic)
+        elif getattr(exc, "pending_module_interface_diagnostic", None) is not None:
+            from .hia_diagnostics import publish_assembly_rejection
+            details = publish_assembly_rejection(self.store, exc.pending_module_interface_diagnostic)
         return {"contract_version": VERSION, "request_id": request_id, "status": "rejected",
             "error": {"code": code[:128], "phase": getattr(exc, "phase", "admission"),
                 "message": str(exc)[:4096] or type(exc).__name__,
