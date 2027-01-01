@@ -42,10 +42,13 @@ PLAN_SCHEMA_V3 = "hepta.audit.current-installed-rust-mcp-plan.v3"
 PLAN_SCHEMA_V4 = "hepta.audit.current-installed-rust-mcp-plan.v4"
 PLAN_SCHEMA_OPERATOR = "hepta.audit.current-installed-rust-mcp-operator-official-python-plan.v1"
 PLAN_SCHEMA_OPERATOR_AI = "hepta.audit.current-installed-rust-mcp-operator-official-python-plan.v2"
+PLAN_SCHEMA_OPERATOR_CURRENT = "hepta.audit.current-installed-rust-mcp-operator-official-python-plan.v3"
 CARGO_SEED_PROFILES = {
     PLAN_SCHEMA_OPERATOR: ("hepta.audit.locked-cargo-private-seed.v1", 10052,
         "a1775be83a533ec6b01ce21846e86617d6ea912a0c9ad81f32f659bd9345e53b"),
     PLAN_SCHEMA_OPERATOR_AI: ("hepta.audit.ai395-locked-cargo-private-seed.v3", 18846,
+        "e38e9cd885019b3ee39128ce9654e055c5712a50a39da47ea2f135bed5935eea"),
+    PLAN_SCHEMA_OPERATOR_CURRENT: ("hepta.audit.ai395-locked-cargo-private-seed.v3", 18846,
         "e38e9cd885019b3ee39128ce9654e055c5712a50a39da47ea2f135bed5935eea"),
 }
 OFFICIAL_PYTHON_PROFILE = "actions-python-versions-3.14.10-40336797752-linux-26.04-x64"
@@ -92,6 +95,25 @@ RUNTIME_MERGED_LEAVES = {
     "config/hia-worker.example.json": (565, "fbcf5d6076457ec6e69fcf9522c44a1a6ee11dae177bac25724ac854d8564d8b"),
 }
 RUNTIME_MERGED_MAIN_ROUTER_PINS = {
+    "tools/cloud-compute/router/hepta_compute.py": {
+        "bytes": 67640,
+        "sha256": "e60cb179f72779827cf3da2a0123a95191320a34df9326ad74d433290e9ddc25",
+        "blob": "fb7f3662d7fa79fcbae41b2ee74ea1bdbaff1680"
+    },
+    "tools/cloud-compute/router/test_hepta_compute.py": {
+        "bytes": 51725,
+        "sha256": "50c6f9d4bd7db5716c23caa2a8b64041e19344c1fff0950cadf58dde7ce7b0de",
+        "blob": "44c5e85753d9304c3e1eac6092026d6b69a893fa"
+    }
+}
+# Explicit current b931/db57 source selection. Earlier maps remain unchanged.
+RUNTIME_CURRENT_LEAVES = {
+    "tests/hia_native_helper_mcp_integration.py": (529868, "0f5911e8ed4bc9da9c00246835978e19d3adfc1619e40af35abe0626e84e7c52"),
+    "tests/hia_private_local_ssh.py": (19331, "67aac151fcc6337766f3e52703ac49a12c700665b21a6ccf9c3725f9ebc7ede9"),
+    "src/mcp/hia_provider.rs": (116889, "3959062dd1b7ebe0edafbeecbc664906aeab803c0152b37797508d00374b58ff"),
+    "config/hia-worker.example.json": (565, "fbcf5d6076457ec6e69fcf9522c44a1a6ee11dae177bac25724ac854d8564d8b"),
+}
+RUNTIME_CURRENT_MAIN_ROUTER_PINS = {
     "tools/cloud-compute/router/hepta_compute.py": {
         "bytes": 67640,
         "sha256": "e60cb179f72779827cf3da2a0123a95191320a34df9326ad74d433290e9ddc25",
@@ -318,6 +340,22 @@ def provider_profile(config):
 
 def runtime_source_maps(schema):
     """Select only explicitly reviewed versioned API and main-router bytes."""
+    if schema == PLAN_SCHEMA_OPERATOR_CURRENT:
+        require(type(RUNTIME_CURRENT_LEAVES) is dict
+                and set(RUNTIME_CURRENT_LEAVES) == set(RUNTIME_LEAVES)
+                and type(RUNTIME_CURRENT_MAIN_ROUTER_PINS) is dict
+                and set(RUNTIME_CURRENT_MAIN_ROUTER_PINS) == set(MAIN_ROUTER_PINS),
+                "reviewed current Runtime source maps are not bound")
+        for name, row in RUNTIME_CURRENT_LEAVES.items():
+            require(type(row) is tuple and len(row) == 2
+                    and type(row[0]) is int and row[0] > 0 and d.hex_value(row[1], 64),
+                    "closed current Runtime API source pin required: " + name)
+        for name, row in RUNTIME_CURRENT_MAIN_ROUTER_PINS.items():
+            d.exact(row, {"bytes", "sha256", "blob"}, "closed current main router source pin")
+            require(type(row["bytes"]) is int and row["bytes"] > 0
+                    and d.hex_value(row["sha256"], 64) and d.hex_value(row["blob"], 40),
+                    "complete current main router source pin required: " + name)
+        return RUNTIME_CURRENT_LEAVES, RUNTIME_CURRENT_MAIN_ROUTER_PINS
     if schema == SCHEMA or schema == PLAN_SCHEMA_V2:
         return RUNTIME_LEAVES, MAIN_ROUTER_PINS
     if schema == PLAN_SCHEMA_V3:
@@ -343,7 +381,7 @@ def runtime_source_maps(schema):
 def runtime_identity_schema(schema):
     if schema == SCHEMA:
         return d.SCHEMA
-    require(schema in (PLAN_SCHEMA_V2, PLAN_SCHEMA_V3, PLAN_SCHEMA_V4, PLAN_SCHEMA_OPERATOR, PLAN_SCHEMA_OPERATOR_AI), "explicit supported SSH plan schema required")
+    require(schema in (PLAN_SCHEMA_V2, PLAN_SCHEMA_V3, PLAN_SCHEMA_V4, PLAN_SCHEMA_OPERATOR, PLAN_SCHEMA_OPERATOR_AI, PLAN_SCHEMA_OPERATOR_CURRENT), "explicit supported SSH plan schema required")
     return d.PLAN_SCHEMA_V3
 
 
@@ -354,19 +392,19 @@ def selected_runtime_checkout(runtime, plan, output, environment, held):
 
 
 def plan_shape(value):
-    require(type(value) is dict and value.get("schema") in (PLAN_SCHEMA_OPERATOR, PLAN_SCHEMA_OPERATOR_AI),
+    require(type(value) is dict and value.get("schema") in (PLAN_SCHEMA_OPERATOR, PLAN_SCHEMA_OPERATOR_AI, PLAN_SCHEMA_OPERATOR_CURRENT),
             "this distinct operator transport requires its explicit versioned plan")
     fields = {"schema", "ready", "expected_runtime", "required_main_router",
         "core_plan_sha256", "budgets", "source_format", "environment_profile",
         "rust_version", "final_runtime_tuple", "operator_root", "python_transport_profile", "cargo_seed"}
-    if type(value) is dict and value.get("schema") in (PLAN_SCHEMA_V3, PLAN_SCHEMA_V4, PLAN_SCHEMA_OPERATOR, PLAN_SCHEMA_OPERATOR_AI):
+    if type(value) is dict and value.get("schema") in (PLAN_SCHEMA_V3, PLAN_SCHEMA_V4, PLAN_SCHEMA_OPERATOR, PLAN_SCHEMA_OPERATOR_AI, PLAN_SCHEMA_OPERATOR_CURRENT):
         fields.add("runtime_api_profile")
     d.exact(value, fields, "closed SSH plan required")
-    if value["schema"] in (PLAN_SCHEMA_V3, PLAN_SCHEMA_V4, PLAN_SCHEMA_OPERATOR, PLAN_SCHEMA_OPERATOR_AI):
+    if value["schema"] in (PLAN_SCHEMA_V3, PLAN_SCHEMA_V4, PLAN_SCHEMA_OPERATOR, PLAN_SCHEMA_OPERATOR_AI, PLAN_SCHEMA_OPERATOR_CURRENT):
         require(type(value["runtime_api_profile"]) is str
                 and value["runtime_api_profile"] == RUNTIME_API_PROFILE_MODULE_SELFHOST,
                 "explicit supported Runtime API profile required")
-    require(value["schema"] in (PLAN_SCHEMA_OPERATOR, PLAN_SCHEMA_OPERATOR_AI) and value["ready"] is True
+    require(value["schema"] in (PLAN_SCHEMA_OPERATOR, PLAN_SCHEMA_OPERATOR_AI, PLAN_SCHEMA_OPERATOR_CURRENT) and value["ready"] is True
             and value["final_runtime_tuple"] is None
             and value["source_format"] == "hia-asm.v2"
             and value["environment_profile"] == "private-local-ssh-v1"
@@ -390,7 +428,7 @@ def plan_shape(value):
     _, router_pins = runtime_source_maps(value["schema"])
     require(d.same(value["required_main_router"], router_pins),
             "exact reconciled merged Runtime router bytes are required"
-            if value["schema"] in (PLAN_SCHEMA_V4, PLAN_SCHEMA_OPERATOR, PLAN_SCHEMA_OPERATOR_AI) else "exact reconciled main41091 router bytes are required")
+            if value["schema"] in (PLAN_SCHEMA_V4, PLAN_SCHEMA_OPERATOR, PLAN_SCHEMA_OPERATOR_AI, PLAN_SCHEMA_OPERATOR_CURRENT) else "exact reconciled main41091 router bytes are required")
     d.exact(value["cargo_seed"], {"path", "bytes", "sha256"}, "explicit complete dependency seed report required")
     require(type(value["cargo_seed"]["path"]) is str and Path(value["cargo_seed"]["path"]).is_absolute()
             and type(value["cargo_seed"]["bytes"]) is int and 0 < value["cargo_seed"]["bytes"] <= 4 << 20
@@ -710,7 +748,7 @@ def close_fixture_capture_imports(state, held):
 
 
 def original_fixture(helper, data, private, evidence):
-    require(data["plan_value"]["schema"] in (PLAN_SCHEMA_OPERATOR, PLAN_SCHEMA_OPERATOR_AI)
+    require(data["plan_value"]["schema"] in (PLAN_SCHEMA_OPERATOR, PLAN_SCHEMA_OPERATOR_AI, PLAN_SCHEMA_OPERATOR_CURRENT)
             and helper.PRIVATE_LOCAL_ENVIRONMENT == data["plan_value"]["environment_profile"]
             == "private-local-ssh-v1", "explicit original private-local fixture profile required")
     root = Path(data["plan_value"]["operator_root"])

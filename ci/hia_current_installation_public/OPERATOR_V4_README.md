@@ -1,7 +1,7 @@
-# Final-pair operator V4 carrier — unbound
+# b931/db57 operator installation carrier
 
 This external Hepta carrier leaves ordinary Core and Runtime source unchanged.
-Its reviewed base is 8c3c1d4d36e5d39ebb64ff911a12cae76f9c671d. Root alone
+Its reviewed base is fa31c11e353d9ad5b56293c5fadaefab8316581f. Root alone
 publishes the new carrier after binding an actual ordinary Core and that
 Core's officially generated Runtime child.
 
@@ -14,11 +14,16 @@ unchanged.
 
 ## Before any product
 
-PLAN.json, SSH_PLAN.json, MANIFEST.json and
-SELECTED_BINDING_TEMPLATE.operator.json remain ready:false with null final
-identities. Bind from the actual complete ordinary rows and raw commits,
-including ordered parents. Recheck all 15 Core tools and six Runtime
-API/router leaves. The formatted provider currently references actual blob
+The source plans bind published Core b9319740f37d115735655490a5f3a89a5132cd19
+and Runtime db57d18fba2ea3b3cee3cc5a97ab5467a6d32d2f, including their
+complete ordinary source and ordered parents. The exact-call handoff stays
+ready:false until the new carrier is published and its fresh three-checkout
+and tool admission receipts exist. Recheck all 15 Core tools and six Runtime
+API/router leaves. The explicit operator plan v3 keeps both old maps and
+their results unchanged. Its only new Runtime API-map leaf is the reviewed
+inventory implementation; the provider, native configuration, clients and
+routers retain their original bytes. The three changed Core preparation
+helpers keep the original public installation methods, protocols and limits. The formatted provider currently references actual blob
 430b745bf5525b89ba14e226aed3e8ab36c33484. Different final source bytes require
 an explicit reviewed source-map successor.
 
@@ -26,7 +31,10 @@ Admit independent normal Core, Runtime and carrier Git checkouts. Bind the
 actual carrier raw commit after publication through external --transport-head.
 Never put a carrier's own commit ID into its tracked manifest or call template.
 A dirty generator tree is not
-a normal final checkout. Freshly admit complete tools, official-origin
+a normal final checkout. Preserve the current donors' actual shallow bytes and complete object domains;
+never truncate an existing history. The db57 single-commit shallow input and
+the b931 donor with its 9acc boundary are distinct from the old R4 full-history
+checkout. Freshly admit complete tools, official-origin
 Python/report, Rust 1.95/report, and the locked Cargo seed. Historical pocket4
 reports are transport predecessors only. Copy seed bytes to a new private
 CARGO_HOME; never modify an observed cache or old task.
@@ -72,5 +80,6 @@ distinct_hosts. Metadata subjects and initialize_offline are not business
 qualification.
 
 Keep previous failures and unknown invocations unchanged. The final H key
-is assigned once for an explicitly bound new attempt. This unbound handoff
-does not dispatch any product.
+is assigned once for an explicitly bound new attempt. This handoff does not dispatch any product. C7/R4 installation remains
+unqualified, with both its original V2 pack-size refusal and V3 repack timeout
+preserved. No old product result is inherited by b931/db57.
