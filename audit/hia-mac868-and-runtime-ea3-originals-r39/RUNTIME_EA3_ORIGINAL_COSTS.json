@@ -1,0 +1,260 @@
+{
+  "schema": "hepta.audit.ea3-original-source-owner-cost.v1",
+  "run_id": 53197936073,
+  "job_id": 164738179621,
+  "runtime": "ea3fdce136161c85d073e58e7168d3a2d6845f00",
+  "core": "69ba20ce81f3145cccdcd785db3cbc18cae9a64c",
+  "original_status": "FAIL",
+  "original_error": "RuntimeError: original bounded owner failed: source-controls",
+  "whole_elapsed_seconds": 246.548530854,
+  "whole_limit_seconds": 570,
+  "owner_limit_seconds": 180,
+  "cleanup_seconds": 3,
+  "owners": [
+    {
+      "elapsed_seconds": 27.414817548000002,
+      "env": {},
+      "error": null,
+      "group_remaining": false,
+      "index": 1,
+      "interrupted": false,
+      "leader_reaped": true,
+      "name": "Prospective cloud generate",
+      "observed_echild": true,
+      "owner": {
+        "receipt": "owners/001.json",
+        "receipt_pin": {
+          "bytes": 1637,
+          "sha256": "c361095a2873372ec216aa27a48b8b3f6c631cd3816205450aebfb32a23c08d5"
+        },
+        "request": "owners/001.request.json",
+        "request_pin": {
+          "bytes": 1195,
+          "sha256": "3471dee3419f78d3c95ce62c1561fd3de48c00a8ad1c3e00e63220b42e50586a"
+        },
+        "stderr": "owners/001.stderr",
+        "stdout": "owners/001.stdout",
+        "supervisor_pid": 2796,
+        "supervisor_returncode": 0
+      },
+      "returncode": 0,
+      "run": {
+        "bytes": 414,
+        "sha256": "3aee57f8367d247ba96e79292de2608da16bd83fbbdb84240a4a8868800ff9ca"
+      },
+      "script": "steps/001.sh",
+      "stderr": "logs/001.stderr",
+      "stdout": "logs/001.stdout"
+    },
+    {
+      "elapsed_seconds": 27.217172722999976,
+      "env": {},
+      "error": null,
+      "group_remaining": false,
+      "index": 2,
+      "interrupted": false,
+      "leader_reaped": true,
+      "name": "Prospective cloud controls",
+      "observed_echild": true,
+      "owner": {
+        "receipt": "owners/002.json",
+        "receipt_pin": {
+          "bytes": 28160,
+          "sha256": "4ca03a8a9938d94cee77527043a172da3a5274cde7457ccffb5c7529d04135f3"
+        },
+        "request": "owners/002.request.json",
+        "request_pin": {
+          "bytes": 1195,
+          "sha256": "560c4939ec1e0ec0eb0c350163cc739ac8503fa17e30370cfcdeeb47c8b0c075"
+        },
+        "stderr": "owners/002.stderr",
+        "stdout": "owners/002.stdout",
+        "supervisor_pid": 3087,
+        "supervisor_returncode": 0
+      },
+      "returncode": 0,
+      "run": {
+        "bytes": 414,
+        "sha256": "ed1071f43f10bb85b748a5f20567dc92254cbf1fcbd66e924e1324af620973ff"
+      },
+      "script": "steps/002.sh",
+      "stderr": "logs/002.stderr",
+      "stdout": "logs/002.stdout"
+    },
+    {
+      "elapsed_seconds": 180.05468691100003,
+      "env": {},
+      "error": "original formal owner refused: FORMAL_STEP_TIMEOUT",
+      "group_remaining": false,
+      "index": 3,
+      "interrupted": true,
+      "leader_reaped": true,
+      "name": "Prospective cloud source-controls",
+      "observed_echild": true,
+      "owner": {
+        "receipt": "owners/003.json",
+        "receipt_pin": {
+          "bytes": 2008,
+          "sha256": "2012771425fde60826db5c556abbaa12aeb3fe6e0b5142e0745b95bc4fc48cc7"
+        },
+        "request": "owners/003.request.json",
+        "request_pin": {
+          "bytes": 1195,
+          "sha256": "d518933a33ed81df3ac5841423045d6c7a09d7cc1c97dabd5cb2da74a64c5e7c"
+        },
+        "stderr": "owners/003.stderr",
+        "stdout": "owners/003.stdout",
+        "supervisor_pid": 4758,
+        "supervisor_returncode": 1
+      },
+      "returncode": -9,
+      "run": {
+        "bytes": 421,
+        "sha256": "23ae31af7bde5c41b75c904f399cd614863286195dfb0161328675791a5619b5"
+      },
+      "script": "steps/003.sh",
+      "stderr": "logs/003.stderr",
+      "stdout": "logs/003.stdout"
+    }
+  ],
+  "commands": [
+    {
+      "label": "original-historical-source-preparation",
+      "original": {
+        "argv": [
+          "/opt/hostedtoolcache/Python/3.14.10/x64/bin/python",
+          "-I",
+          "-B",
+          "/home/runner/work/hepta-runtime/hepta-runtime/runtime/hia/authoring/current_registry_source_v2/integrate_source.py",
+          "--source",
+          "/home/runner/work/hepta-runtime/hepta-runtime/runtime/hia",
+          "--prepare-historical-fixture",
+          "/home/runner/work/_temp/hia-cloud-pair/historical-source-fixture",
+          "--historical-git-root",
+          "/home/runner/work/hepta-runtime/hepta-runtime/historical"
+        ],
+        "cwd": "/home/runner/work/hepta-runtime/hepta-runtime/runtime",
+        "elapsed_seconds": 0.16410167599997294,
+        "maximum_seconds": 90,
+        "removed_setup_python_environment_keys": [
+          "LD_LIBRARY_PATH",
+          "PKG_CONFIG_PATH"
+        ],
+        "returncode": 0,
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 6957,
+          "sha256": "aba283028b1675a7071e1878680ad36f61d9346cfb9b9a73ab411c55f2535130"
+        },
+        "timed_out": false
+      },
+      "command_sha256": "66152d13125c8628d74fb1e79aaf2475573887d25cc4cc061ac8df8938451bbd",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "current-registration-controls",
+      "original": {
+        "argv": [
+          "/opt/hostedtoolcache/Python/3.14.10/x64/bin/python",
+          "-I",
+          "-B",
+          "scripts/test_hia_current_source_registry.py",
+          "-v"
+        ],
+        "cwd": "/home/runner/work/hepta-runtime/hepta-runtime/runtime",
+        "elapsed_seconds": 14.843211885000017,
+        "maximum_seconds": 180,
+        "removed_setup_python_environment_keys": [
+          "LD_LIBRARY_PATH",
+          "PKG_CONFIG_PATH"
+        ],
+        "returncode": 0,
+        "stderr": {
+          "bytes": 3432,
+          "sha256": "45f5641bbd9f609d5fa955f834f633f6b4327df48e3e8e68b360e0ea5dff4158"
+        },
+        "stdout": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "timed_out": false
+      },
+      "command_sha256": "6249ac4923bc4b2a7f477b7effc191522cb8dfa2c5f97d20c81b7e7cdce84db2",
+      "stderr_sha256": "45f5641bbd9f609d5fa955f834f633f6b4327df48e3e8e68b360e0ea5dff4158"
+    },
+    {
+      "label": "reviewed-source-refusal-controls",
+      "original": {
+        "argv": [
+          "/opt/hostedtoolcache/Python/3.14.10/x64/bin/python",
+          "-I",
+          "-B",
+          "hia/authoring/current_registry_source_v2/source_controls.py",
+          "--historical-fixture",
+          "/home/runner/work/_temp/hia-cloud-pair/historical-source-fixture/MANIFEST.json"
+        ],
+        "cwd": "/home/runner/work/hepta-runtime/hepta-runtime/runtime",
+        "elapsed_seconds": 126.71188257099999,
+        "maximum_seconds": 180,
+        "removed_setup_python_environment_keys": [
+          "LD_LIBRARY_PATH",
+          "PKG_CONFIG_PATH"
+        ],
+        "returncode": 0,
+        "stderr": {
+          "bytes": 6311,
+          "sha256": "fa86ba9b4119bc2a6ebb01c750814b0a202b5f6558a6c3b3acb490ebf2811826"
+        },
+        "stdout": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "timed_out": false
+      },
+      "command_sha256": "8fcd9e4da0cd0708dfe5f2a8e1ff44524139a6a5126c9b5158430a1d607509ee",
+      "stderr_sha256": "fa86ba9b4119bc2a6ebb01c750814b0a202b5f6558a6c3b3acb490ebf2811826"
+    },
+    {
+      "label": "arm-source-qualification-controls",
+      "original": {
+        "argv": [
+          "/opt/hostedtoolcache/Python/3.14.10/x64/bin/python",
+          "-I",
+          "-B",
+          "tests/test_hia_arm64_github_qualification.py",
+          "-v"
+        ],
+        "cwd": "/home/runner/work/hepta-runtime/hepta-runtime/runtime",
+        "elapsed_seconds": 38.13390306399998,
+        "maximum_seconds": 180,
+        "removed_setup_python_environment_keys": [
+          "LD_LIBRARY_PATH",
+          "PKG_CONFIG_PATH"
+        ],
+        "returncode": null,
+        "stderr": {
+          "bytes": 8076,
+          "sha256": "daef0fd07876fc9b4abfe1ca547ebc5f030be567fc720edad48efaca6689415c"
+        },
+        "stdout": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "timed_out": true
+      },
+      "command_sha256": "3b62d3a8f2444da7b8a777b8f72a681541d3cb90df8657f6631ba833d43eb785",
+      "stderr_sha256": "daef0fd07876fc9b4abfe1ca547ebc5f030be567fc720edad48efaca6689415c"
+    }
+  ],
+  "qualification_progress": {
+    "started": 47,
+    "completed_ok": 46,
+    "lastStarted": "test_diagnostics_copy_only_terminal_sha_whitelist_and_fixed_lane_names (__main__.ProducerCrossBindingControls.test_diagnostics_copy_only_terminal_sha_whitelist_and_fixed_lane_names) ... "
+  },
+  "exporter_started": false,
+  "project_reexecution": false,
+  "optimization_not_yet_executed": true
+}
