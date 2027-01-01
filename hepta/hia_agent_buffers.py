@@ -96,6 +96,7 @@ def validate_arguments(signature, arguments):
 
 
 def validate_cases(signatures, cases):
+    from .hia_program import scalar_value_valid
     total = 0
     for case in cases:
         signature = signatures.get(case["function"])
@@ -104,6 +105,16 @@ def validate_cases(signatures, cases):
         total += validate_arguments(signature, case["arguments"])
         if total > MAX_WORKLOAD_BUFFER_BYTES:
             reject("E_HIA_BUFFER_BUDGET", "frozen workload exceeds 32 MiB of external byte snapshots")
+        if "expected" in case and case["expected"]["status"] == "returned":
+            values = case["expected"]["values"]
+            returns = signature["returns"]
+            # Python equality aliases bool with 0/1; bind expectations to the
+            # frozen return types before comparing any VM or native result.
+            if len(values) != len(returns) or any(
+                    not scalar_value_valid(value, typ) for typ, value in zip(returns, values)):
+                reject("E_HIA_WORKLOAD_EXPECTATION",
+                       "declared case expectation does not have the exact scalar return types",
+                       "execution")
     return total
 
 
