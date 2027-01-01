@@ -47,12 +47,12 @@ explicitly after temporary-directory creation; neither check runs an author.
 The entry first checks its explicit `CORE_AUTHORS` tuple against the actual
 source-CI loop in `.github/workflows/hia-core.yml`. A missing, added, reordered or
 duplicated author requires an explicit update; it cannot silently escape this
-entry. The current tuple has 100 authors. `agent_schema` runs immediately after the
+entry. The current tuple has 102 authors. `agent_schema` runs immediately after the
 catalog and rewrites all five current input, response, verify, payload and plan
 schema sources. All 96 authors from commit `4674035adabe4377de6556ba0cd76153fc16a6b5`
 retain their order. The incoming `core_backend_support_result` and
-`core_value_result` authors run immediately after `program_admission_result`,
-before `artifact_publication`. The existing `core_admission_result` and
+`core_value_result` authors run immediately after `program_admission_result`;
+`core_call_result` follows `core_value_result`, before `artifact_publication`. The existing `core_admission_result` and
 `program_admission_result` authors remain after `function_shape` in that order. This includes `json_source_positions`
 immediately after `json_decode`, and `assembly_v2_frontend`,
 `assembly_core_frontend`, and `assembly_renderer` after `core_json_frontend`
@@ -112,6 +112,42 @@ commands byte for byte and in order (SHA256
 The three current controller entrypoints, their original source controls and
 qualification document also enter the complete captured inventory. They are
 source inputs; the single new HIA author is `owned_scalar_wrappers`.
+
+The Core call result author follows `core_value_result`, before
+`artifact_publication`, for 101 Core authors and 120 maintenance commands at
+`b2abd9abc022385b6ca06d2a088aa2522a8d83a2`. Removing only
+`core:core_call_result` from that stage restores all 119 predecessor commands
+byte for byte and in order (SHA256
+`9e18df20f7b3c35d8341d7387da03d758a0312310c7214a0aa79d4823424ca4b`).
+The imported flow author remains an input of the call author, not a separate
+replay command or separately registered HIA resource.
+
+The existing continuation header author is now explicit in both source loops:
+`continuation_build` runs immediately after `continuation`, before
+`fd_transfer`. All five ABI producers, `core_lowering`, `core_emitter`,
+`byte_wrapper`, `machine_object` and `execution_observation`, precede it.
+It reads their actual ABI JSON and regenerates the complete tracked
+`examples/hia_bootstrap/continuation_build.hepta`; updating only a support
+digest cannot repair a stale unit count in that HIA program. This makes 102 Core
+authors and 121 maintenance commands. Removing only
+`core:continuation_build` restores the exact 120-command sequence at
+`b2abd9abc022385b6ca06d2a088aa2522a8d83a2` (SHA256
+`6474e289d93eb09223f3274f288f1d7734b0a79866d00197c06ccc8142efa80c`).
+The existing older sequence hashes and count assertions remain unchanged;
+historical controls project the explicitly added authors away before comparing
+their original stage.
+
+Source CI checks the complete Emitter dispatch and the continuation header
+source contract early, through
+`CoreEmitterSourceTests.test_complete_original_Emitter_AST_and_constructor_transport`
+and `ContinuationBuildSourceTests`. This gate selects source controls only.
+The mixed reference-VM `ContinuationBuildTests` and all existing native gates
+remain separate. Registering and regenerating this author does not update
+`tools/hia_continuation_native_build.py`'s pinned machine-command digest,
+rewrite historical experiment results, or qualify an installed continuation.
+Those claims require their original execution and admission routes. The
+refresh entry still requires complete replay and final source-contract generation
+before publication.
 
 Each domain has its own exact CI declaration, checked independently before any
 generation. The original hundred commands and original installation pair remain

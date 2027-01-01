@@ -551,14 +551,25 @@ class CurrentDocumentMaintenanceTests(unittest.TestCase):
 
 
 
-def _pre_call_maintenance_commands():
-    """Project only the new call author away for unchanged historical pins."""
+def _pre_continuation_build_maintenance_commands():
+    """Project only the header author away for the unchanged b2abd9 sequence."""
     return tuple(row for row in refresh.maintenance_commands()
+                 if row[0] != 'core:continuation_build')
+
+
+def _pre_continuation_build_core_authors():
+    return tuple(name for name in refresh.CORE_AUTHORS if name != 'continuation_build')
+
+
+def _pre_call_maintenance_commands():
+    """Keep the earlier call-author projection and its unchanged historical pins."""
+    return tuple(row for row in _pre_continuation_build_maintenance_commands()
                  if row[0] != 'core:core_call_result')
 
 
 def _pre_call_core_authors():
-    return tuple(name for name in refresh.CORE_AUTHORS if name != 'core_call_result')
+    return tuple(name for name in _pre_continuation_build_core_authors()
+                 if name != 'core_call_result')
 
 
 class CurrentStructuredResultAuthorDomainTests(unittest.TestCase):
@@ -751,12 +762,12 @@ class CurrentCheckedShiftAuthorDomainTests(unittest.TestCase):
 
     def test_missing_reordered_or_duplicate_checked_shift_author_refuses_before_capture(self):
         original = (ROOT / '.github/workflows/hia-core.yml').read_text()
-        before = 'continuation fd_transfer checked_shift_proof; do'
+        before = 'continuation continuation_build fd_transfer checked_shift_proof; do'
         self.assertEqual(original.count(before), 1)
         changes = (
-            'continuation fd_transfer; do',
-            'continuation checked_shift_proof fd_transfer; do',
-            'continuation fd_transfer checked_shift_proof checked_shift_proof; do',
+            'continuation continuation_build fd_transfer; do',
+            'continuation continuation_build checked_shift_proof fd_transfer; do',
+            'continuation continuation_build fd_transfer checked_shift_proof checked_shift_proof; do',
         )
         for after in changes:
             with self.subTest(declaration=after), tempfile.TemporaryDirectory(
@@ -877,10 +888,10 @@ class CurrentCoreCallAuthorDomainTests(unittest.TestCase):
         import hashlib
         import json
         refresh.check_author_domain(ROOT)
-        complete = tuple(refresh.maintenance_commands())
+        complete = _pre_continuation_build_maintenance_commands()
         addition = ('core:core_call_result', ('-m', 'tools.generate_hia_core_call_result'))
         self.assertEqual(tuple(row for row in complete if row[0] == addition[0]), (addition,))
-        self.assertEqual((len(refresh.CORE_AUTHORS), len(complete)), (101, 120))
+        self.assertEqual((len(_pre_continuation_build_core_authors()), len(complete)), (101, 120))
         self.assertEqual(len({label for label, _ in complete}), 120)
         labels = [label for label, _ in complete]
         at = labels.index('core:core_value_result')
@@ -913,6 +924,81 @@ class CurrentCoreCallAuthorDomainTests(unittest.TestCase):
                       'core_value_result core_flow_result artifact_publication'):
             with self.subTest(declaration=after), tempfile.TemporaryDirectory(
                     prefix='hia-current-call-author-domain-') as directory:
+                root = Path(directory)
+                workflow = root / '.github/workflows/hia-core.yml'
+                workflow.parent.mkdir(parents=True)
+                workflow.write_text(original.replace(before, after, 1))
+                workflow.chmod(0o644)
+                observed = (workflow.read_bytes(), refresh.stamp(workflow))
+                for check in (True, False):
+                    records = []
+                    with (patch.object(refresh, 'capture') as capture,
+                          patch.object(refresh.tempfile, 'TemporaryDirectory') as temporary,
+                          patch.object(refresh, 'run_stage') as replay):
+                        with self.assertRaisesRegex(ValueError, 'original CI author domain differs'):
+                            refresh.refresh(root, check=check, records=records)
+                        capture.assert_not_called()
+                        temporary.assert_not_called()
+                        replay.assert_not_called()
+                        self.assertEqual(records, [])
+                    self.assertEqual((workflow.read_bytes(), refresh.stamp(workflow)), observed)
+
+
+class CurrentContinuationBuildAuthorDomainTests(unittest.TestCase):
+    def test_one_header_author_retains_exact_b2_complete_120_command_sequence(self):
+        import hashlib
+        import json
+        refresh.check_author_domain(ROOT)
+        complete = tuple(refresh.maintenance_commands())
+        addition = ('core:continuation_build', ('-m', 'tools.generate_hia_continuation_build'))
+        self.assertEqual(tuple(row for row in complete if row[0] == addition[0]), (addition,))
+        self.assertEqual((len(refresh.CORE_AUTHORS), len(complete)), (102, 121))
+        labels = [label for label, _ in complete]
+        self.assertEqual(len(set(labels)), 121)
+        at = labels.index('core:continuation')
+        self.assertEqual(labels[at:at + 3],
+                         ['core:continuation', addition[0], 'core:fd_transfer'])
+        for component in ('execution_observation', 'core_lowering', 'core_emitter',
+                          'byte_wrapper', 'machine_object'):
+            with self.subTest(abi_author=component):
+                self.assertLess(labels.index('core:' + component), labels.index(addition[0]))
+        retained = _pre_continuation_build_maintenance_commands()
+        self.assertEqual((len(_pre_continuation_build_core_authors()), len(retained)), (101, 120))
+        raw = (json.dumps(retained, sort_keys=True, separators=(',', ':')) + '\n').encode()
+        # Exact complete maintenance command bytes at b2abd9abc022385b6ca06d2a088aa2522a8d83a2.
+        self.assertEqual(hashlib.sha256(raw).hexdigest(),
+                         '6474e289d93eb09223f3274f288f1d7734b0a79866d00197c06ccc8142efa80c')
+
+    def test_header_author_and_all_five_abi_inputs_remain_in_the_captured_domain(self):
+        paths = set(refresh.input_paths(ROOT))
+        for name in ('tools/generate_hia_continuation_build.py',
+                     'examples/hia_bootstrap/continuation_build.hepta',
+                     'tests/test_hia_continuation_build.py',
+                     'docs/HIA_EXECUTION_OBSERVATION_ABI.json',
+                     'docs/HIA_CORE_LOWERING_ABI.json',
+                     'docs/HIA_CORE_EMITTER_ABI.json',
+                     'docs/HIA_BYTE_WRAPPER_ABI.json',
+                     'docs/HIA_MACHINE_OBJECT_ABI.json'):
+            with self.subTest(path=name):
+                self.assertIn(name, paths)
+        self.assertTrue(refresh.generated('examples/hia_bootstrap/continuation_build.hepta'))
+        self.assertFalse(refresh.generated('tools/generate_hia_continuation_build.py'))
+
+    def test_missing_reordered_duplicate_or_retargeted_header_author_refuses_before_capture(self):
+        original = (ROOT / '.github/workflows/hia-core.yml').read_text()
+        before = ('core_lowering core_emitter byte_wrapper machine_object '
+                  'execution_observation continuation continuation_build fd_transfer')
+        self.assertEqual(original.count(before), 1)
+        changes = (
+            'core_lowering core_emitter byte_wrapper machine_object execution_observation continuation fd_transfer',
+            'core_lowering continuation_build core_emitter byte_wrapper machine_object execution_observation continuation fd_transfer',
+            'core_lowering core_emitter byte_wrapper machine_object execution_observation continuation fd_transfer continuation_build',
+            'core_lowering core_emitter byte_wrapper machine_object execution_observation continuation continuation_build continuation_build fd_transfer',
+            'core_lowering core_emitter byte_wrapper machine_object execution_observation continuation another_continuation_build fd_transfer',
+        )
+        for after in changes:
+            with self.subTest(declaration=after), tempfile.TemporaryDirectory(
+                    prefix='hia-continuation-header-author-domain-') as directory:
                 root = Path(directory)
                 workflow = root / '.github/workflows/hia-core.yml'
                 workflow.parent.mkdir(parents=True)
@@ -1039,9 +1125,11 @@ class CurrentInstallationSourceRefreshTests(unittest.TestCase):
             return refresh.expected_outputs(stage, self.rows, stamps)
 
     def test_original_hundred_commands_remain_in_order_before_final_support(self):
+        # Preserve the original pre-call installation sequence and its fixed counts.
         original = tuple(row for row in refresh.commands()
-                         if row[0] not in {'core:checked_shift_proof', 'core:owned_scalar_wrappers'})
-        complete = tuple(row for row in refresh.maintenance_commands()
+                         if row[0] not in {'core:checked_shift_proof', 'core:owned_scalar_wrappers',
+                                           'core:core_call_result', 'core:continuation_build'})
+        complete = tuple(row for row in _pre_call_maintenance_commands()
                          if row[0] not in {'inventory:current-core-paths', 'core:checked_shift_proof',
                                            'core:owned_scalar_wrappers'})
         additions = {'core:core_admission_result', 'core:program_admission_result',

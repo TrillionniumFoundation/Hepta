@@ -73,33 +73,15 @@ class CoreEmitterSourceTests(unittest.TestCase):
     def test_complete_original_Emitter_AST_and_constructor_transport(self):
         original = next(n for n in original_nodes().body
                         if isinstance(n, ast.ClassDef) and n.name == '_Emitter')
-        # Keep the pinned six-method baseline intact. The only reviewed delta
-        # extracts its exact function-body call into the explicit profile hook.
-        # Compare the complete resulting class with both current implementations.
-        original = deepcopy(original)
-        hook = ast.parse('''def emit_function(self, fn):
-    """Canonical default; an explicit closed profile may override this hook."""
-    _Function(self, fn, self.indices[fn["name"]]).render()
-''').body[0]
-        direct_call = ast.dump(hook.body[-1])
-        class ExtractFunction(ast.NodeTransformer):
-            count = 0
-            def visit_Expr(self, node):
-                if ast.dump(node) == direct_call:
-                    self.count += 1
-                    return ast.parse('self.emit_function(fn)').body[0]
-                return self.generic_visit(node)
-        render = next(n for n in original.body if n.name == 'render')
-        extraction = ExtractFunction()
-        extraction.visit(render)
-        self.assertEqual(extraction.count, 1)
-        original.body.insert(original.body.index(render), hook)
+        # Keep the frozen six-method baseline unchanged and apply the reviewed
+        # dispatch extension once before both complete-class comparisons.
+        expected = reviewed_emitter_dispatch(original)
         policy = ast.parse((ROOT / 'tools/hia_core_emitter_policy.py').read_text()).body[-1]
-        self.assertEqual(ast.dump(original), ast.dump(policy))
+        self.assertEqual(ast.dump(expected), ast.dump(policy))
         current = next(n for n in ast.parse(inspect.getsource(backend)).body
                        if isinstance(n, ast.ClassDef) and n.name == '_Emitter')
         current.body = [n for n in current.body if getattr(n, 'name', None) != '__new__']
-        self.assertEqual(ast.dump(reviewed_emitter_dispatch(original)), ast.dump(current))
+        self.assertEqual(ast.dump(expected), ast.dump(current))
         from tools.hia_core_emitter_ir import transported_constructor, compile_policy
         constructor = original.body[0]
         transported = transported_constructor(constructor)

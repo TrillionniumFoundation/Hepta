@@ -254,7 +254,7 @@ class NativeAuthorityMaintenanceControls(unittest.TestCase):
                          if row[0] not in {'inventory:current-core-paths',
                                            'core:core_backend_support_result', 'core:core_value_result',
                                            'core:checked_shift_proof', 'core:owned_scalar_wrappers',
-                                            'core:core_call_result'})
+                                            'core:core_call_result', 'core:continuation_build'})
         addition = tuple(row for row in commands if row[0].startswith('authority:'))
         self.assertEqual(addition, (('authority:current-native-source',
                                     ('-c', refresh.NATIVE_AUTHORITY_REPLAY)),))

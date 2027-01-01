@@ -13,6 +13,24 @@ from tools.generate_hia_continuation_build import OUTPUT, ROOT, generate
 from tools.hia_continuation_native_build import PACKED, TAGS, RUNTIME, verify_header, verify_manifest
 
 
+
+class ContinuationBuildSourceTests(unittest.TestCase):
+    """Reproduce the tracked command before any VM or native build is selected."""
+
+    def test_checked_in_command_matches_current_abi_sources(self):
+        from tools.generate_hia_continuation_build import FAMILIES
+
+        paths = [OUTPUT, *(ROOT / ('docs/HIA_' + kind.replace('-', '_').upper() + '_ABI.json')
+                           for kind in FAMILIES)]
+        captured = {path: path.read_bytes() for path in paths}
+        generated = generate()
+        self.assertEqual(generated, captured[OUTPUT])
+        assemble_program(generated)
+        for path, raw in captured.items():
+            with self.subTest(path=path.relative_to(ROOT).as_posix()):
+                self.assertEqual(path.read_bytes(), raw)
+
+
 class ContinuationBuildTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
