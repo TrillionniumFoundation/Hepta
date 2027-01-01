@@ -1,7 +1,8 @@
 # Refresh and check current derived source
 
 `tools/refresh_hia_derived.py` is the explicit maintenance entry for the current
-Core source-CI authors and the complete current MCP author closure. It invokes
+Core source-CI authors, the separate current consumed-source authors, and the
+complete current MCP author closure. It invokes
 the existing authors and compares their actual bytes. Source identity updates
 alone do not regenerate an expanded HIA program.
 
@@ -63,16 +64,17 @@ bootstrap HIA sources. This number is descriptive, not a permanent ceiling.
 | --- | --- | --- |
 | 1 | `generate_hia_agent_native_contract.py` | Regenerate the canonical Agent catalog and default schema-check report. |
 | 2 | The source CI's ordered `generate_hia_*` modules | Replay every listed author, including catalog-bound journal and slot-result sources. |
-| 3 | `current_component_sources()`, `current_supplemental_sources()`, and the audit adapter author | Regenerate all 64 current MCP roles / 62 unique HIA sources, the HTTP supplement and the syscall adapter; apply the original shape/roundtrip check to every emitted HIA source. |
-| 4 | `qualify_hia_mcp_author_closure.py --update-contract` | Bind the complete actual current author closure to its generated sources. |
-| 5 | `generate_hia_language_registry.py` | Regenerate the shared language registry, prose and MCP projection. |
-| 6 | `generate_hia_current_native_source_authority.py` | Replay the complete current native path projection through its original create-only publisher and exact read-only check in the private stage. |
-| 7 | `generate_hia_selfhost_contract.py` | Regenerate the semantic support projection before its language-inventory consumer. |
-| 8 | The original language inventory generator | Regenerate the source-facing language support inventory. |
-| 9 | `generate_hia_direct_load_plan.py`, `generate_hia_release_build_entry.py`, `generate_hia_worker_install_entry.py`, `generate_hia_worker_config_bind.py`, each followed by `--check` | Regenerate and fully compare the eleven tracked direct-load, release/Worker entry and Worker configuration sources. |
-| 10 | `generate_hia_worker_install_sources.py`, then its `--check` entry | Run the current binder and installed-entry authors for the three tracked installation sources, then compare every full output byte. |
-| 11 | `generate_hia_current_release_inventory.py`, then its `--check` entry | Regenerate the complete current Core path projector using the selected private stage as its explicit root, then compare every output byte. |
-| 12 | `generate_hia_selfhost_contract.py` | Regenerate the final selfhost source identity after all preceding outputs. |
+| 3 | The separate 22 `CURRENT_SOURCE_AUTHORS` modules | Regenerate the 27 tracked current builder, runtime-manifest and scalar-leaf sources using each original default writer. |
+| 4 | `current_component_sources()`, `current_supplemental_sources()`, and the audit adapter author | Regenerate all 64 current MCP roles / 62 unique HIA sources, the HTTP supplement and the syscall adapter; apply the original shape/roundtrip check to every emitted HIA source. |
+| 5 | `qualify_hia_mcp_author_closure.py --update-contract` | Bind the complete actual current author closure to its generated sources. |
+| 6 | `generate_hia_language_registry.py` | Regenerate the shared language registry, prose and MCP projection. |
+| 7 | `generate_hia_current_native_source_authority.py` | Replay the complete current native path projection through its original create-only publisher and exact read-only check in the private stage. |
+| 8 | `generate_hia_selfhost_contract.py` | Regenerate the semantic support projection before its language-inventory consumer. |
+| 9 | The original language inventory generator | Regenerate the source-facing language support inventory. |
+| 10 | `generate_hia_direct_load_plan.py`, `generate_hia_release_build_entry.py`, `generate_hia_worker_install_entry.py`, `generate_hia_worker_config_bind.py`, each followed by `--check` | Regenerate and fully compare the eleven tracked direct-load, release/Worker entry and Worker configuration sources. |
+| 11 | `generate_hia_worker_install_sources.py`, then its `--check` entry | Run the current binder and installed-entry authors for the three tracked installation sources, then compare every full output byte. |
+| 12 | `generate_hia_current_release_inventory.py`, then its `--check` entry | Regenerate the complete current Core path projector using the selected private stage as its explicit root, then compare every output byte. |
+| 13 | `generate_hia_selfhost_contract.py` | Regenerate the final selfhost source identity after all preceding outputs. |
 
 The original 100 author stages remain an unchanged ordered subsequence: the 94
 Core authors and six surrounding stages. The four current construction authors
@@ -129,7 +131,8 @@ The existing continuation header author is now explicit in both source loops:
 It reads their actual ABI JSON and regenerates the complete tracked
 `examples/hia_bootstrap/continuation_build.hepta`; updating only a support
 digest cannot repair a stale unit count in that HIA program. This makes 102 Core
-authors and 121 maintenance commands. Removing only
+authors and 121 maintenance commands at `bfab4f1a168e96a8ad3c1333811eb326eb27fe51`.
+Removing only
 `core:continuation_build` restores the exact 120-command sequence at
 `b2abd9abc022385b6ca06d2a088aa2522a8d83a2` (SHA256
 `6474e289d93eb09223f3274f288f1d7734b0a79866d00197c06ccc8142efa80c`).
@@ -198,6 +201,76 @@ selfhost support document from its input digest. The language inventory's
 existing projection omits source identity. Those original definitions avoid
 digest cycles; this entry does not invent a fixed-point shortcut or amend any
 source digest without invoking its author.
+
+## Current consumed-source author domain
+
+The separate `CURRENT_SOURCE_AUTHORS` tuple adds 22 default writer commands
+after all 102 Core authors and before the original MCP source replay. The
+complete current maintenance sequence has 143 commands. Removing only the
+22 `current-source:` commands restores every original 121-command argument
+byte in the same order (SHA256
+`46c4ce2d792b26ecd4a71966bba6f4165d5966ff8cb1f7dc4efe8ec3134bfaff`).
+The complete 143-command sequence is separately checked (SHA256
+`8b295f2b41410bbbdaa663da7667d890d1422930680c498a0342aea442b5480d`).
+Historical assertions retain their original count/hash projections; current
+construction and inventory relations include the complete new domain.
+
+These outputs already have current consumers or source checks. This registration
+closes a maintenance-call coverage gap. It does not establish that their retained
+bytes were stale or that their native consumers have passed new qualification.
+The 22 original author implementations and all historical compiler/image pins
+remain unchanged.
+
+| Default author suffix | Complete tracked outputs in `examples/hia_bootstrap/` |
+| --- | --- |
+| `source_build_bootstrap` | `source_build_bootstrap.hepta` |
+| `runtime_manifest` | `runtime_digest.hepta`, `runtime_manifest.hepta` |
+| `candidate_build` | `candidate_build.hepta` |
+| `machine_build` | `backend_build.hepta`, `machine_build.hepta` |
+| `filter_build` | `filter_build.hepta` |
+| `scalar_leaf_native` | `scalar_leaf_native.hepta` |
+| `scalar_leaf_immediates_native` | `scalar_leaf_immediates_native.hepta` |
+| `agent_stdio_build` | `agent_stdio_build.hepta` |
+| `agent_transaction_build` | `agent_transaction_build.hepta` |
+| `publication_build` | `publication_build.hepta` |
+| `installed_release_build` | `installed_release_build.hepta` |
+| `controller_tools_build` | `controller_tools_build.hepta` |
+| `core_json_build` | `core_json_build.hepta` |
+| `core_pair_build` | `core_pair_bridge.hepta`, `core_pair_build.hepta` |
+| `core_loan_module_build` | `core_loan_module_build.hepta` |
+| `composite_build` | `composite_build.hepta` |
+| `worker_build` | `worker_build.hepta` |
+| `workspace_build` | `workspace_bridge.hepta`, `workspace_build.hepta` |
+| `leaf_build` | `leaf_build.hepta` |
+| `keyword_build` | `keyword_frame.hepta`, `keyword_packer_cli.hepta` |
+| `store_cost_build` | `store_cost_build.hepta` |
+| `source_envelope` | `source_envelope.hepta` |
+
+The explicit CI `current_source_component` loop must contain the same complete,
+unique ordered author tuple immediately after the original Core loop. Missing,
+reordered, duplicate, redirected or misplaced declarations fail before source
+capture or replay. The private maintenance stage keeps all prior command bytes
+and the same original failure and publication behavior. The keyword writer runs
+after the original keyword-module author; its input packer source is therefore
+available before it is read. Scalar-leaf v1 precedes the immediate-aware v2 author,
+and the shared bootstrap/runtime helpers precede their dependent builder authors.
+
+All 22 author files are required captured inputs. All 27 output paths are explicit
+captured generated sources, even when the bootstrap inventory omits them. Before
+publication, each declared output must be nonempty and physically rewritten in
+the private stage; retaining the same stale file or omitting one member of a
+multiple-output author is refused. Equal output bytes are valid only after that
+observed replay. Existing non-generated-input and undeclared-output checks still
+apply to the entire stage. An author failure stops the chain and preserves its
+original return code and captured streams; no later stage or publication occurs.
+
+The new registration controls use source/file fixtures and mocked subprocess
+returns. They do not invoke these 22 real writers or qualify their native
+consumers. The default-writer call graph is host source construction, validation
+and rendering; ambient native manifest selectors remain refused by the
+maintenance entry. The complete original maintenance chain still starts hosted
+Python children and includes GNU tools in its existing MCP author path. It must
+not be described as a zero-process or wholly self-hosted qualification.
 
 ## Read-only checking and bounded publication
 
@@ -274,6 +347,15 @@ matching CI `construction_component` writer/check loop, and the complete
 constructor, reordering it, duplicating it or dropping its check fails before
 capture or author invocation. Add new constructor inputs to the same selfhost
 source closure rather than relying on ambient files.
+
+Current consumed-source authors use the separate `CURRENT_SOURCE_AUTHORS`
+tuple and matching `current_source_component` loop. Keep their complete output
+set in `CURRENT_SOURCE_OUTPUTS`; their author paths are required independently
+through `CURRENT_SOURCE_INPUTS`. Preserve the previous complete maintenance
+sequence as an ordered subsequence, and update both the independent new-domain
+controls and the current full-stage relations. Project only the new labels out
+of historical fixed-sequence assertions; do not change those historical hashes
+or omit the new labels from current coverage checks.
 
 This entry covers the current source CI and current MCP closure. Historical or
 experimental authors outside those domains keep their separate explicit
