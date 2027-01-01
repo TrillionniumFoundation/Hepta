@@ -1,0 +1,156 @@
+{
+  "template_sha256": "1286cd628ad7a7b12e3e57d40550aa70fd37811678d4b483831fc5c2658dd4bc",
+  "files": [
+    {
+      "path": ".github/scripts/hia_cloud_source_pair.py",
+      "spans": 7,
+      "all_pins": true,
+      "inverse": true,
+      "ordinary_preimage": true,
+      "changes": [
+        {
+          "label": "ordinary baseline",
+          "before": "BASE = \"f869c3e7aa496af683b6d7ab12fb750eb87ba559\"",
+          "after": "BASE = \"e32ee51a82baa03eb51ec6f246feca7a3fd9c256\""
+        },
+        {
+          "label": "sole seed parent",
+          "before": "SEED_PARENT = \"0f123d6b9ed3e8d8092384614bd2dcc1b86cfcbc\"",
+          "after": "SEED_PARENT = \"e32ee51a82baa03eb51ec6f246feca7a3fd9c256\""
+        },
+        {
+          "label": "final Core pending",
+          "before": "CORE = \"17e0d51314f9ba3a1d683da856b62f93ac77fad4\"",
+          "after": "CORE = \"__UNBOUND_FINAL_CORE_COMMIT__\""
+        },
+        {
+          "label": "final Core tree pending",
+          "before": "CORE_TREE = \"a820b18b45cc2e9562ead221c6975043bb765a42\"",
+          "after": "CORE_TREE = \"__UNBOUND_FINAL_CORE_TREE__\""
+        },
+        {
+          "label": "actual e32 current Core",
+          "before": "OLD_CORE = \"a84635314c9b3514eb50dab9bb1456e569083fcc\"",
+          "after": "OLD_CORE = \"17e0d51314f9ba3a1d683da856b62f93ac77fad4\""
+        },
+        {
+          "label": "actual e32 ARM qualification",
+          "before": "ARM_QUALIFICATION_PIN = {\"bytes\": 36414, \"sha256\": \"2eeb6ff556fa0808a36b8f8de9b578446f82df32e253d3d813b866f4e1",
+          "after": "ARM_QUALIFICATION_PIN = {\"bytes\": 36414, \"sha256\": \"438567ee5a8e5882f6a33f28ac155c86a761b388f5e02c737d305c56e6"
+        },
+        {
+          "label": "actual e32 ARM exporter",
+          "before": "ARM_EXPORTER_PIN = {\"bytes\": 106308, \"sha256\": \"4a698641827dd37b8b24fedae744a74f812791dceebca9fae0fa695b89ec60",
+          "after": "ARM_EXPORTER_PIN = {\"bytes\": 106356, \"sha256\": \"feedc5079b0d42c25f805df6face4adb7814c817665af9c7dbcc857e26a9dd"
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/hia-cloud-source-pair.yml",
+      "spans": 3,
+      "all_pins": true,
+      "inverse": true,
+      "ordinary_preimage": true,
+      "changes": [
+        {
+          "label": "ordinary Core checkout",
+          "before": "          ref: 17e0d51314f9ba3a1d683da856b62f93ac77fad4\n",
+          "after": "          ref: __UNBOUND_FINAL_CORE_COMMIT__\n"
+        },
+        {
+          "label": "generated pair Core",
+          "before": "          expected=\"17e0d51314f9ba3a1d683da856b62f93ac77fad4\"\n",
+          "after": "          expected=\"__UNBOUND_FINAL_CORE_COMMIT__\"\n"
+        },
+        {
+          "label": "generated pair tree",
+          "before": "          assert release[\"core\"][\"tree\"]==\"a820b18b45cc2e9562ead221c6975043bb765a42\"\n",
+          "after": "          assert release[\"core\"][\"tree\"]==\"__UNBOUND_FINAL_CORE_TREE__\"\n"
+        }
+      ]
+    },
+    {
+      "path": "OPERATOR_R4.py",
+      "spans": 10,
+      "all_pins": true,
+      "inverse": true,
+      "ordinary_preimage": false,
+      "changes": [
+        {
+          "label": "ordinary baseline",
+          "before": "BASE = \"f869c3e7aa496af683b6d7ab12fb750eb87ba559\"",
+          "after": "BASE = \"e32ee51a82baa03eb51ec6f246feca7a3fd9c256\""
+        },
+        {
+          "label": "sole seed parent",
+          "before": "SEED_PARENT = \"0f123d6b9ed3e8d8092384614bd2dcc1b86cfcbc\"",
+          "after": "SEED_PARENT = \"e32ee51a82baa03eb51ec6f246feca7a3fd9c256\""
+        },
+        {
+          "label": "final Core pending",
+          "before": "CORE = \"17e0d51314f9ba3a1d683da856b62f93ac77fad4\"",
+          "after": "CORE = \"__UNBOUND_FINAL_CORE_COMMIT__\""
+        },
+        {
+          "label": "final Core tree pending",
+          "before": "CORE_TREE = \"a820b18b45cc2e9562ead221c6975043bb765a42\"",
+          "after": "CORE_TREE = \"__UNBOUND_FINAL_CORE_TREE__\""
+        },
+        {
+          "label": "actual e32 current Core",
+          "before": "OLD_CORE = \"a84635314c9b3514eb50dab9bb1456e569083fcc\"",
+          "after": "OLD_CORE = \"17e0d51314f9ba3a1d683da856b62f93ac77fad4\""
+        },
+        {
+          "label": "actual e32 ARM qualification",
+          "before": "ARM_QUALIFICATION_PIN = {\"bytes\": 36414, \"sha256\": \"2eeb6ff556fa0808a36b8f8de9b578446f82df32e253d3d813b866f4e1",
+          "after": "ARM_QUALIFICATION_PIN = {\"bytes\": 36414, \"sha256\": \"438567ee5a8e5882f6a33f28ac155c86a761b388f5e02c737d305c56e6"
+        },
+        {
+          "label": "actual e32 ARM exporter",
+          "before": "ARM_EXPORTER_PIN = {\"bytes\": 106308, \"sha256\": \"4a698641827dd37b8b24fedae744a74f812791dceebca9fae0fa695b89ec60",
+          "after": "ARM_EXPORTER_PIN = {\"bytes\": 106356, \"sha256\": \"feedc5079b0d42c25f805df6face4adb7814c817665af9c7dbcc857e26a9dd"
+        },
+        {
+          "label": "independent R4 operation",
+          "before": "and config['operation_key'] == 'a79e-runtime-core17-original-writers-r3'",
+          "after": "and config['operation_key'] == 'a79e-runtime-corec6-original-writers-r4'"
+        },
+        {
+          "label": "published R4 seed pending",
+          "before": "and config['runtime']['head'] == '2b66952ebfb061b88cb3229660d4df99d739f132'",
+          "after": "and config['runtime']['head'] == '__UNBOUND_R4_SEED_COMMIT__'"
+        },
+        {
+          "label": "published R4 tree pending",
+          "before": "and config['runtime']['tree'] == 'd9a173c6e0b8a072445a69cc38ddab47c8185e1c'",
+          "after": "and config['runtime']['tree'] == '__UNBOUND_R4_SEED_TREE__'"
+        }
+      ]
+    },
+    {
+      "path": "HOST_LAUNCH_R4.py",
+      "spans": 2,
+      "all_pins": true,
+      "inverse": true,
+      "ordinary_preimage": false,
+      "changes": [
+        {
+          "label": "fresh operator output",
+          "before": "/home/qq/HeptaRuntimeTasks/hia-runtime-core17-source-writers-a79e-r3/operator-r3",
+          "after": "/home/qq/HeptaRuntimeTasks/hia-runtime-corec6-source-writers-a79e-r4/operator-r4"
+        },
+        {
+          "label": "fresh private temporary root",
+          "before": "/home/qq/hrcw-r3",
+          "after": "/home/qq/hrcw-r4"
+        }
+      ]
+    }
+  ],
+  "spans": 22,
+  "ordinary_preimages": 13,
+  "prepare_unchanged": true,
+  "ready": false,
+  "executed": false
+}

@@ -1,0 +1,12 @@
+tree cb450191be47137439584610111c16bc8bf73809
+parent 17e0d51314f9ba3a1d683da856b62f93ac77fad4
+author Qian QI <102159240+ProfHepta@users.noreply.github.com> 1798781000 -0500
+committer Qian QI <102159240+ProfHepta@users.noreply.github.com> 1798781000 -0500
+
+fix(hia): recheck reference proof delivery after journal completion
+
+Retain the completed request, exact proof receipt and cost record, then reject late behavior-equivalence delivery after response journaling or cached transaction commit. Preserve unknown diagnostics, idempotent replay and request-key conflicts.
+
+Keep the original 89-method proof command and add the complete 16-method scope contract gate as a separate CI step. Regenerate the support inventory with its original writer/checker. Actual independent gates pass 18, 89 and 16 methods; preserve the earlier combined105 timeout as a timeout.
+
+This component does not qualify native-journal delivery or the final Core/Runtime release pair; that native wrapper is the next explicit follow-up.

@@ -1,0 +1,1328 @@
+﻿2027-01-01T04:19:07.0783829Z Current runner version: '2.338.2'
+2027-01-01T04:19:07.0811275Z ##[group]Runner Image Provisioner
+2027-01-01T04:19:07.0812162Z Hosted Compute Agent
+2027-01-01T04:19:07.0812692Z Version: 20261111.635
+2027-01-01T04:19:07.0813244Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2027-01-01T04:19:07.0813983Z Build Date: 2026-11-11T01:49:01Z
+2027-01-01T04:19:07.0814644Z Worker ID: {102aca72-2431-4e3b-81db-0f0bd225b1bd}
+2027-01-01T04:19:07.0815791Z Region: westus3
+2027-01-01T04:19:07.0816286Z Cloud: Azure
+2027-01-01T04:19:07.0816747Z ##[endgroup]
+2027-01-01T04:19:07.0818472Z ##[group]Operating System
+2027-01-01T04:19:07.0819084Z Ubuntu
+2027-01-01T04:19:07.0819613Z 24.04.5
+2027-01-01T04:19:07.0820091Z LTS
+2027-01-01T04:19:07.0820752Z ##[endgroup]
+2027-01-01T04:19:07.0821312Z ##[group]Runner Image
+2027-01-01T04:19:07.0821908Z Image: ubuntu-24.04
+2027-01-01T04:19:07.0822516Z Version: 20261129.29.1
+2027-01-01T04:19:07.0823672Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2027-01-01T04:19:07.0825169Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2027-01-01T04:19:07.0826152Z ##[endgroup]
+2027-01-01T04:19:07.0827270Z ##[group]GITHUB_TOKEN Permissions
+2027-01-01T04:19:07.0829401Z Contents: read
+2027-01-01T04:19:07.0830007Z Metadata: read
+2027-01-01T04:19:07.0830764Z ##[endgroup]
+2027-01-01T04:19:07.0832938Z Secret source: Actions
+2027-01-01T04:19:07.0833861Z Cache mode: write
+2027-01-01T04:19:07.0834561Z Prepare workflow directory
+2027-01-01T04:19:07.1190883Z Prepare all required actions
+2027-01-01T04:19:07.1258807Z Getting action download info
+2027-01-01T04:19:07.4634572Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2027-01-01T04:19:07.6285672Z Download action repository 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2027-01-01T04:19:07.8404700Z Complete job name: Actual fmt, locked two-feature compilation and original owner controls
+2027-01-01T04:19:07.8963993Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2027-01-01T04:19:07.8964541Z with:
+2027-01-01T04:19:07.8964806Z   persist-credentials: false
+2027-01-01T04:19:07.8965095Z   fetch-depth: 0
+2027-01-01T04:19:07.8965379Z   ref: 04be60188b6d4a1b5401cd2aca689797df60b4bb
+2027-01-01T04:19:07.8965756Z   repository: TrillionniumFoundation/hepta-runtime
+2027-01-01T04:19:07.8967859Z   token: ***
+2027-01-01T04:19:07.8968109Z   ssh-strict: true
+2027-01-01T04:19:07.8968363Z   ssh-user: git
+2027-01-01T04:19:07.8968608Z   clean: true
+2027-01-01T04:19:07.8968871Z   sparse-checkout-cone-mode: true
+2027-01-01T04:19:07.8969176Z   fetch-tags: false
+2027-01-01T04:19:07.8969435Z   show-progress: true
+2027-01-01T04:19:07.8969695Z   lfs: false
+2027-01-01T04:19:07.8969933Z   submodules: false
+2027-01-01T04:19:07.8970195Z   set-safe-directory: true
+2027-01-01T04:19:07.8970620Z   allow-unsafe-pr-checkout: false
+2027-01-01T04:19:07.8971018Z env:
+2027-01-01T04:19:07.8971280Z   CARGO_INCREMENTAL: 0
+2027-01-01T04:19:07.8971543Z   CARGO_BUILD_JOBS: 1
+2027-01-01T04:19:07.8971811Z   PYTHONDONTWRITEBYTECODE: 1
+2027-01-01T04:19:07.8972090Z ##[endgroup]
+2027-01-01T04:19:08.1454948Z Syncing repository: TrillionniumFoundation/hepta-runtime
+2027-01-01T04:19:08.1456565Z ##[group]Getting Git version info
+2027-01-01T04:19:08.1457129Z Working directory is '/home/runner/work/hepta-runtime/hepta-runtime'
+2027-01-01T04:19:08.1458707Z [command]/usr/bin/git version
+2027-01-01T04:19:08.1548473Z git version 2.56.1
+2027-01-01T04:19:08.1572866Z ##[endgroup]
+2027-01-01T04:19:08.1582641Z Temporarily overriding HOME='/home/runner/work/_temp/19449882-6dfc-4760-ab4a-85f63b5008a2' before making global git config changes
+2027-01-01T04:19:08.1585486Z Adding repository directory to the temporary git global config as a safe directory
+2027-01-01T04:19:08.1593007Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/hepta-runtime/hepta-runtime
+2027-01-01T04:19:08.1644303Z Deleting the contents of '/home/runner/work/hepta-runtime/hepta-runtime'
+2027-01-01T04:19:08.1651897Z ##[group]Determining repository object format
+2027-01-01T04:19:08.1652771Z ##[endgroup]
+2027-01-01T04:19:08.1660372Z ##[group]Initializing the repository
+2027-01-01T04:19:08.1661719Z [command]/usr/bin/git init /home/runner/work/hepta-runtime/hepta-runtime
+2027-01-01T04:19:08.1764797Z hint: Using 'master' as the name for the initial branch. This default branch name
+2027-01-01T04:19:08.1765845Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2027-01-01T04:19:08.1766713Z hint: to use in all of your new repositories, which will suppress this warning,
+2027-01-01T04:19:08.1767362Z hint: call:
+2027-01-01T04:19:08.1767740Z hint:
+2027-01-01T04:19:08.1768217Z hint: 	git config --global init.defaultBranch <name>
+2027-01-01T04:19:08.1768769Z hint:
+2027-01-01T04:19:08.1769290Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2027-01-01T04:19:08.1770187Z hint: 'development'. The just-created branch can be renamed via this command:
+2027-01-01T04:19:08.1771986Z hint:
+2027-01-01T04:19:08.1772351Z hint: 	git branch -m <name>
+2027-01-01T04:19:08.1772789Z hint:
+2027-01-01T04:19:08.1773356Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2027-01-01T04:19:08.1774364Z Initialized empty Git repository in /home/runner/work/hepta-runtime/hepta-runtime/.git/
+2027-01-01T04:19:08.1787858Z [command]/usr/bin/git remote add origin https://github.com/TrillionniumFoundation/hepta-runtime
+2027-01-01T04:19:08.1854517Z ##[endgroup]
+2027-01-01T04:19:08.1855279Z ##[group]Disabling automatic garbage collection
+2027-01-01T04:19:08.1857353Z [command]/usr/bin/git config --local gc.auto 0
+2027-01-01T04:19:08.2105894Z ##[endgroup]
+2027-01-01T04:19:08.2107043Z ##[group]Setting up auth
+2027-01-01T04:19:08.2107625Z Removing SSH command configuration
+2027-01-01T04:19:08.2111067Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2027-01-01T04:19:08.2164922Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2027-01-01T04:19:08.2505905Z Removing HTTP extra header
+2027-01-01T04:19:08.2511038Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2027-01-01T04:19:08.2553753Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2027-01-01T04:19:08.2758898Z Removing includeIf entries pointing to credentials config files
+2027-01-01T04:19:08.2764405Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2027-01-01T04:19:08.2809132Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2027-01-01T04:19:08.3026052Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-fd094e0a-3b6a-43d4-b969-32b49bbe61be.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2027-01-01T04:19:08.3079985Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/hepta-runtime/hepta-runtime/.git.path /home/runner/work/_temp/git-credentials-fd094e0a-3b6a-43d4-b969-32b49bbe61be.config
+2027-01-01T04:19:08.3125198Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/hepta-runtime/hepta-runtime/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-fd094e0a-3b6a-43d4-b969-32b49bbe61be.config
+2027-01-01T04:19:08.3167496Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-fd094e0a-3b6a-43d4-b969-32b49bbe61be.config
+2027-01-01T04:19:08.3208961Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-fd094e0a-3b6a-43d4-b969-32b49bbe61be.config
+2027-01-01T04:19:08.3250656Z ##[endgroup]
+2027-01-01T04:19:08.3251308Z ##[group]Fetching the repository
+2027-01-01T04:19:08.3272035Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+2027-01-01T04:21:26.6550203Z From https://github.com/TrillionniumFoundation/hepta-runtime
+2027-01-01T04:21:26.6551402Z  * [new branch]          artifact/hia-runtime-source-491884-20261202 -> origin/artifact/hia-runtime-source-491884-20261202
+2027-01-01T04:21:26.6551947Z  * [new branch]          audit/cc317-terminal-source-observation -> origin/audit/cc317-terminal-source-observation
+2027-01-01T04:21:26.6552486Z  * [new branch]          audit/current-graph-failure-observation-20261210-7f7f -> origin/audit/current-graph-failure-observation-20261210-7f7f
+2027-01-01T04:21:26.6552934Z  * [new branch]          audit/hia-a64-v9-cb9167f -> origin/audit/hia-a64-v9-cb9167f
+2027-01-01T04:21:26.6553422Z  * [new branch]          audit/hia-arm64-pie-source-generation-a6095 -> origin/audit/hia-arm64-pie-source-generation-a6095
+2027-01-01T04:21:26.6553950Z  * [new branch]          audit/hia-audited-candidate-profile-groups-a79e -> origin/audit/hia-audited-candidate-profile-groups-a79e
+2027-01-01T04:21:26.6554480Z  * [new branch]          audit/hia-b11-local-lifecycle-records-20261213-38b4 -> origin/audit/hia-b11-local-lifecycle-records-20261213-38b4
+2027-01-01T04:21:26.6554963Z  * [new branch]          audit/hia-capture-proof-20261210-6e0 -> origin/audit/hia-capture-proof-20261210-6e0
+2027-01-01T04:21:26.6555372Z  * [new branch]          audit/hia-checked-data-source-a6095 -> origin/audit/hia-checked-data-source-a6095
+2027-01-01T04:21:26.6555798Z  * [new branch]          audit/hia-ci68-artifact-read-a6095 -> origin/audit/hia-ci68-artifact-read-a6095
+2027-01-01T04:21:26.6556198Z  * [new branch]          audit/hia-ci71-capture-read-a6095 -> origin/audit/hia-ci71-capture-read-a6095
+2027-01-01T04:21:26.6556883Z  * [new branch]          audit/hia-cold-snapshot-bb66 -> origin/audit/hia-cold-snapshot-bb66
+2027-01-01T04:21:26.6557439Z  * [new branch]          audit/hia-common-existing-host-20261219-6d1ea -> origin/audit/hia-common-existing-host-20261219-6d1ea
+2027-01-01T04:21:26.6558294Z  * [new branch]          audit/hia-common-local-evidence-40ae-7e-20261213-38b4 -> origin/audit/hia-common-local-evidence-40ae-7e-20261213-38b4
+2027-01-01T04:21:26.6559446Z  * [new branch]          audit/hia-common-source-generation-a6095 -> origin/audit/hia-common-source-generation-a6095
+2027-01-01T04:21:26.6560206Z  * [new branch]          audit/hia-compiler-owned-checked-data-gha-a6095 -> origin/audit/hia-compiler-owned-checked-data-gha-a6095
+2027-01-01T04:21:26.6561066Z  * [new branch]          audit/hia-core06-capture-hold-20261214-38b4 -> origin/audit/hia-core06-capture-hold-20261214-38b4
+2027-01-01T04:21:26.6562021Z  * [new branch]          audit/hia-core06-four-mode-original-20261214-38b4 -> origin/audit/hia-core06-four-mode-original-20261214-38b4
+2027-01-01T04:21:26.6562764Z  * [new branch]          audit/hia-core06-selected-worker-originals-20261214-38b4 -> origin/audit/hia-core06-selected-worker-originals-20261214-38b4
+2027-01-01T04:21:26.6565926Z  * [new branch]          audit/hia-cross-host-d458514 -> origin/audit/hia-cross-host-d458514
+2027-01-01T04:21:26.6567236Z  * [new branch]          audit/hia-current-owner-admission-20261209-7f7f -> origin/audit/hia-current-owner-admission-20261209-7f7f
+2027-01-01T04:21:26.6568602Z  * [new branch]          audit/hia-darwin-owner-fence-20261219-6d1ea -> origin/audit/hia-darwin-owner-fence-20261219-6d1ea
+2027-01-01T04:21:26.6569603Z  * [new branch]          audit/hia-hosted-arm-object-a74-20261212-c624 -> origin/audit/hia-hosted-arm-object-a74-20261212-c624
+2027-01-01T04:21:26.6577672Z  * [new branch]          audit/hia-keyword-producer-mcp-fd4273-20261214 -> origin/audit/hia-keyword-producer-mcp-fd4273-20261214
+2027-01-01T04:21:26.6578518Z  * [new branch]          audit/hia-launch-unknown-evidence-bb66 -> origin/audit/hia-launch-unknown-evidence-bb66
+2027-01-01T04:21:26.6580539Z  * [new branch]          audit/hia-live-map-d4d6607 -> origin/audit/hia-live-map-d4d6607
+2027-01-01T04:21:26.6581388Z  * [new branch]          audit/hia-macos-runtime-26-a79e -> origin/audit/hia-macos-runtime-26-a79e
+2027-01-01T04:21:26.6581971Z  * [new branch]          audit/hia-macos-runtime-rust-a79e -> origin/audit/hia-macos-runtime-rust-a79e
+2027-01-01T04:21:26.6582726Z  * [new branch]          audit/hia-module-runtime-binaries-bb66 -> origin/audit/hia-module-runtime-binaries-bb66
+2027-01-01T04:21:26.6583686Z  * [new branch]          audit/hia-native-scalar-leaf-provider-development-evidence-20261213-38b4 -> origin/audit/hia-native-scalar-leaf-provider-development-evidence-20261213-38b4
+2027-01-01T04:21:26.6584630Z  * [new branch]          audit/hia-native-scan-cold-keyword-r2-a6095 -> origin/audit/hia-native-scan-cold-keyword-r2-a6095
+2027-01-01T04:21:26.6585404Z  * [new branch]          audit/hia-original-artifact-report-20261204-b97a4df5 -> origin/audit/hia-original-artifact-report-20261204-b97a4df5
+2027-01-01T04:21:26.6586236Z  * [new branch]          audit/hia-owner-evidence-controls-20261205-b97a4df5 -> origin/audit/hia-owner-evidence-controls-20261205-b97a4df5
+2027-01-01T04:21:26.6587066Z  * [new branch]          audit/hia-owner-evidence-controls-20261205-b97a4df5-v2 -> origin/audit/hia-owner-evidence-controls-20261205-b97a4df5-v2
+2027-01-01T04:21:26.6587862Z  * [new branch]          audit/hia-r12-journal-window-originals-a79e-r1 -> origin/audit/hia-r12-journal-window-originals-a79e-r1
+2027-01-01T04:21:26.6588648Z  * [new branch]          audit/hia-r791-complete-original-custody-a79e-r1 -> origin/audit/hia-r791-complete-original-custody-a79e-r1
+2027-01-01T04:21:26.6589491Z  * [new branch]          audit/hia-r791-complete-original-report-windows-a79e-r1 -> origin/audit/hia-r791-complete-original-report-windows-a79e-r1
+2027-01-01T04:21:26.6590763Z  * [new branch]          audit/hia-r791-generation-json-failure-readback-a79e-r1 -> origin/audit/hia-r791-generation-json-failure-readback-a79e-r1
+2027-01-01T04:21:26.6591621Z  * [new branch]          audit/hia-r791-json-final-original-reports-a79e-r1 -> origin/audit/hia-r791-json-final-original-reports-a79e-r1
+2027-01-01T04:21:26.6592487Z  * [new branch]          audit/hia-r791-json-original-job-log-transport-a79e-r1 -> origin/audit/hia-r791-json-original-job-log-transport-a79e-r1
+2027-01-01T04:21:26.6593320Z  * [new branch]          audit/hia-r791-large-original-readback-a79e-r2 -> origin/audit/hia-r791-large-original-readback-a79e-r2
+2027-01-01T04:21:26.6594181Z  * [new branch]          audit/hia-r791-original-artifacts-and-cancellations-a79e-r1 -> origin/audit/hia-r791-original-artifacts-and-cancellations-a79e-r1
+2027-01-01T04:21:26.6595151Z  * [new branch]          audit/hia-r791-pinned-large-reports-and-arm-cancellation-a79e-r1 -> origin/audit/hia-r791-pinned-large-reports-and-arm-cancellation-a79e-r1
+2027-01-01T04:21:26.6595870Z  * [new branch]          audit/hia-r899-arm-cancellations-a79e-r1 -> origin/audit/hia-r899-arm-cancellations-a79e-r1
+2027-01-01T04:21:26.6596341Z  * [new branch]          audit/hia-r899-mac-cancellations-a79e-r1 -> origin/audit/hia-r899-mac-cancellations-a79e-r1
+2027-01-01T04:21:26.6596822Z  * [new branch]          audit/hia-r8997-worker-installed-readback-a79e-r1 -> origin/audit/hia-r8997-worker-installed-readback-a79e-r1
+2027-01-01T04:21:26.6597285Z  * [new branch]          audit/hia-rea-source-projection-a6095 -> origin/audit/hia-rea-source-projection-a6095
+2027-01-01T04:21:26.6597740Z  * [new branch]          audit/hia-rea-source-sync-e8b-a6095 -> origin/audit/hia-rea-source-sync-e8b-a6095
+2027-01-01T04:21:26.6598226Z  * [new branch]          audit/hia-recovery-integration-20261219-6d1ea -> origin/audit/hia-recovery-integration-20261219-6d1ea
+2027-01-01T04:21:26.6598668Z  * [new branch]          audit/hia-release899-dispatch-a79e-r1 -> origin/audit/hia-release899-dispatch-a79e-r1
+2027-01-01T04:21:26.6599096Z  * [new branch]          audit/hia-release899-source-a79e-r1 -> origin/audit/hia-release899-source-a79e-r1
+2027-01-01T04:21:26.6599658Z  * [new branch]          audit/hia-request-id-domain-evidence-20261214-38b4 -> origin/audit/hia-request-id-domain-evidence-20261214-38b4
+2027-01-01T04:21:26.6600192Z  * [new branch]          audit/hia-runtime-a041-build-originals-20261213-38b4 -> origin/audit/hia-runtime-a041-build-originals-20261213-38b4
+2027-01-01T04:21:26.6601092Z  * [new branch]          audit/hia-runtime-b04-original-ci-terminal-20261213-38b4 -> origin/audit/hia-runtime-b04-original-ci-terminal-20261213-38b4
+2027-01-01T04:21:26.6601864Z  * [new branch]          audit/hia-runtime-b927-1775-evidence-20261211-38b4 -> origin/audit/hia-runtime-b927-1775-evidence-20261211-38b4
+2027-01-01T04:21:26.6602401Z  * [new branch]          audit/hia-runtime-current-colab167-sdk17-a79e-r1 -> origin/audit/hia-runtime-current-colab167-sdk17-a79e-r1
+2027-01-01T04:21:26.6602941Z  * [new branch]          audit/hia-runtime-h67-generation-readback-a79e-r1 -> origin/audit/hia-runtime-h67-generation-readback-a79e-r1
+2027-01-01T04:21:26.6603456Z  * [new branch]          audit/hia-runtime-main-colab91-sdk12-a79e-r1 -> origin/audit/hia-runtime-main-colab91-sdk12-a79e-r1
+2027-01-01T04:21:26.6603994Z  * [new branch]          audit/hia-runtime-module-selfhost-rust-controls-a79e-r1 -> origin/audit/hia-runtime-module-selfhost-rust-controls-a79e-r1
+2027-01-01T04:21:26.6604619Z  * [new branch]          audit/hia-runtime-rustfmt-a6095 -> origin/audit/hia-runtime-rustfmt-a6095
+2027-01-01T04:21:26.6605213Z  * [new branch]          audit/hia-runtime-selected-terminal-rust-a79e-r1 -> origin/audit/hia-runtime-selected-terminal-rust-a79e-r1
+2027-01-01T04:21:26.6606074Z  * [new branch]          audit/hia-runtime-selected-terminal-rust-s5-a79e-r1 -> origin/audit/hia-runtime-selected-terminal-rust-s5-a79e-r1
+2027-01-01T04:21:26.6606732Z  * [new branch]          audit/hia-runtime45ce-c703-build-originals-20261213-38b4 -> origin/audit/hia-runtime45ce-c703-build-originals-20261213-38b4
+2027-01-01T04:21:26.6607471Z  * [new branch]          audit/hia-runtime69d-original-audited-evidence-20261213-38b4 -> origin/audit/hia-runtime69d-original-audited-evidence-20261213-38b4
+2027-01-01T04:21:26.6608056Z  * [new branch]          audit/hia-runtime899-registry-originals-a79e-r1 -> origin/audit/hia-runtime899-registry-originals-a79e-r1
+2027-01-01T04:21:26.6608519Z  * [new branch]          audit/hia-scalar-record-native-r2-a6095 -> origin/audit/hia-scalar-record-native-r2-a6095
+2027-01-01T04:21:26.6609007Z  * [new branch]          audit/hia-selected-ssa-certificate-soundness-a6095 -> origin/audit/hia-selected-ssa-certificate-soundness-a6095
+2027-01-01T04:21:26.6609483Z  * [new branch]          audit/hia-selected-ssa-reflection-a6095 -> origin/audit/hia-selected-ssa-reflection-a6095
+2027-01-01T04:21:26.6609935Z  * [new branch]          audit/hia-selected-ssa-reflection-r2-a6095 -> origin/audit/hia-selected-ssa-reflection-r2-a6095
+2027-01-01T04:21:26.6610543Z  * [new branch]          audit/hia-selfhost-readonly-calls-20261225 -> origin/audit/hia-selfhost-readonly-calls-20261225
+2027-01-01T04:21:26.6611078Z  * [new branch]          audit/hia-selfhost-shared-20261211-c624 -> origin/audit/hia-selfhost-shared-20261211-c624
+2027-01-01T04:21:26.6611492Z  * [new branch]          audit/hia-slot-status-format-38b4-v1 -> origin/audit/hia-slot-status-format-38b4-v1
+2027-01-01T04:21:26.6611910Z  * [new branch]          audit/hia-source-recovery-20261219-6d1ea -> origin/audit/hia-source-recovery-20261219-6d1ea
+2027-01-01T04:21:26.6612396Z  * [new branch]          audit/hia-terminal-lease-consumer-20261214-38b4 -> origin/audit/hia-terminal-lease-consumer-20261214-38b4
+2027-01-01T04:21:26.6612910Z  * [new branch]          audit/hia-terminal-recorded-fixture-20261214-38b4 -> origin/audit/hia-terminal-recorded-fixture-20261214-38b4
+2027-01-01T04:21:26.6613444Z  * [new branch]          audit/hia-typed-terminal-6446-originals-20261214-38b4 -> origin/audit/hia-typed-terminal-6446-originals-20261214-38b4
+2027-01-01T04:21:26.6614068Z  * [new branch]          audit/runtime-21df9-rust-compile-only-a6095 -> origin/audit/runtime-21df9-rust-compile-only-a6095
+2027-01-01T04:21:26.6614538Z  * [new branch]          audit/runtime-4bc0-catalog-source-a6095 -> origin/audit/runtime-4bc0-catalog-source-a6095
+2027-01-01T04:21:26.6615013Z  * [new branch]          audit/runtime-4bc0-selected-rust-unit-tests-a6095 -> origin/audit/runtime-4bc0-selected-rust-unit-tests-a6095
+2027-01-01T04:21:26.6615481Z  * [new branch]          audit/runtime-current-main-typed-a6095 -> origin/audit/runtime-current-main-typed-a6095
+2027-01-01T04:21:26.6615956Z  * [new branch]          audit/runtime-current-main-typed-source58-a6095 -> origin/audit/runtime-current-main-typed-source58-a6095
+2027-01-01T04:21:26.6616490Z  * [new branch]          audit/runtime-full-rust-119f-evidence-20261213-38b4 -> origin/audit/runtime-full-rust-119f-evidence-20261213-38b4
+2027-01-01T04:21:26.6616977Z  * [new branch]          audit/runtime-hia-agent-authoring-a6095 -> origin/audit/runtime-hia-agent-authoring-a6095
+2027-01-01T04:21:26.6617447Z  * [new branch]          audit/runtime-hia-discovery-deploy-sync-38b4-v1 -> origin/audit/runtime-hia-discovery-deploy-sync-38b4-v1
+2027-01-01T04:21:26.6617916Z  * [new branch]          audit/runtime-hia-discovery-rust-38b4-v1 -> origin/audit/runtime-hia-discovery-rust-38b4-v1
+2027-01-01T04:21:26.6618476Z  * [new branch]          audit/runtime-hia-u64-bound-evidence-38b4-v1 -> origin/audit/runtime-hia-u64-bound-evidence-38b4-v1
+2027-01-01T04:21:26.6618978Z  * [new branch]          audit/runtime-installed-native-scene-38b4-v1 -> origin/audit/runtime-installed-native-scene-38b4-v1
+2027-01-01T04:21:26.6619583Z  * [new branch]          audit/runtime-lan-capability-read-guide-38b4-v1 -> origin/audit/runtime-lan-capability-read-guide-38b4-v1
+2027-01-01T04:21:26.6620162Z  * [new branch]          audit/runtime-main-typed-workspace-a6095 -> origin/audit/runtime-main-typed-workspace-a6095
+2027-01-01T04:21:26.6620978Z  * [new branch]          audit/runtime-original-lease-observation-38b4-v1 -> origin/audit/runtime-original-lease-observation-38b4-v1
+2027-01-01T04:21:26.6621496Z  * [new branch]          audit/runtime-owner-observe-normalize-38b4-v1 -> origin/audit/runtime-owner-observe-normalize-38b4-v1
+2027-01-01T04:21:26.6621959Z  * [new branch]          audit/runtime-owner-observe-rust-38b4-v1 -> origin/audit/runtime-owner-observe-rust-38b4-v1
+2027-01-01T04:21:26.6622450Z  * [new branch]          audit/runtime-postmerge-7a-originals-38b4-v1 -> origin/audit/runtime-postmerge-7a-originals-38b4-v1
+2027-01-01T04:21:26.6622926Z  * [new branch]          audit/runtime-pr471-original-evidence-38b4-v1 -> origin/audit/runtime-pr471-original-evidence-38b4-v1
+2027-01-01T04:21:26.6623368Z  * [new branch]          audit/runtime-real-parity-cli-a6095 -> origin/audit/runtime-real-parity-cli-a6095
+2027-01-01T04:21:26.6623778Z  * [new branch]          audit/runtime-slot-observe-rust-38b4-v1 -> origin/audit/runtime-slot-observe-rust-38b4-v1
+2027-01-01T04:21:26.6624278Z  * [new branch]          audit/runtime70ff-original-phase-cost-readback-38b4-v2 -> origin/audit/runtime70ff-original-phase-cost-readback-38b4-v2
+2027-01-01T04:21:26.6624744Z  * [new branch]          audit/small-original-zip-a6095 -> origin/audit/small-original-zip-a6095
+2027-01-01T04:21:26.6625188Z  * [new branch]          audit/small-original-zip-runtime-fee4c-clippy-a6095 -> origin/audit/small-original-zip-runtime-fee4c-clippy-a6095
+2027-01-01T04:21:26.6625695Z  * [new branch]          audit/small-original-zip-runtime-index-a6095 -> origin/audit/small-original-zip-runtime-index-a6095
+2027-01-01T04:21:26.6626179Z  * [new branch]          audit/small-original-zip-runtime-source55-a6095 -> origin/audit/small-original-zip-runtime-source55-a6095
+2027-01-01T04:21:26.6626692Z  * [new branch]          audit/small-original-zip-runtime643c-compile-a6095 -> origin/audit/small-original-zip-runtime643c-compile-a6095
+2027-01-01T04:21:26.6627238Z  * [new branch]          codex/base-runtime-fusion-7a14-20261202-a0c846c577cc -> origin/codex/base-runtime-fusion-7a14-20261202-a0c846c577cc
+2027-01-01T04:21:26.6627848Z  * [new branch]          codex/bootstrap-admission-evidence-20261203-2c4ada -> origin/codex/bootstrap-admission-evidence-20261203-2c4ada
+2027-01-01T04:21:26.6628345Z  * [new branch]          codex/cell-runtime-darwin-array-index-724fb6 -> origin/codex/cell-runtime-darwin-array-index-724fb6
+2027-01-01T04:21:26.6628897Z  * [new branch]          codex/evidence-R5-locked-cargo-custody-20261203-a0c846c577cc-v1 -> origin/codex/evidence-R5-locked-cargo-custody-20261203-a0c846c577cc-v1
+2027-01-01T04:21:26.6629587Z  * [new branch]          codex/evidence-R5-locked-cargo-receiver-controls-20261203-a0c846c577cc-v1 -> origin/codex/evidence-R5-locked-cargo-receiver-controls-20261203-a0c846c577cc-v1
+2027-01-01T04:21:26.6630333Z  * [new branch]          codex/evidence-current-cold-phases-r3_common-20261203-a0c846c577cc-v1 -> origin/codex/evidence-current-cold-phases-r3_common-20261203-a0c846c577cc-v1
+2027-01-01T04:21:26.6631531Z  * [new branch]          codex/evidence-original-view-causal-readback-20261203-a0c846c577cc-v1 -> origin/codex/evidence-original-view-causal-readback-20261203-a0c846c577cc-v1
+2027-01-01T04:21:26.6632134Z  * [new branch]          codex/evidence-r3-build-20261203-a0c846c577cc-v1 -> origin/codex/evidence-r3-build-20261203-a0c846c577cc-v1
+2027-01-01T04:21:26.6632721Z  * [new branch]          codex/evidence-r3-materialize-interpreter-20261203-a0c846c577cc-v1 -> origin/codex/evidence-r3-materialize-interpreter-20261203-a0c846c577cc-v1
+2027-01-01T04:21:26.6633352Z  * [new branch]          codex/evidence-r3-materialize-profile-20261203-a0c846c577cc-v1 -> origin/codex/evidence-r3-materialize-profile-20261203-a0c846c577cc-v1
+2027-01-01T04:21:26.6633908Z  * [new branch]          codex/evidence-r3-prepare-20261203-a0c846c577cc-v1 -> origin/codex/evidence-r3-prepare-20261203-a0c846c577cc-v1
+2027-01-01T04:21:26.6634496Z  * [new branch]          codex/evidence-r5-combined-trace-environment-20261203-a0c846c577cc-v1 -> origin/codex/evidence-r5-combined-trace-environment-20261203-a0c846c577cc-v1
+2027-01-01T04:21:26.6635286Z  * [new branch]          codex/evidence-r5-tracer-environment-helper-20261203-a0c846c577cc-v1 -> origin/codex/evidence-r5-tracer-environment-helper-20261203-a0c846c577cc-v1
+2027-01-01T04:21:26.6635903Z  * [new branch]          codex/evidence-r7-startup-inputs-20261203-a0c846c577cc-v1 -> origin/codex/evidence-r7-startup-inputs-20261203-a0c846c577cc-v1
+2027-01-01T04:21:26.6636439Z  * [new branch]          codex/evidence-status-v16-20261203-a0c846c577cc-v1 -> origin/codex/evidence-status-v16-20261203-a0c846c577cc-v1
+2027-01-01T04:21:26.6636929Z  * [new branch]          codex/evidence-status-v20-20261203-a0c846c577cc-v1 -> origin/codex/evidence-status-v20-20261203-a0c846c577cc-v1
+2027-01-01T04:21:26.6637498Z  * [new branch]          codex/evidence-view-original-source-data-20261203-a0c846c577cc-v1 -> origin/codex/evidence-view-original-source-data-20261203-a0c846c577cc-v1
+2027-01-01T04:21:26.6638053Z  * [new branch]          codex/hia-0dac-runtime-integration-a79e-r1 -> origin/codex/hia-0dac-runtime-integration-a79e-r1
+2027-01-01T04:21:26.6638486Z  * [new branch]          codex/hia-3a91-module-registry-a79e-r1 -> origin/codex/hia-3a91-module-registry-a79e-r1
+2027-01-01T04:21:26.6638973Z  * [new branch]          codex/hia-agent-context-policy-a64-static-1938-20261224 -> origin/codex/hia-agent-context-policy-a64-static-1938-20261224
+2027-01-01T04:21:26.6639582Z  * [new branch]          codex/hia-agent-context-ranker-a64-optimized-static-1958-20261224 -> origin/codex/hia-agent-context-ranker-a64-optimized-static-1958-20261224
+2027-01-01T04:21:26.6640200Z  * [new branch]          codex/hia-agent-contextual-profile-policy-1938-20261224 -> origin/codex/hia-agent-contextual-profile-policy-1938-20261224
+2027-01-01T04:21:26.6640838Z  * [new branch]          codex/hia-agent-discovery-28bcc3c -> origin/codex/hia-agent-discovery-28bcc3c
+2027-01-01T04:21:26.6641275Z  * [new branch]          codex/hia-agent-loaded-observer-20261202-2c4ada -> origin/codex/hia-agent-loaded-observer-20261202-2c4ada
+2027-01-01T04:21:26.6641849Z  * [new branch]          codex/hia-android-resume-one-call-234c-a79e-r1 -> origin/codex/hia-android-resume-one-call-234c-a79e-r1
+2027-01-01T04:21:26.6642352Z  * [new branch]          codex/hia-arm-consumer-producer-attempt-a79e-r1 -> origin/codex/hia-arm-consumer-producer-attempt-a79e-r1
+2027-01-01T04:21:26.6642815Z  * [new branch]          codex/hia-arm-eb944-custody-case-a79e-r1 -> origin/codex/hia-arm-eb944-custody-case-a79e-r1
+2027-01-01T04:21:26.6643268Z  * [new branch]          codex/hia-arm-original-observation-9c-a79e-r1 -> origin/codex/hia-arm-original-observation-9c-a79e-r1
+2027-01-01T04:21:26.6708471Z  * [new branch]          codex/hia-arm64-explicit-ssh-config-a79e-r1 -> origin/codex/hia-arm64-explicit-ssh-config-a79e-r1
+2027-01-01T04:21:26.6709353Z  * [new branch]          codex/hia-audit-catalog-20261206-cec2f540 -> origin/codex/hia-audit-catalog-20261206-cec2f540
+2027-01-01T04:21:26.6710218Z  * [new branch]          codex/hia-audited-local-contract-735-a79e-r1 -> origin/codex/hia-audited-local-contract-735-a79e-r1
+2027-01-01T04:21:26.6729878Z  * [new branch]          codex/hia-bellman-current-target-20261202-a0c846c577cc-v1 -> origin/codex/hia-bellman-current-target-20261202-a0c846c577cc-v1
+2027-01-01T04:21:26.6730782Z  * [new branch]          codex/hia-canonical-status-393-a79e-r1 -> origin/codex/hia-canonical-status-393-a79e-r1
+2027-01-01T04:21:26.6731247Z  * [new branch]          codex/hia-closure-029db-runtime -> origin/codex/hia-closure-029db-runtime
+2027-01-01T04:21:26.6731635Z  * [new branch]          codex/hia-closure-c523-runtime -> origin/codex/hia-closure-c523-runtime
+2027-01-01T04:21:26.6732106Z  * [new branch]          codex/hia-collection-capacity-status-7df63 -> origin/codex/hia-collection-capacity-status-7df63
+2027-01-01T04:21:26.6732651Z  * [new branch]          codex/hia-common-D2-candidate-20261202-3e6458 -> origin/codex/hia-common-D2-candidate-20261202-3e6458
+2027-01-01T04:21:26.6733395Z  * [new branch]          codex/hia-common-final-tuple-20261127-2807 -> origin/codex/hia-common-final-tuple-20261127-2807
+2027-01-01T04:21:26.6733948Z  * [new branch]          codex/hia-common-full-worker-sha-20261203-2c4ada -> origin/codex/hia-common-full-worker-sha-20261203-2c4ada
+2027-01-01T04:21:26.6734519Z  * [new branch]          codex/hia-common-installed-f0e1b210-20261203-01993 -> origin/codex/hia-common-installed-f0e1b210-20261203-01993
+2027-01-01T04:21:26.6735162Z  * [new branch]          codex/hia-common-joint-native-candidate-20261203-2c4ada-v14 -> origin/codex/hia-common-joint-native-candidate-20261203-2c4ada-v14
+2027-01-01T04:21:26.6735867Z  * [new branch]          codex/hia-common-joint-native-candidate-20261204-2c4ada-v15 -> origin/codex/hia-common-joint-native-candidate-20261204-2c4ada-v15
+2027-01-01T04:21:26.6736550Z  * [new branch]          codex/hia-common-native-current-admission-20261202 -> origin/codex/hia-common-native-current-admission-20261202
+2027-01-01T04:21:26.6737197Z  * [new branch]          codex/hia-common-r2-publication-cfc999-20261205 -> origin/codex/hia-common-r2-publication-cfc999-20261205
+2027-01-01T04:21:26.6737795Z  * [new branch]          codex/hia-common-runtime-consumers-cfc999-20261205 -> origin/codex/hia-common-runtime-consumers-cfc999-20261205
+2027-01-01T04:21:26.6738348Z  * [new branch]          codex/hia-common-runtime-preparation-cfc999-20261205 -> origin/codex/hia-common-runtime-preparation-cfc999-20261205
+2027-01-01T04:21:26.6738924Z  * [new branch]          codex/hia-common-runtime-startup-r7-20261203-2c4ada -> origin/codex/hia-common-runtime-startup-r7-20261203-2c4ada
+2027-01-01T04:21:26.6739473Z  * [new branch]          codex/hia-common-rust-native-final-20261206-3b9a -> origin/codex/hia-common-rust-native-final-20261206-3b9a
+2027-01-01T04:21:26.6739994Z  * [new branch]          codex/hia-common-rust-native-final-cfc999-20261205 -> origin/codex/hia-common-rust-native-final-cfc999-20261205
+2027-01-01T04:21:26.6740793Z  * [new branch]          codex/hia-common-rust-native-qualified-b0-20261203-b1359c98 -> origin/codex/hia-common-rust-native-qualified-b0-20261203-b1359c98
+2027-01-01T04:21:26.6741569Z  * [new branch]          codex/hia-common-rust-native-qualified-front-word-20261204-b1359 -> origin/codex/hia-common-rust-native-qualified-front-word-20261204-b1359
+2027-01-01T04:21:26.6742395Z  * [new branch]          codex/hia-common-rust-native-qualified-source-contract-20261204-b1359 -> origin/codex/hia-common-rust-native-qualified-source-contract-20261204-b1359
+2027-01-01T04:21:26.6743181Z  * [new branch]          codex/hia-common-rust-native-qualified-terminal-20261203-b1359c98 -> origin/codex/hia-common-rust-native-qualified-terminal-20261203-b1359c98
+2027-01-01T04:21:26.6743807Z  * [new branch]          codex/hia-common-source-dual-host-evidence-20261203-2c4ada -> origin/codex/hia-common-source-dual-host-evidence-20261203-2c4ada
+2027-01-01T04:21:26.6744410Z  * [new branch]          codex/hia-common-worker-store-compiler-20261203-2c4ada-v12 -> origin/codex/hia-common-worker-store-compiler-20261203-2c4ada-v12
+2027-01-01T04:21:26.6744979Z  * [new branch]          codex/hia-complete-native-transport-20261202-3e6458 -> origin/codex/hia-complete-native-transport-20261202-3e6458
+2027-01-01T04:21:26.6745535Z  * [new branch]          codex/hia-continuation-20261207-24a982df -> origin/codex/hia-continuation-20261207-24a982df
+2027-01-01T04:21:26.6746267Z  * [new branch]          codex/hia-corec553-runtime-integration-a79e-r1 -> origin/codex/hia-corec553-runtime-integration-a79e-r1
+2027-01-01T04:21:26.6747037Z  * [new branch]          codex/hia-cross-host-native-collection-7df63 -> origin/codex/hia-cross-host-native-collection-7df63
+2027-01-01T04:21:26.6747760Z  * [new branch]          codex/hia-current-core-c38-b00-a79e-r1 -> origin/codex/hia-current-core-c38-b00-a79e-r1
+2027-01-01T04:21:26.6748233Z  * [new branch]          codex/hia-current-native-campaign-20261202-2c4ada -> origin/codex/hia-current-native-campaign-20261202-2c4ada
+2027-01-01T04:21:26.6748905Z  * [new branch]          codex/hia-current-native-campaign-20261202-3e6458 -> origin/codex/hia-current-native-campaign-20261202-3e6458
+2027-01-01T04:21:26.6749401Z  * [new branch]          codex/hia-current-native-campaign-f3-20261203 -> origin/codex/hia-current-native-campaign-f3-20261203
+2027-01-01T04:21:26.6749879Z  * [new branch]          codex/hia-current-native-campaign-f4-20261203 -> origin/codex/hia-current-native-campaign-f4-20261203
+2027-01-01T04:21:26.6750356Z  * [new branch]          codex/hia-current-native-campaign-f5-20261203 -> origin/codex/hia-current-native-campaign-f5-20261203
+2027-01-01T04:21:26.6751093Z  * [new branch]          codex/hia-current-native-campaign-r4-exact-20261202-2c4ada -> origin/codex/hia-current-native-campaign-r4-exact-20261202-2c4ada
+2027-01-01T04:21:26.6751662Z  * [new branch]          codex/hia-current-native-campaign-r5-20261203-2c4ada -> origin/codex/hia-current-native-campaign-r5-20261203-2c4ada
+2027-01-01T04:21:26.6752200Z  * [new branch]          codex/hia-current-native-campaign-r6-20261203-2c4ada -> origin/codex/hia-current-native-campaign-r6-20261203-2c4ada
+2027-01-01T04:21:26.6752781Z  * [new branch]          codex/hia-current-native-campaign-wire-custody-20261206-3b9a -> origin/codex/hia-current-native-campaign-wire-custody-20261206-3b9a
+2027-01-01T04:21:26.6753330Z  * [new branch]          codex/hia-current-native-consumers-20261202 -> origin/codex/hia-current-native-consumers-20261202
+2027-01-01T04:21:26.6753797Z  * [new branch]          codex/hia-current-native-lifecycle-20261202 -> origin/codex/hia-current-native-lifecycle-20261202
+2027-01-01T04:21:26.6754299Z  * [new branch]          codex/hia-current-rust-native-consumer-20261203-b1359 -> origin/codex/hia-current-rust-native-consumer-20261203-b1359
+2027-01-01T04:21:26.6754821Z  * [new branch]          codex/hia-current-rust-registration-144-a79e-r1 -> origin/codex/hia-current-rust-registration-144-a79e-r1
+2027-01-01T04:21:26.6755326Z  * [new branch]          codex/hia-current-target-evidence-20261203-b1359c98 -> origin/codex/hia-current-target-evidence-20261203-b1359c98
+2027-01-01T04:21:26.6755970Z  * [new branch]          codex/hia-current-target-relative-root-20261203-b1359c98 -> origin/codex/hia-current-target-relative-root-20261203-b1359c98
+2027-01-01T04:21:26.6756534Z  * [new branch]          codex/hia-current-toolchain-pair-cfc999-20261206-v4 -> origin/codex/hia-current-toolchain-pair-cfc999-20261206-v4
+2027-01-01T04:21:26.6757030Z  * [new branch]          codex/hia-d250-runtime-integration-a79e-r1 -> origin/codex/hia-d250-runtime-integration-a79e-r1
+2027-01-01T04:21:26.6757538Z  * [new branch]          codex/hia-display-render-line-source-candidate-20261224 -> origin/codex/hia-display-render-line-source-candidate-20261224
+2027-01-01T04:21:26.6758083Z  * [new branch]          codex/hia-display-window-source-candidate-20261224 -> origin/codex/hia-display-window-source-candidate-20261224
+2027-01-01T04:21:26.6758597Z  * [new branch]          codex/hia-e-component-diagnosis-20261203-2c4ada -> origin/codex/hia-e-component-diagnosis-20261203-2c4ada
+2027-01-01T04:21:26.6759133Z  * [new branch]          codex/hia-e-component-r6-base-20261203-2c4ada -> origin/codex/hia-e-component-r6-base-20261203-2c4ada
+2027-01-01T04:21:26.6759827Z  * [new branch]          codex/hia-evidence-archive-20261201 -> origin/codex/hia-evidence-archive-20261201
+2027-01-01T04:21:26.6760678Z  * [new branch]          codex/hia-explicit-remote-agent-20261203-2c4ada -> origin/codex/hia-explicit-remote-agent-20261203-2c4ada
+2027-01-01T04:21:26.6761427Z  * [new branch]          codex/hia-f3d-product-ancestry-a79e-r1 -> origin/codex/hia-f3d-product-ancestry-a79e-r1
+2027-01-01T04:21:26.6762136Z  * [new branch]          codex/hia-full-catalog-native-20261128-03da85 -> origin/codex/hia-full-catalog-native-20261128-03da85
+2027-01-01T04:21:26.6762933Z  * [new branch]          codex/hia-full-rewrite-source-inventory-20261224 -> origin/codex/hia-full-rewrite-source-inventory-20261224
+2027-01-01T04:21:26.6763743Z  * [new branch]          codex/hia-historical-metadata-20261128-03da85 -> origin/codex/hia-historical-metadata-20261128-03da85
+2027-01-01T04:21:26.6764744Z  * [new branch]          codex/hia-historical-source-custody-20261128-03da85 -> origin/codex/hia-historical-source-custody-20261128-03da85
+2027-01-01T04:21:26.6765519Z  * [new branch]          codex/hia-host-status-native-20261204 -> origin/codex/hia-host-status-native-20261204
+2027-01-01T04:21:26.6766287Z  * [new branch]          codex/hia-installed-native-read-word-cache-a79e-r1 -> origin/codex/hia-installed-native-read-word-cache-a79e-r1
+2027-01-01T04:21:26.6766881Z  * [new branch]          codex/hia-integration-source-custody-20261128-03da85 -> origin/codex/hia-integration-source-custody-20261128-03da85
+2027-01-01T04:21:26.6767364Z  * [new branch]          codex/hia-joint-native-runtime-b1e405 -> origin/codex/hia-joint-native-runtime-b1e405
+2027-01-01T04:21:26.6767859Z  * [new branch]          codex/hia-json-full-arena-native-cost-sidecar-20261224 -> origin/codex/hia-json-full-arena-native-cost-sidecar-20261224
+2027-01-01T04:21:26.6768420Z  * [new branch]          codex/hia-json-full-number-lexeme-arena-20261224 -> origin/codex/hia-json-full-number-lexeme-arena-20261224
+2027-01-01T04:21:26.6768981Z  * [new branch]          codex/hia-json-integral-binary64-source-candidate-20261224 -> origin/codex/hia-json-integral-binary64-source-candidate-20261224
+2027-01-01T04:21:26.6769541Z  * [new branch]          codex/hia-json-native-arena-aarch64-actual-20261224 -> origin/codex/hia-json-native-arena-aarch64-actual-20261224
+2027-01-01T04:21:26.6770075Z  * [new branch]          codex/hia-json-native-arena-ascii-context-20261224 -> origin/codex/hia-json-native-arena-ascii-context-20261224
+2027-01-01T04:21:26.6770830Z  * [new branch]          codex/hia-json-native-arena-size-source-candidate-20261224 -> origin/codex/hia-json-native-arena-size-source-candidate-20261224
+2027-01-01T04:21:26.6771505Z  * [new branch]          codex/hia-json-native-canonical-context-selection-holdout-20261224 -> origin/codex/hia-json-native-canonical-context-selection-holdout-20261224
+2027-01-01T04:21:26.6772246Z  * [new branch]          codex/hia-json-native-canonical-full-writer-20261224 -> origin/codex/hia-json-native-canonical-full-writer-20261224
+2027-01-01T04:21:26.6772817Z  * [new branch]          codex/hia-json-native-canonical-quarter-aarch64-20261224 -> origin/codex/hia-json-native-canonical-quarter-aarch64-20261224
+2027-01-01T04:21:26.6773434Z  * [new branch]          codex/hia-json-native-canonical-staged-ascii-context-20261224 -> origin/codex/hia-json-native-canonical-staged-ascii-context-20261224
+2027-01-01T04:21:26.6774044Z  * [new branch]          codex/hia-json-native-canonical-staged-context-20261224 -> origin/codex/hia-json-native-canonical-staged-context-20261224
+2027-01-01T04:21:26.6774677Z  * [new branch]          codex/hia-json-native-canonical-staged-quarter-context-20261224 -> origin/codex/hia-json-native-canonical-staged-quarter-context-20261224
+2027-01-01T04:21:26.6775352Z  * [new branch]          codex/hia-json-native-canonical-staged-sort-aarch64-20261224 -> origin/codex/hia-json-native-canonical-staged-sort-aarch64-20261224
+2027-01-01T04:21:26.6775995Z  * [new branch]          codex/hia-json-native-canonical-staged-sort-context-20261224 -> origin/codex/hia-json-native-canonical-staged-sort-context-20261224
+2027-01-01T04:21:26.6776689Z  * [new branch]          codex/hia-json-native-canonical-staged-word-aarch64-20261224 -> origin/codex/hia-json-native-canonical-staged-word-aarch64-20261224
+2027-01-01T04:21:26.6777362Z  * [new branch]          codex/hia-json-native-canonical-staged-word-context-20261224 -> origin/codex/hia-json-native-canonical-staged-word-context-20261224
+2027-01-01T04:21:26.6777986Z  * [new branch]          codex/hia-json-native-finite-binary64-byte-writer-20261224 -> origin/codex/hia-json-native-finite-binary64-byte-writer-20261224
+2027-01-01T04:21:26.6778785Z  * [new branch]          codex/hia-json-native-integer-length-context-20261224 -> origin/codex/hia-json-native-integer-length-context-20261224
+2027-01-01T04:21:26.6779410Z  * [new branch]          codex/hia-json-native-quarter-context-20261224 -> origin/codex/hia-json-native-quarter-context-20261224
+2027-01-01T04:21:26.6779981Z  * [new branch]          codex/hia-json-native-stream-ascii-aarch64-actual-20261224 -> origin/codex/hia-json-native-stream-ascii-aarch64-actual-20261224
+2027-01-01T04:21:26.6780710Z  * [new branch]          codex/hia-json-native-stream-ascii-context-20261224 -> origin/codex/hia-json-native-stream-ascii-context-20261224
+2027-01-01T04:21:26.6781253Z  * [new branch]          codex/hia-json-native-stream-size-context-20261224 -> origin/codex/hia-json-native-stream-size-context-20261224
+2027-01-01T04:21:26.6781834Z  * [new branch]          codex/hia-json-numeric-lexeme-native-kind-size-20261224 -> origin/codex/hia-json-numeric-lexeme-native-kind-size-20261224
+2027-01-01T04:21:26.6782411Z  * [new branch]          codex/hia-json-single-native-raw-size-20261224 -> origin/codex/hia-json-single-native-raw-size-20261224
+2027-01-01T04:21:26.6782975Z  * [new branch]          codex/hia-json-single-native-raw-size-aarch64-actual-20261224 -> origin/codex/hia-json-single-native-raw-size-aarch64-actual-20261224
+2027-01-01T04:21:26.6783592Z  * [new branch]          codex/hia-json-string-size-optimization-benchmark-20261224 -> origin/codex/hia-json-string-size-optimization-benchmark-20261224
+2027-01-01T04:21:26.6784222Z  * [new branch]          codex/hia-json-string-size-optimized-source-candidate-20261224 -> origin/codex/hia-json-string-size-optimized-source-candidate-20261224
+2027-01-01T04:21:26.6784827Z  * [new branch]          codex/hia-json-string-size-source-candidate-20261224 -> origin/codex/hia-json-string-size-source-candidate-20261224
+2027-01-01T04:21:26.6785429Z  * [new branch]          codex/hia-json-string-size-weighted-mask-candidate-20261224 -> origin/codex/hia-json-string-size-weighted-mask-candidate-20261224
+2027-01-01T04:21:26.6786046Z  * [new branch]          codex/hia-json-tree-canonical-key-source-candidate-20261224 -> origin/codex/hia-json-tree-canonical-key-source-candidate-20261224
+2027-01-01T04:21:26.6786704Z  * [new branch]          codex/hia-json-tree-size-source-candidate-20261224 -> origin/codex/hia-json-tree-size-source-candidate-20261224
+2027-01-01T04:21:26.6787219Z  * [new branch]          codex/hia-json-tree-utf8-aarch64-actual-20261224 -> origin/codex/hia-json-tree-utf8-aarch64-actual-20261224
+2027-01-01T04:21:26.6787734Z  * [new branch]          codex/hia-json-tree-utf8-source-candidate-20261224 -> origin/codex/hia-json-tree-utf8-source-candidate-20261224
+2027-01-01T04:21:26.6788308Z  * [new branch]          codex/hia-json-typed-tree-full-finite-aarch64-actual-20261224 -> origin/codex/hia-json-typed-tree-full-finite-aarch64-actual-20261224
+2027-01-01T04:21:26.6788896Z  * [new branch]          codex/hia-json-typed-tree-full-finite-size-20261224 -> origin/codex/hia-json-typed-tree-full-finite-size-20261224
+2027-01-01T04:21:26.6789357Z  * [new branch]          codex/hia-language-closure-9acd -> origin/codex/hia-language-closure-9acd
+2027-01-01T04:21:26.6789878Z  * [new branch]          codex/hia-line-hash-explicit-source-plan-optimization-20261224 -> origin/codex/hia-line-hash-explicit-source-plan-optimization-20261224
+2027-01-01T04:21:26.6790627Z  * [new branch]          codex/hia-line-hash-readonly-source-candidate-20261224 -> origin/codex/hia-line-hash-readonly-source-candidate-20261224
+2027-01-01T04:21:26.6791173Z  * [new branch]          codex/hia-line-id-format-source-candidate-20261224 -> origin/codex/hia-line-id-format-source-candidate-20261224
+2027-01-01T04:21:26.6791718Z  * [new branch]          codex/hia-line-id-render-source-candidate-20261224 -> origin/codex/hia-line-id-render-source-candidate-20261224
+2027-01-01T04:21:26.6792283Z  * [new branch]          codex/hia-line-index-scalar-source-candidate-20261224 -> origin/codex/hia-line-index-scalar-source-candidate-20261224
+2027-01-01T04:21:26.6792840Z  * [new branch]          codex/hia-linux-owned-ordinary-234c-a79e-r1 -> origin/codex/hia-linux-owned-ordinary-234c-a79e-r1
+2027-01-01T04:21:26.6793671Z  * [new branch]          codex/hia-macos-fixture-lifecycle-a79e-r1 -> origin/codex/hia-macos-fixture-lifecycle-a79e-r1
+2027-01-01T04:21:26.6794307Z  * [new branch]          codex/hia-macos-scalar-runtime-adapter-735f-a79e-r1 -> origin/codex/hia-macos-scalar-runtime-adapter-735f-a79e-r1
+2027-01-01T04:21:26.6794818Z  * [new branch]          codex/hia-main-merge-f6c5-ea03612-a79e-r1 -> origin/codex/hia-main-merge-f6c5-ea03612-a79e-r1
+2027-01-01T04:21:26.6795278Z  * [new branch]          codex/hia-mcp-common-catalog-20261202-2c4ada -> origin/codex/hia-mcp-common-catalog-20261202-2c4ada
+2027-01-01T04:21:26.6795729Z  * [new branch]          codex/hia-native-b622-bytes-evidence -> origin/codex/hia-native-b622-bytes-evidence
+2027-01-01T04:21:26.6796165Z  * [new branch]          codex/hia-native-b622-continuation-runtime -> origin/codex/hia-native-b622-continuation-runtime
+2027-01-01T04:21:26.6796568Z  * [new branch]          codex/hia-native-b622-runtime -> origin/codex/hia-native-b622-runtime
+2027-01-01T04:21:26.6796974Z  * [new branch]          codex/hia-native-binutils-freeze-20261202 -> origin/codex/hia-native-binutils-freeze-20261202
+2027-01-01T04:21:26.6797423Z  * [new branch]          codex/hia-native-budget-schedule-20261201 -> origin/codex/hia-native-budget-schedule-20261201
+2027-01-01T04:21:26.6797943Z  * [new branch]          codex/hia-native-canonical-global-context-budget-20261224 -> origin/codex/hia-native-canonical-global-context-budget-20261224
+2027-01-01T04:21:26.6798467Z  * [new branch]          codex/hia-native-catalog-v2-20261209-70b4 -> origin/codex/hia-native-catalog-v2-20261209-70b4
+2027-01-01T04:21:26.6798896Z  * [new branch]          codex/hia-native-closure-20261204-c523 -> origin/codex/hia-native-closure-20261204-c523
+2027-01-01T04:21:26.6799311Z  * [new branch]          codex/hia-native-closure-20261207-4109 -> origin/codex/hia-native-closure-20261207-4109
+2027-01-01T04:21:26.6799829Z  * [new branch]          codex/hia-native-data-application-source-discovery-20261224 -> origin/codex/hia-native-data-application-source-discovery-20261224
+2027-01-01T04:21:26.6800713Z  * [new branch]          codex/hia-native-data-application-source-discovery-expanded-20261224 -> origin/codex/hia-native-data-application-source-discovery-expanded-20261224
+2027-01-01T04:21:26.6801344Z  * [new branch]          codex/hia-native-evidence-transport-20261128-03da85 -> origin/codex/hia-native-evidence-transport-20261128-03da85
+2027-01-01T04:21:26.6801876Z  * [new branch]          codex/hia-native-evidence-transport-20261202-2c4ada -> origin/codex/hia-native-evidence-transport-20261202-2c4ada
+2027-01-01T04:21:26.6802410Z  * [new branch]          codex/hia-native-file-custody-20261203-b1359c98 -> origin/codex/hia-native-file-custody-20261203-b1359c98
+2027-01-01T04:21:26.6802827Z  * [new branch]          codex/hia-native-final-4e3a -> origin/codex/hia-native-final-4e3a
+2027-01-01T04:21:26.6803248Z  * [new branch]          codex/hia-native-final-integration-20261127-589c -> origin/codex/hia-native-final-integration-20261127-589c
+2027-01-01T04:21:26.6803742Z  * [new branch]          codex/hia-native-helper-lifecycle-20261201 -> origin/codex/hia-native-helper-lifecycle-20261201
+2027-01-01T04:21:26.6804290Z  * [new branch]          codex/hia-native-helper-runtime-65d-9738-qualification-a79e-r1 -> origin/codex/hia-native-helper-runtime-65d-9738-qualification-a79e-r1
+2027-01-01T04:21:26.6805007Z  * [new branch]          codex/hia-native-helper-runtime-module-interfaces-b1e405 -> origin/codex/hia-native-helper-runtime-module-interfaces-b1e405
+2027-01-01T04:21:26.6805504Z  * [new branch]          codex/hia-native-leaf-runtime-9acd -> origin/codex/hia-native-leaf-runtime-9acd
+2027-01-01T04:21:26.6806060Z  * [new branch]          codex/hia-native-link-classification-20261203-b1359c98 -> origin/codex/hia-native-link-classification-20261203-b1359c98
+2027-01-01T04:21:26.6806686Z  * [new branch]          codex/hia-native-machine-source-discovery-20261224 -> origin/codex/hia-native-machine-source-discovery-20261224
+2027-01-01T04:21:26.6807529Z  * [new branch]          codex/hia-native-partition-source-20261203-b1359c98 -> origin/codex/hia-native-partition-source-20261203-b1359c98
+2027-01-01T04:21:26.6808042Z  * [new branch]          codex/hia-native-public-capture-48c699 -> origin/codex/hia-native-public-capture-48c699
+2027-01-01T04:21:26.6808567Z  * [new branch]          codex/hia-native-read-installed-word-inline-a79e-r1 -> origin/codex/hia-native-read-installed-word-inline-a79e-r1
+2027-01-01T04:21:26.6809155Z  * [new branch]          codex/hia-native-read-reference-20261128-03da85 -> origin/codex/hia-native-read-reference-20261128-03da85
+2027-01-01T04:21:26.6809721Z  * [new branch]          codex/hia-native-read-transport-20261128-03da85 -> origin/codex/hia-native-read-transport-20261128-03da85
+2027-01-01T04:21:26.6810228Z  * [new branch]          codex/hia-native-terminal-deadline-20261205-b314 -> origin/codex/hia-native-terminal-deadline-20261205-b314
+2027-01-01T04:21:26.6810944Z  * [new branch]          codex/hia-native-workflow-selector-1750-20261224 -> origin/codex/hia-native-workflow-selector-1750-20261224
+2027-01-01T04:21:26.6811531Z  * [new branch]          codex/hia-native-workflow-selector-v3-1789-20261224 -> origin/codex/hia-native-workflow-selector-v3-1789-20261224
+2027-01-01T04:21:26.6812168Z  * [new branch]          codex/hia-native-workflow-source-discovery-1750-20261224 -> origin/codex/hia-native-workflow-source-discovery-1750-20261224
+2027-01-01T04:21:26.6812750Z  * [new branch]          codex/hia-ndu-native-arena-context-cost-replay-20261224 -> origin/codex/hia-ndu-native-arena-context-cost-replay-20261224
+2027-01-01T04:21:26.6813366Z  * [new branch]          codex/hia-observation-diagnostics-20261210-aafc -> origin/codex/hia-observation-diagnostics-20261210-aafc
+2027-01-01T04:21:26.6813977Z  * [new branch]          codex/hia-operator-cwd-source-custody-20261203-b1359c98 -> origin/codex/hia-operator-cwd-source-custody-20261203-b1359c98
+2027-01-01T04:21:26.6814584Z  * [new branch]          codex/hia-original-budget-owned-wait-20261202 -> origin/codex/hia-original-budget-owned-wait-20261202
+2027-01-01T04:21:26.6815291Z  * [new branch]          codex/hia-original-ci-cold-deadline-evidence-20261203-2c4ada -> origin/codex/hia-original-ci-cold-deadline-evidence-20261203-2c4ada
+2027-01-01T04:21:26.6815941Z  * [new branch]          codex/hia-original-evidence-export-20261202-a0c846c577cc -> origin/codex/hia-original-evidence-export-20261202-a0c846c577cc
+2027-01-01T04:21:26.6816579Z  * [new branch]          codex/hia-p1-eight-environment-evidence-20261203-2c4ada -> origin/codex/hia-p1-eight-environment-evidence-20261203-2c4ada
+2027-01-01T04:21:26.6817201Z  * [new branch]          codex/hia-pair-qualification-base-ffc085-a79e-r1 -> origin/codex/hia-pair-qualification-base-ffc085-a79e-r1
+2027-01-01T04:21:26.6817741Z  * [new branch]          codex/hia-pair-replay-20261227-15fd32a -> origin/codex/hia-pair-replay-20261227-15fd32a
+2027-01-01T04:21:26.6818207Z  * [new branch]          codex/hia-post-cold-source-recipe-20261203-2c4ada -> origin/codex/hia-post-cold-source-recipe-20261203-2c4ada
+2027-01-01T04:21:26.6818756Z  * [new branch]          codex/hia-process-durable-public-746ec -> origin/codex/hia-process-durable-public-746ec
+2027-01-01T04:21:26.6819282Z  * [new branch]          codex/hia-proof-typed-import-20261227-ba4ff92 -> origin/codex/hia-proof-typed-import-20261227-ba4ff92
+2027-01-01T04:21:26.6819762Z  * [new branch]          codex/hia-provider-observer-admission-20261203 -> origin/codex/hia-provider-observer-admission-20261203
+2027-01-01T04:21:26.6820320Z  * [new branch]          codex/hia-public-file-info-walk-20261128-03da85 -> origin/codex/hia-public-file-info-walk-20261128-03da85
+2027-01-01T04:21:26.6820995Z  * [new branch]          codex/hia-public-multi-helper-20261128-03da85 -> origin/codex/hia-public-multi-helper-20261128-03da85
+2027-01-01T04:21:26.6821538Z  * [new branch]          codex/hia-public-multi-owners-20261128-03da85 -> origin/codex/hia-public-multi-owners-20261128-03da85
+2027-01-01T04:21:26.6822108Z  * [new branch]          codex/hia-public-read-default-20261128-03da85 -> origin/codex/hia-public-read-default-20261128-03da85
+2027-01-01T04:21:26.6822642Z  * [new branch]          codex/hia-r2-ci-m-evidence-cfc999-20261206 -> origin/codex/hia-r2-ci-m-evidence-cfc999-20261206
+2027-01-01T04:21:26.6823209Z  * [new branch]          codex/hia-r5-original-archive-reader-20261203-2c4ada -> origin/codex/hia-r5-original-archive-reader-20261203-2c4ada
+2027-01-01T04:21:26.6823743Z  * [new branch]          codex/hia-real-maintenance-ndu-20261203-2c4ada -> origin/codex/hia-real-maintenance-ndu-20261203-2c4ada
+2027-01-01T04:21:26.6824288Z  * [new branch]          codex/hia-release-formal-current-pair-507-a79e-r1 -> origin/codex/hia-release-formal-current-pair-507-a79e-r1
+2027-01-01T04:21:26.6824921Z  * [new branch]          codex/hia-remote-agent-terminal-observer-o2-20261203-2c4ada -> origin/codex/hia-remote-agent-terminal-observer-o2-20261203-2c4ada
+2027-01-01T04:21:26.6825509Z  * [new branch]          codex/hia-request-context-20261114-7c666 -> origin/codex/hia-request-context-20261114-7c666
+2027-01-01T04:21:26.6826017Z  * [new branch]          codex/hia-root-audit-unified-transport-20261214-16a3c0f0 -> origin/codex/hia-root-audit-unified-transport-20261214-16a3c0f0
+2027-01-01T04:21:26.6826642Z  * [new branch]          codex/hia-runtime-authorized-observer-20261202-20ed -> origin/codex/hia-runtime-authorized-observer-20261202-20ed
+2027-01-01T04:21:26.6827217Z  * [new branch]          codex/hia-runtime-binary-upload-20261128-63dc -> origin/codex/hia-runtime-binary-upload-20261128-63dc
+2027-01-01T04:21:26.6827742Z  * [new branch]          codex/hia-runtime-ci-integration-a79e-r1 -> origin/codex/hia-runtime-ci-integration-a79e-r1
+2027-01-01T04:21:26.6828174Z  * [new branch]          codex/hia-runtime-closure-20261223-f8a -> origin/codex/hia-runtime-closure-20261223-f8a
+2027-01-01T04:21:26.6828668Z  * [new branch]          codex/hia-runtime-common-20261202-20ed -> origin/codex/hia-runtime-common-20261202-20ed
+2027-01-01T04:21:26.6829191Z  * [new branch]          codex/hia-runtime-common-54d7-20261202-20ed -> origin/codex/hia-runtime-common-54d7-20261202-20ed
+2027-01-01T04:21:26.6829741Z  * [new branch]          codex/hia-runtime-current-bootstrap-20261202-20ed -> origin/codex/hia-runtime-current-bootstrap-20261202-20ed
+2027-01-01T04:21:26.6830333Z  * [new branch]          codex/hia-runtime-current-r-20261203-a0c846c577cc-v10 -> origin/codex/hia-runtime-current-r-20261203-a0c846c577cc-v10
+2027-01-01T04:21:26.6831016Z  * [new branch]          codex/hia-runtime-current-r-20261203-a0c846c577cc-v11 -> origin/codex/hia-runtime-current-r-20261203-a0c846c577cc-v11
+2027-01-01T04:21:26.6831618Z  * [new branch]          codex/hia-runtime-current-r-20261203-a0c846c577cc-v3 -> origin/codex/hia-runtime-current-r-20261203-a0c846c577cc-v3
+2027-01-01T04:21:26.6832207Z  * [new branch]          codex/hia-runtime-current-r-20261203-a0c846c577cc-v4 -> origin/codex/hia-runtime-current-r-20261203-a0c846c577cc-v4
+2027-01-01T04:21:26.6832726Z  * [new branch]          codex/hia-runtime-current-r-20261203-a0c846c577cc-v5 -> origin/codex/hia-runtime-current-r-20261203-a0c846c577cc-v5
+2027-01-01T04:21:26.6833310Z  * [new branch]          codex/hia-runtime-current-r-20261203-a0c846c577cc-v6 -> origin/codex/hia-runtime-current-r-20261203-a0c846c577cc-v6
+2027-01-01T04:21:26.6833916Z  * [new branch]          codex/hia-runtime-current-r-20261203-a0c846c577cc-v7 -> origin/codex/hia-runtime-current-r-20261203-a0c846c577cc-v7
+2027-01-01T04:21:26.6834509Z  * [new branch]          codex/hia-runtime-current-r-20261203-a0c846c577cc-v8 -> origin/codex/hia-runtime-current-r-20261203-a0c846c577cc-v8
+2027-01-01T04:21:26.6835023Z  * [new branch]          codex/hia-runtime-current-r-20261203-a0c846c577cc-v9 -> origin/codex/hia-runtime-current-r-20261203-a0c846c577cc-v9
+2027-01-01T04:21:26.6835603Z  * [new branch]          codex/hia-runtime-current-readers-7be5-20261205 -> origin/codex/hia-runtime-current-readers-7be5-20261205
+2027-01-01T04:21:26.6836293Z  * [new branch]          codex/hia-runtime-detached-owner-liveness-20261206-3b9a -> origin/codex/hia-runtime-detached-owner-liveness-20261206-3b9a
+2027-01-01T04:21:26.6836929Z  * [new branch]          codex/hia-runtime-display-core-aarch64-actual-20261224 -> origin/codex/hia-runtime-display-core-aarch64-actual-20261224
+2027-01-01T04:21:26.6837538Z  * [new branch]          codex/hia-runtime-display-core-unified-candidate-20261224 -> origin/codex/hia-runtime-display-core-unified-candidate-20261224
+2027-01-01T04:21:26.6838139Z  * [new branch]          codex/hia-runtime-final-integration-20261201-64be -> origin/codex/hia-runtime-final-integration-20261201-64be
+2027-01-01T04:21:26.6838705Z  * [new branch]          codex/hia-runtime-final-rewrite-20261128-2ac5 -> origin/codex/hia-runtime-final-rewrite-20261128-2ac5
+2027-01-01T04:21:26.6839260Z  * [new branch]          codex/hia-runtime-fixed945-final-20261202-64be -> origin/codex/hia-runtime-fixed945-final-20261202-64be
+2027-01-01T04:21:26.6839692Z  * [new branch]          codex/hia-runtime-gates-20261201 -> origin/codex/hia-runtime-gates-20261201
+2027-01-01T04:21:26.6840166Z  * [new branch]          codex/hia-runtime-gates-followup-20261201 -> origin/codex/hia-runtime-gates-followup-20261201
+2027-01-01T04:21:26.6840730Z  * [new branch]          codex/hia-runtime-integrated-20261201 -> origin/codex/hia-runtime-integrated-20261201
+2027-01-01T04:21:26.6841161Z  * [new branch]          codex/hia-runtime-integration-20261115-6780 -> origin/codex/hia-runtime-integration-20261115-6780
+2027-01-01T04:21:26.6841659Z  * [new branch]          codex/hia-runtime-join-20261128-63dc -> origin/codex/hia-runtime-join-20261128-63dc
+2027-01-01T04:21:26.6842164Z  * [new branch]          codex/hia-runtime-native-20261114-bd947b55 -> origin/codex/hia-runtime-native-20261114-bd947b55
+2027-01-01T04:21:26.6842641Z  * [new branch]          codex/hia-runtime-native-transport-20261202-20ed -> origin/codex/hia-runtime-native-transport-20261202-20ed
+2027-01-01T04:21:26.6843187Z  * [new branch]          codex/hia-runtime-observability-20261201 -> origin/codex/hia-runtime-observability-20261201
+2027-01-01T04:21:26.6843840Z  * [new branch]          codex/hia-runtime-public-redaction-overlay-20261224 -> origin/codex/hia-runtime-public-redaction-overlay-20261224
+2027-01-01T04:21:26.6844386Z  * [new branch]          codex/hia-runtime-public249-session-join-20261130-b412 -> origin/codex/hia-runtime-public249-session-join-20261130-b412
+2027-01-01T04:21:26.6845000Z  * [new branch]          codex/hia-runtime-reader-checkpoint-20261209-698def -> origin/codex/hia-runtime-reader-checkpoint-20261209-698def
+2027-01-01T04:21:26.6845480Z  * [new branch]          codex/hia-runtime-recovery-7be5-20261205 -> origin/codex/hia-runtime-recovery-7be5-20261205
+2027-01-01T04:21:26.6845988Z  * [new branch]          codex/hia-runtime-recovery-evidence-7be5-20261205 -> origin/codex/hia-runtime-recovery-evidence-7be5-20261205
+2027-01-01T04:21:26.6846490Z  * [new branch]          codex/hia-runtime-s4-f4-20261208-96e358 -> origin/codex/hia-runtime-s4-f4-20261208-96e358
+2027-01-01T04:21:26.6846945Z  * [new branch]          codex/hia-runtime-session-recipe-20261130-b412 -> origin/codex/hia-runtime-session-recipe-20261130-b412
+2027-01-01T04:21:26.6847438Z  * [new branch]          codex/hia-runtime-source-custody-audit-20261207 -> origin/codex/hia-runtime-source-custody-audit-20261207
+2027-01-01T04:21:26.6847950Z  * [new branch]          codex/hia-runtime-source-followup-20261203-b1359c98 -> origin/codex/hia-runtime-source-followup-20261203-b1359c98
+2027-01-01T04:21:26.6848515Z  * [new branch]          codex/hia-runtime-source-rescue-20261203-64be -> origin/codex/hia-runtime-source-rescue-20261203-64be
+2027-01-01T04:21:26.6848988Z  * [new branch]          codex/hia-runtime-source-routing-20261130-b412 -> origin/codex/hia-runtime-source-routing-20261130-b412
+2027-01-01T04:21:26.6849495Z  * [new branch]          codex/hia-runtime-stream-audit-convergence-23b569 -> origin/codex/hia-runtime-stream-audit-convergence-23b569
+2027-01-01T04:21:26.6850066Z  * [new branch]          codex/hia-runtime-typed-v3-20261208-96e358 -> origin/codex/hia-runtime-typed-v3-20261208-96e358
+2027-01-01T04:21:26.6850698Z  * [new branch]          codex/hia-runtime-unified-20261127-2ac5 -> origin/codex/hia-runtime-unified-20261127-2ac5
+2027-01-01T04:21:26.6851169Z  * [new branch]          codex/hia-runtime25171-d250-ancestry-repair-a79e-r1 -> origin/codex/hia-runtime25171-d250-ancestry-repair-a79e-r1
+2027-01-01T04:21:26.6851641Z  * [new branch]          codex/hia-rust-resource-inverse-a79e-r1 -> origin/codex/hia-rust-resource-inverse-a79e-r1
+2027-01-01T04:21:26.6852169Z  * [new branch]          codex/hia-scalar-fixture-ancestry-9738-a79e-r1 -> origin/codex/hia-scalar-fixture-ancestry-9738-a79e-r1
+2027-01-01T04:21:26.6852619Z  * [new branch]          codex/hia-shell-gate-schedule-20261201 -> origin/codex/hia-shell-gate-schedule-20261201
+2027-01-01T04:21:26.6853050Z  * [new branch]          codex/hia-shell-lifecycle-20261115-194042 -> origin/codex/hia-shell-lifecycle-20261115-194042
+2027-01-01T04:21:26.6853474Z  * [new branch]          codex/hia-shell-native-20261115-194042 -> origin/codex/hia-shell-native-20261115-194042
+2027-01-01T04:21:26.6853984Z  * [new branch]          codex/hia-source-derived-bootstrap-admission-20261203-2c4ada -> origin/codex/hia-source-derived-bootstrap-admission-20261203-2c4ada
+2027-01-01T04:21:26.6854475Z  * [new branch]          codex/hia-source-gate-20261204 -> origin/codex/hia-source-gate-20261204
+2027-01-01T04:21:26.6854893Z  * [new branch]          codex/hia-source-plan-integrated-pair-20261224 -> origin/codex/hia-source-plan-integrated-pair-20261224
+2027-01-01T04:21:26.6855414Z  * [new branch]          codex/hia-source-plan-platform-resource-pair-20261224 -> origin/codex/hia-source-plan-platform-resource-pair-20261224
+2027-01-01T04:21:26.6855935Z  * [new branch]          codex/hia-source-plan-reference-pair-20261224 -> origin/codex/hia-source-plan-reference-pair-20261224
+2027-01-01T04:21:26.6856427Z  * [new branch]          codex/hia-ssh-terminal-exit-window-20261206-3b9a -> origin/codex/hia-ssh-terminal-exit-window-20261206-3b9a
+2027-01-01T04:21:26.6856985Z  * [new branch]          codex/hia-stdio-contract-20261227-f490c9a -> origin/codex/hia-stdio-contract-20261227-f490c9a
+2027-01-01T04:21:26.6857451Z  * [new branch]          codex/hia-stock-runtime-contract-tests-20261224 -> origin/codex/hia-stock-runtime-contract-tests-20261224
+2027-01-01T04:21:26.6857986Z  * [new branch]          codex/hia-stock-runtime-native-read-slot-tests-20261224 -> origin/codex/hia-stock-runtime-native-read-slot-tests-20261224
+2027-01-01T04:21:26.6858553Z  * [new branch]          codex/hia-stock-runtime-request-registry-tests-20261224 -> origin/codex/hia-stock-runtime-request-registry-tests-20261224
+2027-01-01T04:21:26.6859140Z  * [new branch]          codex/hia-stream-effect-uncertainty-23b569 -> origin/codex/hia-stream-effect-uncertainty-23b569
+2027-01-01T04:21:26.6859563Z  * [new branch]          codex/hia-three-loop-closure-a6095 -> origin/codex/hia-three-loop-closure-a6095
+2027-01-01T04:21:26.6859974Z  * [new branch]          codex/hia-unified-install-20261206-83a3 -> origin/codex/hia-unified-install-20261206-83a3
+2027-01-01T04:21:26.6860657Z  * [new branch]          codex/hia-unified-native-runtime-r12-f31-d31-20261205-a0c846c577cc -> origin/codex/hia-unified-native-runtime-r12-f31-d31-20261205-a0c846c577cc
+2027-01-01T04:21:26.6861193Z  * [new branch]          codex/hia-unified-runtime-249-a79e-r1 -> origin/codex/hia-unified-runtime-249-a79e-r1
+2027-01-01T04:21:26.6861629Z  * [new branch]          codex/hia-unified-runtime-candidate-a79e-r1 -> origin/codex/hia-unified-runtime-candidate-a79e-r1
+2027-01-01T04:21:26.6862096Z  * [new branch]          codex/hia-v2-real-source-roundtrip-20261224 -> origin/codex/hia-v2-real-source-roundtrip-20261224
+2027-01-01T04:21:26.6862570Z  * [new branch]          codex/hia-workspace-composition-20261202-3e6458 -> origin/codex/hia-workspace-composition-20261202-3e6458
+2027-01-01T04:21:26.6863071Z  * [new branch]          codex/native-nondumpable-trace-20261203-2c4ada-v1 -> origin/codex/native-nondumpable-trace-20261203-2c4ada-v1
+2027-01-01T04:21:26.6863676Z  * [new branch]          codex/operator-initial-cwd-20261203-2c4ada -> origin/codex/operator-initial-cwd-20261203-2c4ada
+2027-01-01T04:21:26.6864174Z  * [new branch]          codex/operator-launch-forward-fence-20261203-b1359c98 -> origin/codex/operator-launch-forward-fence-20261203-b1359c98
+2027-01-01T04:21:26.6864642Z  * [new branch]          codex/p0-runtime-combined-20261203 -> origin/codex/p0-runtime-combined-20261203
+2027-01-01T04:21:26.6865059Z  * [new branch]          codex/p0-runtime-common-evidence-20261203 -> origin/codex/p0-runtime-common-evidence-20261203
+2027-01-01T04:21:26.6865470Z  * [new branch]          codex/p0-runtime-contract-20261203 -> origin/codex/p0-runtime-contract-20261203
+2027-01-01T04:21:26.6865866Z  * [new branch]          codex/p0-runtime-fresh-loaded-20261203 -> origin/codex/p0-runtime-fresh-loaded-20261203
+2027-01-01T04:21:26.6866305Z  * [new branch]          codex/p0-runtime-lifecycle-terminal-20261203 -> origin/codex/p0-runtime-lifecycle-terminal-20261203
+2027-01-01T04:21:26.6866753Z  * [new branch]          codex/p0-runtime-remote-actor-20261203 -> origin/codex/p0-runtime-remote-actor-20261203
+2027-01-01T04:21:26.6867167Z  * [new branch]          codex/p1-cli-gate-composition-20261203 -> origin/codex/p1-cli-gate-composition-20261203
+2027-01-01T04:21:26.6867607Z  * [new branch]          codex/p1-runtime-namespace-observer-20261203 -> origin/codex/p1-runtime-namespace-observer-20261203
+2027-01-01T04:21:26.6868107Z  * [new branch]          codex/push-runtime-fusion-b724-20261202-a0c846c577cc -> origin/codex/push-runtime-fusion-b724-20261202-a0c846c577cc
+2027-01-01T04:21:26.6868589Z  * [new branch]          codex/review-mcp-catalog-20261202-3e6458 -> origin/codex/review-mcp-catalog-20261202-3e6458
+2027-01-01T04:21:26.6869056Z  * [new branch]          codex/review-scoped-proof-custody-20261202-3e6458 -> origin/codex/review-scoped-proof-custody-20261202-3e6458
+2027-01-01T04:21:26.6869674Z  * [new branch]          codex/review-workspace-member-admission-20261202-3e6458 -> origin/codex/review-workspace-member-admission-20261202-3e6458
+2027-01-01T04:21:26.6870171Z  * [new branch]          codex/runtime-fresh-rea-discovery-270d -> origin/codex/runtime-fresh-rea-discovery-270d
+2027-01-01T04:21:26.6870790Z  * [new branch]          codex/strict-native-terminal-reader-20261203-2c4ada -> origin/codex/strict-native-terminal-reader-20261203-2c4ada
+2027-01-01T04:21:26.6871293Z  * [new branch]          codex/wsp-agent-recovery-hidden-20261127-18b9 -> origin/codex/wsp-agent-recovery-hidden-20261127-18b9
+2027-01-01T04:21:26.6871772Z  * [new branch]          codex/wsp-avtext-derived-runtime-20261128-cd3d -> origin/codex/wsp-avtext-derived-runtime-20261128-cd3d
+2027-01-01T04:21:26.6872273Z  * [new branch]          codex/wsp-belief-l1-certificate-20261205-50aae352 -> origin/codex/wsp-belief-l1-certificate-20261205-50aae352
+2027-01-01T04:21:26.6872810Z  * [new branch]          codex/wsp-exact-scalar-topology-20261204 -> origin/codex/wsp-exact-scalar-topology-20261204
+2027-01-01T04:21:26.6873238Z  * [new branch]          codex/wsp-first-passage-20261229-c072 -> origin/codex/wsp-first-passage-20261229-c072
+2027-01-01T04:21:26.6873689Z  * [new branch]          codex/wsp-fixed-reference-owner-20261204-30796 -> origin/codex/wsp-fixed-reference-owner-20261204-30796
+2027-01-01T04:21:26.6874183Z  * [new branch]          codex/wsp-hia-common-current-pair-20261205-30796 -> origin/codex/wsp-hia-common-current-pair-20261205-30796
+2027-01-01T04:21:26.6874665Z  * [new branch]          codex/wsp-hia-cost-only-owner-20261204-30796 -> origin/codex/wsp-hia-cost-only-owner-20261204-30796
+2027-01-01T04:21:26.6875133Z  * [new branch]          codex/wsp-hia-owner-validation-20261205-30796 -> origin/codex/wsp-hia-owner-validation-20261205-30796
+2027-01-01T04:21:26.6875597Z  * [new branch]          codex/wsp-hia-rolling-domain-20261205-30796 -> origin/codex/wsp-hia-rolling-domain-20261205-30796
+2027-01-01T04:21:26.6876101Z  * [new branch]          codex/wsp-hia-window-20261214-5177 -> origin/codex/wsp-hia-window-20261214-5177
+2027-01-01T04:21:26.6876521Z  * [new branch]          codex/wsp-lora-projection-20261205-50aae352 -> origin/codex/wsp-lora-projection-20261205-50aae352
+2027-01-01T04:21:26.6876943Z  * [new branch]          codex/wsp-native-ndu-20261225-7b12 -> origin/codex/wsp-native-ndu-20261225-7b12
+2027-01-01T04:21:26.6877367Z  * [new branch]          codex/wsp-native-readsafe-owner-50aae352-v1 -> origin/codex/wsp-native-readsafe-owner-50aae352-v1
+2027-01-01T04:21:26.6877799Z  * [new branch]          codex/wsp-native-scale-20261230-9b72 -> origin/codex/wsp-native-scale-20261230-9b72
+2027-01-01T04:21:26.6878193Z  * [new branch]          codex/wsp-owned-close-20261225-3b67 -> origin/codex/wsp-owned-close-20261225-3b67
+2027-01-01T04:21:26.6878683Z  * [new branch]          codex/wsp-publication-proof-diagnostics-20261206-50aae352 -> origin/codex/wsp-publication-proof-diagnostics-20261206-50aae352
+2027-01-01T04:21:26.6879207Z  * [new branch]          codex/wsp-receipt-boundary-20261231-bd7197 -> origin/codex/wsp-receipt-boundary-20261231-bd7197
+2027-01-01T04:21:26.6879709Z  * [new branch]          codex/wsp-smallhcsn-standalone-context-20261205-30796 -> origin/codex/wsp-smallhcsn-standalone-context-20261205-30796
+2027-01-01T04:21:26.6880216Z  * [new branch]          codex/wsp-source-bound-closure-20261127-18b9 -> origin/codex/wsp-source-bound-closure-20261127-18b9
+2027-01-01T04:21:26.6880772Z  * [new branch]          codex/wsp-ssh-g-descriptor-50aae352-v1 -> origin/codex/wsp-ssh-g-descriptor-50aae352-v1
+2027-01-01T04:21:26.6881259Z  * [new branch]          diagnostic/hia-system-manager-component-20261221-a79e -> origin/diagnostic/hia-system-manager-component-20261221-a79e
+2027-01-01T04:21:26.6881740Z  * [new branch]          dot/common-selector-b0dd70ff-20261203 -> origin/dot/common-selector-b0dd70ff-20261203
+2027-01-01T04:21:26.6882169Z  * [new branch]          dot/hia-f988-reviewed-base-20261222-9eb1 -> origin/dot/hia-f988-reviewed-base-20261222-9eb1
+2027-01-01T04:21:26.6882677Z  * [new branch]          dot/hia-release-7c-base-20261222-9eb1 -> origin/dot/hia-release-7c-base-20261222-9eb1
+2027-01-01T04:21:26.6883111Z  * [new branch]          dot/runtime-mkdir-tool-identity-diagnostic -> origin/dot/runtime-mkdir-tool-identity-diagnostic
+2027-01-01T04:21:26.6883575Z  * [new branch]          dot/runtime-owner-source-projection-20261205 -> origin/dot/runtime-owner-source-projection-20261205
+2027-01-01T04:21:26.6884010Z  * [new branch]          dot/tanh-dispatch-matrix-20261130 -> origin/dot/tanh-dispatch-matrix-20261130
+2027-01-01T04:21:26.6884481Z  * [new branch]          evidence/hia-0a-c379-original-ssh-refusal-20261204-b1359 -> origin/evidence/hia-0a-c379-original-ssh-refusal-20261204-b1359
+2027-01-01T04:21:26.6885072Z  * [new branch]          evidence/hia-0a-original-control-input-results-20261204-b1359 -> origin/evidence/hia-0a-original-control-input-results-20261204-b1359
+2027-01-01T04:21:26.6885657Z  * [new branch]          evidence/hia-current-inode-original-47385543055-b1359 -> origin/evidence/hia-current-inode-original-47385543055-b1359
+2027-01-01T04:21:26.6886214Z  * [new branch]          evidence/hia-current-source-root-common-20261205-b1359-v3 -> origin/evidence/hia-current-source-root-common-20261205-b1359-v3
+2027-01-01T04:21:26.6886804Z  * [new branch]          evidence/hia-current-status-v21-data-20261204-a0c846c577cc-v1 -> origin/evidence/hia-current-status-v21-data-20261204-a0c846c577cc-v1
+2027-01-01T04:21:26.6887420Z  * [new branch]          evidence/hia-current-thirteen-delivery-controls-20261204-b1359 -> origin/evidence/hia-current-thirteen-delivery-controls-20261204-b1359
+2027-01-01T04:21:26.6888018Z  * [new branch]          evidence/hia-d749-2a-original-cold-failures-20261204-b1359 -> origin/evidence/hia-d749-2a-original-cold-failures-20261204-b1359
+2027-01-01T04:21:26.6888600Z  * [new branch]          evidence/hia-explicit-entry-native-results-20261204-b1359 -> origin/evidence/hia-explicit-entry-native-results-20261204-b1359
+2027-01-01T04:21:26.6889284Z  * [new branch]          evidence/hia-explicit-environment-caller-format-20261204-b1359 -> origin/evidence/hia-explicit-environment-caller-format-20261204-b1359
+2027-01-01T04:21:26.6889969Z  * [new branch]          evidence/hia-explicit-environment-original-control-results-20261204-b1359 -> origin/evidence/hia-explicit-environment-original-control-results-20261204-b1359
+2027-01-01T04:21:26.6890735Z  * [new branch]          evidence/hia-explicit-remote-agent-20261203-2c4ada -> origin/evidence/hia-explicit-remote-agent-20261203-2c4ada
+2027-01-01T04:21:26.6891278Z  * [new branch]          evidence/hia-explicit-remote-agent-full-20261203-2c4ada -> origin/evidence/hia-explicit-remote-agent-full-20261203-2c4ada
+2027-01-01T04:21:26.6891873Z  * [new branch]          evidence/hia-fresh-source-snapshot-abba-results-20261204-b1359 -> origin/evidence/hia-fresh-source-snapshot-abba-results-20261204-b1359
+2027-01-01T04:21:26.6892448Z  * [new branch]          evidence/hia-hosted-module-ordinary-mcp-20261224 -> origin/evidence/hia-hosted-module-ordinary-mcp-20261224
+2027-01-01T04:21:26.6893025Z  * [new branch]          evidence/hia-live-pty-metadata-controls-20261204-a0c846c577cc-v1 -> origin/evidence/hia-live-pty-metadata-controls-20261204-a0c846c577cc-v1
+2027-01-01T04:21:26.6893619Z  * [new branch]          evidence/hia-original-dependency-profile-20261204-b1359 -> origin/evidence/hia-original-dependency-profile-20261204-b1359
+2027-01-01T04:21:26.6894216Z  * [new branch]          evidence/hia-original-entry-environment-complete-20261204-b1359 -> origin/evidence/hia-original-entry-environment-complete-20261204-b1359
+2027-01-01T04:21:26.6894819Z  * [new branch]          evidence/hia-original-public-input-parts-20261204-b1359 -> origin/evidence/hia-original-public-input-parts-20261204-b1359
+2027-01-01T04:21:26.6895367Z  * [new branch]          evidence/hia-public-input-source-join-20261204-b1359 -> origin/evidence/hia-public-input-source-join-20261204-b1359
+2027-01-01T04:21:26.6895964Z  * [new branch]          evidence/hia-r10-final430-source-controls-20261204-a0c846c577cc-v1 -> origin/evidence/hia-r10-final430-source-controls-20261204-a0c846c577cc-v1
+2027-01-01T04:21:26.6896674Z  * [new branch]          evidence/hia-r13-final-relation-inputs-20261205-a0c846c577cc-v2 -> origin/evidence/hia-r13-final-relation-inputs-20261205-a0c846c577cc-v2
+2027-01-01T04:21:26.6897345Z  * [new branch]          evidence/hia-r4-partition-json-identity-controls-20261203-a0c846c577cc-v1 -> origin/evidence/hia-r4-partition-json-identity-controls-20261203-a0c846c577cc-v1
+2027-01-01T04:21:26.6898043Z  * [new branch]          evidence/hia-r4-prepare-r3-manifest-custody-20261203-a0c846c577cc-v2 -> origin/evidence/hia-r4-prepare-r3-manifest-custody-20261203-a0c846c577cc-v2
+2027-01-01T04:21:26.6898787Z  * [new branch]          evidence/hia-r483-filesystem-failure-detail-20261203-a0c846c577cc-v1 -> origin/evidence/hia-r483-filesystem-failure-detail-20261203-a0c846c577cc-v1
+2027-01-01T04:21:26.6899451Z  * [new branch]          evidence/hia-r5-admission-r4-owner-custody-20261203-a0c846c577cc-v1 -> origin/evidence/hia-r5-admission-r4-owner-custody-20261203-a0c846c577cc-v1
+2027-01-01T04:21:26.6900103Z  * [new branch]          evidence/hia-r5-admission-r4-owner-custody-20261203-a0c846c577cc-v2 -> origin/evidence/hia-r5-admission-r4-owner-custody-20261203-a0c846c577cc-v2
+2027-01-01T04:21:26.6900928Z  * [new branch]          evidence/hia-r5-identity-dirfd-measurement-20261203-a0c846c577cc-v1 -> origin/evidence/hia-r5-identity-dirfd-measurement-20261203-a0c846c577cc-v1
+2027-01-01T04:21:26.6901569Z  * [new branch]          evidence/hia-r5-original-prepare-custody-20261203-a0c846c577cc-v1 -> origin/evidence/hia-r5-original-prepare-custody-20261203-a0c846c577cc-v1
+2027-01-01T04:21:26.6902185Z  * [new branch]          evidence/hia-r5-seal-phase-readback-20261203-a0c846c577cc-v1 -> origin/evidence/hia-r5-seal-phase-readback-20261203-a0c846c577cc-v1
+2027-01-01T04:21:26.6902898Z  * [new branch]          evidence/hia-r6-sparse-dependency-controls-20261203-a0c846c577cc-v1 -> origin/evidence/hia-r6-sparse-dependency-controls-20261203-a0c846c577cc-v1
+2027-01-01T04:21:26.6903549Z  * [new branch]          evidence/hia-r7-original-prepare-custody-20261203-a0c846c577cc-v1 -> origin/evidence/hia-r7-original-prepare-custody-20261203-a0c846c577cc-v1
+2027-01-01T04:21:26.6904217Z  * [new branch]          evidence/hia-r7-shell-real-os-profile-controls-20261203-a0c846c577cc-v1 -> origin/evidence/hia-r7-shell-real-os-profile-controls-20261203-a0c846c577cc-v1
+2027-01-01T04:21:26.6904878Z  * [new branch]          evidence/hia-r7-sparse-source-relation-20261203-a0c846c577cc-v1 -> origin/evidence/hia-r7-sparse-source-relation-20261203-a0c846c577cc-v1
+2027-01-01T04:21:26.6905554Z  * [new branch]          evidence/hia-r8-bytes-original-fragmented-readback-20261204-a0c846c577cc-v2 -> origin/evidence/hia-r8-bytes-original-fragmented-readback-20261204-a0c846c577cc-v2
+2027-01-01T04:21:26.6906290Z  * [new branch]          evidence/hia-r8-common-pr-success-capsule-export-20261204-a0c846c577cc-v1 -> origin/evidence/hia-r8-common-pr-success-capsule-export-20261204-a0c846c577cc-v1
+2027-01-01T04:21:26.6907023Z  * [new branch]          evidence/hia-r8-common-pr-success-original-custody-20261204-a0c846c577cc-v1 -> origin/evidence/hia-r8-common-pr-success-original-custody-20261204-a0c846c577cc-v1
+2027-01-01T04:21:26.6907795Z  * [new branch]          evidence/hia-r8-current-completed-partitions-readback-20261204-a0c846c577cc-v1 -> origin/evidence/hia-r8-current-completed-partitions-readback-20261204-a0c846c577cc-v1
+2027-01-01T04:21:26.6908550Z  * [new branch]          evidence/hia-r8-original-batch-bytes-continuation-20261204-a0c846c577cc-v3 -> origin/evidence/hia-r8-original-batch-bytes-continuation-20261204-a0c846c577cc-v3
+2027-01-01T04:21:26.6909238Z  * [new branch]          evidence/hia-r8-original-reader-pair-ab-20261204-a0c846c577cc-v5 -> origin/evidence/hia-r8-original-reader-pair-ab-20261204-a0c846c577cc-v5
+2027-01-01T04:21:26.6909863Z  * [new branch]          evidence/hia-r8-r9-original-cold-traces-20261203-2c4ada -> origin/evidence/hia-r8-r9-original-cold-traces-20261203-2c4ada
+2027-01-01T04:21:26.6910788Z  * [new branch]          evidence/hia-r8-reader-parent-overlap-v5-source-custody-20261204-a0c846c577cc -> origin/evidence/hia-r8-reader-parent-overlap-v5-source-custody-20261204-a0c846c577cc
+2027-01-01T04:21:26.6911481Z  * [new branch]          evidence/hia-r8-reader-statement-plan-20261204-a0c846c577cc-v1 -> origin/evidence/hia-r8-reader-statement-plan-20261204-a0c846c577cc-v1
+2027-01-01T04:21:26.6912131Z  * [new branch]          evidence/hia-r8-rust-complete-original-custody-20261204-a0c846c577cc-v1 -> origin/evidence/hia-r8-rust-complete-original-custody-20261204-a0c846c577cc-v1
+2027-01-01T04:21:26.6912851Z  * [new branch]          evidence/hia-r8-rust-original-artifacts-readback-20261204-a0c846c577cc-v1 -> origin/evidence/hia-r8-rust-original-artifacts-readback-20261204-a0c846c577cc-v1
+2027-01-01T04:21:26.6913545Z  * [new branch]          evidence/hia-r8-seal-phase-original-readback-20261204-a0c846c577cc-v1 -> origin/evidence/hia-r8-seal-phase-original-readback-20261204-a0c846c577cc-v1
+2027-01-01T04:21:26.6914189Z  * [new branch]          evidence/hia-r8-shell-rebuild-relation-20261203-a0c846c577cc-v1 -> origin/evidence/hia-r8-shell-rebuild-relation-20261203-a0c846c577cc-v1
+2027-01-01T04:21:26.6914808Z  * [new branch]          evidence/hia-r9-public-original-source-20261204-a0c846c577cc-v1 -> origin/evidence/hia-r9-public-original-source-20261204-a0c846c577cc-v1
+2027-01-01T04:21:26.6915405Z  * [new branch]          evidence/hia-runtime-f30-d30-tuple-20261204-a0c846c577cc-v1 -> origin/evidence/hia-runtime-f30-d30-tuple-20261204-a0c846c577cc-v1
+2027-01-01T04:21:26.6916032Z  * [new branch]          evidence/hia-runtime-r7-small-git-transport-20261203-a0c846c577cc-v1 -> origin/evidence/hia-runtime-r7-small-git-transport-20261203-a0c846c577cc-v1
+2027-01-01T04:21:26.6916722Z  * [new branch]          evidence/hia-single-working-source-ab-readback-20261203-a0c846c577cc-v1 -> origin/evidence/hia-single-working-source-ab-readback-20261203-a0c846c577cc-v1
+2027-01-01T04:21:26.6917505Z  * [new branch]          evidence/hia-single-working-source-controls-20261203-a0c846c577cc-v1 -> origin/evidence/hia-single-working-source-controls-20261203-a0c846c577cc-v1
+2027-01-01T04:21:26.6918161Z  * [new branch]          evidence/hia-status-v12-portable-readback-20261203-a0c846c577cc-v1 -> origin/evidence/hia-status-v12-portable-readback-20261203-a0c846c577cc-v1
+2027-01-01T04:21:26.6918789Z  * [new branch]          evidence/hia-view-fixture-copy-profile-20261203-a0c846c577cc-v1 -> origin/evidence/hia-view-fixture-copy-profile-20261203-a0c846c577cc-v1
+2027-01-01T04:21:26.6919420Z  * [new branch]          evidence/hia-view-fixture-source-readback-20261203-a0c846c577cc-v1 -> origin/evidence/hia-view-fixture-source-readback-20261203-a0c846c577cc-v1
+2027-01-01T04:21:26.6920065Z  * [new branch]          evidence/hia-view-next-r-source-controls-20261203-a0c846c577cc-v1 -> origin/evidence/hia-view-next-r-source-controls-20261203-a0c846c577cc-v1
+2027-01-01T04:21:26.6920785Z  * [new branch]          evidence/hia-worker-report-native-a205-20261218 -> origin/evidence/hia-worker-report-native-a205-20261218
+2027-01-01T04:21:26.6921289Z  * [new branch]          evidence/hia-x64-leaf-module-ordinary-mcp-20261224 -> origin/evidence/hia-x64-leaf-module-ordinary-mcp-20261224
+2027-01-01T04:21:26.6921836Z  * [new branch]          evidence/original-source-custody-20261203-a0c846c577cc-v1 -> origin/evidence/original-source-custody-20261203-a0c846c577cc-v1
+2027-01-01T04:21:26.6922439Z  * [new branch]          evidence/runtime-r9-ledger-derivation-20261204-a0c846c577cc-v1 -> origin/evidence/runtime-r9-ledger-derivation-20261204-a0c846c577cc-v1
+2027-01-01T04:21:26.6923082Z  * [new branch]          evidence/runtime-r9-projection-preparation-20261204-a0c846c577cc-v1 -> origin/evidence/runtime-r9-projection-preparation-20261204-a0c846c577cc-v1
+2027-01-01T04:21:26.6923749Z  * [new branch]          evidence/runtime-r9-staged-original-result-20261204-a0c846c577cc-v1 -> origin/evidence/runtime-r9-staged-original-result-20261204-a0c846c577cc-v1
+2027-01-01T04:21:26.6924474Z  * [new branch]          experiment/hia-connected-exec-mechanism-a79e -> origin/experiment/hia-connected-exec-mechanism-a79e
+2027-01-01T04:21:26.6924926Z  * [new branch]          experiment/hia-connected-worker-v2-a79e -> origin/experiment/hia-connected-worker-v2-a79e
+2027-01-01T04:21:26.6925522Z  * [new branch]          experiment/hia-terminal-worker-custody-installed-diagnostics-20261221-a79e -> origin/experiment/hia-terminal-worker-custody-installed-diagnostics-20261221-a79e
+2027-01-01T04:21:26.6926261Z  * [new branch]          experiment/hia-terminal-worker-custody-installed-gateway-20261221-a79e -> origin/experiment/hia-terminal-worker-custody-installed-gateway-20261221-a79e
+2027-01-01T04:21:26.6926966Z  * [new branch]          experiment/hia-terminal-worker-custody-installed-intent-20261221-a79e -> origin/experiment/hia-terminal-worker-custody-installed-intent-20261221-a79e
+2027-01-01T04:21:26.6927693Z  * [new branch]          experiment/hia-terminal-worker-custody-installed-runner-mode-20261221-a79e -> origin/experiment/hia-terminal-worker-custody-installed-runner-mode-20261221-a79e
+2027-01-01T04:21:26.6928364Z  * [new branch]          experiment/hia-terminal-worker-custody-root-context-a79e-r1 -> origin/experiment/hia-terminal-worker-custody-root-context-a79e-r1
+2027-01-01T04:21:26.6928997Z  * [new branch]          experiment/hia-terminal-worker-custody-system-manager-20261221-a79e -> origin/experiment/hia-terminal-worker-custody-system-manager-20261221-a79e
+2027-01-01T04:21:26.6929530Z  * [new branch]          experiment/hia-weight-owned-v1-v101 -> origin/experiment/hia-weight-owned-v1-v101
+2027-01-01T04:21:26.6929935Z  * [new branch]          experiment/wsp-saved-output-v415-5177 -> origin/experiment/wsp-saved-output-v415-5177
+2027-01-01T04:21:26.6930370Z  * [new branch]          feat/hia-arm64-object-tools-20261211-a6095 -> origin/feat/hia-arm64-object-tools-20261211-a6095
+2027-01-01T04:21:26.6931013Z  * [new branch]          feat/hia-arm64-supplied-object-proof-20261211-a6095 -> origin/feat/hia-arm64-supplied-object-proof-20261211-a6095
+2027-01-01T04:21:26.6931518Z  * [new branch]          feat/hia-compiled-contract-discovery-cc317c3 -> origin/feat/hia-compiled-contract-discovery-cc317c3
+2027-01-01T04:21:26.6931967Z  * [new branch]          feat/hia-core-arm64-composition-a6095 -> origin/feat/hia-core-arm64-composition-a6095
+2027-01-01T04:21:26.6932373Z  * [new branch]          feat/hia-execution-ssh-trust-a6095 -> origin/feat/hia-execution-ssh-trust-a6095
+2027-01-01T04:21:26.6932819Z  * [new branch]          feat/hia-integrated-producer-pair-20261211-a6095 -> origin/feat/hia-integrated-producer-pair-20261211-a6095
+2027-01-01T04:21:26.6933284Z  * [new branch]          feat/hia-native-arm64-owner-mcp-a6095 -> origin/feat/hia-native-arm64-owner-mcp-a6095
+2027-01-01T04:21:26.6933699Z  * [new branch]          feat/hia-native-pending-view-f17807 -> origin/feat/hia-native-pending-view-f17807
+2027-01-01T04:21:26.6934081Z  * [new branch]          feat/hia-release-closure-2382 -> origin/feat/hia-release-closure-2382
+2027-01-01T04:21:26.6934516Z  * [new branch]          feat/hia-selfhost-execution-runtime-20261212-a6095 -> origin/feat/hia-selfhost-execution-runtime-20261212-a6095
+2027-01-01T04:21:26.6935034Z  * [new branch]          feat/hia-selfhost-scalar-shared-mcp-20261211-a6095 -> origin/feat/hia-selfhost-scalar-shared-mcp-20261211-a6095
+2027-01-01T04:21:26.6935761Z  * [new branch]          feat/hia-six-owner-arm64-runtime-a6095 -> origin/feat/hia-six-owner-arm64-runtime-a6095
+2027-01-01T04:21:26.6936505Z  * [new branch]          feature/wsp-act-confidence-cube-20261203-20a6 -> origin/feature/wsp-act-confidence-cube-20261203-20a6
+2027-01-01T04:21:26.6937255Z  * [new branch]          feature/wsp-act-factor-f32-20261202-20a6 -> origin/feature/wsp-act-factor-f32-20261202-20a6
+2027-01-01T04:21:26.6938059Z  * [new branch]          feature/wsp-composed-transaction-20261203-20a6 -> origin/feature/wsp-composed-transaction-20261203-20a6
+2027-01-01T04:21:26.6939021Z  * [new branch]          feature/wsp-native-act-real-profile-20261202-20a6 -> origin/feature/wsp-native-act-real-profile-20261202-20a6
+2027-01-01T04:21:26.6939884Z  * [new branch]          feature/wsp-native-bump-floor-20261202-20a6 -> origin/feature/wsp-native-bump-floor-20261202-20a6
+2027-01-01T04:21:26.6941014Z  * [new branch]          feature/wsp-native-cached-readout-owner-capacity-20261205-30796-v1 -> origin/feature/wsp-native-cached-readout-owner-capacity-20261205-30796-v1
+2027-01-01T04:21:26.6942026Z  * [new branch]          feature/wsp-native-gpi-safe-actions-20261201-3dcc -> origin/feature/wsp-native-gpi-safe-actions-20261201-3dcc
+2027-01-01T04:21:26.6942989Z  * [new branch]          feature/wsp-native-hidden-reuse-20261202-20a6 -> origin/feature/wsp-native-hidden-reuse-20261202-20a6
+2027-01-01T04:21:26.6943863Z  * [new branch]          feature/wsp-owner-bump-floor-20261202-20a6 -> origin/feature/wsp-owner-bump-floor-20261202-20a6
+2027-01-01T04:21:26.6944788Z  * [new branch]          feature/wsp-reset-native-owner-20261204-119312d02645 -> origin/feature/wsp-reset-native-owner-20261204-119312d02645
+2027-01-01T04:21:26.6945860Z  * [new branch]          feature/wsp-reset-native-roundtrip-20261204-119312d02645 -> origin/feature/wsp-reset-native-roundtrip-20261204-119312d02645
+2027-01-01T04:21:26.6946765Z  * [new branch]          feature/wsp-shared-bundle-20261203-20a6 -> origin/feature/wsp-shared-bundle-20261203-20a6
+2027-01-01T04:21:26.6947571Z  * [new branch]          feature/wsp-strict-clearance-20261203-20a6 -> origin/feature/wsp-strict-clearance-20261203-20a6
+2027-01-01T04:21:26.6948322Z  * [new branch]          feature/wsp-terminal-permutation-20261202-3fa -> origin/feature/wsp-terminal-permutation-20261202-3fa
+2027-01-01T04:21:26.6949088Z  * [new branch]          fix/cell-rsi-cloud-diagnostics-20261229-0cac -> origin/fix/cell-rsi-cloud-diagnostics-20261229-0cac
+2027-01-01T04:21:26.6949800Z  * [new branch]          fix/cohort-owner-fixture-flush-a6095 -> origin/fix/cohort-owner-fixture-flush-a6095
+2027-01-01T04:21:26.6950818Z  * [new branch]          fix/darwin-terminal-boot-identity-20261125-87d09924 -> origin/fix/darwin-terminal-boot-identity-20261125-87d09924
+2027-01-01T04:21:26.6951692Z  * [new branch]          fix/hia-arm-producer-lane-observations-55ddeb -> origin/fix/hia-arm-producer-lane-observations-55ddeb
+2027-01-01T04:21:26.6952490Z  * [new branch]          fix/hia-arm-source-pins-b90ab-r8 -> origin/fix/hia-arm-source-pins-b90ab-r8
+2027-01-01T04:21:26.6953071Z  * [new branch]          fix/hia-audit-20261225-cd368e -> origin/fix/hia-audit-20261225-cd368e
+2027-01-01T04:21:26.6953715Z  * [new branch]          fix/hia-audit-runtime-integration-20261205-0a3f -> origin/fix/hia-audit-runtime-integration-20261205-0a3f
+2027-01-01T04:21:26.6954386Z  * [new branch]          fix/hia-capture-custody-cc317c3 -> origin/fix/hia-capture-custody-cc317c3
+2027-01-01T04:21:26.6955061Z  * [new branch]          fix/hia-catalog-consumption-boundary-20261224 -> origin/fix/hia-catalog-consumption-boundary-20261224
+2027-01-01T04:21:26.6955741Z  * [new branch]          fix/hia-child-preexec-b90ab0bc -> origin/fix/hia-child-preexec-b90ab0bc
+2027-01-01T04:21:26.6956455Z  * [new branch]          fix/hia-collection-native-tuple-20261204-b97a4df5 -> origin/fix/hia-collection-native-tuple-20261204-b97a4df5
+2027-01-01T04:21:26.6957151Z  * [new branch]          fix/hia-complete-private-20261225-cd368e -> origin/fix/hia-complete-private-20261225-cd368e
+2027-01-01T04:21:26.6957640Z  * [new branch]          fix/hia-default-worker-source-observation-20261224 -> origin/fix/hia-default-worker-source-observation-20261224
+2027-01-01T04:21:26.6958147Z  * [new branch]          fix/hia-final-observation-unavailable-55ddeb -> origin/fix/hia-final-observation-unavailable-55ddeb
+2027-01-01T04:21:26.6958681Z  * [new branch]          fix/hia-fixed-predecessor-b90ab-r8 -> origin/fix/hia-fixed-predecessor-b90ab-r8
+2027-01-01T04:21:26.6959119Z  * [new branch]          fix/hia-hosted-module-private-client-20261224 -> origin/fix/hia-hosted-module-private-client-20261224
+2027-01-01T04:21:26.6959662Z  * [new branch]          fix/hia-installed-m3-9586-9eb1 -> origin/fix/hia-installed-m3-9586-9eb1
+2027-01-01T04:21:26.6960114Z  * [new branch]          fix/hia-installed-m3-catalog-custody-9eb1 -> origin/fix/hia-installed-m3-catalog-custody-9eb1
+2027-01-01T04:21:26.6960975Z  * [new branch]          fix/hia-installed-m3-pair-9eb1 -> origin/fix/hia-installed-m3-pair-9eb1
+2027-01-01T04:21:26.6961548Z  * [new branch]          fix/hia-installed-m3-staging-9eb1 -> origin/fix/hia-installed-m3-staging-9eb1
+2027-01-01T04:21:26.6962180Z  * [new branch]          fix/hia-installed-object-profile-9eb1 -> origin/fix/hia-installed-object-profile-9eb1
+2027-01-01T04:21:26.6962629Z  * [new branch]          fix/hia-launch-uncertainty-20261204-b97a4df5 -> origin/fix/hia-launch-uncertainty-20261204-b97a4df5
+2027-01-01T04:21:26.6963051Z  * [new branch]          fix/hia-m3-context-pair-9586-9eb1 -> origin/fix/hia-m3-context-pair-9586-9eb1
+2027-01-01T04:21:26.6963426Z  * [new branch]          fix/hia-m3-context-pair-9eb1 -> origin/fix/hia-m3-context-pair-9eb1
+2027-01-01T04:21:26.6964022Z  * [new branch]          fix/hia-m3-context-pair-cache-tree-9eb1 -> origin/fix/hia-m3-context-pair-cache-tree-9eb1
+2027-01-01T04:21:26.6964942Z  * [new branch]          fix/hia-m3-context-pair-capture-cache-9eb1 -> origin/fix/hia-m3-context-pair-capture-cache-9eb1
+2027-01-01T04:21:26.6965833Z  * [new branch]          fix/hia-m3-context-pair-f403-9eb1 -> origin/fix/hia-m3-context-pair-f403-9eb1
+2027-01-01T04:21:26.6966639Z  * [new branch]          fix/hia-module-discovery-cc317c3 -> origin/fix/hia-module-discovery-cc317c3
+2027-01-01T04:21:26.6967438Z  * [new branch]          fix/hia-module-workspace-efcad1a5 -> origin/fix/hia-module-workspace-efcad1a5
+2027-01-01T04:21:26.6968328Z  * [new branch]          fix/hia-module-workspace-integrated-efcad1a5 -> origin/fix/hia-module-workspace-integrated-efcad1a5
+2027-01-01T04:21:26.6969597Z  * [new branch]          fix/hia-native-arm64-owner-provenance-pair-a6095 -> origin/fix/hia-native-arm64-owner-provenance-pair-a6095
+2027-01-01T04:21:26.6970212Z  * [new branch]          fix/hia-native-catalog-installed-worker-20261205-0a3f -> origin/fix/hia-native-catalog-installed-worker-20261205-0a3f
+2027-01-01T04:21:26.6970955Z  * [new branch]          fix/hia-native-launch-and-source-pair-20261204-b97a4df5 -> origin/fix/hia-native-launch-and-source-pair-20261204-b97a4df5
+2027-01-01T04:21:26.6971467Z  * [new branch]          fix/hia-native-read-launch-transport-a79e -> origin/fix/hia-native-read-launch-transport-a79e
+2027-01-01T04:21:26.6971967Z  * [new branch]          fix/hia-native-uri-source-contract-20261204-b97a4df5 -> origin/fix/hia-native-uri-source-contract-20261204-b97a4df5
+2027-01-01T04:21:26.6972498Z  * [new branch]          fix/hia-operator-installed-lane-20261205-0a3f -> origin/fix/hia-operator-installed-lane-20261205-0a3f
+2027-01-01T04:21:26.6973010Z  * [new branch]          fix/hia-owned-child-exit-window-20261204-b97a4df5 -> origin/fix/hia-owned-child-exit-window-20261204-b97a4df5
+2027-01-01T04:21:26.6973497Z  * [new branch]          fix/hia-prefix-phase-observation-9eb1 -> origin/fix/hia-prefix-phase-observation-9eb1
+2027-01-01T04:21:26.6973913Z  * [new branch]          fix/hia-private-pyc-marshal-9eb1 -> origin/fix/hia-private-pyc-marshal-9eb1
+2027-01-01T04:21:26.6974347Z  * [new branch]          fix/hia-process-request-observation-9eb1 -> origin/fix/hia-process-request-observation-9eb1
+2027-01-01T04:21:26.6974800Z  * [new branch]          fix/hia-product-pair-7404591-55ddeb-r1 -> origin/fix/hia-product-pair-7404591-55ddeb-r1
+2027-01-01T04:21:26.6975205Z  * [new branch]          fix/hia-rea-ledger-closure-55ddeb -> origin/fix/hia-rea-ledger-closure-55ddeb
+2027-01-01T04:21:26.6975588Z  * [new branch]          fix/hia-recovery-chain-b90ab0bc -> origin/fix/hia-recovery-chain-b90ab0bc
+2027-01-01T04:21:26.6975971Z  * [new branch]          fix/hia-report-checkpoint-b90ab0bc -> origin/fix/hia-report-checkpoint-b90ab0bc
+2027-01-01T04:21:26.6976501Z  * [new branch]          fix/hia-retirement-diagnostics-efcad1a5 -> origin/fix/hia-retirement-diagnostics-efcad1a5
+2027-01-01T04:21:26.6976951Z  * [new branch]          fix/hia-source-pair-ae04-20261225-cd368e -> origin/fix/hia-source-pair-ae04-20261225-cd368e
+2027-01-01T04:21:26.6977390Z  * [new branch]          fix/hia-typed-observation-20261214-5177 -> origin/fix/hia-typed-observation-20261214-5177
+2027-01-01T04:21:26.6977786Z  * [new branch]          fix/job-status-recovery-cc317c3 -> origin/fix/job-status-recovery-cc317c3
+2027-01-01T04:21:26.6978198Z  * [new branch]          fix/mac-canonical-test-fixtures-b90ab0bc -> origin/fix/mac-canonical-test-fixtures-b90ab0bc
+2027-01-01T04:21:26.6978689Z  * [new branch]          fix/macos-canonical-fixtures-20261225-cd368e -> origin/fix/macos-canonical-fixtures-20261225-cd368e
+2027-01-01T04:21:26.6979171Z  * [new branch]          fix/operator-namespace-v4-20261225-cd368e -> origin/fix/operator-namespace-v4-20261225-cd368e
+2027-01-01T04:21:26.6979687Z  * [new branch]          fix/pft-dispatch-ledger-diagnostics-20261213-91d79 -> origin/fix/pft-dispatch-ledger-diagnostics-20261213-91d79
+2027-01-01T04:21:26.6980220Z  * [new branch]          fix/pft-unknown-diagnostics-20261230-9712 -> origin/fix/pft-unknown-diagnostics-20261230-9712
+2027-01-01T04:21:26.6980888Z  * [new branch]          fix/rea-ledger-source-20261225-cd368e -> origin/fix/rea-ledger-source-20261225-cd368e
+2027-01-01T04:21:26.6981342Z  * [new branch]          fix/rea-metadata-fixtures-20261205-0a3f -> origin/fix/rea-metadata-fixtures-20261205-0a3f
+2027-01-01T04:21:26.6981870Z  * [new branch]          fix/verified-kaggle-cache-import-20261120-c2c548b7 -> origin/fix/verified-kaggle-cache-import-20261120-c2c548b7
+2027-01-01T04:21:26.6982435Z  * [new branch]          fix/wsp-reopened-bias-fallback-20261124-87d09924 -> origin/fix/wsp-reopened-bias-fallback-20261124-87d09924
+2027-01-01T04:21:26.6982929Z  * [new branch]          hia-bellman-worker-original-6780-20261116 -> origin/hia-bellman-worker-original-6780-20261116
+2027-01-01T04:21:26.6983525Z  * [new branch]          hia-bellman-worker-qualification-6780-20261116 -> origin/hia-bellman-worker-qualification-6780-20261116
+2027-01-01T04:21:26.6984003Z  * [new branch]          hia-binary-params-plan-product-20261120 -> origin/hia-binary-params-plan-product-20261120
+2027-01-01T04:21:26.6984453Z  * [new branch]          hia-binary-read-at-6780-20261117 -> origin/hia-binary-read-at-6780-20261117
+2027-01-01T04:21:26.6984867Z  * [new branch]          hia-binary-read-at-author-6780-20261117 -> origin/hia-binary-read-at-author-6780-20261117
+2027-01-01T04:21:26.6985347Z  * [new branch]          hia-binary-root-product-integration-20261120 -> origin/hia-binary-root-product-integration-20261120
+2027-01-01T04:21:26.6985819Z  * [new branch]          hia-binary-write-adapter-20261120 -> origin/hia-binary-write-adapter-20261120
+2027-01-01T04:21:26.6986261Z  * [new branch]          hia-binary-write-composition-20261120 -> origin/hia-binary-write-composition-20261120
+2027-01-01T04:21:26.6986693Z  * [new branch]          hia-binary-write-uploaded-6780-20261117 -> origin/hia-binary-write-uploaded-6780-20261117
+2027-01-01T04:21:26.6987147Z  * [new branch]          hia-history99-controls-inspect-6780-20261117 -> origin/hia-history99-controls-inspect-6780-20261117
+2027-01-01T04:21:26.6987617Z  * [new branch]          hia-history99-pending-controls-6780-20261117 -> origin/hia-history99-pending-controls-6780-20261117
+2027-01-01T04:21:26.6988071Z  * [new branch]          hia-native-producer-invocation-20261120 -> origin/hia-native-producer-invocation-20261120
+2027-01-01T04:21:26.6988543Z  * [new branch]          hia-publication124-final-entry-6780-v1-20261117 -> origin/hia-publication124-final-entry-6780-v1-20261117
+2027-01-01T04:21:26.6988991Z  * [new branch]          hia-shell-consumer-closure-20261120 -> origin/hia-shell-consumer-closure-20261120
+2027-01-01T04:21:26.6989387Z  * [new branch]          hia-write-reader-recovery-20261120 -> origin/hia-write-reader-recovery-20261120
+2027-01-01T04:21:26.6989859Z  * [new branch]          hia/checked-encoder-worker-d21a89 -> origin/hia/checked-encoder-worker-d21a89
+2027-01-01T04:21:26.6990230Z  * [new branch]          hia/cross-host-evidence-e0ecaa -> origin/hia/cross-host-evidence-e0ecaa
+2027-01-01T04:21:26.6990686Z  * [new branch]          hia/r2-runtime-tools-20261214 -> origin/hia/r2-runtime-tools-20261214
+2027-01-01T04:21:26.6991130Z  * [new branch]          hia/worker-entry-20261214 -> origin/hia/worker-entry-20261214
+2027-01-01T04:21:26.6991567Z  * [new branch]          integrate/hia-schema-borrow-20261231-e6a067 -> origin/integrate/hia-schema-borrow-20261231-e6a067
+2027-01-01T04:21:26.6992027Z  * [new branch]          integration/hia-authority-os-g3-497ef595 -> origin/integration/hia-authority-os-g3-497ef595
+2027-01-01T04:21:26.6992515Z  * [new branch]          integration/hia-current-protocol-source-497ef595 -> origin/integration/hia-current-protocol-source-497ef595
+2027-01-01T04:21:26.6993047Z  * [new branch]          integration/hia-native-closure-20261205-2c241863 -> origin/integration/hia-native-closure-20261205-2c241863
+2027-01-01T04:21:26.6993532Z  * [new branch]          integration/hia-product-chain-b90ab0bc-r7 -> origin/integration/hia-product-chain-b90ab0bc-r7
+2027-01-01T04:21:26.6994006Z  * [new branch]          integration/hia-runtime-9979-original900-5ff1fe7 -> origin/integration/hia-runtime-9979-original900-5ff1fe7
+2027-01-01T04:21:26.6994508Z  * [new branch]          integration/hia-runtime-cloud-r1-evidence-a79e-r1 -> origin/integration/hia-runtime-cloud-r1-evidence-a79e-r1
+2027-01-01T04:21:26.6995007Z  * [new branch]          integration/hia-runtime-cloud-r2-evidence-a79e-r1 -> origin/integration/hia-runtime-cloud-r2-evidence-a79e-r1
+2027-01-01T04:21:26.6995504Z  * [new branch]          integration/hia-runtime-cloud-r3-evidence-a79e-r1 -> origin/integration/hia-runtime-cloud-r3-evidence-a79e-r1
+2027-01-01T04:21:26.6996013Z  * [new branch]          integration/hia-runtime-core648-source-pair-a79e-r1 -> origin/integration/hia-runtime-core648-source-pair-a79e-r1
+2027-01-01T04:21:26.6996679Z  * [new branch]          integration/hia-runtime-current-main-source-pair-1419-5ff1fe7 -> origin/integration/hia-runtime-current-main-source-pair-1419-5ff1fe7
+2027-01-01T04:21:26.6997284Z  * [new branch]          integration/hia-runtime-current-main-source-pair-a79e-r1 -> origin/integration/hia-runtime-current-main-source-pair-a79e-r1
+2027-01-01T04:21:26.6997814Z  * [new branch]          integration/hia-runtime-followup-20261214-8a2b -> origin/integration/hia-runtime-followup-20261214-8a2b
+2027-01-01T04:21:26.6998295Z  * [new branch]          integration/hia-runtime-fork-policy-v2-5ff1fe7 -> origin/integration/hia-runtime-fork-policy-v2-5ff1fe7
+2027-01-01T04:21:26.6998827Z  * [new branch]          integration/hia-runtime-fresh-profile-original900-5ff1fe7 -> origin/integration/hia-runtime-fresh-profile-original900-5ff1fe7
+2027-01-01T04:21:26.6999367Z  * [new branch]          integration/hia-runtime-fresh-profile-v1-5ff1fe7 -> origin/integration/hia-runtime-fresh-profile-v1-5ff1fe7
+2027-01-01T04:21:26.6999907Z  * [new branch]          integration/hia-runtime-g3-retained-session-1419-5ff1fe7 -> origin/integration/hia-runtime-g3-retained-session-1419-5ff1fe7
+2027-01-01T04:21:26.7000623Z  * [new branch]          integration/hia-runtime-gnu-elf-original900-5ff1fe7 -> origin/integration/hia-runtime-gnu-elf-original900-5ff1fe7
+2027-01-01T04:21:26.7001158Z  * [new branch]          integration/hia-runtime-gnu-elf-toolchain-v1-5ff1fe7 -> origin/integration/hia-runtime-gnu-elf-toolchain-v1-5ff1fe7
+2027-01-01T04:21:26.7001695Z  * [new branch]          integration/hia-runtime-main-e8-source-union-5ff1fe7 -> origin/integration/hia-runtime-main-e8-source-union-5ff1fe7
+2027-01-01T04:21:26.7002204Z  * [new branch]          integration/hia-runtime-main-f50-5ff1fe7 -> origin/integration/hia-runtime-main-f50-5ff1fe7
+2027-01-01T04:21:26.7002663Z  * [new branch]          integration/hia-runtime-successor-20261214-8a2b -> origin/integration/hia-runtime-successor-20261214-8a2b
+2027-01-01T04:21:26.7003285Z  * [new branch]          integration/hia-runtime-unified-core-source-pair-a79e-r1 -> origin/integration/hia-runtime-unified-core-source-pair-a79e-r1
+2027-01-01T04:21:26.7003815Z  * [new branch]          integration/hia-runtime886-core57-cloud-a79e-r1 -> origin/integration/hia-runtime886-core57-cloud-a79e-r1
+2027-01-01T04:21:26.7004304Z  * [new branch]          integration/hia-runtime886-core57-cloud-a79e-r2 -> origin/integration/hia-runtime886-core57-cloud-a79e-r2
+2027-01-01T04:21:26.7004782Z  * [new branch]          integration/hia-runtime886-core57-cloud-a79e-r3 -> origin/integration/hia-runtime886-core57-cloud-a79e-r3
+2027-01-01T04:21:26.7005296Z  * [new branch]          integration/hia-runtime886-ordinary-cloud-a79e-h67-r1 -> origin/integration/hia-runtime886-ordinary-cloud-a79e-h67-r1
+2027-01-01T04:21:26.7005678Z  * [new branch]          main       -> origin/main
+2027-01-01T04:21:26.7006044Z  * [new branch]          p1/runtime-dead-supervisor-status-3fd-a79e -> origin/p1/runtime-dead-supervisor-status-3fd-a79e
+2027-01-01T04:21:26.7006509Z  * [new branch]          p1/runtime-ssh-terminal-window-3fd-a79e -> origin/p1/runtime-ssh-terminal-window-3fd-a79e
+2027-01-01T04:21:26.7006953Z  * [new branch]          perf/hia-first-owner-observation-55ddeb -> origin/perf/hia-first-owner-observation-55ddeb
+2027-01-01T04:21:26.7007421Z  * [new branch]          perf/hia-native-initial-terminal-20261222-9eb1 -> origin/perf/hia-native-initial-terminal-20261222-9eb1
+2027-01-01T04:21:26.7007870Z  * [new branch]          perf/hia-schema-borrow-20261231-e6a067 -> origin/perf/hia-schema-borrow-20261231-e6a067
+2027-01-01T04:21:26.7008259Z  * [new branch]          qualification/hia-arm64-b90ab0bc -> origin/qualification/hia-arm64-b90ab0bc
+2027-01-01T04:21:26.7008760Z  * [new branch]          qualification/hia-arm64-business-originals-20261222-b7f131ba-9eb1 -> origin/qualification/hia-arm64-business-originals-20261222-b7f131ba-9eb1
+2027-01-01T04:21:26.7009392Z  * [new branch]          qualification/hia-arm64-f5c5-21e5f6b6-55ddeb -> origin/qualification/hia-arm64-f5c5-21e5f6b6-55ddeb
+2027-01-01T04:21:26.7009859Z  * [new branch]          qualification/hia-arm64-final-fence-ab8-a79e-r1 -> origin/qualification/hia-arm64-final-fence-ab8-a79e-r1
+2027-01-01T04:21:26.7010378Z  * [new branch]          qualification/hia-arm64-final-fence-closure-ab8-a79e-r2 -> origin/qualification/hia-arm64-final-fence-closure-ab8-a79e-r2
+2027-01-01T04:21:26.7011030Z  * [new branch]          qualification/hia-arm64-observation-pool-20261221-a79e -> origin/qualification/hia-arm64-observation-pool-20261221-a79e
+2027-01-01T04:21:26.7011572Z  * [new branch]          qualification/hia-arm64-original-captures-20261222-9eb1 -> origin/qualification/hia-arm64-original-captures-20261222-9eb1
+2027-01-01T04:21:26.7012150Z  * [new branch]          qualification/hia-arm64-partial-captures-20261222-9eb1 -> origin/qualification/hia-arm64-partial-captures-20261222-9eb1
+2027-01-01T04:21:26.7012694Z  * [new branch]          qualification/hia-arm64-terminal-adoption-20261222-9eb1 -> origin/qualification/hia-arm64-terminal-adoption-20261222-9eb1
+2027-01-01T04:21:26.7013244Z  * [new branch]          qualification/hia-arm64-terminal-contract-20261222-9eb1 -> origin/qualification/hia-arm64-terminal-contract-20261222-9eb1
+2027-01-01T04:21:26.7013756Z  * [new branch]          qualification/hia-audited-release-20261222-9eb1 -> origin/qualification/hia-audited-release-20261222-9eb1
+2027-01-01T04:21:26.7014220Z  * [new branch]          qualification/hia-compiler-owned-rww-a6095 -> origin/qualification/hia-compiler-owned-rww-a6095
+2027-01-01T04:21:26.7014667Z  * [new branch]          qualification/hia-mac-cross-host-b90ab0bc -> origin/qualification/hia-mac-cross-host-b90ab0bc
+2027-01-01T04:21:26.7015166Z  * [new branch]          qualification/hia-native-read-installed-union-a79e-r1 -> origin/qualification/hia-native-read-installed-union-a79e-r1
+2027-01-01T04:21:26.7015741Z  * [new branch]          qualification/hia-native-read-installed-word-inline-a79e-r1 -> origin/qualification/hia-native-read-installed-word-inline-a79e-r1
+2027-01-01T04:21:26.7016447Z  * [new branch]          qualification/hia-private-observer-original-cold-20261205-b97a4df5 -> origin/qualification/hia-private-observer-original-cold-20261205-b97a4df5
+2027-01-01T04:21:26.7017113Z  * [new branch]          qualification/hia-private-observer-original-cold-20261205-b97a4df5-v2 -> origin/qualification/hia-private-observer-original-cold-20261205-b97a4df5-v2
+2027-01-01T04:21:26.7017822Z  * [new branch]          qualification/hia-private-observer-rejected-capture-cold-20261205-b97a4df5 -> origin/qualification/hia-private-observer-rejected-capture-cold-20261205-b97a4df5
+2027-01-01T04:21:26.7018393Z  * [new branch]          qualification/hia-resource-v2-a6095 -> origin/qualification/hia-resource-v2-a6095
+2027-01-01T04:21:26.7018840Z  * [new branch]          qualification/hia-terminal-schedule-20261222-9eb1 -> origin/qualification/hia-terminal-schedule-20261222-9eb1
+2027-01-01T04:21:26.7019315Z  * [new branch]          qualification/shared-cosine-rank-20261130 -> origin/qualification/shared-cosine-rank-20261130
+2027-01-01T04:21:26.7019795Z  * [new branch]          qualification/strict-effective-weight-gate-20261130 -> origin/qualification/strict-effective-weight-gate-20261130
+2027-01-01T04:21:26.7020221Z  * [new branch]          recovery/hia-bd947-20261114 -> origin/recovery/hia-bd947-20261114
+2027-01-01T04:21:26.7020706Z  * [new branch]          research/colab-closed-resource-profile-20261129 -> origin/research/colab-closed-resource-profile-20261129
+2027-01-01T04:21:26.7021200Z  * [new branch]          research/colab-current-absence-control-20261201 -> origin/research/colab-current-absence-control-20261201
+2027-01-01T04:21:26.7021672Z  * [new branch]          research/colab-installed-preflight-20261130 -> origin/research/colab-installed-preflight-20261130
+2027-01-01T04:21:26.7022146Z  * [new branch]          research/colab-whole-inputs-20261130-71c4 -> origin/research/colab-whole-inputs-20261130-71c4
+2027-01-01T04:21:26.7022666Z  * [new branch]          research/finite-policy-uncertainty-33d4 -> origin/research/finite-policy-uncertainty-33d4
+2027-01-01T04:21:26.7023176Z  * [new branch]          research/hia-current-agent-client-profiles-20261203-b1359 -> origin/research/hia-current-agent-client-profiles-20261203-b1359
+2027-01-01T04:21:26.7023759Z  * [new branch]          research/hia-current-rust-native-campaign-20261203-b1359 -> origin/research/hia-current-rust-native-campaign-20261203-b1359
+2027-01-01T04:21:26.7024374Z  * [new branch]          research/hia-directory-pack-resource-diagnostic-20261203-b1359c98 -> origin/research/hia-directory-pack-resource-diagnostic-20261203-b1359c98
+2027-01-01T04:21:26.7025004Z  * [new branch]          research/hia-native-build-source-boundary-20261203-b1359c98 -> origin/research/hia-native-build-source-boundary-20261203-b1359c98
+2027-01-01T04:21:26.7025642Z  * [new branch]          research/hia-native-current-reader-system-custody-20261203-b1359c98 -> origin/research/hia-native-current-reader-system-custody-20261203-b1359c98
+2027-01-01T04:21:26.7026252Z  * [new branch]          research/hia-native-evidence-profile-20261203-b1359c98 -> origin/research/hia-native-evidence-profile-20261203-b1359c98
+2027-01-01T04:21:26.7026779Z  * [new branch]          research/hia-native-file-custody-20261203-b1359c98 -> origin/research/hia-native-file-custody-20261203-b1359c98
+2027-01-01T04:21:26.7027309Z  * [new branch]          research/hia-native-fixed-build-lanes-20261203-b1359c98 -> origin/research/hia-native-fixed-build-lanes-20261203-b1359c98
+2027-01-01T04:21:26.7027877Z  * [new branch]          research/hia-native-link-classification-20261203-b1359c98 -> origin/research/hia-native-link-classification-20261203-b1359c98
+2027-01-01T04:21:26.7028475Z  * [new branch]          research/hia-native-original-import-controls-20261203-b1359c98 -> origin/research/hia-native-original-import-controls-20261203-b1359c98
+2027-01-01T04:21:26.7029060Z  * [new branch]          research/hia-native-partition-source-20261203-b1359c98 -> origin/research/hia-native-partition-source-20261203-b1359c98
+2027-01-01T04:21:26.7029761Z  * [new branch]          research/hia-native-prepare-cancel-20261203-b1359c98 -> origin/research/hia-native-prepare-cancel-20261203-b1359c98
+2027-01-01T04:21:26.7030339Z  * [new branch]          research/hia-operator-cwd-terminal-evidence-20261203-b1359c98 -> origin/research/hia-operator-cwd-terminal-evidence-20261203-b1359c98
+2027-01-01T04:21:26.7030993Z  * [new branch]          research/hia-original-job-receipts-20261203-b1359c98 -> origin/research/hia-original-job-receipts-20261203-b1359c98
+2027-01-01T04:21:26.7031567Z  * [new branch]          research/hia-runtime-input-overlap-controls-20261203-b1359c98 -> origin/research/hia-runtime-input-overlap-controls-20261203-b1359c98
+2027-01-01T04:21:26.7032187Z  * [new branch]          research/hia-runtime-input-overlap-native-20261203-b1359c98 -> origin/research/hia-runtime-input-overlap-native-20261203-b1359c98
+2027-01-01T04:21:26.7032825Z  * [new branch]          research/hia-runtime-input-overlap-sparse-native-20261203-b1359c98 -> origin/research/hia-runtime-input-overlap-sparse-native-20261203-b1359c98
+2027-01-01T04:21:26.7033461Z  * [new branch]          research/hia-runtime-input-sparse-controls-20261203-b1359c98 -> origin/research/hia-runtime-input-sparse-controls-20261203-b1359c98
+2027-01-01T04:21:26.7034075Z  * [new branch]          research/hia-runtime-main-admission-controls-20261203-b1359c98 -> origin/research/hia-runtime-main-admission-controls-20261203-b1359c98
+2027-01-01T04:21:26.7034692Z  * [new branch]          research/hia-runtime-main-proof-composition-20261203-b1359c98 -> origin/research/hia-runtime-main-proof-composition-20261203-b1359c98
+2027-01-01T04:21:26.7035332Z  * [new branch]          research/hia-runtime-main-source-bytes-controls-20261203-b1359c98 -> origin/research/hia-runtime-main-source-bytes-controls-20261203-b1359c98
+2027-01-01T04:21:26.7035880Z  * [new branch]          research/inspect-worker-original-c689-v1 -> origin/research/inspect-worker-original-c689-v1
+2027-01-01T04:21:26.7036465Z  * [new branch]          research/native-build-derived-controls-20261203-b1359c98 -> origin/research/native-build-derived-controls-20261203-b1359c98
+2027-01-01T04:21:26.7036991Z  * [new branch]          research/native-build-lanes-ab-20261203-b1359c98 -> origin/research/native-build-lanes-ab-20261203-b1359c98
+2027-01-01T04:21:26.7037503Z  * [new branch]          research/native-build-lanes-controls-20261203-b1359c98 -> origin/research/native-build-lanes-controls-20261203-b1359c98
+2027-01-01T04:21:26.7038036Z  * [new branch]          research/native-input-read-profile-20261203-b1359c98 -> origin/research/native-input-read-profile-20261203-b1359c98
+2027-01-01T04:21:26.7038528Z  * [new branch]          research/native-one-state-actual-20261130 -> origin/research/native-one-state-actual-20261130
+2027-01-01T04:21:26.7038994Z  * [new branch]          research/native-one-state-outer-failure-20261130 -> origin/research/native-one-state-outer-failure-20261130
+2027-01-01T04:21:26.7039484Z  * [new branch]          research/native-q-bias-planner-33d4 -> origin/research/native-q-bias-planner-33d4
+2027-01-01T04:21:26.7039924Z  * [new branch]          research/native-system-custody-20261203-b1359c98 -> origin/research/native-system-custody-20261203-b1359c98
+2027-01-01T04:21:26.7040561Z  * [new branch]          research/native-weight-conditional-planner-20261130 -> origin/research/native-weight-conditional-planner-20261130
+2027-01-01T04:21:26.7041075Z  * [new branch]          research/native-weight-full-network-244-20261130 -> origin/research/native-weight-full-network-244-20261130
+2027-01-01T04:21:26.7041554Z  * [new branch]          research/native-weight-policy-command-33d4 -> origin/research/native-weight-policy-command-33d4
+2027-01-01T04:21:26.7042057Z  * [new branch]          research/native-weight-program-owner-v5-20261130 -> origin/research/native-weight-program-owner-v5-20261130
+2027-01-01T04:21:26.7042553Z  * [new branch]          research/native-weight-scalenet3264-20261130 -> origin/research/native-weight-scalenet3264-20261130
+2027-01-01T04:21:26.7043115Z  * [new branch]          research/native-weight-single-bias-http-20261130 -> origin/research/native-weight-single-bias-http-20261130
+2027-01-01T04:21:26.7043654Z  * [new branch]          research/operator-launch-fence-controls-20261203-b1359c98 -> origin/research/operator-launch-fence-controls-20261203-b1359c98
+2027-01-01T04:21:26.7044184Z  * [new branch]          research/pft-inverse-launch-fence-20261206-0941 -> origin/research/pft-inverse-launch-fence-20261206-0941
+2027-01-01T04:21:26.7044644Z  * [new branch]          research/pft-r7-colab-argv-20261214-bf5b -> origin/research/pft-r7-colab-argv-20261214-bf5b
+2027-01-01T04:21:26.7045096Z  * [new branch]          research/pft-r7-colab-work-budget-20261214-bf5b -> origin/research/pft-r7-colab-work-budget-20261214-bf5b
+2027-01-01T04:21:26.7045601Z  * [new branch]          research/provider-http-diagnostics-20261130-7c929be0 -> origin/research/provider-http-diagnostics-20261130-7c929be0
+2027-01-01T04:21:26.7046117Z  * [new branch]          research/q-bias-closed-interval-20261124-87d09924 -> origin/research/q-bias-closed-interval-20261124-87d09924
+2027-01-01T04:21:26.7046519Z  * [new branch]          research/wsp-20261213-r16 -> origin/research/wsp-20261213-r16
+2027-01-01T04:21:26.7046822Z  * [new branch]          research/wsp-20261213-r17 -> origin/research/wsp-20261213-r17
+2027-01-01T04:21:26.7047119Z  * [new branch]          research/wsp-20261214-r21 -> origin/research/wsp-20261214-r21
+2027-01-01T04:21:26.7047437Z  * [new branch]          research/wsp-3331bda-20261226 -> origin/research/wsp-3331bda-20261226
+2027-01-01T04:21:26.7047825Z  * [new branch]          research/wsp-affine-boundary-20261129-4cbd -> origin/research/wsp-affine-boundary-20261129-4cbd
+2027-01-01T04:21:26.7048262Z  * [new branch]          research/wsp-avtext-full-av-20261128-cd3d -> origin/research/wsp-avtext-full-av-20261128-cd3d
+2027-01-01T04:21:26.7048791Z  * [new branch]          research/wsp-avtext-head-fixed-20261129-cd3d -> origin/research/wsp-avtext-head-fixed-20261129-cd3d
+2027-01-01T04:21:26.7049232Z  * [new branch]          research/wsp-avtext-rust-20261128-cd3d -> origin/research/wsp-avtext-rust-20261128-cd3d
+2027-01-01T04:21:26.7049649Z  * [new branch]          research/wsp-brier-owner-20261222-7b12-r2 -> origin/research/wsp-brier-owner-20261222-7b12-r2
+2027-01-01T04:21:26.7050102Z  * [new branch]          research/wsp-canonical-recovery-20261122-267e -> origin/research/wsp-canonical-recovery-20261122-267e
+2027-01-01T04:21:26.7050642Z  * [new branch]          research/wsp-causal-scope-20261220-ef9a -> origin/research/wsp-causal-scope-20261220-ef9a
+2027-01-01T04:21:26.7051076Z  * [new branch]          research/wsp-checkpoint-core-20261129-4cbd -> origin/research/wsp-checkpoint-core-20261129-4cbd
+2027-01-01T04:21:26.7051554Z  * [new branch]          research/wsp-checkpoint-mcp-positive-20261129-4cbd -> origin/research/wsp-checkpoint-mcp-positive-20261129-4cbd
+2027-01-01T04:21:26.7052062Z  * [new branch]          research/wsp-checkpoint-runtime-20261129-4cbd -> origin/research/wsp-checkpoint-runtime-20261129-4cbd
+2027-01-01T04:21:26.7052747Z  * [new branch]          research/wsp-cohort-handoff-20261217-77ebb -> origin/research/wsp-cohort-handoff-20261217-77ebb
+2027-01-01T04:21:26.7053314Z  * [new branch]          research/wsp-compiler-stdio-20261129-4cbd -> origin/research/wsp-compiler-stdio-20261129-4cbd
+2027-01-01T04:21:26.7053752Z  * [new branch]          research/wsp-conditional-mcp-20261129-cd3d -> origin/research/wsp-conditional-mcp-20261129-cd3d
+2027-01-01T04:21:26.7054221Z  * [new branch]          research/wsp-darwin-native-publication-20261204 -> origin/research/wsp-darwin-native-publication-20261204
+2027-01-01T04:21:26.7054717Z  * [new branch]          research/wsp-exp235-owned-retained-20261130-4cbd -> origin/research/wsp-exp235-owned-retained-20261130-4cbd
+2027-01-01T04:21:26.7055195Z  * [new branch]          research/wsp-f32box-owner-bridge-20261221-4f65 -> origin/research/wsp-f32box-owner-bridge-20261221-4f65
+2027-01-01T04:21:26.7055744Z  * [new branch]          research/wsp-financial-value-20261129-4cbd -> origin/research/wsp-financial-value-20261129-4cbd
+2027-01-01T04:21:26.7056204Z  * [new branch]          research/wsp-fixed-anchor-composition-20261120 -> origin/research/wsp-fixed-anchor-composition-20261120
+2027-01-01T04:21:26.7056725Z  * [new branch]          research/wsp-fixed-b-mcp-registered-final-20261130-4cbd -> origin/research/wsp-fixed-b-mcp-registered-final-20261130-4cbd
+2027-01-01T04:21:26.7057274Z  * [new branch]          research/wsp-fixed-b-native-diagnostic-20261201-3dcc -> origin/research/wsp-fixed-b-native-diagnostic-20261201-3dcc
+2027-01-01T04:21:26.7057839Z  * [new branch]          research/wsp-fixed-b-source-bridge-evidence-20261130-4cbd -> origin/research/wsp-fixed-b-source-bridge-evidence-20261130-4cbd
+2027-01-01T04:21:26.7058358Z  * [new branch]          research/wsp-full-checkpoint-20261129-4cbd -> origin/research/wsp-full-checkpoint-20261129-4cbd
+2027-01-01T04:21:26.7058806Z  * [new branch]          research/wsp-gauge-driver-support-20261129 -> origin/research/wsp-gauge-driver-support-20261129
+2027-01-01T04:21:26.7059287Z  * [new branch]          research/wsp-gauge-independent-evaluation-20261129 -> origin/research/wsp-gauge-independent-evaluation-20261129
+2027-01-01T04:21:26.7059800Z  * [new branch]          research/wsp-gauge-paired-orchestration-20261129 -> origin/research/wsp-gauge-paired-orchestration-20261129
+2027-01-01T04:21:26.7060264Z  * [new branch]          research/wsp-hia-dual-solve-20261213-5177 -> origin/research/wsp-hia-dual-solve-20261213-5177
+2027-01-01T04:21:26.7060839Z  * [new branch]          research/wsp-hia-dyadic128-20261221-4f65 -> origin/research/wsp-hia-dyadic128-20261221-4f65
+2027-01-01T04:21:26.7061257Z  * [new branch]          research/wsp-hia-f32box-20261221-4f65 -> origin/research/wsp-hia-f32box-20261221-4f65
+2027-01-01T04:21:26.7061662Z  * [new branch]          research/wsp-integration-20261221-4f65 -> origin/research/wsp-integration-20261221-4f65
+2027-01-01T04:21:26.7062244Z  * [new branch]          research/wsp-late-quote-transaction-20261128-cd3d -> origin/research/wsp-late-quote-transaction-20261128-cd3d
+2027-01-01T04:21:26.7062741Z  * [new branch]          research/wsp-laya-scorer3-split-20261129-cd3d -> origin/research/wsp-laya-scorer3-split-20261129-cd3d
+2027-01-01T04:21:26.7063177Z  * [new branch]          research/wsp-lifecycle-20261122-267e -> origin/research/wsp-lifecycle-20261122-267e
+2027-01-01T04:21:26.7063613Z  * [new branch]          research/wsp-lifecycle-evidence-20261122-267e -> origin/research/wsp-lifecycle-evidence-20261122-267e
+2027-01-01T04:21:26.7064083Z  * [new branch]          research/wsp-native-alpha-events-20261130-4cbd -> origin/research/wsp-native-alpha-events-20261130-4cbd
+2027-01-01T04:21:26.7064556Z  * [new branch]          research/wsp-native-conditional-20261129-cd3d -> origin/research/wsp-native-conditional-20261129-cd3d
+2027-01-01T04:21:26.7065010Z  * [new branch]          research/wsp-native-continuation-20261121 -> origin/research/wsp-native-continuation-20261121
+2027-01-01T04:21:26.7065451Z  * [new branch]          research/wsp-native-event-history-20261121 -> origin/research/wsp-native-event-history-20261121
+2027-01-01T04:21:26.7065901Z  * [new branch]          research/wsp-native-exp-compat-20261130-4cbd -> origin/research/wsp-native-exp-compat-20261130-4cbd
+2027-01-01T04:21:26.7066398Z  * [new branch]          research/wsp-native-exp235-terminal-20261130-4cbd -> origin/research/wsp-native-exp235-terminal-20261130-4cbd
+2027-01-01T04:21:26.7066904Z  * [new branch]          research/wsp-native-incremental-dp-20261130-4cbd -> origin/research/wsp-native-incremental-dp-20261130-4cbd
+2027-01-01T04:21:26.7067386Z  * [new branch]          research/wsp-native-joint-alpha-20261130-4cbd -> origin/research/wsp-native-joint-alpha-20261130-4cbd
+2027-01-01T04:21:26.7067875Z  * [new branch]          research/wsp-native-original-events-20261201-4cbd -> origin/research/wsp-native-original-events-20261201-4cbd
+2027-01-01T04:21:26.7068471Z  * [new branch]          research/wsp-native-owner-evaluation-20261220-ef9a -> origin/research/wsp-native-owner-evaluation-20261220-ef9a
+2027-01-01T04:21:26.7068973Z  * [new branch]          research/wsp-native-program-ndu-20261127-18b9 -> origin/research/wsp-native-program-ndu-20261127-18b9
+2027-01-01T04:21:26.7069486Z  * [new branch]          research/wsp-native-sufficient-lifecycle-20261121-267e -> origin/research/wsp-native-sufficient-lifecycle-20261121-267e
+2027-01-01T04:21:26.7070070Z  * [new branch]          research/wsp-native-three-sources-context-fix-20261129-4cbd -> origin/research/wsp-native-three-sources-context-fix-20261129-4cbd
+2027-01-01T04:21:26.7070670Z  * [new branch]          research/wsp-native-value-intent-20261121 -> origin/research/wsp-native-value-intent-20261121
+2027-01-01T04:21:26.7071116Z  * [new branch]          research/wsp-numpy-tanh-compat-20261129-71c4 -> origin/research/wsp-numpy-tanh-compat-20261129-71c4
+2027-01-01T04:21:26.7071615Z  * [new branch]          research/wsp-objective-compiler-native-20261129-4cbd -> origin/research/wsp-objective-compiler-native-20261129-4cbd
+2027-01-01T04:21:26.7072085Z  * [new branch]          research/wsp-owned-buffer-5177 -> origin/research/wsp-owned-buffer-5177
+2027-01-01T04:21:26.7072502Z  * [new branch]          research/wsp-owner-epoch-20261211-1231 -> origin/research/wsp-owner-epoch-20261211-1231
+2027-01-01T04:21:26.7072915Z  * [new branch]          research/wsp-program-ndu-20261122-267e -> origin/research/wsp-program-ndu-20261122-267e
+2027-01-01T04:21:26.7073343Z  * [new branch]          research/wsp-q147-native-core-20261129-4cbd -> origin/research/wsp-q147-native-core-20261129-4cbd
+2027-01-01T04:21:26.7073935Z  * [new branch]          research/wsp-q147-native-validation-20261129-4cbd -> origin/research/wsp-q147-native-validation-20261129-4cbd
+2027-01-01T04:21:26.7074528Z  * [new branch]          research/wsp-renewal-bias-portable-wire-20261129-4cbd -> origin/research/wsp-renewal-bias-portable-wire-20261129-4cbd
+2027-01-01T04:21:26.7075108Z  * [new branch]          research/wsp-renewal-fma-actual-20261130 -> origin/research/wsp-renewal-fma-actual-20261130
+2027-01-01T04:21:26.7075553Z  * [new branch]          research/wsp-renewal-fma-graph-20261130-71c4 -> origin/research/wsp-renewal-fma-graph-20261130-71c4
+2027-01-01T04:21:26.7076039Z  * [new branch]          research/wsp-renewal-fma-graph-build-20261130-71c4 -> origin/research/wsp-renewal-fma-graph-build-20261130-71c4
+2027-01-01T04:21:26.7076534Z  * [new branch]          research/wsp-renewal-fma-graph-owner-20261130 -> origin/research/wsp-renewal-fma-graph-owner-20261130
+2027-01-01T04:21:26.7077001Z  * [new branch]          research/wsp-renewal-fma-graph-seal-20261130 -> origin/research/wsp-renewal-fma-graph-seal-20261130
+2027-01-01T04:21:26.7077520Z  * [new branch]          research/wsp-renewal-native-complete-graph-20261129-4cbd -> origin/research/wsp-renewal-native-complete-graph-20261129-4cbd
+2027-01-01T04:21:26.7092371Z  * [new branch]          research/wsp-renewal-native-exact-envelope-20261129-4cbd -> origin/research/wsp-renewal-native-exact-envelope-20261129-4cbd
+2027-01-01T04:21:26.7093016Z  * [new branch]          research/wsp-renewal-native-five-parity-20261129-4cbd -> origin/research/wsp-renewal-native-five-parity-20261129-4cbd
+2027-01-01T04:21:26.7093573Z  * [new branch]          research/wsp-renewal-native-single-bias-20261129-4cbd -> origin/research/wsp-renewal-native-single-bias-20261129-4cbd
+2027-01-01T04:21:26.7094129Z  * [new branch]          research/wsp-renewal-one-state-diagnostic-20261129-4cbd -> origin/research/wsp-renewal-one-state-diagnostic-20261129-4cbd
+2027-01-01T04:21:26.7094702Z  * [new branch]          research/wsp-renewal-one-state-owner-sealed-20261129-4cbd -> origin/research/wsp-renewal-one-state-owner-sealed-20261129-4cbd
+2027-01-01T04:21:26.7095311Z  * [new branch]          research/wsp-renewal-owned-native-bias-qualified-20261130-4cbd -> origin/research/wsp-renewal-owned-native-bias-qualified-20261130-4cbd
+2027-01-01T04:21:26.7096051Z  * [new branch]          research/wsp-renewal-owned-source-qualified-20261130-4cbd -> origin/research/wsp-renewal-owned-source-qualified-20261130-4cbd
+2027-01-01T04:21:26.7096659Z  * [new branch]          research/wsp-renewal-plan-byte-handoff-qualified-20261130-4cbd -> origin/research/wsp-renewal-plan-byte-handoff-qualified-20261130-4cbd
+2027-01-01T04:21:26.7097219Z  * [new branch]          research/wsp-renewal-public-tanh-20261129-4cbd -> origin/research/wsp-renewal-public-tanh-20261129-4cbd
+2027-01-01T04:21:26.7097741Z  * [new branch]          research/wsp-renewal-q147-trial-qualified-20261130-4cbd -> origin/research/wsp-renewal-q147-trial-qualified-20261130-4cbd
+2027-01-01T04:21:26.7098318Z  * [new branch]          research/wsp-renewal-real-q147-owner-qualified-20261130-4cbd -> origin/research/wsp-renewal-real-q147-owner-qualified-20261130-4cbd
+2027-01-01T04:21:26.7098916Z  * [new branch]          research/wsp-renewal-real-q147-trial-reviewed-20261130-4cbd -> origin/research/wsp-renewal-real-q147-trial-reviewed-20261130-4cbd
+2027-01-01T04:21:26.7099531Z  * [new branch]          research/wsp-renewal-sigmoid-cause-qualified-core-20261130-4cbd -> origin/research/wsp-renewal-sigmoid-cause-qualified-core-20261130-4cbd
+2027-01-01T04:21:26.7100192Z  * [new branch]          research/wsp-renewal-sigmoid-original-owner-qualified-20261130-4cbd -> origin/research/wsp-renewal-sigmoid-original-owner-qualified-20261130-4cbd
+2027-01-01T04:21:26.7100886Z  * [new branch]          research/wsp-retained-exp235-parity-20261130-4cbd -> origin/research/wsp-retained-exp235-parity-20261130-4cbd
+2027-01-01T04:21:26.7101381Z  * [new branch]          research/wsp-rounding-policy-20261122-33d4 -> origin/research/wsp-rounding-policy-20261122-33d4
+2027-01-01T04:21:26.7101849Z  * [new branch]          research/wsp-runtime-child-20261129-4cbd -> origin/research/wsp-runtime-child-20261129-4cbd
+2027-01-01T04:21:26.7102330Z  * [new branch]          research/wsp-runtime-child-positive-20261129-4cbd -> origin/research/wsp-runtime-child-positive-20261129-4cbd
+2027-01-01T04:21:26.7102975Z  * [new branch]          research/wsp-scalenet-original-native-readonly-20261130-4cbd -> origin/research/wsp-scalenet-original-native-readonly-20261130-4cbd
+2027-01-01T04:21:26.7103567Z  * [new branch]          research/wsp-scalenet-retained-pt-qualified-20261130-4cbd -> origin/research/wsp-scalenet-retained-pt-qualified-20261130-4cbd
+2027-01-01T04:21:26.7104108Z  * [new branch]          research/wsp-shared-cosine-capsule-20261129-4cbd -> origin/research/wsp-shared-cosine-capsule-20261129-4cbd
+2027-01-01T04:21:26.7104608Z  * [new branch]          research/wsp-shared-cosine-native-20261129-4cbd -> origin/research/wsp-shared-cosine-native-20261129-4cbd
+2027-01-01T04:21:26.7105159Z  * [new branch]          research/wsp-shared-cosine-owner-inspection-20261129-4cbd -> origin/research/wsp-shared-cosine-owner-inspection-20261129-4cbd
+2027-01-01T04:21:26.7105699Z  * [new branch]          research/wsp-shared-gauge-20261129-4cbd -> origin/research/wsp-shared-gauge-20261129-4cbd
+2027-01-01T04:21:26.7106199Z  * [new branch]          research/wsp-shared-gauge-paired-controls-20261129-4cbd -> origin/research/wsp-shared-gauge-paired-controls-20261129-4cbd
+2027-01-01T04:21:26.7106717Z  * [new branch]          research/wsp-shared-gauge-trial-20261129-4cbd -> origin/research/wsp-shared-gauge-trial-20261129-4cbd
+2027-01-01T04:21:26.7107186Z  * [new branch]          research/wsp-shared-program-map-20261129-4cbd -> origin/research/wsp-shared-program-map-20261129-4cbd
+2027-01-01T04:21:26.7107698Z  * [new branch]          research/wsp-source-adapter-native-20261129-4cbd -> origin/research/wsp-source-adapter-native-20261129-4cbd
+2027-01-01T04:21:26.7108191Z  * [new branch]          research/wsp-source-semantic-adapter-20261120 -> origin/research/wsp-source-semantic-adapter-20261120
+2027-01-01T04:21:26.7108624Z  * [new branch]          research/wsp_execution_20261221_bbec -> origin/research/wsp_execution_20261221_bbec
+2027-01-01T04:21:26.7109084Z  * [new branch]          review/hia-fresh-agent-owner-20261202-3e6458 -> origin/review/hia-fresh-agent-owner-20261202-3e6458
+2027-01-01T04:21:26.7109749Z  * [new branch]          review/hia-observer-candidate-terminal-controls-20261205-b97a4df5 -> origin/review/hia-observer-candidate-terminal-controls-20261205-b97a4df5
+2027-01-01T04:21:26.7110365Z  * [new branch]          review/hia-original-bytes-readback-20261202-3e6458 -> origin/review/hia-original-bytes-readback-20261202-3e6458
+2027-01-01T04:21:26.7111034Z  * [new branch]          review/wsp-native-capacity-persistence-20261206-119312d02645 -> origin/review/wsp-native-capacity-persistence-20261206-119312d02645
+2027-01-01T04:21:26.7111655Z  * [new branch]          review/wsp-native-global-constructor-owner-20261205-119312d02645 -> origin/review/wsp-native-global-constructor-owner-20261205-119312d02645
+2027-01-01T04:21:26.7112307Z  * [new branch]          review/wsp-reference-public-projection-20261205-119312d02645 -> origin/review/wsp-reference-public-projection-20261205-119312d02645
+2027-01-01T04:21:26.7112835Z  * [new branch]          rewrite/hia-native-har1-codec-5ff1fe7-v1 -> origin/rewrite/hia-native-har1-codec-5ff1fe7-v1
+2027-01-01T04:21:26.7113287Z  * [new branch]          rewrite/hia-native-record-codec-5ff1fe7-v1 -> origin/rewrite/hia-native-record-codec-5ff1fe7-v1
+2027-01-01T04:21:26.7113802Z  * [new branch]          rewrite/hia-native-request-history-source-5ff1fe7-v1 -> origin/rewrite/hia-native-request-history-source-5ff1fe7-v1
+2027-01-01T04:21:26.7114348Z  * [new branch]          source/hia-current-authority-reference-a205-20261218 -> origin/source/hia-current-authority-reference-a205-20261218
+2027-01-01T04:21:26.7114838Z  * [new branch]          source/hia-fill-range-workspace-a205 -> origin/source/hia-fill-range-workspace-a205
+2027-01-01T04:21:26.7115314Z  * [new branch]          staging/hia-runtime-main-merge-source-a79e-r1 -> origin/staging/hia-runtime-main-merge-source-a79e-r1
+2027-01-01T04:21:26.7115831Z  * [new branch]          status/hia-current-source-20261202 -> origin/status/hia-current-source-20261202
+2027-01-01T04:21:26.7116339Z  * [new branch]          test/owner-helper-contract-cc317c3 -> origin/test/owner-helper-contract-cc317c3
+2027-01-01T04:21:26.7116745Z  * [new branch]          transfer/runtime-p0-a227-20261203 -> origin/transfer/runtime-p0-a227-20261203
+2027-01-01T04:21:26.7117207Z  * [new branch]          work/hia-agent-feedback-20261227-cc7e -> origin/work/hia-agent-feedback-20261227-cc7e
+2027-01-01T04:21:26.7117724Z  * [new branch]          work/hia-agent-only-cold-discovery-pack-1549-20261224 -> origin/work/hia-agent-only-cold-discovery-pack-1549-20261224
+2027-01-01T04:21:26.7118270Z  * [new branch]          work/hia-agent-pack-additive-evidence-674-20261224 -> origin/work/hia-agent-pack-additive-evidence-674-20261224
+2027-01-01T04:21:26.7118809Z  * [new branch]          work/hia-agent-pack-stock-direct-machine-1549-20261224 -> origin/work/hia-agent-pack-stock-direct-machine-1549-20261224
+2027-01-01T04:21:26.7119365Z  * [new branch]          work/hia-agent-pack-stock-mobile-scalar-1549-20261224 -> origin/work/hia-agent-pack-stock-mobile-scalar-1549-20261224
+2027-01-01T04:21:26.7119931Z  * [new branch]          work/hia-android-bionic-errno-80ff-core826-20261221-a79e -> origin/work/hia-android-bionic-errno-80ff-core826-20261221-a79e
+2027-01-01T04:21:26.7120567Z  * [new branch]          work/hia-android-held-file-locks-core826-20261221-a79e -> origin/work/hia-android-held-file-locks-core826-20261221-a79e
+2027-01-01T04:21:26.7121068Z  * [new branch]          work/hia-arm-private-python-20261222-9eb1 -> origin/work/hia-arm-private-python-20261222-9eb1
+2027-01-01T04:21:26.7121497Z  * [new branch]          work/hia-arm-scheduling-20261221-a79e -> origin/work/hia-arm-scheduling-20261221-a79e
+2027-01-01T04:21:26.7121968Z  * [new branch]          work/hia-arm64-internal-observation-core4b-a79e-r1 -> origin/work/hia-arm64-internal-observation-core4b-a79e-r1
+2027-01-01T04:21:26.7122570Z  * [new branch]          work/hia-arm64-owner-source-gate-core4b-a79e-r1 -> origin/work/hia-arm64-owner-source-gate-core4b-a79e-r1
+2027-01-01T04:21:26.7123158Z  * [new branch]          work/hia-assembly-pipeline-handoff-20261221-9eb1 -> origin/work/hia-assembly-pipeline-handoff-20261221-9eb1
+2027-01-01T04:21:26.7123626Z  * [new branch]          work/hia-c39-five-fix-b0a7-20261221-a79e -> origin/work/hia-c39-five-fix-b0a7-20261221-a79e
+2027-01-01T04:21:26.7124031Z  * [new branch]          work/hia-cancel-v97-20261226-cc7e -> origin/work/hia-cancel-v97-20261226-cc7e
+2027-01-01T04:21:26.7124417Z  * [new branch]          work/hia-capacity-v97-20261226-cc7e -> origin/work/hia-capacity-v97-20261226-cc7e
+2027-01-01T04:21:26.7124876Z  * [new branch]          work/hia-capacity-v97-generations-20261226-cc7e -> origin/work/hia-capacity-v97-generations-20261226-cc7e
+2027-01-01T04:21:26.7125415Z  * [new branch]          work/hia-compact-slot-route-coverage-guard-20261224 -> origin/work/hia-compact-slot-route-coverage-guard-20261224
+2027-01-01T04:21:26.7125936Z  * [new branch]          work/hia-core-1420-native-read-evidence-20261224 -> origin/work/hia-core-1420-native-read-evidence-20261224
+2027-01-01T04:21:26.7126428Z  * [new branch]          work/hia-core-verified-portable-20261226-cc7e -> origin/work/hia-core-verified-portable-20261226-cc7e
+2027-01-01T04:21:26.7126985Z  * [new branch]          work/hia-current-1420-catalog-roomy-source-candidate-20261224 -> origin/work/hia-current-1420-catalog-roomy-source-candidate-20261224
+2027-01-01T04:21:26.7127653Z  * [new branch]          work/hia-current-1420-catalog-source-map-boundary-audit-20261224 -> origin/work/hia-current-1420-catalog-source-map-boundary-audit-20261224
+2027-01-01T04:21:26.7128354Z  * [new branch]          work/hia-current-1420-dedicated-proof-schema-bridge-source-20261224 -> origin/work/hia-current-1420-dedicated-proof-schema-bridge-source-20261224
+2027-01-01T04:21:26.7129058Z  * [new branch]          work/hia-current-1420-explicit-compact-schema-source-profiles-20261224 -> origin/work/hia-current-1420-explicit-compact-schema-source-profiles-20261224
+2027-01-01T04:21:26.7129839Z  * [new branch]          work/hia-current-1420-full-catalog-wire-source-reference-20261224 -> origin/work/hia-current-1420-full-catalog-wire-source-reference-20261224
+2027-01-01T04:21:26.7130555Z  * [new branch]          work/hia-current-1420-full-discovery-source-chain-20261224 -> origin/work/hia-current-1420-full-discovery-source-chain-20261224
+2027-01-01T04:21:26.7131197Z  * [new branch]          work/hia-current-1420-published-request-input-schema-source-20261224 -> origin/work/hia-current-1420-published-request-input-schema-source-20261224
+2027-01-01T04:21:26.7131858Z  * [new branch]          work/hia-current-1420-typed-catalog-delta-source-audit-20261224 -> origin/work/hia-current-1420-typed-catalog-delta-source-audit-20261224
+2027-01-01T04:21:26.7132546Z  * [new branch]          work/hia-current-1420-verify-rejection-only-source-candidate-20261224 -> origin/work/hia-current-1420-verify-rejection-only-source-candidate-20261224
+2027-01-01T04:21:26.7133104Z  * [new branch]          work/hia-current-7c-pair-20261222-9eb1 -> origin/work/hia-current-7c-pair-20261222-9eb1
+2027-01-01T04:21:26.7133631Z  * [new branch]          work/hia-current-component-strict-copy-extent-controls-20261224 -> origin/work/hia-current-component-strict-copy-extent-controls-20261224
+2027-01-01T04:21:26.7134271Z  * [new branch]          work/hia-current-helper-copy-extent-strict-controls-20261224 -> origin/work/hia-current-helper-copy-extent-strict-controls-20261224
+2027-01-01T04:21:26.7134779Z  * [new branch]          work/hia-custody-cache-20261222-9eb1 -> origin/work/hia-custody-cache-20261222-9eb1
+2027-01-01T04:21:26.7135169Z  * [new branch]          work/hia-dispatch-v97-20261226-cc7e -> origin/work/hia-dispatch-v97-20261226-cc7e
+2027-01-01T04:21:26.7135642Z  * [new branch]          work/hia-effective-config-retention-7733-20261221-a79e -> origin/work/hia-effective-config-retention-7733-20261221-a79e
+2027-01-01T04:21:26.7136181Z  * [new branch]          work/hia-embedded-service-fixed-copy-guard-20261224 -> origin/work/hia-embedded-service-fixed-copy-guard-20261224
+2027-01-01T04:21:26.7136776Z  * [new branch]          work/hia-feedback-check-20261227-cc7e -> origin/work/hia-feedback-check-20261227-cc7e
+2027-01-01T04:21:26.7137286Z  * [new branch]          work/hia-filesystem-profile-controls-20261203-a0c846c577cc-v4 -> origin/work/hia-filesystem-profile-controls-20261203-a0c846c577cc-v4
+2027-01-01T04:21:26.7137845Z  * [new branch]          work/hia-final-b0a7-source-main7ec-20261221-a79e -> origin/work/hia-final-b0a7-source-main7ec-20261221-a79e
+2027-01-01T04:21:26.7138298Z  * [new branch]          work/hia-fixed-main-pair-20261222-9eb1 -> origin/work/hia-fixed-main-pair-20261222-9eb1
+2027-01-01T04:21:26.7138701Z  * [new branch]          work/hia-fixed-main-r2-20261222-9eb1 -> origin/work/hia-fixed-main-r2-20261222-9eb1
+2027-01-01T04:21:26.7139124Z  * [new branch]          work/hia-handoff-existing-dev-20261221-9eb1 -> origin/work/hia-handoff-existing-dev-20261221-9eb1
+2027-01-01T04:21:26.7139581Z  * [new branch]          work/hia-hosted-scalar-module-mcp-20261224 -> origin/work/hia-hosted-scalar-module-mcp-20261224
+2027-01-01T04:21:26.7140058Z  * [new branch]          work/hia-installed-bundle-source-fix-dc7-a79e-r1 -> origin/work/hia-installed-bundle-source-fix-dc7-a79e-r1
+2027-01-01T04:21:26.7140679Z  * [new branch]          work/hia-installed-interpreter-observation-20261222-9eb1 -> origin/work/hia-installed-interpreter-observation-20261222-9eb1
+2027-01-01T04:21:26.7141146Z  * [new branch]          work/hia-leaf-mcp-20261226-cc7e -> origin/work/hia-leaf-mcp-20261226-cc7e
+2027-01-01T04:21:26.7141552Z  * [new branch]          work/hia-m3-portable-dispatch-20261226-cc7e -> origin/work/hia-m3-portable-dispatch-20261226-cc7e
+2027-01-01T04:21:26.7141998Z  * [new branch]          work/hia-machine-plan-text-20261226-cc7e -> origin/work/hia-machine-plan-text-20261226-cc7e
+2027-01-01T04:21:26.7142507Z  * [new branch]          work/hia-macos-private-public-80ff-core826-20261221-a79e -> origin/work/hia-macos-private-public-80ff-core826-20261221-a79e
+2027-01-01T04:21:26.7143106Z  * [new branch]          work/hia-main58276-b0a7-union-20261221-a79e -> origin/work/hia-main58276-b0a7-union-20261221-a79e
+2027-01-01T04:21:26.7143567Z  * [new branch]          work/hia-mainc6-cost-android-b0a7-20261221-a79e -> origin/work/hia-mainc6-cost-android-b0a7-20261221-a79e
+2027-01-01T04:21:26.7144055Z  * [new branch]          work/hia-measured-ndu-source-selection-20261224 -> origin/work/hia-measured-ndu-source-selection-20261224
+2027-01-01T04:21:26.7144534Z  * [new branch]          work/hia-native-assembly-pair-20261221-9eb1 -> origin/work/hia-native-assembly-pair-20261221-9eb1
+2027-01-01T04:21:26.7145066Z  * [new branch]          work/hia-native-history-archive-projection-private-20261224 -> origin/work/hia-native-history-archive-projection-private-20261224
+2027-01-01T04:21:26.7145654Z  * [new branch]          work/hia-native-original-observation-pool-20261221-a79e -> origin/work/hia-native-original-observation-pool-20261221-a79e
+2027-01-01T04:21:26.7146192Z  * [new branch]          work/hia-native-presentation-pair-20261221-9eb1 -> origin/work/hia-native-presentation-pair-20261221-9eb1
+2027-01-01T04:21:26.7146690Z  * [new branch]          work/hia-native-read-clippy-core826-20261221-a79e -> origin/work/hia-native-read-clippy-core826-20261221-a79e
+2027-01-01T04:21:26.7147246Z  * [new branch]          work/hia-native-read-core826-live-qualifier-20261221-a79e -> origin/work/hia-native-read-core826-live-qualifier-20261221-a79e
+2027-01-01T04:21:26.7147823Z  * [new branch]          work/hia-native-read-evidence-82624-domain-20261221-a79e -> origin/work/hia-native-read-evidence-82624-domain-20261221-a79e
+2027-01-01T04:21:26.7148430Z  * [new branch]          work/hia-native-read-operator-release-adapter-20261221-a79e -> origin/work/hia-native-read-operator-release-adapter-20261221-a79e
+2027-01-01T04:21:26.7149034Z  * [new branch]          work/hia-native-read-source-domains-rust-20261221-a79e -> origin/work/hia-native-read-source-domains-rust-20261221-a79e
+2027-01-01T04:21:26.7149660Z  * [new branch]          work/hia-native-read-v2-owner-ab8-20261221-a79e -> origin/work/hia-native-read-v2-owner-ab8-20261221-a79e
+2027-01-01T04:21:26.7150128Z  * [new branch]          work/hia-observation-profile-20261222-9eb1 -> origin/work/hia-observation-profile-20261222-9eb1
+2027-01-01T04:21:26.7150697Z  * [new branch]          work/hia-offline-abi-projection-1832-720-20261224 -> origin/work/hia-offline-abi-projection-1832-720-20261224
+2027-01-01T04:21:26.7151199Z  * [new branch]          work/hia-operation-result-json-private-20261224 -> origin/work/hia-operation-result-json-private-20261224
+2027-01-01T04:21:26.7151697Z  * [new branch]          work/hia-operation-result-slice-private-20261224 -> origin/work/hia-operation-result-slice-private-20261224
+2027-01-01T04:21:26.7152199Z  * [new branch]          work/hia-operation-result-slice-proof-20261224 -> origin/work/hia-operation-result-slice-proof-20261224
+2027-01-01T04:21:26.7152732Z  * [new branch]          work/hia-operation-status-projection-private-20261224 -> origin/work/hia-operation-status-projection-private-20261224
+2027-01-01T04:21:26.7153237Z  * [new branch]          work/hia-original-observation-20261226-cc7e -> origin/work/hia-original-observation-20261226-cc7e
+2027-01-01T04:21:26.7153727Z  * [new branch]          work/hia-original-process-refusal-core1df0-20261224 -> origin/work/hia-original-process-refusal-core1df0-20261224
+2027-01-01T04:21:26.7154273Z  * [new branch]          work/hia-package-retention-android-core826-20261221-a79e -> origin/work/hia-package-retention-android-core826-20261221-a79e
+2027-01-01T04:21:26.7154834Z  * [new branch]          work/hia-pair-1410-combined-owner-projections-20261224 -> origin/work/hia-pair-1410-combined-owner-projections-20261224
+2027-01-01T04:21:26.7155397Z  * [new branch]          work/hia-pair-1420-combined-native-read-physical-20261224 -> origin/work/hia-pair-1420-combined-native-read-physical-20261224
+2027-01-01T04:21:26.7156036Z  * [new branch]          work/hia-pair-1431-native-read-observation-20261224 -> origin/work/hia-pair-1431-native-read-observation-20261224
+2027-01-01T04:21:26.7156536Z  * [new branch]          work/hia-pair-1431-native-read-source-20261224 -> origin/work/hia-pair-1431-native-read-source-20261224
+2027-01-01T04:21:26.7157049Z  * [new branch]          work/hia-pair-1431-next-native-evidence-union-20261224 -> origin/work/hia-pair-1431-next-native-evidence-union-20261224
+2027-01-01T04:21:26.7157638Z  * [new branch]          work/hia-pair-1431-next-union-native-read-observation-20261224 -> origin/work/hia-pair-1431-next-union-native-read-observation-20261224
+2027-01-01T04:21:26.7158173Z  * [new branch]          work/hia-pair-combined-core-1410-20261224 -> origin/work/hia-pair-combined-core-1410-20261224
+2027-01-01T04:21:26.7158650Z  * [new branch]          work/hia-pair-core-1420-owner-projections-20261224 -> origin/work/hia-pair-core-1420-owner-projections-20261224
+2027-01-01T04:21:26.7159127Z  * [new branch]          work/hia-paired-loader-f988-20261222-9eb1 -> origin/work/hia-paired-loader-f988-20261222-9eb1
+2027-01-01T04:21:26.7159560Z  * [new branch]          work/hia-paired-native-core-20261222-9eb1 -> origin/work/hia-paired-native-core-20261222-9eb1
+2027-01-01T04:21:26.7159999Z  * [new branch]          work/hia-paired-release-f988-20261222-9eb1 -> origin/work/hia-paired-release-f988-20261222-9eb1
+2027-01-01T04:21:26.7160628Z  * [new branch]          work/hia-private-controller-physical-binding-20261224 -> origin/work/hia-private-controller-physical-binding-20261224
+2027-01-01T04:21:26.7161211Z  * [new branch]          work/hia-private-current-controller-components-1420-20261224 -> origin/work/hia-private-current-controller-components-1420-20261224
+2027-01-01T04:21:26.7161797Z  * [new branch]          work/hia-private-current-service-author-1420-20261224 -> origin/work/hia-private-current-service-author-1420-20261224
+2027-01-01T04:21:26.7162375Z  * [new branch]          work/hia-private-explicit-service-copy-extent-v2-20261224 -> origin/work/hia-private-explicit-service-copy-extent-v2-20261224
+2027-01-01T04:21:26.7162970Z  * [new branch]          work/hia-private-installer-20261222-9eb1 -> origin/work/hia-private-installer-20261222-9eb1
+2027-01-01T04:21:26.7163500Z  * [new branch]          work/hia-private-inventory-fingerprint-owner-prefix-20261224 -> origin/work/hia-private-inventory-fingerprint-owner-prefix-20261224
+2027-01-01T04:21:26.7164127Z  * [new branch]          work/hia-private-inventory-lease-observed-transition-20261224 -> origin/work/hia-private-inventory-lease-observed-transition-20261224
+2027-01-01T04:21:26.7164759Z  * [new branch]          work/hia-private-inventory-pending-observed-decision-20261224 -> origin/work/hia-private-inventory-pending-observed-decision-20261224
+2027-01-01T04:21:26.7165363Z  * [new branch]          work/hia-private-inventory-physical-observation-20261224 -> origin/work/hia-private-inventory-physical-observation-20261224
+2027-01-01T04:21:26.7165932Z  * [new branch]          work/hia-private-native-captured-member-watch-20261224 -> origin/work/hia-private-native-captured-member-watch-20261224
+2027-01-01T04:21:26.7166501Z  * [new branch]          work/hia-private-native-current-relative-record-20261224 -> origin/work/hia-private-native-current-relative-record-20261224
+2027-01-01T04:21:26.7167096Z  * [new branch]          work/hia-private-native-directories-identity-fence-20261224 -> origin/work/hia-private-native-directories-identity-fence-20261224
+2027-01-01T04:21:26.7167662Z  * [new branch]          work/hia-private-native-final-stamp-fence-20261224 -> origin/work/hia-private-native-final-stamp-fence-20261224
+2027-01-01T04:21:26.7168178Z  * [new branch]          work/hia-private-native-final-watch-fence-20261224 -> origin/work/hia-private-native-final-watch-fence-20261224
+2027-01-01T04:21:26.7168717Z  * [new branch]          work/hia-private-native-membership-exact-seen-20261224 -> origin/work/hia-private-native-membership-exact-seen-20261224
+2027-01-01T04:21:26.7169323Z  * [new branch]          work/hia-private-native-record-content-20261224 -> origin/work/hia-private-native-record-content-20261224
+2027-01-01T04:21:26.7169851Z  * [new branch]          work/hia-private-native-root-descriptor-owner-20261224 -> origin/work/hia-private-native-root-descriptor-owner-20261224
+2027-01-01T04:21:26.7170369Z  * [new branch]          work/hia-private-native-single-watch-20261224 -> origin/work/hia-private-native-single-watch-20261224
+2027-01-01T04:21:26.7171002Z  * [new branch]          work/hia-private-native-statx-inventory-descriptor-20261224 -> origin/work/hia-private-native-statx-inventory-descriptor-20261224
+2027-01-01T04:21:26.7171579Z  * [new branch]          work/hia-private-process-list-page-composed-20261224 -> origin/work/hia-private-process-list-page-composed-20261224
+2027-01-01T04:21:26.7172148Z  * [new branch]          work/hia-private-process-list-page-projection-20261224 -> origin/work/hia-private-process-list-page-projection-20261224
+2027-01-01T04:21:26.7172619Z  * [new branch]          work/hia-private-pyc-20261222-9eb1 -> origin/work/hia-private-pyc-20261222-9eb1
+2027-01-01T04:21:26.7173043Z  * [new branch]          work/hia-private-python-loader-20261222-9eb1 -> origin/work/hia-private-python-loader-20261222-9eb1
+2027-01-01T04:21:26.7173506Z  * [new branch]          work/hia-private-python-prefix-20261222-9eb1 -> origin/work/hia-private-python-prefix-20261222-9eb1
+2027-01-01T04:21:26.7173971Z  * [new branch]          work/hia-private-release-author-20261222-9eb1 -> origin/work/hia-private-release-author-20261222-9eb1
+2027-01-01T04:21:26.7174464Z  * [new branch]          work/hia-private-release-core4b-pair-20261221-a79e -> origin/work/hia-private-release-core4b-pair-20261221-a79e
+2027-01-01T04:21:26.7174986Z  * [new branch]          work/hia-private-release-formal-core4b-20261221-a79e -> origin/work/hia-private-release-formal-core4b-20261221-a79e
+2027-01-01T04:21:26.7175534Z  * [new branch]          work/hia-private-release-formal-env-core4b-20261221-a79e -> origin/work/hia-private-release-formal-env-core4b-20261221-a79e
+2027-01-01T04:21:26.7176151Z  * [new branch]          work/hia-private-release-installed-20261222-9eb1 -> origin/work/hia-private-release-installed-20261222-9eb1
+2027-01-01T04:21:26.7176627Z  * [new branch]          work/hia-private-release-pair-20261222-9eb1 -> origin/work/hia-private-release-pair-20261222-9eb1
+2027-01-01T04:21:26.7177106Z  * [new branch]          work/hia-private-request-result-read-598-20261224 -> origin/work/hia-private-request-result-read-598-20261224
+2027-01-01T04:21:26.7177613Z  * [new branch]          work/hia-private-request-status-read-598-20261224 -> origin/work/hia-private-request-status-read-598-20261224
+2027-01-01T04:21:26.7178095Z  * [new branch]          work/hia-private-search-pages-598-20261224 -> origin/work/hia-private-search-pages-598-20261224
+2027-01-01T04:21:26.7178565Z  * [new branch]          work/hia-private-slot-business-join-v2-20261224 -> origin/work/hia-private-slot-business-join-v2-20261224
+2027-01-01T04:21:26.7179049Z  * [new branch]          work/hia-private-slot-target-map-v2-20261224 -> origin/work/hia-private-slot-target-map-v2-20261224
+2027-01-01T04:21:26.7179503Z  * [new branch]          work/hia-rea-projection-69b-20261221-a79e -> origin/work/hia-rea-projection-69b-20261221-a79e
+2027-01-01T04:21:26.7179967Z  * [new branch]          work/hia-readonly-discovery-owner-20261221-9eb1 -> origin/work/hia-readonly-discovery-owner-20261221-9eb1
+2027-01-01T04:21:26.7180541Z  * [new branch]          work/hia-release-cold-retention-67138-20261221-a79e -> origin/work/hia-release-cold-retention-67138-20261221-a79e
+2027-01-01T04:21:26.7181025Z  * [new branch]          work/hia-release-final-a9-pair-20261221-a79e -> origin/work/hia-release-final-a9-pair-20261221-a79e
+2027-01-01T04:21:26.7181504Z  * [new branch]          work/hia-release-final-core4b-pair-20261221-a79e -> origin/work/hia-release-final-core4b-pair-20261221-a79e
+2027-01-01T04:21:26.7181932Z  * [new branch]          work/hia-release-mapping-a79e -> origin/work/hia-release-mapping-a79e
+2027-01-01T04:21:26.7182494Z  * [new branch]          work/hia-release-original-b3-retention-57c-20261221-a79e -> origin/work/hia-release-original-b3-retention-57c-20261221-a79e
+2027-01-01T04:21:26.7183041Z  * [new branch]          work/hia-retirement-installed-closure-20261221-a79e -> origin/work/hia-retirement-installed-closure-20261221-a79e
+2027-01-01T04:21:26.7183543Z  * [new branch]          work/hia-retirement-terminal-v2-20261221-a79e -> origin/work/hia-retirement-terminal-v2-20261221-a79e
+2027-01-01T04:21:26.7184010Z  * [new branch]          work/hia-round10-object-import-20261205-43c846 -> origin/work/hia-round10-object-import-20261205-43c846
+2027-01-01T04:21:26.7184538Z  * [new branch]          work/hia-router-current-module-format-core4b-20261221-a79e -> origin/work/hia-router-current-module-format-core4b-20261221-a79e
+2027-01-01T04:21:26.7185081Z  * [new branch]          work/hia-runtime-ci-source-binding-20261221-a79e -> origin/work/hia-runtime-ci-source-binding-20261221-a79e
+2027-01-01T04:21:26.7185561Z  * [new branch]          work/hia-runtime-combined-pair-20261221-a79e -> origin/work/hia-runtime-combined-pair-20261221-a79e
+2027-01-01T04:21:26.7186010Z  * [new branch]          work/hia-runtime-contracts-20261227-cc7e -> origin/work/hia-runtime-contracts-20261227-cc7e
+2027-01-01T04:21:26.7186484Z  * [new branch]          work/hia-runtime-core826-main529-scope-20261221-a79e -> origin/work/hia-runtime-core826-main529-scope-20261221-a79e
+2027-01-01T04:21:26.7187043Z  * [new branch]          work/hia-runtime-core826-manager-release-union-20261221-a79e -> origin/work/hia-runtime-core826-manager-release-union-20261221-a79e
+2027-01-01T04:21:26.7187615Z  * [new branch]          work/hia-runtime-owner-observation-gate-20261221-a79e -> origin/work/hia-runtime-owner-observation-gate-20261221-a79e
+2027-01-01T04:21:26.7188081Z  * [new branch]          work/hia-runtime-pair-20261221-9eb1 -> origin/work/hia-runtime-pair-20261221-9eb1
+2027-01-01T04:21:26.7188500Z  * [new branch]          work/hia-runtime-pair-7f157455-20261221-a79e -> origin/work/hia-runtime-pair-7f157455-20261221-a79e
+2027-01-01T04:21:26.7189009Z  * [new branch]          work/hia-runtime-pair-r2-20261221-9eb1 -> origin/work/hia-runtime-pair-r2-20261221-9eb1
+2027-01-01T04:21:26.7189413Z  * [new branch]          work/hia-runtime-pair-r3-20261221-9eb1 -> origin/work/hia-runtime-pair-r3-20261221-9eb1
+2027-01-01T04:21:26.7189817Z  * [new branch]          work/hia-runtime-pair-r4-20261221-9eb1 -> origin/work/hia-runtime-pair-r4-20261221-9eb1
+2027-01-01T04:21:26.7190217Z  * [new branch]          work/hia-runtime-pair-r5-20261221-9eb1 -> origin/work/hia-runtime-pair-r5-20261221-9eb1
+2027-01-01T04:21:26.7190663Z  * [new branch]          work/hia-runtime-r3-270d -> origin/work/hia-runtime-r3-270d
+2027-01-01T04:21:26.7191089Z  * [new branch]          work/hia-runtime-union-native-launch-20261221-a79e-r2 -> origin/work/hia-runtime-union-native-launch-20261221-a79e-r2
+2027-01-01T04:21:26.7191564Z  * [new branch]          work/hia-runtime-version-20261227-cc7e -> origin/work/hia-runtime-version-20261227-cc7e
+2027-01-01T04:21:26.7192057Z  * [new branch]          work/hia-search-timestamp-crate-qualification-20261224 -> origin/work/hia-search-timestamp-crate-qualification-20261224
+2027-01-01T04:21:26.7192597Z  * [new branch]          work/hia-search-timestamp-wire-guard-598-20261224 -> origin/work/hia-search-timestamp-wire-guard-598-20261224
+2027-01-01T04:21:26.7193145Z  * [new branch]          work/hia-selected-constant-plan-durable-owner-634-20261224 -> origin/work/hia-selected-constant-plan-durable-owner-634-20261224
+2027-01-01T04:21:26.7193713Z  * [new branch]          work/hia-selected-constant-plan-rust-mcp-1454-20261224 -> origin/work/hia-selected-constant-plan-rust-mcp-1454-20261224
+2027-01-01T04:21:26.7194273Z  * [new branch]          work/hia-shared-module-capability-core826-20261221-a79e -> origin/work/hia-shared-module-capability-core826-20261221-a79e
+2027-01-01T04:21:26.7194824Z  * [new branch]          work/hia-slot-current-source-projection-1399-20261224 -> origin/work/hia-slot-current-source-projection-1399-20261224
+2027-01-01T04:21:26.7195479Z  * [new branch]          work/hia-slot-process-refusal-copyguard-combined-20261224 -> origin/work/hia-slot-process-refusal-copyguard-combined-20261224
+2027-01-01T04:21:26.7196021Z  * [new branch]          work/hia-source-pair-combined-core804e-20261224 -> origin/work/hia-source-pair-combined-core804e-20261224
+2027-01-01T04:21:26.7196482Z  * [new branch]          work/hia-source-pair-core413712f-20261224 -> origin/work/hia-source-pair-core413712f-20261224
+2027-01-01T04:21:26.7196918Z  * [new branch]          work/hia-source-pair-core4ba019a-20261224 -> origin/work/hia-source-pair-core4ba019a-20261224
+2027-01-01T04:21:26.7197441Z  * [new branch]          work/hia-terminal-deployment-discovery-core4b-20261221-a79e -> origin/work/hia-terminal-deployment-discovery-core4b-20261221-a79e
+2027-01-01T04:21:26.7197938Z  * [new branch]          work/hia-unified-pair-20261222-9eb1 -> origin/work/hia-unified-pair-20261222-9eb1
+2027-01-01T04:21:26.7198323Z  * [new branch]          work/hia-unified-v97-20261226-cc7e -> origin/work/hia-unified-v97-20261226-cc7e
+2027-01-01T04:21:26.7198772Z  * [new branch]          work/hia-union-cd85-source-checkpoint-20261221-a79e -> origin/work/hia-union-cd85-source-checkpoint-20261221-a79e
+2027-01-01T04:21:26.7199263Z  * [new branch]          work/hia-usage-projection-div10-opt-20261224 -> origin/work/hia-usage-projection-div10-opt-20261224
+2027-01-01T04:21:26.7199725Z  * [new branch]          work/hia-usage-projection-private-20261224 -> origin/work/hia-usage-projection-private-20261224
+2027-01-01T04:21:26.7200177Z  * [new branch]          work/hia-user-control-capability-r4-270d -> origin/work/hia-user-control-capability-r4-270d
+2027-01-01T04:21:26.7200740Z  * [new branch]          work/hia-v3-operator-package-7733-20261221-a79e -> origin/work/hia-v3-operator-package-7733-20261221-a79e
+2027-01-01T04:21:26.7201286Z  * [new branch]          work/hia-verified-private-inventory-operation-union-20261224 -> origin/work/hia-verified-private-inventory-operation-union-20261224
+2027-01-01T04:21:26.7201953Z  * [new branch]          work/hia-versioned-current-service-owner-1420-20261224 -> origin/work/hia-versioned-current-service-owner-1420-20261224
+2027-01-01T04:21:26.7202524Z  * [new branch]          work/hia-versioned-service-owner-1420-controls-20261224 -> origin/work/hia-versioned-service-owner-1420-controls-20261224
+2027-01-01T04:21:26.7203044Z  * [new branch]          work/hia-x64-leaf-module-ordinary-mcp-20261224 -> origin/work/hia-x64-leaf-module-ordinary-mcp-20261224
+2027-01-01T04:21:26.7203535Z  * [new branch]          work/history-projection-numeric-guard-20261224 -> origin/work/history-projection-numeric-guard-20261224
+2027-01-01T04:21:26.7204005Z  * [new branch]          work/runtime-fusion-v2-20261202-a0c846c577cc -> origin/work/runtime-fusion-v2-20261202-a0c846c577cc
+2027-01-01T04:21:26.7204461Z  * [new branch]          work/usage-projection-numeric-guard-20261224 -> origin/work/usage-projection-numeric-guard-20261224
+2027-01-01T04:21:26.7204927Z  * [new branch]          work/wsp-lora-effective-cohort-20261202-3fa -> origin/work/wsp-lora-effective-cohort-20261202-3fa
+2027-01-01T04:21:26.7206193Z [command]/usr/bin/git rev-parse --verify --quiet 04be60188b6d4a1b5401cd2aca689797df60b4bb^{object}
+2027-01-01T04:21:26.7206492Z 04be60188b6d4a1b5401cd2aca689797df60b4bb
+2027-01-01T04:21:26.7207006Z ##[endgroup]
+2027-01-01T04:21:26.7207293Z ##[group]Determining the checkout info
+2027-01-01T04:21:26.7207564Z ##[endgroup]
+2027-01-01T04:21:26.7207725Z [command]/usr/bin/git sparse-checkout disable
+2027-01-01T04:21:26.7208160Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2027-01-01T04:21:26.7208717Z ##[group]Checking out the ref
+2027-01-01T04:21:26.7208971Z [command]/usr/bin/git checkout --progress --force 04be60188b6d4a1b5401cd2aca689797df60b4bb
+2027-01-01T04:21:27.7098506Z Updating files:  70% (8612/12228)
+2027-01-01T04:21:27.7341486Z Updating files:  71% (8682/12228)
+2027-01-01T04:21:27.7605189Z Updating files:  72% (8805/12228)
+2027-01-01T04:21:27.7758213Z Updating files:  73% (8927/12228)
+2027-01-01T04:21:27.7930168Z Updating files:  74% (9049/12228)
+2027-01-01T04:21:27.8090284Z Updating files:  75% (9171/12228)
+2027-01-01T04:21:27.8246405Z Updating files:  76% (9294/12228)
+2027-01-01T04:21:27.8446663Z Updating files:  77% (9416/12228)
+2027-01-01T04:21:27.8559173Z Updating files:  78% (9538/12228)
+2027-01-01T04:21:27.8666932Z Updating files:  79% (9661/12228)
+2027-01-01T04:21:27.8799290Z Updating files:  80% (9783/12228)
+2027-01-01T04:21:27.8925195Z Updating files:  81% (9905/12228)
+2027-01-01T04:21:27.9015748Z Updating files:  82% (10027/12228)
+2027-01-01T04:21:27.9099287Z Updating files:  83% (10150/12228)
+2027-01-01T04:21:27.9156832Z Updating files:  84% (10272/12228)
+2027-01-01T04:21:27.9273938Z Updating files:  85% (10394/12228)
+2027-01-01T04:21:27.9440840Z Updating files:  86% (10517/12228)
+2027-01-01T04:21:27.9538888Z Updating files:  87% (10639/12228)
+2027-01-01T04:21:27.9619846Z Updating files:  88% (10761/12228)
+2027-01-01T04:21:27.9722804Z Updating files:  89% (10883/12228)
+2027-01-01T04:21:27.9830690Z Updating files:  90% (11006/12228)
+2027-01-01T04:21:27.9912882Z Updating files:  91% (11128/12228)
+2027-01-01T04:21:28.0013376Z Updating files:  92% (11250/12228)
+2027-01-01T04:21:28.0097729Z Updating files:  93% (11373/12228)
+2027-01-01T04:21:28.0221665Z Updating files:  94% (11495/12228)
+2027-01-01T04:21:28.0337764Z Updating files:  95% (11617/12228)
+2027-01-01T04:21:28.0390923Z Updating files:  96% (11739/12228)
+2027-01-01T04:21:28.0438713Z Updating files:  97% (11862/12228)
+2027-01-01T04:21:28.0506657Z Updating files:  98% (11984/12228)
+2027-01-01T04:21:28.0579109Z Updating files:  99% (12106/12228)
+2027-01-01T04:21:28.0579628Z Updating files: 100% (12228/12228)
+2027-01-01T04:21:28.0579973Z Updating files: 100% (12228/12228), done.
+2027-01-01T04:21:28.0740092Z Note: switching to '04be60188b6d4a1b5401cd2aca689797df60b4bb'.
+2027-01-01T04:21:28.0740842Z 
+2027-01-01T04:21:28.0741640Z You are in 'detached HEAD' state. You can look around, make experimental
+2027-01-01T04:21:28.0742084Z changes and commit them, and you can discard any commits you make in this
+2027-01-01T04:21:28.0742488Z state without impacting any branches by switching back to a branch.
+2027-01-01T04:21:28.0742731Z 
+2027-01-01T04:21:28.0742890Z If you want to create a new branch to retain commits you create, you may
+2027-01-01T04:21:28.0743272Z do so (now or later) by using -c with the switch command. Example:
+2027-01-01T04:21:28.0743491Z 
+2027-01-01T04:21:28.0743608Z   git switch -c <new-branch-name>
+2027-01-01T04:21:28.0743757Z 
+2027-01-01T04:21:28.0743847Z Or undo this operation with:
+2027-01-01T04:21:28.0743979Z 
+2027-01-01T04:21:28.0744054Z   git switch -
+2027-01-01T04:21:28.0744155Z 
+2027-01-01T04:21:28.0744333Z Turn off this advice by setting config variable advice.detachedHead to false
+2027-01-01T04:21:28.0744593Z 
+2027-01-01T04:21:28.0744766Z HEAD is now at 04be60188 ci: observe ordinary S5 selected terminal Rust controls
+2027-01-01T04:21:28.0860897Z ##[endgroup]
+2027-01-01T04:21:28.0915612Z [command]/usr/bin/git log -1 --format=%H
+2027-01-01T04:21:28.0954406Z 04be60188b6d4a1b5401cd2aca689797df60b4bb
+2027-01-01T04:21:28.0962533Z ##[group]Removing auth
+2027-01-01T04:21:28.0962836Z Removing SSH command configuration
+2027-01-01T04:21:28.0965603Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2027-01-01T04:21:28.1007016Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2027-01-01T04:21:28.1223412Z Removing HTTP extra header
+2027-01-01T04:21:28.1226255Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2027-01-01T04:21:28.1265009Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2027-01-01T04:21:28.1476536Z Removing includeIf entries pointing to credentials config files
+2027-01-01T04:21:28.1478632Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2027-01-01T04:21:28.1513177Z includeif.gitdir:/home/runner/work/hepta-runtime/hepta-runtime/.git.path
+2027-01-01T04:21:28.1513688Z includeif.gitdir:/home/runner/work/hepta-runtime/hepta-runtime/.git/worktrees/*.path
+2027-01-01T04:21:28.1513969Z includeif.gitdir:/github/workspace/.git.path
+2027-01-01T04:21:28.1514170Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2027-01-01T04:21:28.1521031Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/hepta-runtime/hepta-runtime/.git.path
+2027-01-01T04:21:28.1553346Z /home/runner/work/_temp/git-credentials-fd094e0a-3b6a-43d4-b969-32b49bbe61be.config
+2027-01-01T04:21:28.1561710Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/hepta-runtime/hepta-runtime/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-fd094e0a\-3b6a\-43d4\-b969\-32b49bbe61be\.config
+2027-01-01T04:21:28.1604901Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/hepta-runtime/hepta-runtime/.git/worktrees/*.path
+2027-01-01T04:21:28.1644383Z /home/runner/work/_temp/git-credentials-fd094e0a-3b6a-43d4-b969-32b49bbe61be.config
+2027-01-01T04:21:28.1651893Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/hepta-runtime/hepta-runtime/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-fd094e0a\-3b6a\-43d4\-b969\-32b49bbe61be\.config
+2027-01-01T04:21:28.1708443Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2027-01-01T04:21:28.1741118Z /github/runner_temp/git-credentials-fd094e0a-3b6a-43d4-b969-32b49bbe61be.config
+2027-01-01T04:21:28.1746911Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-fd094e0a\-3b6a\-43d4\-b969\-32b49bbe61be\.config
+2027-01-01T04:21:28.1788309Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2027-01-01T04:21:28.1819704Z /github/runner_temp/git-credentials-fd094e0a-3b6a-43d4-b969-32b49bbe61be.config
+2027-01-01T04:21:28.1825287Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-fd094e0a\-3b6a\-43d4\-b969\-32b49bbe61be\.config
+2027-01-01T04:21:28.1864978Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2027-01-01T04:21:28.2078554Z Removing credentials config '/home/runner/work/_temp/git-credentials-fd094e0a-3b6a-43d4-b969-32b49bbe61be.config'
+2027-01-01T04:21:28.2086739Z ##[endgroup]
+2027-01-01T04:21:28.2261803Z ##[group]Run set -euo pipefail
+2027-01-01T04:21:28.2262102Z [36;1mset -euo pipefail[0m
+2027-01-01T04:21:28.2262246Z [36;1mumask 022[0m
+2027-01-01T04:21:28.2262437Z [36;1m/usr/bin/python3 -I -B - <<'PY'[0m
+2027-01-01T04:21:28.2262619Z [36;1mimport ast, hashlib, json, os, stat[0m
+2027-01-01T04:21:28.2262793Z [36;1mfrom pathlib import Path[0m
+2027-01-01T04:21:28.2263047Z [36;1mbundle = Path(os.environ["GITHUB_WORKSPACE"]) / "ci/hia_selected_terminal_rust_s5_a79e_r1"[0m
+2027-01-01T04:21:28.2263325Z [36;1mmanifest_path = bundle / "MANIFEST.json"[0m
+2027-01-01T04:21:28.2263503Z [36;1mstate = manifest_path.lstat()[0m
+2027-01-01T04:21:28.2263751Z [36;1massert stat.S_ISREG(state.st_mode) and state.st_nlink == 1 and not state.st_mode & 0o022[0m
+2027-01-01T04:21:28.2264006Z [36;1mraw = manifest_path.read_bytes()[0m
+2027-01-01T04:21:28.2264309Z [36;1massert hashlib.sha256(raw).hexdigest() == "af0ec7a808c9de5f78471fe7e3ab6a82ef51833f4d3123e3ab5b988553e67c6a"[0m
+2027-01-01T04:21:28.2264637Z [36;1mmanifest = json.loads(raw)[0m
+2027-01-01T04:21:28.2264910Z [36;1massert manifest["schema"] == "hepta.runtime.selected-terminal-rust-observation.v1.carrier"[0m
+2027-01-01T04:21:28.2265248Z [36;1massert manifest["directory"] == "ci/hia_selected_terminal_rust_s5_a79e_r1"[0m
+2027-01-01T04:21:28.2265574Z [36;1massert set(path.name for path in bundle.iterdir()) == set(manifest["files"]) | {"MANIFEST.json"}[0m
+2027-01-01T04:21:28.2265869Z [36;1mfor name, expected in sorted(manifest["files"].items()):[0m
+2027-01-01T04:21:28.2266096Z [36;1m    assert "/" not in name and name not in (".", "..", "")[0m
+2027-01-01T04:21:28.2266284Z [36;1m    path = bundle / name[0m
+2027-01-01T04:21:28.2266429Z [36;1m    before = path.lstat()[0m
+2027-01-01T04:21:28.2266677Z [36;1m    assert stat.S_ISREG(before.st_mode) and before.st_nlink == 1 and not before.st_mode & 0o022[0m
+2027-01-01T04:21:28.2266982Z [36;1m    assert expected["mode"] == "100644" and not before.st_mode & 0o111[0m
+2027-01-01T04:21:28.2267196Z [36;1m    body = path.read_bytes()[0m
+2027-01-01T04:21:28.2267348Z [36;1m    after = path.lstat()[0m
+2027-01-01T04:21:28.2267594Z [36;1m    fields = ("st_dev","st_ino","st_mode","st_uid","st_gid","st_nlink","st_size","st_mtime_ns","st_ctime_ns")[0m
+2027-01-01T04:21:28.2267907Z [36;1m    assert all(getattr(before,k) == getattr(after,k) for k in fields)[0m
+2027-01-01T04:21:28.2268130Z [36;1m    assert len(body) == expected["bytes"][0m
+2027-01-01T04:21:28.2268354Z [36;1m    assert hashlib.sha256(body).hexdigest() == expected["sha256"][0m
+2027-01-01T04:21:28.2268674Z [36;1m    assert hashlib.sha1(b"blob " + str(len(body)).encode() + b"\0" + body).hexdigest() == expected["git_blob"][0m
+2027-01-01T04:21:28.2268944Z [36;1m    if name.endswith(".py"):[0m
+2027-01-01T04:21:28.2269133Z [36;1m        ast.parse(body.decode("utf-8"), filename=str(path))[0m
+2027-01-01T04:21:28.2269465Z [36;1mprint(json.dumps({"carrier_admission":"PASS","files":len(manifest["files"]),"Rust_executions":0}, sort_keys=True))[0m
+2027-01-01T04:21:28.2269746Z [36;1mPY[0m
+2027-01-01T04:21:28.2309782Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2027-01-01T04:21:28.2310140Z env:
+2027-01-01T04:21:28.2310260Z   CARGO_INCREMENTAL: 0
+2027-01-01T04:21:28.2310557Z   CARGO_BUILD_JOBS: 1
+2027-01-01T04:21:28.2310710Z   PYTHONDONTWRITEBYTECODE: 1
+2027-01-01T04:21:28.2310850Z ##[endgroup]
+2027-01-01T04:21:28.2670785Z {"Rust_executions": 0, "carrier_admission": "PASS", "files": 4}
+2027-01-01T04:21:28.2750111Z ##[group]Run set -euo pipefail
+2027-01-01T04:21:28.2750310Z [36;1mset -euo pipefail[0m
+2027-01-01T04:21:28.2750651Z [36;1mumask 022[0m
+2027-01-01T04:21:28.2750932Z [36;1m/usr/bin/python3 -I -B "$GITHUB_WORKSPACE/ci/hia_selected_terminal_rust_s5_a79e_r1/RUN.py" \[0m
+2027-01-01T04:21:28.2751258Z [36;1m  --bundle "$GITHUB_WORKSPACE/ci/hia_selected_terminal_rust_s5_a79e_r1" \[0m
+2027-01-01T04:21:28.2751495Z [36;1m  --carrier "$GITHUB_WORKSPACE" \[0m
+2027-01-01T04:21:28.2751757Z [36;1m  --work "$RUNNER_TEMP/hia-selected-terminal-rust-s5-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" \[0m
+2027-01-01T04:21:28.2752029Z [36;1m  --expected-carrier "$GITHUB_SHA"[0m
+2027-01-01T04:21:28.2787063Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2027-01-01T04:21:28.2787252Z env:
+2027-01-01T04:21:28.2787367Z   CARGO_INCREMENTAL: 0
+2027-01-01T04:21:28.2787492Z   CARGO_BUILD_JOBS: 1
+2027-01-01T04:21:28.2787625Z   PYTHONDONTWRITEBYTECODE: 1
+2027-01-01T04:21:28.2787764Z ##[endgroup]
+2027-01-01T04:21:28.3336925Z {"stage": "carrier-head", "event": "START"}
+2027-01-01T04:21:28.3356684Z {"stage": "carrier-head", "event": "RETURNED", "returncode": 0, "timed_out": false, "elapsed_seconds": 0.00182803600000625, "cleanup_errors": []}
+2027-01-01T04:21:28.3358318Z {"stage": "clone-source", "event": "START"}
+2027-01-01T04:21:45.7620545Z {"stage": "clone-source", "event": "RETURNED", "returncode": 0, "timed_out": false, "elapsed_seconds": 17.418555950000012, "cleanup_errors": []}
+2027-01-01T04:21:45.7622681Z {"stage": "checkout-source", "event": "START"}
+2027-01-01T04:21:47.1307248Z {"stage": "checkout-source", "event": "RETURNED", "returncode": 0, "timed_out": false, "elapsed_seconds": 1.367522096000016, "cleanup_errors": []}
+2027-01-01T04:21:47.1308333Z {"stage": "source-raw-commit", "event": "START"}
+2027-01-01T04:21:47.1375962Z {"stage": "source-raw-commit", "event": "RETURNED", "returncode": 0, "timed_out": false, "elapsed_seconds": 0.003811451000018451, "cleanup_errors": []}
+2027-01-01T04:21:47.1378728Z {"stage": "source-tree", "event": "START"}
+2027-01-01T04:21:47.1421192Z {"stage": "source-tree", "event": "RETURNED", "returncode": 0, "timed_out": false, "elapsed_seconds": 0.0037720720000038455, "cleanup_errors": []}
+2027-01-01T04:21:47.1424252Z {"stage": "source-fsck", "event": "START"}
+2027-01-01T04:21:56.6622067Z {"stage": "source-fsck", "event": "RETURNED", "returncode": 0, "timed_out": false, "elapsed_seconds": 9.518688515000008, "cleanup_errors": []}
+2027-01-01T04:21:56.6623043Z {"stage": "source-clean", "event": "START"}
+2027-01-01T04:21:56.7811155Z {"stage": "source-clean", "event": "RETURNED", "returncode": 0, "timed_out": false, "elapsed_seconds": 0.11780322100000262, "cleanup_errors": []}
+2027-01-01T04:21:56.7812314Z {"stage": "tracked-tree", "event": "START"}
+2027-01-01T04:21:56.8008394Z {"stage": "tracked-tree", "event": "RETURNED", "returncode": 0, "timed_out": false, "elapsed_seconds": 0.016047538000009354, "cleanup_errors": []}
+2027-01-01T04:22:03.6565938Z {"stage": "install-rust", "event": "START"}
+2027-01-01T04:22:10.8262048Z {"stage": "install-rust", "event": "RETURNED", "returncode": 0, "timed_out": false, "elapsed_seconds": 7.168655178000023, "cleanup_errors": []}
+2027-01-01T04:22:10.8263362Z {"stage": "install-components", "event": "START"}
+2027-01-01T04:22:11.6433934Z {"stage": "install-components", "event": "RETURNED", "returncode": 0, "timed_out": false, "elapsed_seconds": 0.8160579139999982, "cleanup_errors": []}
+2027-01-01T04:22:11.6434769Z {"stage": "install-nextest", "event": "START"}
+2027-01-01T04:29:54.2569061Z {"stage": "install-nextest", "event": "RETURNED", "returncode": 0, "timed_out": false, "elapsed_seconds": 462.612176198, "cleanup_errors": []}
+2027-01-01T04:29:54.2570102Z {"stage": "apt-update", "event": "START"}
+2027-01-01T04:29:59.9767504Z {"stage": "apt-update", "event": "RETURNED", "returncode": 0, "timed_out": false, "elapsed_seconds": 5.718686718000072, "cleanup_errors": []}
+2027-01-01T04:29:59.9769052Z {"stage": "original-integration-tools", "event": "START"}
+2027-01-01T04:30:04.3942419Z {"stage": "original-integration-tools", "event": "RETURNED", "returncode": 0, "timed_out": false, "elapsed_seconds": 4.415915211999959, "cleanup_errors": []}
+2027-01-01T04:30:04.3943309Z {"stage": "rust-version", "event": "START"}
+2027-01-01T04:30:04.4114578Z {"stage": "rust-version", "event": "RETURNED", "returncode": 0, "timed_out": false, "elapsed_seconds": 0.016040807999956996, "cleanup_errors": []}
+2027-01-01T04:30:04.4116292Z {"stage": "cargo-version", "event": "START"}
+2027-01-01T04:30:04.4448993Z {"stage": "cargo-version", "event": "RETURNED", "returncode": 0, "timed_out": false, "elapsed_seconds": 0.03206149100003586, "cleanup_errors": []}
+2027-01-01T04:30:04.4450989Z {"stage": "nextest-version", "event": "START"}
+2027-01-01T04:30:04.4786092Z {"stage": "nextest-version", "event": "RETURNED", "returncode": 0, "timed_out": false, "elapsed_seconds": 0.03221490199996424, "cleanup_errors": []}
+2027-01-01T04:30:04.4787337Z {"stage": "resolve-rustc", "event": "START"}
+2027-01-01T04:30:04.4910146Z {"stage": "resolve-rustc", "event": "RETURNED", "returncode": 0, "timed_out": false, "elapsed_seconds": 0.008014170000024023, "cleanup_errors": []}
+2027-01-01T04:30:04.4922234Z {"stage": "resolve-cargo", "event": "START"}
+2027-01-01T04:30:04.5011933Z {"stage": "resolve-cargo", "event": "RETURNED", "returncode": 0, "timed_out": false, "elapsed_seconds": 0.007980921000012131, "cleanup_errors": []}
+2027-01-01T04:30:04.5982313Z {"stage": "resolve-rustfmt", "event": "START"}
+2027-01-01T04:30:04.6073265Z {"stage": "resolve-rustfmt", "event": "RETURNED", "returncode": 0, "timed_out": false, "elapsed_seconds": 0.008166544999994585, "cleanup_errors": []}
+2027-01-01T04:30:04.6194827Z {"stage": "resolve-cargo-clippy", "event": "START"}
+2027-01-01T04:30:04.6285171Z {"stage": "resolve-cargo-clippy", "event": "RETURNED", "returncode": 0, "timed_out": false, "elapsed_seconds": 0.008055069999954867, "cleanup_errors": []}
+2027-01-01T04:30:04.6302930Z {"stage": "resolve-clippy-driver", "event": "START"}
+2027-01-01T04:30:04.6393100Z {"stage": "resolve-clippy-driver", "event": "RETURNED", "returncode": 0, "timed_out": false, "elapsed_seconds": 0.007934230999921965, "cleanup_errors": []}
+2027-01-01T04:30:04.8546240Z {"stage": "format-real-candidate", "event": "START"}
+2027-01-01T04:30:07.2213585Z {"stage": "format-real-candidate", "event": "RETURNED", "returncode": 0, "timed_out": false, "elapsed_seconds": 2.3656010480000305, "cleanup_errors": []}
+2027-01-01T04:30:09.1839868Z {"stage": "formatted-source-status", "event": "START"}
+2027-01-01T04:30:09.3001757Z {"stage": "formatted-source-status", "event": "RETURNED", "returncode": 0, "timed_out": false, "elapsed_seconds": 0.1148958499999253, "cleanup_errors": []}
+2027-01-01T04:30:09.3004045Z {"stage": "format-check", "event": "START"}
+2027-01-01T04:30:11.6170081Z {"stage": "format-check", "event": "RETURNED", "returncode": 0, "timed_out": false, "elapsed_seconds": 2.315205662999915, "cleanup_errors": []}
+2027-01-01T04:30:11.6171279Z {"stage": "check-all-features", "event": "START"}
+2027-01-01T04:32:56.5523594Z {"stage": "check-all-features", "event": "RETURNED", "returncode": 0, "timed_out": false, "elapsed_seconds": 164.93366808500002, "cleanup_errors": []}
+2027-01-01T04:32:56.5524526Z {"stage": "check-no-default-features", "event": "START"}
+2027-01-01T04:34:25.3294567Z {"stage": "check-no-default-features", "event": "RETURNED", "returncode": 0, "timed_out": false, "elapsed_seconds": 88.775434292, "cleanup_errors": []}
+2027-01-01T04:34:25.3295813Z {"stage": "clippy-all-features", "event": "START"}
+2027-01-01T04:35:54.5081469Z {"stage": "clippy-all-features", "event": "RETURNED", "returncode": 0, "timed_out": false, "elapsed_seconds": 89.17688602399994, "cleanup_errors": []}
+2027-01-01T04:35:54.5085265Z {"stage": "clippy-no-default-features", "event": "START"}
+2027-01-01T04:37:17.1368716Z {"stage": "clippy-no-default-features", "event": "RETURNED", "returncode": 0, "timed_out": false, "elapsed_seconds": 82.62427848300013, "cleanup_errors": []}
+2027-01-01T04:37:17.1371279Z {"stage": "discover-all-features", "event": "START"}
+2027-01-01T05:07:44.3992603Z {"stage": "discover-all-features", "event": "RETURNED", "returncode": 0, "timed_out": false, "elapsed_seconds": 1827.259863432, "cleanup_errors": []}
+2027-01-01T05:07:44.4054830Z {"stage": "tests-all-features", "event": "START"}
+2027-01-01T05:08:38.5758106Z {"stage": "tests-all-features", "event": "RETURNED", "returncode": 0, "timed_out": false, "elapsed_seconds": 54.16886190900004, "cleanup_errors": []}
+2027-01-01T05:08:40.4210270Z {"stage": "discover-no-default-features", "event": "START"}
+2027-01-01T05:32:31.9515034Z {"stage": "discover-no-default-features", "event": "RETURNED", "returncode": 0, "timed_out": false, "elapsed_seconds": 1431.499093457, "cleanup_errors": []}
+2027-01-01T05:32:31.9742820Z {"stage": "tests-no-default-features", "event": "START"}
+2027-01-01T05:33:26.9518426Z {"stage": "tests-no-default-features", "event": "RETURNED", "returncode": 0, "timed_out": false, "elapsed_seconds": 54.97362982600043, "cleanup_errors": []}
+2027-01-01T05:33:31.9283740Z {"stage": "final-source-status", "event": "START"}
+2027-01-01T05:33:32.0474742Z {"stage": "final-source-status", "event": "RETURNED", "returncode": 0, "timed_out": false, "elapsed_seconds": 0.11763374299971474, "cleanup_errors": []}
+2027-01-01T05:33:37.4827668Z {"actual_github_attempt": "1", "actual_github_run": "53083750542", "actual_github_sha": "04be60188b6d4a1b5401cd2aca689797df60b4bb", "closure": [], "elapsed_seconds": 4329.160129048, "report": {"bytes": 453033, "git_blob": "4a79f8449f49edebce2f040ad7ecb121fa88408f", "sha256": "1470d35ecae5a07ac2ea83e237691ec8caacda1f5e2f6cc76b1679a80f7bba14"}, "schema": "hepta.runtime.selected-terminal-rust-observation.v1.terminal", "status": "PASS"}
+2027-01-01T05:33:37.8154586Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2027-01-01T05:33:37.8154863Z with:
+2027-01-01T05:33:37.8155024Z   name: hia-selected-terminal-rust-s5-53083750542-1
+2027-01-01T05:33:37.8155308Z   path: /home/runner/work/_temp/hia-selected-terminal-rust-s5-53083750542-1/evidence/
+2027-01-01T05:33:37.8155563Z   if-no-files-found: error
+2027-01-01T05:33:37.8155716Z   include-hidden-files: true
+2027-01-01T05:33:37.8155877Z   retention-days: 7
+2027-01-01T05:33:37.8156004Z   compression-level: 6
+2027-01-01T05:33:37.8156140Z   overwrite: false
+2027-01-01T05:33:37.8156261Z env:
+2027-01-01T05:33:37.8156372Z   CARGO_INCREMENTAL: 0
+2027-01-01T05:33:37.8156497Z   CARGO_BUILD_JOBS: 1
+2027-01-01T05:33:37.8156628Z   PYTHONDONTWRITEBYTECODE: 1
+2027-01-01T05:33:37.8156768Z ##[endgroup]
+2027-01-01T05:33:37.9498902Z (node:38817) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2027-01-01T05:33:37.9499440Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2027-01-01T05:33:37.9847102Z With the provided path, there will be 201 files uploaded
+2027-01-01T05:33:37.9851546Z Artifact name is valid!
+2027-01-01T05:33:37.9852098Z Root directory input is valid!
+2027-01-01T05:33:38.3405451Z Beginning upload of artifact content to blob storage
+2027-01-01T05:33:38.8371385Z (node:38817) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2027-01-01T05:33:39.5737085Z Uploaded bytes 8388608
+2027-01-01T05:33:39.7760051Z Uploaded bytes 16777216
+2027-01-01T05:33:39.8952007Z Uploaded bytes 18512535
+2027-01-01T05:33:39.9527253Z Finished uploading artifact content to blob storage!
+2027-01-01T05:33:39.9527857Z SHA256 digest of uploaded artifact zip is 4d07b6edfa1cec968fe30bd13f43f0fc1e84e979e7d832ac9258e4a518bf2194
+2027-01-01T05:33:39.9528934Z Finalizing artifact upload
+2027-01-01T05:33:40.3258312Z Artifact hia-selected-terminal-rust-s5-53083750542-1.zip successfully finalized. Artifact ID 18383294746
+2027-01-01T05:33:40.3259086Z Artifact hia-selected-terminal-rust-s5-53083750542-1 has been successfully uploaded! Final size is 18512535 bytes. Artifact ID is 18383294746
+2027-01-01T05:33:40.3263731Z Artifact download URL: https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/53083750542/artifacts/18383294746
+2027-01-01T05:33:40.3553572Z Post job cleanup.
+2027-01-01T05:33:40.4219568Z [command]/usr/bin/git version
+2027-01-01T05:33:40.4307821Z git version 2.56.1
+2027-01-01T05:33:40.4324656Z Temporarily overriding HOME='/home/runner/work/_temp/9540c044-6341-4871-a10e-13ce0aa56ab4' before making global git config changes
+2027-01-01T05:33:40.4325501Z Adding repository directory to the temporary git global config as a safe directory
+2027-01-01T05:33:40.4329012Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/hepta-runtime/hepta-runtime
+2027-01-01T05:33:40.4375363Z Removing SSH command configuration
+2027-01-01T05:33:40.4382300Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2027-01-01T05:33:40.4421236Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2027-01-01T05:33:40.4776130Z Removing HTTP extra header
+2027-01-01T05:33:40.4782465Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2027-01-01T05:33:40.4838507Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2027-01-01T05:33:40.5078837Z Removing includeIf entries pointing to credentials config files
+2027-01-01T05:33:40.5085643Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2027-01-01T05:33:40.5131197Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2027-01-01T05:33:40.5499685Z Cleaning up orphan processes
+2027-01-01T05:33:40.5824393Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
