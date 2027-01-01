@@ -1,0 +1,19 @@
+tree a820b18b45cc2e9562ead221c6975043bb765a42
+parent 63d200dbde2aa4c19335b71915b9b38bc4469bd9
+author Qian QI <102159240+ProfHepta@users.noreply.github.com> 1798776116 -0500
+committer Qian QI <102159240+ProfHepta@users.noreply.github.com> 1798776116 -0500
+
+fix(hia): enforce context deadlines after behavior proof publication
+
+Recheck the original context deadline after complete behavior artifact storage,
+retained verification scope sealing, and cached replay binding. Preserve unknown
+results, proof models, explicit resource semantics, and native validation guards.
+
+Keep all five existing resource-agent tests and add four deadline controls.
+The nine methods pass under local CPython 3.12.16 and CPython 3.14.10 with the
+pinned five dependencies; the baseline retains its 70 failing boundary cases.
+Regenerate the two affected source hashes using the original selfhost support
+author and verify its output with --check.
+
+Full-source, outer RPC publication, native consumer, and release qualification
+remain separate from this three-file source change.

@@ -1,0 +1,416 @@
+{
+  "cases": [
+    {
+      "call_count": 1,
+      "callee_operation_count": 6,
+      "canonical_core": {
+        "bytes": 2441,
+        "sha256": "71c1f8574af3303dcf8f105cceb13a8ece00395172f4c3ad06d4224da983cf63"
+      },
+      "expanded_core": {
+        "bytes": 2936,
+        "sha256": "131dcc3fbdca366271a2ea506b29f7b9f6d820d26358a56a802a5edd6c5819ea"
+      },
+      "expanded_operation_count": 19,
+      "generated_lean_sha256": "1cae7e84fde62c2165e6f21db16c57ef789d014c5afaa9a695199ab2123e75b2",
+      "kernel_checked": true,
+      "process": {
+        "returncode": 0,
+        "sha256": "ba64ee4441ce37cb6253c0e4726c50620778d498537dab495bb832b71b20a49f",
+        "timed_out": false
+      },
+      "production_expansion_verification": {
+        "base_sha256": "71c1f8574af3303dcf8f105cceb13a8ece00395172f4c3ad06d4224da983cf63",
+        "call_sites": 1,
+        "candidate_sha256": "131dcc3fbdca366271a2ea506b29f7b9f6d820d26358a56a802a5edd6c5819ea",
+        "checker_sha256": "6e4427764acc23d051134d29dcb554fb1b488a75a7b81557767f5f6dce36b4f5",
+        "claims": {
+          "arbitrary_call_equivalence": false,
+          "backend_refinement_proved": false,
+          "performance_qualified": false,
+          "source_language_refinement_proved": false,
+          "vm_budget_failures_preserved": false,
+          "whole_language_soundness": false
+        },
+        "effect_order_preserved": true,
+        "obligations": [
+          {
+            "block": "entry",
+            "equal": true,
+            "expanded_operations": 6,
+            "function": "pair"
+          },
+          {
+            "block": "entry",
+            "equal": true,
+            "expanded_operations": 19,
+            "function": "aliased_shared_mixed"
+          }
+        ],
+        "reason": "complete alpha-normalized leaf expansion traces agree",
+        "schema": "hepta.hia.leaf-call-expansion-check.v1",
+        "status": "verified",
+        "target": "x86_64-unknown-linux-gnu",
+        "verification_sha256": "a8be64a21bef1c36c1db0e39df32c3d9856b58e9394bea28ff5d39a157f5982a"
+      },
+      "returned_loan_count": 2,
+      "source": {
+        "bytes": 7235,
+        "sha256": "9ab9bbd6cae9299e3e58032bd70ae2bd06b3b690604ac1d53db2af3f12cc0b35"
+      },
+      "source_operation_count": 13,
+      "source_path": "/home/runner/work/Hepta/Hepta/formal/call_borrow_trace_cases/aliased_shared_mixed.hepta",
+      "theorems": {
+        "actual_call_access_exclusive": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "actual_call_contexts_valid": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "actual_call_declaration_ids_unique": [],
+        "actual_call_returns_and_finishes_valid": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "actual_call_world_prefix_safe": [
+          "propext",
+          "Quot.sound"
+        ],
+        "actual_callee_prefix_safe": [
+          "propext",
+          "Quot.sound"
+        ],
+        "actual_entry_resources_discharged": [],
+        "actual_original_caller_prefix_safe": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      "trace_sha256": "66fab268c6239d05917de7daf8f481ee6e6f76ac5d291ccfa060cd9519acb2fd"
+    },
+    {
+      "call_count": 2,
+      "callee_operation_count": 12,
+      "canonical_core": {
+        "bytes": 2690,
+        "sha256": "0ff6a2ae943b553e3d081f440f379278851dba8909f66847f48ec042c5867d17"
+      },
+      "expanded_core": {
+        "bytes": 3693,
+        "sha256": "aaa61d8b970a1c0ec465d0cd24dbd050736d608c35600651723cc47377a652d6"
+      },
+      "expanded_operation_count": 28,
+      "generated_lean_sha256": "cd538df0facefdf5f9a7756ae239a541ad0f928c9f65a855ad21d1a7af48ae11",
+      "kernel_checked": true,
+      "process": {
+        "returncode": 0,
+        "sha256": "f30145b09f01e3bd717ec23629a831f3a17fc8b81ecfe8ca72a15286d92600d0",
+        "timed_out": false
+      },
+      "production_expansion_verification": {
+        "base_sha256": "0ff6a2ae943b553e3d081f440f379278851dba8909f66847f48ec042c5867d17",
+        "call_sites": 2,
+        "candidate_sha256": "aaa61d8b970a1c0ec465d0cd24dbd050736d608c35600651723cc47377a652d6",
+        "checker_sha256": "6e4427764acc23d051134d29dcb554fb1b488a75a7b81557767f5f6dce36b4f5",
+        "claims": {
+          "arbitrary_call_equivalence": false,
+          "backend_refinement_proved": false,
+          "performance_qualified": false,
+          "source_language_refinement_proved": false,
+          "vm_budget_failures_preserved": false,
+          "whole_language_soundness": false
+        },
+        "effect_order_preserved": true,
+        "obligations": [
+          {
+            "block": "entry",
+            "equal": true,
+            "expanded_operations": 6,
+            "function": "pair"
+          },
+          {
+            "block": "entry",
+            "equal": true,
+            "expanded_operations": 28,
+            "function": "composed_shared"
+          }
+        ],
+        "reason": "complete alpha-normalized leaf expansion traces agree",
+        "schema": "hepta.hia.leaf-call-expansion-check.v1",
+        "status": "verified",
+        "target": "x86_64-unknown-linux-gnu",
+        "verification_sha256": "6c5aa691fe308798ded95230c3a0fd66134cb734942a4174436fc793527c0d1f"
+      },
+      "returned_loan_count": 4,
+      "source": {
+        "bytes": 8080,
+        "sha256": "b517285c32000f3e6449cfd301f45331a011134a5332b8163aeffa5bcc10ea7d"
+      },
+      "source_operation_count": 16,
+      "source_path": "/home/runner/work/Hepta/Hepta/formal/call_borrow_trace_cases/composed_shared.hepta",
+      "theorems": {
+        "actual_call_access_exclusive": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "actual_call_contexts_valid": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "actual_call_declaration_ids_unique": [],
+        "actual_call_returns_and_finishes_valid": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "actual_call_world_prefix_safe": [
+          "propext",
+          "Quot.sound"
+        ],
+        "actual_callee_prefix_safe": [
+          "propext",
+          "Quot.sound"
+        ],
+        "actual_entry_resources_discharged": [],
+        "actual_original_caller_prefix_safe": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      "trace_sha256": "35097ee63fbead7d7b0129466b261f905b42150e2f016113a27bb143e2bbb1dd"
+    },
+    {
+      "call_count": 1,
+      "callee_operation_count": 4,
+      "canonical_core": {
+        "bytes": 2934,
+        "sha256": "8531aa106bd1b1607e3d061b1727d9fa6fd829fffd2d4f627a74aa2da419bb94"
+      },
+      "expanded_core": {
+        "bytes": 3165,
+        "sha256": "127ed00ae6b19380d80f7baf2e7626cf68b93e0ad1e01ac832d5a31f561bfa4e"
+      },
+      "expanded_operation_count": 25,
+      "generated_lean_sha256": "8a143f67475f0a82c96b2086ce66632c083d1b0847c036713a32508ff8f2ee3f",
+      "kernel_checked": true,
+      "process": {
+        "returncode": 0,
+        "sha256": "48c5295856f4edec7359ff5a760edb943961274c152c25b0b313c188a04958db",
+        "timed_out": false
+      },
+      "production_expansion_verification": {
+        "base_sha256": "8531aa106bd1b1607e3d061b1727d9fa6fd829fffd2d4f627a74aa2da419bb94",
+        "call_sites": 1,
+        "candidate_sha256": "127ed00ae6b19380d80f7baf2e7626cf68b93e0ad1e01ac832d5a31f561bfa4e",
+        "checker_sha256": "6e4427764acc23d051134d29dcb554fb1b488a75a7b81557767f5f6dce36b4f5",
+        "claims": {
+          "arbitrary_call_equivalence": false,
+          "backend_refinement_proved": false,
+          "performance_qualified": false,
+          "source_language_refinement_proved": false,
+          "vm_budget_failures_preserved": false,
+          "whole_language_soundness": false
+        },
+        "effect_order_preserved": true,
+        "obligations": [
+          {
+            "block": "entry",
+            "equal": true,
+            "expanded_operations": 4,
+            "function": "swapped_leaf"
+          },
+          {
+            "block": "entry",
+            "equal": true,
+            "expanded_operations": 25,
+            "function": "mutable_swapped"
+          }
+        ],
+        "reason": "complete alpha-normalized leaf expansion traces agree",
+        "schema": "hepta.hia.leaf-call-expansion-check.v1",
+        "status": "verified",
+        "target": "x86_64-unknown-linux-gnu",
+        "verification_sha256": "a7154e6e650ebe413991e75bcc58ceebfe4bc2ee50f6805109ea0a289d906030"
+      },
+      "returned_loan_count": 2,
+      "source": {
+        "bytes": 8657,
+        "sha256": "49a7045b48b25f50dab32044ba16031b625045c2dc11cc120e5164795f974ae7"
+      },
+      "source_operation_count": 21,
+      "source_path": "/home/runner/work/Hepta/Hepta/formal/call_borrow_trace_cases/mutable_swapped.hepta",
+      "theorems": {
+        "actual_call_access_exclusive": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "actual_call_contexts_valid": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "actual_call_declaration_ids_unique": [],
+        "actual_call_returns_and_finishes_valid": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "actual_call_world_prefix_safe": [
+          "propext",
+          "Quot.sound"
+        ],
+        "actual_callee_prefix_safe": [
+          "propext",
+          "Quot.sound"
+        ],
+        "actual_entry_resources_discharged": [],
+        "actual_original_caller_prefix_safe": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      "trace_sha256": "682415c30ff332d58c0ed98c0e3c7aa94dd4822940210a66918714e219d21138"
+    }
+  ],
+  "claims": {
+    "actual_caller_callee_and_expanded_checkers_replayed": true,
+    "normal_entry_local_resource_discharge_proved": true,
+    "observed_accessible_alias_exclusion_proved": true,
+    "observed_call_context_and_frame_projection_proved": true,
+    "observed_caller_callee_and_expanded_capability_prefixes_proved_safe": true,
+    "observed_resource_declaration_ids_proved_unique": true,
+    "observed_return_loans_and_normal_finishes_proved": true,
+    "production_leaf_expansion_trace_check_completed": true,
+    "python_checker_exporter_or_expander_general_refinement_proved": false,
+    "receipt_authorizes_execution": false,
+    "recursion_loop_execution_or_termination_proved": false,
+    "runtime_call_heap_or_machine_execution_proved": false,
+    "whole_language_soundness_proved": false
+  },
+  "expected_head": "17e0d51314f9ba3a1d683da856b62f93ac77fad4",
+  "lean": {
+    "archive_sha256": "6fe3ce97a58f44e2b3567d455b994eacec5bfe9ae7774f2a573444480ba813fe",
+    "binary_sha256": "92c3d35b5bfaa5e0fea413a775d504cf46cd95e1345df61c2274f76779e7e023",
+    "path": "/home/runner/work/_temp/hia-proof-checker/lean-4.19.0-linux/bin/lean",
+    "support_files": 780,
+    "support_manifest_sha256": "71579207c54095efa4d808d9a076274a1831735e746256bedb027b16645028a4",
+    "version": "4.19.0"
+  },
+  "limits": [
+    "The theorems concern observed static capability states of these concrete accepted primitive v8 Core sources.",
+    "The profile has one scalar export, 2-4 one-block functions, and 1-8 calls to noncalling borrowed-view leaves.",
+    "All original caller, callee and actual expanded operations and normal returns are retained.",
+    "There are at most 128 expanded operations, 128 global resource declarations and 16 live capabilities.",
+    "The production leaf expander and independent ordered-trace checker both run, and both Core programs are ordinarily admitted.",
+    "Read formal parameters may alias actual names or roots; fresh local declarations stay injective and disjoint from the caller frame.",
+    "Each callee also has its own typed Step trace; a read formal does not acquire the permission of a mutable actual.",
+    "Every actual callee prefix projects its local name, root, parent and origin fields onto the full retained caller frame.",
+    "Normal finishes and return_loans bind each returned capability to its exact actual parent, with explicit forwarding events.",
+    "This is finite static call-context composition, not a universal proof of the Python checker, exporter or expander.",
+    "Owner/chain call interfaces, nested callee calls, recursion, loops, CFG edges and other opcodes are outside this profile.",
+    "Scalar arithmetic, allocation success, concrete heap bytes, bounds, initialization, traps, stack execution and machine calls are not proved.",
+    "VM fuel, call-depth budgets, runtime failure states, ABIs and concurrency are not covered by the call-context theorem.",
+    "The pinned Lean toolchain, observed support files, fresh trusted CPython process, host and operating system remain trusted.",
+    "The serialized receipt grants no execution, loading, installation, deployment or adoption authority."
+  ],
+  "ok": true,
+  "profile": "reference-core-v8-leaf-call-borrow-context-v1",
+  "python": {
+    "executable": "/opt/hostedtoolcache/Python/3.14.11/x64/bin/python",
+    "executable_sha256": "7d2273293a3c99022c8e07792592178cd3df7b71a035ae67be54dfba3f02371f",
+    "implementation": "cpython",
+    "version": "3.14.11 (main, Dec  9 2026, 00:29:10) [GCC 15.2.0]"
+  },
+  "schema": "hepta.hia.actual-checker-call-borrow-qualification.v1",
+  "source_checkout": {
+    "file_inventory_sha256": "ae9110b8d74c973cdd2eb032134264331f4b3a82a93a5b83ae96fbb4cd50021d",
+    "files": 7303,
+    "head": "17e0d51314f9ba3a1d683da856b62f93ac77fad4",
+    "tree": "a820b18b45cc2e9562ead221c6975043bb765a42"
+  },
+  "source_identity": {
+    "formal/HiaCapabilityBorrow.lean": "9435379c47d31f9d6c5349d2ded92bab5a5c145e0eca66a0479df55445924ae3",
+    "formal/HiaCapabilityCalls.lean": "868938c36dc829537cb69e1b6f40896cda74007e7591c9f9c0a43d3c56a2bdb1",
+    "formal/HiaCapabilityLifecycle.lean": "e530f7e7bfbfd759a7ac27c81290a5ad1d0b4b524417d185981d47b3fb610020",
+    "formal/HiaCapabilityRenaming.lean": "8b427bae5f716c3a39945df652f63a75351aab12ee5f32a6b848fbec3997f4dc",
+    "formal/proof-dependencies.txt": "77616e1c541092ffc3f6c32b02cf37746bef0466732c381e99e28de1b23310fa",
+    "formal/toolchain-lock.json": "af6824b79535fcf144ff823444649ef218b8af84a211cb2e9fa3082629003036",
+    "hepta/__init__.py": "43cd8172431b605cf0dde08fded7f88fce808aab7018b2b0158334c114ff7fec",
+    "hepta/hia_arm64_encoding_native.py": "bad86486c93a93fc5b6840a1bb289abec74b3ea04adf52fee8da0b3e329d1ec3",
+    "hepta/hia_arm64_object_container_native.py": "8e120bd3271c552908a8602b085e0b2e6861725f58bcb0d05f762bf836584dcb",
+    "hepta/hia_arm64_scalar_lowering_native.py": "181fe7c6887d3955d5d1768fc8eb64cac6d87cd7e26dbfe6b709d5d196367107",
+    "hepta/hia_arm64_scalar_packet_native.py": "d8a840dae0b69d1fc66a3769aaf62485740d62b297112c64643b3427199203c2",
+    "hepta/hia_bounded_memory.py": "3413e3f7dfb77b7672eba6b99b1a2320cb6bd61c3842f37976ee4507ed1a4a3d",
+    "hepta/hia_call_expansion.py": "7afea7ec08b47468ef7409a50c32e11d0baebc9302c04a51f4b7010d1202ca42",
+    "hepta/hia_capability_flow.py": "305b5f747761f72c57dd5ff726ef6ef1350242cbdd5524931b7548eb5d7a5587",
+    "hepta/hia_capability_renaming_native.py": "ada73917685e0076a65e0015d21508677f529bdbac1a0e2375ef110ef70a51cb",
+    "hepta/hia_composite_constructor_errors.py": "d19bd1da6a08a4e78994fb97005061279569c2bb865486f8707927b281a583db",
+    "hepta/hia_composite_constructor_native.py": "30dfbd3d89466b102512e8d9ef547eddb5982dff3f8a1da6f0b2f56b26db889d",
+    "hepta/hia_composite_function_tokens.py": "d60f6e87242d85adbf752d7a3fdebc84bfb3949b0c0d11fb338ddfae679b6906",
+    "hepta/hia_composite_functions_errors.py": "64324171706dc1f8646b124653327bd2d84b6d1ba5f110e7f4d356993a05f604",
+    "hepta/hia_composite_functions_native.py": "5937cfc67acb33e74775bb5bb96ed4d735cc282a0dbd8afdcb178fdd83de8d1d",
+    "hepta/hia_composite_origin.py": "2b389873551c00a77fd7584f4efbb47461174b287ab3edea0fb7c6c990b17b2a",
+    "hepta/hia_composite_outer_native.py": "acd0e3907035abf0df884746a06c0998a361182a54edc100de2f743b55f0fe37",
+    "hepta/hia_composite_types_native.py": "18a7ad425674355559db78186a7bf4d993e0aff6a6e3fc45e4988ee4847905fb",
+    "hepta/hia_core_admission_native.py": "b4811c883a659638fc28a0b6d28512f5d4ceba79875841951c336cb74f3015a1",
+    "hepta/hia_core_admission_sources.py": "d2eac0cbd525263086c5e7e39c8891cfaef1e1cbe914a0609db10bdd82050391",
+    "hepta/hia_core_diagnostic_protocol.py": "fbd59070cf7fe5742e2833067641b8e1fff4e3467cca6635af270c590dd393c9",
+    "hepta/hia_core_json_decode_positions_native.py": "cf4078859a4ce0c91179a67078015f7cc4885af0ed500080555449600512e7fc",
+    "hepta/hia_core_json_frontend_native.py": "0096940b5354d0c846535b189fff70392ec2f71f853139fc51dffd00b0160beb",
+    "hepta/hia_core_json_intake_native.py": "c916d030fa6d4eb68307a97c7665de6f0bd7eff0dacc1af12ab97905d25e8ca7",
+    "hepta/hia_core_json_source_map.py": "579247709799d197f85d6aaa7a9c04870948fcdf0a564228d56eee8fe3018aa4",
+    "hepta/hia_core_json_source_map_intake.py": "49a0c32db610d1249124343f26911f543063946b3b63fa35bdc979b9e8c759f0",
+    "hepta/hia_core_module_graph_image.py": "8441b6562181755529a60f4784a84c544935c6ceb6b4d0ceb1733a7bbc6d5359",
+    "hepta/hia_function_shape_native.py": "856ed1419f1109d7cdb542875c640c3b0294879e52c7b64b606b53d75b26b6b7",
+    "hepta/hia_instruction_policy_native.py": "73e771f4819199849f2d6148ec9d6e6c1ad9e90c847e6f95c7f32214e5e30e23",
+    "hepta/hia_json_canonical_native.py": "002480a3af657bc6d28668d742a2f94425686db294b724ccbd9fe283b503357d",
+    "hepta/hia_json_decode.py": "0f122e34ed779ed7eb1e2ed43e3cba18c0e6ff342c47a2d7c83cab5e8aec2e7e",
+    "hepta/hia_json_decode_native.py": "5ed167e86808547e48e0d4cf75b97d678e421dda7f388adb2bdf82b7e7e4dbca",
+    "hepta/hia_json_preflight.py": "636369873df4314eabc4247904a915f6d8e30e4d3a4b95c5f39957e0afbc7b77",
+    "hepta/hia_json_preflight_native.py": "d5c3cefcaf95d90369bb77f1b96bf0cfde2579831ee9c1224e0d695768e50dff",
+    "hepta/hia_json_source_positions.py": "8f2b15846da6a81efa3d5a4d4eeec4668f5702c82f2f0933b037d4aef377f767",
+    "hepta/hia_json_source_positions_native.py": "9fcd1f6e68cf14b4c6ea25ec06292807d7663f6a35958cce2d73ef74cc6e767d",
+    "hepta/hia_loaded_source.py": "5a87d223045d7d1f0042b0ccccbd1e38bb5f5619c5fa15115246a01406cc6781",
+    "hepta/hia_module_core_json_intake.py": "fbf5b6865047763c6b235856b94168008b9103526bc29f228e5ff1c5d59f146a",
+    "hepta/hia_native_admission_io.py": "0fd10458b236c0732a5ff797bf1d1696b81ff5e45900c7006a38c244192d7f67",
+    "hepta/hia_native_helpers.py": "80c3ab9a0a32ee1159bdebcd45bb637d55af8964cb9f4b92e02cc1b341415eef",
+    "hepta/hia_opcodes.py": "89b65445d62f2b2c1476a8b70bb7dddf432aedba9bc021793c66cdcb5e705a75",
+    "hepta/hia_optimization.py": "ff9ba60c9445a377dae968065a89fc1dc64b1ee0f477ec26ea71c25bba382919",
+    "hepta/hia_optimization_models.py": "81803b851b78f1a6603dda89a728855f7cfb11d208205771419af07fcaff3304",
+    "hepta/hia_producer_scope_state.py": "43e5a2a38bf8f812a9947ab226bb88357b35df3f9d3761ca07f2a8bf827e96f9",
+    "hepta/hia_program.py": "e97e74d5640047197c9061ed4eaa6d402898af93a4790697164df24cc6105dd9",
+    "hepta/hia_program_composite.py": "0ee219c43a8f6c5d7ee83bf1004248719049bb502d477fda962c91fffb052df8",
+    "hepta/hia_program_llvm.py": "8ddd1a2fef1760b477c4f461eec0340b6674a7cfc8a5f7fdd9315c37e2f58630",
+    "hepta/hia_program_runtime.py": "cca465ef3cad591fe1a41d0f51e7671b5b9417593e032273c0b2cbc87e9c94db",
+    "hepta/hia_program_shape_native.py": "65931e7865e007a0785be2cfaf009a75f046f794482d14f77b19f017bea77feb",
+    "hepta/hia_scalar_helper_module_frontend_native.py": "3693d597006e122c011aaf7d038b8b7be7255a771dcdd784a8a2102edd2e17f4",
+    "hepta/hia_scalar_module_object_native.py": "f99dda3a5b4c0a9f62f5e8ff6a4db254a97a844f6b855c89afcad1a7e395d39a",
+    "hepta/hia_schema.py": "5fcd97ac08de8ab618f047a47388e15c543c0ec7ac109cb9666eedae670e067d",
+    "hepta/hia_sha256_native.py": "0f7fd574dfcc886e559c594eccb8f2aec163154a3c61080aabe9a93332a02013",
+    "hepta/hia_sha256_stream_native.py": "95557ec0f9fb9d027290213d9b7e269a4feef7c2f5c8e90348e83db5b060b2ab",
+    "hepta/hia_source_map.py": "073b8ae5973e97c5c30fb6e1cccf3666f79b06e8ac01d21bae15334554233e8d",
+    "hepta/hia_task_helpers_native.py": "9dc0223190e45f08f93eb01c914eed3e73d2c4d2fb2a79f4efde1b19b72f9da7",
+    "hepta/hia_worker_artifact_bundle.py": "614108bb085405e266d2df3dbd097b1f92101c48b3966dc1053f383bf4131440",
+    "hepta/hia_worker_bundle.py": "a32cee8164ac6b3cd9062fa6e637a37dcb3a34e11b0047015c3d6af3098384dc",
+    "hepta/hia_worker_scheduling_bundle.py": "112e10ed38deb987743103e5e6d2807df6a4db6b84009b0406fe9cd97890db3c",
+    "hepta/object_structure.py": "4fb0b3d962e4b7f6ba508257bf605f4403d402e4f3d7e05cffa084b91651f5a8",
+    "tools/hia_capability_call_trace.py": "c11bdee0f44c86a476e7c02e07d78befda50a8bd7c40ce9bdd1732bbe94784f8",
+    "tools/hia_capability_cfg_trace.py": "7808493967ef70594746b49196987848ce0c6616e0ae0ad23cb97e06f661c793",
+    "tools/hia_capability_trace.py": "cd126c3255c39904a879c884fdcf84c0bb5bbcdf4286e817082d3bfc419fd601",
+    "tools/hia_core_source_identity.py": "794612cb2a0158b0f72edd49eafba2e04c077d00b1afe0234b103fb30350d716",
+    "tools/qualify_hia_capability_call_trace.py": "6672de3230f0eec7af6efd45b98e3162d537ffbd35d8d3f140cf3444057d9330",
+    "tools/qualify_hia_capability_trace.py": "f6d09382aa5b8920e8e6676424dfba901ca32ccb9747a407501c16663c4a245d"
+  },
+  "status": "passed"
+}
