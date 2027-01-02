@@ -1,0 +1,292 @@
+name: Retain exact original Core native artifact
+
+'on':
+  push:
+    branches:
+      - 'audit/hia-core-s2-native-artifact-5ff1fe7-h72'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hia-original-native-artifact-${{ github.sha }}-${{ github.run_attempt }}
+  cancel-in-progress: false
+
+jobs:
+  retain_original:
+    name: Read original artifact 18457861839 without executing its contents
+    if: ${{ github.event_name == 'push' && github.event.forced == false && github.run_attempt == 1 }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Check out the fixed transport carrier
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Verify and retain the exact original ZIP bytes
+        id: transport
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          umask 077
+          test "$(sha256sum .github/scripts/transport_hia_original_native_artifact.py | cut -d ' ' -f 1)" = 'ce9616ee9ff847872260e2a991090f6ce125fb13fb0352cdb656e967f09c4018'
+          python3 -I -B .github/scripts/transport_hia_original_native_artifact.py \
+            --output "${RUNNER_TEMP:?}/hia-core-original-native-${GITHUB_RUN_ID:?}-${GITHUB_RUN_ATTEMPT:?}"
+      - name: Retain original metadata and the complete part manifest
+        if: ${{ always() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hia-original-native-18457861839-manifest-${{ github.sha }}-${{ github.run_attempt }}
+          retention-days: 30
+          if-no-files-found: error
+          path: ${{ runner.temp }}/hia-core-original-native-${{ github.run_id }}-${{ github.run_attempt }}/*.json
+      - name: Retain original ZIP part 000
+        if: ${{ always() && steps.transport.outcome == 'success' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hia-original-native-18457861839-part-000-${{ github.sha }}-${{ github.run_attempt }}
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: error
+          path: ${{ runner.temp }}/hia-core-original-native-${{ github.run_id }}-${{ github.run_attempt }}/parts/part-000.bin
+      - name: Retain original ZIP part 001
+        if: ${{ always() && steps.transport.outcome == 'success' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hia-original-native-18457861839-part-001-${{ github.sha }}-${{ github.run_attempt }}
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: error
+          path: ${{ runner.temp }}/hia-core-original-native-${{ github.run_id }}-${{ github.run_attempt }}/parts/part-001.bin
+      - name: Retain original ZIP part 002
+        if: ${{ always() && steps.transport.outcome == 'success' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hia-original-native-18457861839-part-002-${{ github.sha }}-${{ github.run_attempt }}
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: error
+          path: ${{ runner.temp }}/hia-core-original-native-${{ github.run_id }}-${{ github.run_attempt }}/parts/part-002.bin
+      - name: Retain original ZIP part 003
+        if: ${{ always() && steps.transport.outcome == 'success' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hia-original-native-18457861839-part-003-${{ github.sha }}-${{ github.run_attempt }}
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: error
+          path: ${{ runner.temp }}/hia-core-original-native-${{ github.run_id }}-${{ github.run_attempt }}/parts/part-003.bin
+      - name: Retain original ZIP part 004
+        if: ${{ always() && steps.transport.outcome == 'success' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hia-original-native-18457861839-part-004-${{ github.sha }}-${{ github.run_attempt }}
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: error
+          path: ${{ runner.temp }}/hia-core-original-native-${{ github.run_id }}-${{ github.run_attempt }}/parts/part-004.bin
+      - name: Retain original ZIP part 005
+        if: ${{ always() && steps.transport.outcome == 'success' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hia-original-native-18457861839-part-005-${{ github.sha }}-${{ github.run_attempt }}
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: error
+          path: ${{ runner.temp }}/hia-core-original-native-${{ github.run_id }}-${{ github.run_attempt }}/parts/part-005.bin
+      - name: Retain original ZIP part 006
+        if: ${{ always() && steps.transport.outcome == 'success' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hia-original-native-18457861839-part-006-${{ github.sha }}-${{ github.run_attempt }}
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: error
+          path: ${{ runner.temp }}/hia-core-original-native-${{ github.run_id }}-${{ github.run_attempt }}/parts/part-006.bin
+      - name: Retain original ZIP part 007
+        if: ${{ always() && steps.transport.outcome == 'success' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hia-original-native-18457861839-part-007-${{ github.sha }}-${{ github.run_attempt }}
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: error
+          path: ${{ runner.temp }}/hia-core-original-native-${{ github.run_id }}-${{ github.run_attempt }}/parts/part-007.bin
+      - name: Retain original ZIP part 008
+        if: ${{ always() && steps.transport.outcome == 'success' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hia-original-native-18457861839-part-008-${{ github.sha }}-${{ github.run_attempt }}
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: error
+          path: ${{ runner.temp }}/hia-core-original-native-${{ github.run_id }}-${{ github.run_attempt }}/parts/part-008.bin
+      - name: Retain original ZIP part 009
+        if: ${{ always() && steps.transport.outcome == 'success' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hia-original-native-18457861839-part-009-${{ github.sha }}-${{ github.run_attempt }}
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: error
+          path: ${{ runner.temp }}/hia-core-original-native-${{ github.run_id }}-${{ github.run_attempt }}/parts/part-009.bin
+      - name: Retain original ZIP part 010
+        if: ${{ always() && steps.transport.outcome == 'success' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hia-original-native-18457861839-part-010-${{ github.sha }}-${{ github.run_attempt }}
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: error
+          path: ${{ runner.temp }}/hia-core-original-native-${{ github.run_id }}-${{ github.run_attempt }}/parts/part-010.bin
+      - name: Retain original ZIP part 011
+        if: ${{ always() && steps.transport.outcome == 'success' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hia-original-native-18457861839-part-011-${{ github.sha }}-${{ github.run_attempt }}
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: error
+          path: ${{ runner.temp }}/hia-core-original-native-${{ github.run_id }}-${{ github.run_attempt }}/parts/part-011.bin
+      - name: Retain original ZIP part 012
+        if: ${{ always() && steps.transport.outcome == 'success' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hia-original-native-18457861839-part-012-${{ github.sha }}-${{ github.run_attempt }}
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: error
+          path: ${{ runner.temp }}/hia-core-original-native-${{ github.run_id }}-${{ github.run_attempt }}/parts/part-012.bin
+      - name: Retain original ZIP part 013
+        if: ${{ always() && steps.transport.outcome == 'success' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hia-original-native-18457861839-part-013-${{ github.sha }}-${{ github.run_attempt }}
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: error
+          path: ${{ runner.temp }}/hia-core-original-native-${{ github.run_id }}-${{ github.run_attempt }}/parts/part-013.bin
+      - name: Retain original ZIP part 014
+        if: ${{ always() && steps.transport.outcome == 'success' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hia-original-native-18457861839-part-014-${{ github.sha }}-${{ github.run_attempt }}
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: error
+          path: ${{ runner.temp }}/hia-core-original-native-${{ github.run_id }}-${{ github.run_attempt }}/parts/part-014.bin
+      - name: Retain original ZIP part 015
+        if: ${{ always() && steps.transport.outcome == 'success' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hia-original-native-18457861839-part-015-${{ github.sha }}-${{ github.run_attempt }}
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: error
+          path: ${{ runner.temp }}/hia-core-original-native-${{ github.run_id }}-${{ github.run_attempt }}/parts/part-015.bin
+      - name: Retain original ZIP part 016
+        if: ${{ always() && steps.transport.outcome == 'success' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hia-original-native-18457861839-part-016-${{ github.sha }}-${{ github.run_attempt }}
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: error
+          path: ${{ runner.temp }}/hia-core-original-native-${{ github.run_id }}-${{ github.run_attempt }}/parts/part-016.bin
+      - name: Retain original ZIP part 017
+        if: ${{ always() && steps.transport.outcome == 'success' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hia-original-native-18457861839-part-017-${{ github.sha }}-${{ github.run_attempt }}
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: error
+          path: ${{ runner.temp }}/hia-core-original-native-${{ github.run_id }}-${{ github.run_attempt }}/parts/part-017.bin
+      - name: Retain original ZIP part 018
+        if: ${{ always() && steps.transport.outcome == 'success' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hia-original-native-18457861839-part-018-${{ github.sha }}-${{ github.run_attempt }}
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: error
+          path: ${{ runner.temp }}/hia-core-original-native-${{ github.run_id }}-${{ github.run_attempt }}/parts/part-018.bin
+      - name: Retain original ZIP part 019
+        if: ${{ always() && steps.transport.outcome == 'success' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hia-original-native-18457861839-part-019-${{ github.sha }}-${{ github.run_attempt }}
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: error
+          path: ${{ runner.temp }}/hia-core-original-native-${{ github.run_id }}-${{ github.run_attempt }}/parts/part-019.bin
+      - name: Retain original ZIP part 020
+        if: ${{ always() && steps.transport.outcome == 'success' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hia-original-native-18457861839-part-020-${{ github.sha }}-${{ github.run_attempt }}
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: error
+          path: ${{ runner.temp }}/hia-core-original-native-${{ github.run_id }}-${{ github.run_attempt }}/parts/part-020.bin
+      - name: Retain original ZIP part 021
+        if: ${{ always() && steps.transport.outcome == 'success' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hia-original-native-18457861839-part-021-${{ github.sha }}-${{ github.run_attempt }}
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: error
+          path: ${{ runner.temp }}/hia-core-original-native-${{ github.run_id }}-${{ github.run_attempt }}/parts/part-021.bin
+      - name: Retain original ZIP part 022
+        if: ${{ always() && steps.transport.outcome == 'success' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hia-original-native-18457861839-part-022-${{ github.sha }}-${{ github.run_attempt }}
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: error
+          path: ${{ runner.temp }}/hia-core-original-native-${{ github.run_id }}-${{ github.run_attempt }}/parts/part-022.bin
+      - name: Retain original ZIP part 023
+        if: ${{ always() && steps.transport.outcome == 'success' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hia-original-native-18457861839-part-023-${{ github.sha }}-${{ github.run_attempt }}
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: error
+          path: ${{ runner.temp }}/hia-core-original-native-${{ github.run_id }}-${{ github.run_attempt }}/parts/part-023.bin
+      - name: Retain original ZIP part 024
+        if: ${{ always() && steps.transport.outcome == 'success' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hia-original-native-18457861839-part-024-${{ github.sha }}-${{ github.run_attempt }}
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: error
+          path: ${{ runner.temp }}/hia-core-original-native-${{ github.run_id }}-${{ github.run_attempt }}/parts/part-024.bin
+      - name: Retain original ZIP part 025
+        if: ${{ always() && steps.transport.outcome == 'success' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hia-original-native-18457861839-part-025-${{ github.sha }}-${{ github.run_attempt }}
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: error
+          path: ${{ runner.temp }}/hia-core-original-native-${{ github.run_id }}-${{ github.run_attempt }}/parts/part-025.bin
+      - name: Retain original ZIP part 026
+        if: ${{ always() && steps.transport.outcome == 'success' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hia-original-native-18457861839-part-026-${{ github.sha }}-${{ github.run_attempt }}
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: error
+          path: ${{ runner.temp }}/hia-core-original-native-${{ github.run_id }}-${{ github.run_attempt }}/parts/part-026.bin
