@@ -191,3 +191,12 @@ corpora, module/machine order, original and canonical spans, CRLF and Unicode
 identity, changed inputs and object bytes, and refusal before native entry.
 These are object-source observations, not loaded addresses, execution authority,
 backend refinement proofs, a new MCP format or a new package/ABI contract.
+
+## Original JSON positions
+
+The explicit [original JSON source-span APIs](HIA_JSON_SOURCE_SPANS.md) join
+retained structural occurrences to the caller's exact UTF-8 JSON value spans.
+Their companion preserves the existing object map, module/composite domains,
+normalization observations and complete admission; the structural APIs above
+keep their original results. Workspace and selected composite input texts
+remain separate source documents.
