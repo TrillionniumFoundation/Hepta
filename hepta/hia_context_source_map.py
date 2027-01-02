@@ -90,6 +90,13 @@ def context_source_map_profile():
                 "refusal_paths_per_role_limit": _MAX_INTERFACE_DIAGNOSTIC_PATHS,
                 "truncated_path_inventory_explicit": True,
                 "unavailable_positions": "original refusal retained with explicit unavailable metadata",
+                "object_shape_refusals": "the original containing object; missing fields are not invented",
+                "identifier_refusals": {
+                    "code": "E_HIA_NAME", "schema": "hepta.hia.core-diagnostic.v1",
+                    "fields": ["module namespace", "import alias", "import namespace",
+                               "import symbol", "export symbol"],
+                    "exception_type_changed": False,
+                },
                 "core_admission_claimed": False,
             },
             "additional_native_owner": False,

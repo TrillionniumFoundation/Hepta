@@ -916,6 +916,9 @@ def build_optimized_direct(base, candidate, output, *, policy=None, kind="object
             or not math.isfinite(timeout_seconds) or not 0 < timeout_seconds <= 300):
         raise OptimizationRejected("E_HIA_OPT_DIRECT_BUDGET: total build deadline must be in (0,300] seconds")
     deadline = started + timeout_seconds
+    import contextlib
+    import os
+    import stat
     if type(kind) is not str or kind not in {"object", "shared"}:
         raise OptimizationRejected("E_HIA_OPT_DIRECT_KIND: object or shared output required")
     selection = next((row for row in _DIRECT_MACHINE_VALIDATION_CHOICES
@@ -998,7 +1001,62 @@ def build_optimized_direct(base, candidate, output, *, policy=None, kind="object
         remaining()
 
     machine_proof = None
-    with tempfile.TemporaryDirectory(prefix=".hia-optimized-direct-", dir=destination.parent) as temporary:
+    publication_fd = None
+    publication_identity = None
+    publication_committed = False
+    publication_native_selected = False
+    withdrawal_attempted = False
+
+    def close_publication_pin():
+        nonlocal publication_fd, publication_identity
+        if publication_fd is not None:
+            descriptor = publication_fd
+            try:
+                publication_identity = os.fstat(descriptor)
+            finally:
+                publication_fd = None
+                os.close(descriptor)
+
+    def withdraw_retained_publication():
+        nonlocal withdrawal_attempted
+        if publication_identity is None or not publication_committed or withdrawal_attempted:
+            return False
+        withdrawal_attempted = True
+        # The native protocol has no retained-inode withdrawal after staging
+        # cleanup. Preserve its selection and the original failure; never
+        # substitute hosted deletion for a selected native operation.
+        if publication_native_selected or os.environ.get("HEPTA_HIA_ARTIFACT_PUBLICATION_MANIFEST"):
+            return False
+        try:
+            current = destination.lstat()
+            if (stat.S_ISREG(current.st_mode)
+                    and (current.st_dev, current.st_ino)
+                        == (publication_identity.st_dev, publication_identity.st_ino)):
+                destination.unlink()
+                return True
+        except OSError:
+            pass
+        return False
+
+    def delivery_boundary(exc_type, _exception, _traceback):
+        # ExitStack first removes the real staging directory, then closes the
+        # retained inode descriptor. Only this final callback can accept delivery.
+        if exc_type is not None:
+            withdraw_retained_publication()
+            return False
+        try:
+            result["elapsed_seconds"] = time.monotonic() - started
+            remaining()
+        except BaseException:
+            withdraw_retained_publication()
+            raise
+        return False
+
+    with contextlib.ExitStack() as lifetime:
+        lifetime.push(delivery_boundary)
+        lifetime.callback(close_publication_pin)
+        temporary = lifetime.enter_context(tempfile.TemporaryDirectory(
+            prefix=".hia-optimized-direct-", dir=destination.parent))
         stage = Path(temporary) / ("verified.so" if kind == "shared" else "verified.o")
         native = compile_program_machine(image, program=program, output=stage, kind=kind,
                                          linker=linker, timeout_seconds=remaining())
@@ -1132,34 +1190,59 @@ def build_optimized_direct(base, candidate, output, *, policy=None, kind="object
                         or tuple((row.get("name"), row.get("result"), row.get("expected")) for row in rows)
                             != tuple((name, expected, expected) for name, expected in ARTIFACT_OBLIGATIONS)):
                     raise OptimizationRejected("E_HIA_OPT_DIRECT_PROOF: checked-shift scope or obligation inventory differs")
+        native["output"] = str(destination)
+        binding = {"base_core_sha256": original.sha256, "base_input_sha256": original.input_sha256,
+                   "candidate_core_sha256": program.sha256, "candidate_input_sha256": program.input_sha256,
+                   "verification_sha256": verified["verification_sha256"], "profile": verified["profile"],
+                   "target": TARGET, "kind": kind, "backend_implementation_sha256": image.implementation_sha256,
+                   "object_sha256": image.sha256, "artifact_sha256": native["artifact_sha256"],
+                   "linker_sha256": None if native["toolchain"] is None else native["toolchain"]["sha256"],
+                   "machine_validation": machine_validation,
+                   "machine_validation_sha256": None if machine_proof is None else _digest(machine_proof)}
+        if word64_calls:
+            binding["foreign_buffer_exports"] = [list(pair) for pair in foreign_buffer_exports]
+        binding_sha256 = _digest(binding)
+        # All binding hashes precede publication under the original deadline.
         recheck(native)
+        publication_fd = os.open(stage, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
+        publication_identity = os.fstat(publication_fd)
+        observed_stage = stage.lstat()
+        if (not stat.S_ISREG(publication_identity.st_mode)
+                or (publication_identity.st_dev, publication_identity.st_ino)
+                    != (observed_stage.st_dev, observed_stage.st_ino)):
+            raise OptimizationRejected("E_HIA_OPT_DIRECT_BINDING: retained staging inode differs")
+        remaining()
+        publication_native_selected = bool(os.environ.get("HEPTA_HIA_ARTIFACT_PUBLICATION_MANIFEST"))
         publish_verified(stage, destination, data)
+        publication_committed = True
         try:
             recheck(native)
+            publication_native_selected = (publication_native_selected
+                or bool(os.environ.get("HEPTA_HIA_ARTIFACT_PUBLICATION_MANIFEST")))
             verify_published(stage, destination, data)
+            observed_publication = destination.lstat()
+            if ((observed_publication.st_dev, observed_publication.st_ino)
+                    != (publication_identity.st_dev, publication_identity.st_ino)):
+                raise OptimizationRejected("E_HIA_OPT_DIRECT_BINDING: retained publication inode differs")
+            result = {"schema": "hepta.hia.optimized-direct-native.v1",
+                    "status": "verified_core_direct_native_bound", "backend": "native",
+                    "verification": verified, "native": native, "machine_validation": machine_proof,
+                    "binding": binding, "binding_sha256": binding_sha256,
+                    "elapsed_seconds": time.monotonic() - started,
+                    "claims": {"core_equivalence_checked": True, "unverified_candidate_published": False,
+                               "final_artifact_bound": True, "direct_machine_code": True,
+                               "llvm_codegen_used": False, "assembler_used": False, "fallback_used": False,
+                               "independent_final_image_refinement_checked": machine_proof is not None,
+                               "backend_refinement_proved": False, "whole_language_soundness_proved": False,
+                               "native_execution_qualified": False, "loaded_bytes_bound": False,
+                               "performance_qualified": False}}
+            # The last real target-byte check and complete result are also
+            # within that deadline; a late delivery withdraws only our link.
+            remaining()
         except BaseException:
+            # A refused or uncertain original withdrawal is not retried by the
+            # later staging-cleanup boundary, including a selected native route.
+            withdrawal_attempted = True
             withdraw_own_link(stage, destination)
             raise
-    native["output"] = str(destination)
-    binding = {"base_core_sha256": original.sha256, "base_input_sha256": original.input_sha256,
-               "candidate_core_sha256": program.sha256, "candidate_input_sha256": program.input_sha256,
-               "verification_sha256": verified["verification_sha256"], "profile": verified["profile"],
-               "target": TARGET, "kind": kind, "backend_implementation_sha256": image.implementation_sha256,
-               "object_sha256": image.sha256, "artifact_sha256": native["artifact_sha256"],
-               "linker_sha256": None if native["toolchain"] is None else native["toolchain"]["sha256"],
-               "machine_validation": machine_validation,
-               "machine_validation_sha256": None if machine_proof is None else _digest(machine_proof)}
-    if word64_calls:
-        binding["foreign_buffer_exports"] = [list(pair) for pair in foreign_buffer_exports]
-    return {"schema": "hepta.hia.optimized-direct-native.v1",
-            "status": "verified_core_direct_native_bound", "backend": "native",
-            "verification": verified, "native": native, "machine_validation": machine_proof,
-            "binding": binding, "binding_sha256": _digest(binding),
-            "elapsed_seconds": time.monotonic() - started,
-            "claims": {"core_equivalence_checked": True, "unverified_candidate_published": False,
-                       "final_artifact_bound": True, "direct_machine_code": True,
-                       "llvm_codegen_used": False, "assembler_used": False, "fallback_used": False,
-                       "independent_final_image_refinement_checked": machine_proof is not None,
-                       "backend_refinement_proved": False, "whole_language_soundness_proved": False,
-                       "native_execution_qualified": False, "loaded_bytes_bound": False,
-                       "performance_qualified": False}}
+    return result

@@ -120,6 +120,72 @@ def assert_interface_span(test, diagnostic, raw, document, path, code):
 
 
 
+def shape_identifier_cases():
+    """Each shape case names an existing container, never a missing token."""
+    base = simple()
+    imported = deepcopy(base)
+    imported['modules'][0]['interface']['imports'] = [{
+        'alias': 'callee', 'namespace': 'provider', 'symbol': 'work',
+        'params': ['u8'], 'results': ['u8'], 'effects': [], 'return_loans': [None]}]
+    cases = []
+    for label, original, path, missing in (
+            ('workspace', base, '', 'entry'),
+            ('module', base, '/modules/0', 'core'),
+            ('interface', base, '/modules/0/interface', 'targets'),
+            ('import', imported, '/modules/0/interface/imports/0', 'params'),
+            ('export', base, '/modules/0/interface/exports/0', 'results')):
+        for kind in ('missing', 'extra', 'non-object'):
+            document = deepcopy(original)
+            row = pointer(document, path)
+            if kind == 'missing':
+                del row[missing]
+            elif kind == 'extra':
+                row['额外/~'] = '原始字段'
+            elif not path:
+                document = [document]
+            else:
+                parent, field = path.rsplit('/', 1)
+                container = pointer(document, parent)
+                container[int(field) if type(container) is list else field] = []
+            cases.append((label + '-' + kind, document, path,
+                          ModuleInterfaceRejected, 'E_HIA_MODULE_INTERFACE'))
+    for label, original, path, value in (
+            ('namespace', base, '/modules/0/interface/namespace', '非法命名'),
+            ('alias', imported, '/modules/0/interface/imports/0/alias', '__hia_reserved'),
+            ('import-namespace', imported, '/modules/0/interface/imports/0/namespace', 7),
+            ('import-symbol', imported, '/modules/0/interface/imports/0/symbol', 'bad/name'),
+            ('export-symbol', base, '/modules/0/interface/exports/0/symbol', False)):
+        document = deepcopy(original)
+        parent, field = path.rsplit('/', 1)
+        pointer(document, parent)[field] = value
+        cases.append((label, document, path, HIAProgramRejected, 'E_HIA_NAME'))
+    return cases
+
+
+def shape_identifier_wire(document):
+    return ('\r\n' + json.dumps(document, ensure_ascii=False, indent=2).replace('\n', '\r\n')
+            + '\r\n').encode().replace(b'"namespace"', b'"\\u006eamespace"')
+
+
+def assert_shape_identifier_span(test, diagnostic, raw, document, path, code):
+    if code != 'E_HIA_NAME':
+        return assert_interface_span(test, diagnostic, raw, document, path, code)
+    test.assertEqual(diagnostic['code'], code)
+    test.assertEqual(diagnostic['source_sha256'], sha256(raw).hexdigest())
+    test.assertEqual(diagnostic['source_bytes'], len(raw))
+    test.assertEqual(diagnostic['source_mapping']['status'], 'located')
+    test.assertFalse(diagnostic['source_mapping']['mapping_grants_admission'])
+    test.assertEqual(diagnostic['span']['source_path'], path)
+    test.assertEqual(diagnostic['related'], [])
+    test.assertIsNone(diagnostic['core_location'])
+    test.assertNotIn('core_sha256', diagnostic)
+    span = diagnostic['span']
+    test.assertEqual(json.loads(raw[span['byte_start']:span['byte_end']]), pointer(document, path))
+    prefix = raw[:span['byte_start']].decode('utf-8')
+    test.assertEqual(span['line'], prefix.count('\n') + 1)
+    test.assertEqual(span['column'], len(prefix.rsplit('\n', 1)[-1]) + 1)
+
+
 def _module_cli_argv(source, manifest, target, *extra):
     return ['module-source-map', str(source), '--graph-manifest', str(manifest),
             '--target', target, *extra]
@@ -137,6 +203,108 @@ def _module_cli_result(argv):
 
 
 class ModuleSourceMapSourceTests(unittest.TestCase):
+    def test_shape_and_identifier_origins_preserve_plain_errors_and_reject_foreign_scopes(self):
+        from hepta import hia_module_interface as interface
+        from hepta import hia_module_source_map as maps
+        foreign = wire(simple())
+        for label, document, path, exception, code in shape_identifier_cases():
+            raw = shape_identifier_wire(document)
+            with self.subTest(case=label), self.assertRaises(exception) as plain:
+                interface._adapt_typed(raw, TARGET)
+            fields = {'code', 'location', 'related_values'} if exception is HIAProgramRejected else {'code'}
+            self.assertEqual(set(vars(plain.exception)), fields)
+            with interface._module_interface_source_scope(foreign):
+                with self.assertRaises(exception) as wrong_scope:
+                    interface._adapt_typed(raw, TARGET)
+                self.assertEqual(vars(wrong_scope.exception), vars(plain.exception))
+                with interface._module_interface_source_scope(raw), self.assertRaises(exception) as caught:
+                    interface._adapt_typed(raw, TARGET)
+                self.assertEqual((caught.exception.code, str(caught.exception)), (code, str(plain.exception)))
+                if exception is HIAProgramRejected:
+                    mapped = maps.module_rejection(caught.exception, raw,
+                        positioned=ReferenceJsonPositions(raw), source_artifact={'uri': 'original.json'}, target=TARGET)
+                else:
+                    mapped = maps.module_interface_rejection(caught.exception, raw,
+                        positioned=ReferenceJsonPositions(raw), source_artifact={'uri': 'original.json'})
+                assert_shape_identifier_span(self, mapped['diagnostic'], raw, document, path, code)
+                with self.assertRaises(exception) as restored:
+                    interface._adapt_typed(raw, TARGET)
+                self.assertEqual(vars(restored.exception), vars(plain.exception))
+
+    def test_shape_and_identifier_binding_reuses_positions_and_keeps_unavailable_or_foreign_arenas(self):
+        from hepta import hia_module_interface as interface
+        from hepta import hia_module_source_map as maps
+        for label, document, path, exception, code in (shape_identifier_cases()[0], shape_identifier_cases()[-1]):
+            raw = shape_identifier_wire(document)
+            with interface._module_interface_source_scope(raw), self.assertRaises(exception) as caught:
+                interface._adapt_typed(raw, TARGET)
+            error = caught.exception
+            positions = ReferenceJsonPositions(raw)
+            foreign_raw = b'\r\n' + raw
+            artifact = {'uri': 'original.json'}
+            def bind(arena, wire_bytes=raw):
+                if exception is HIAProgramRejected:
+                    return maps.module_rejection(error, wire_bytes, positioned=arena,
+                        source_artifact=artifact, target=TARGET, unavailable='selected owner unavailable')
+                return maps.module_interface_rejection(error, wire_bytes, positioned=arena,
+                    source_artifact=artifact, unavailable='selected owner unavailable')
+            with self.subTest(case=label), patch.object(maps, '_adapt_typed', side_effect=AssertionError('second adaptation')), \
+                    patch.object(maps, '_link_adapted_workspace', side_effect=AssertionError('graph reentry')), \
+                    patch.object(maps, 'source_positions', side_effect=AssertionError('position replay')):
+                located = bind(positions)
+                assert_shape_identifier_span(self, located['diagnostic'], raw, document, path, code)
+                absent = bind(None)['diagnostic']
+                self.assertEqual(absent['code'], code)
+                self.assertEqual(absent['source_mapping']['status'], 'unavailable')
+                self.assertIsNone(absent['span'])
+                for arena, packet in ((ReferenceJsonPositions(foreign_raw), raw), (positions, foreign_raw)):
+                    failed = bind(arena, packet)['diagnostic']
+                    self.assertEqual(failed['code'], code)
+                    self.assertEqual(failed['message'], str(error))
+                    self.assertEqual(failed['source_mapping']['status'], 'failed')
+                    self.assertIsNone(failed['span'])
+                    self.assertEqual(failed['related'], [])
+                assert_shape_identifier_span(self, bind(positions)['diagnostic'], raw, document, path, code)
+
+    def test_shape_identifier_scopes_remain_separate_across_async_suspension(self):
+        import asyncio
+        from hepta import hia_module_interface as interface
+        from hepta import hia_module_source_map as maps
+        cases = [shape_identifier_cases()[7], shape_identifier_cases()[-1]]
+        async def run():
+            entered = [asyncio.Event(), asyncio.Event()]
+            async def one(index):
+                label, document, path, exception, code = cases[index]
+                raw = shape_identifier_wire(document)
+                other = shape_identifier_wire(cases[1 - index][1])
+                with interface._module_interface_source_scope(raw):
+                    entered[index].set()
+                    await entered[1 - index].wait()
+                    with self.assertRaises(cases[1 - index][3]) as foreign:
+                        interface._adapt_typed(other, TARGET)
+                    self.assertFalse(hasattr(foreign.exception, 'module_interface_origin'))
+                    with interface._module_interface_source_scope(other):
+                        await asyncio.sleep(0)
+                        with self.assertRaises(cases[1 - index][3]):
+                            interface._adapt_typed(other, TARGET)
+                    await asyncio.sleep(0)
+                    with self.assertRaises(exception) as caught:
+                        interface._adapt_typed(raw, TARGET)
+                if exception is HIAProgramRejected:
+                    result = maps.module_rejection(caught.exception, raw,
+                        positioned=ReferenceJsonPositions(raw), source_artifact={'uri': label}, target=TARGET)
+                else:
+                    result = maps.module_interface_rejection(caught.exception, raw,
+                        positioned=ReferenceJsonPositions(raw), source_artifact={'uri': label})
+                assert_shape_identifier_span(self, result['diagnostic'], raw, document, path, code)
+                with self.assertRaises(exception) as plain:
+                    interface._adapt_typed(raw, TARGET)
+                self.assertFalse(hasattr(plain.exception, 'module_interface_origin'))
+                return result['source_sha256']
+            return await asyncio.gather(one(0), one(1))
+        hashes = asyncio.run(run())
+        self.assertEqual(set(hashes), {sha256(shape_identifier_wire(row[1])).hexdigest() for row in cases})
+
     def test_interface_locations_are_opt_in_and_keep_the_original_plain_refusal(self):
         from tests.test_hia_returned_loan_interfaces import choose_loan
         document = wrapper(choose_loan(9))
@@ -614,6 +782,216 @@ class ModuleSourceMapNativeTests(unittest.TestCase):
             self.assertEqual(json.loads(raw[row['byte_start']:row['byte_end']]),
                              pointer(document, row['source_path']))
         return result
+
+    def test_shape_identifier_refusals_match_sdk_cli_and_both_mcp_bridges(self):
+        from types import SimpleNamespace
+        from hepta import hia_agent_contract as contract
+        from hepta import hia_module_selfhost_agent as module_bridge
+        from hepta import hia_typed_workspace_agent as typed_bridge
+        from hepta.hia_agent_service import HIAAgentService
+        from hepta.hia_core_api import link_module_workspace_with_complete_map
+        from hepta.hia_module_interface import _link_module_workspace_with_projection, MCP_FORMAT
+        from hepta import hia_module_source_map as maps
+        with tempfile.TemporaryDirectory(prefix='hia-module-shape-service-') as folder:
+            service = HIAAgentService(Path(folder) / 'state')
+            self.addCleanup(service.close)
+            for label, document, path, exception, expected_code in shape_identifier_cases():
+                raw = shape_identifier_wire(document)
+                source = self.folder / (self._testMethodName + '-' + label + '.json')
+                output = source.with_suffix('.map.json')
+                source.write_bytes(raw)
+                with self.subTest(case=label, entry='plain'), patch.object(
+                        self.graph, 'run', wraps=self.graph.run) as observed:
+                    with self.assertRaises(exception) as ordinary:
+                        link_module_workspace(raw, native=self.graph, target=TARGET)
+                    observed.assert_not_called()
+                    fields = {'code', 'location', 'related_values'} if exception is HIAProgramRejected else {'code'}
+                    self.assertEqual(set(vars(ordinary.exception)), fields)
+                with self.subTest(case=label, entry='sdk'), patch.object(
+                        self.graph, 'run', wraps=self.graph.run) as observed, \
+                        patch.object(maps, 'source_positions', wraps=maps.source_positions) as positions:
+                    with self.assertRaises(exception) as mapped:
+                        link_module_workspace_with_complete_map(
+                            raw, native=self.graph, target=TARGET, source_name=str(source))
+                    observed.assert_not_called()
+                    positions.assert_called_once_with(raw)
+                self.assertEqual((mapped.exception.code, str(mapped.exception)),
+                                 (ordinary.exception.code, str(ordinary.exception)))
+                expected = program_diagnostic(mapped.exception)
+                assert_shape_identifier_span(self, expected, raw, document, path, expected_code)
+                with self.subTest(case=label, entry='cli'):
+                    code, result, calls, sdk_calls = self.module_cli_call(source, '--output', str(output))
+                    self.assertEqual(code, 2, result)
+                    self.assertEqual(result['diagnostics'], [expected])
+                    self.assertEqual(calls, [])
+                    self.assertEqual(sdk_calls, 1)
+                    self.assertFalse(output.exists())
+                    self.assertEqual(source.read_bytes(), raw)
+                ref = service.store.put(raw, 'input')
+                request = {'context': {'id': 'source-control', 'sha256': 'b' * 64},
+                           'change': {'kind': 'import', 'format': MCP_FORMAT, 'source': ref}}
+                def admit(actual, **options):
+                    self.assertEqual(actual, raw)
+                    return _link_module_workspace_with_projection(actual, native=self.graph, target=TARGET)
+                for bridge in (module_bridge, typed_bridge):
+                    context = {'module_selfhost_entry': 'entrypoint', 'typed_workspace_entry': 'entrypoint'}
+                    selected = SimpleNamespace(admit_workspace=admit)
+                    with self.subTest(case=label, entry=bridge.__name__), patch.object(
+                            bridge, '_context', return_value=context), patch.object(
+                            bridge, 'check_current', return_value=selected), patch.object(
+                            maps, 'typed_module_positions', wraps=maps.typed_module_positions) as positions, \
+                            patch.object(self.graph, 'run', wraps=self.graph.run) as observed:
+                        if bridge is module_bridge:
+                            with patch.object(module_bridge, '_admit', side_effect=lambda s, r, c: admit(r)):
+                                with self.assertRaises(exception) as caught:
+                                    bridge.create_candidate(service, request)
+                        else:
+                            with self.assertRaises(exception) as caught:
+                                bridge.create_candidate(service, request)
+                        observed.assert_not_called()
+                        positions.assert_called_once_with(raw)
+                        error = caught.exception
+                        self.assertEqual((error.code, str(error)),
+                                         (ordinary.exception.code, str(ordinary.exception)))
+                        response = service._error('shape-' + label, error)
+                        contract.validate(response, service.tools['hia_candidate']['outputSchema'])
+                        self.assertEqual(response['error']['code'], expected_code)
+                        details, _ = service.store.get_json(response['error']['details_artifact'])
+                        schema = ('hepta.hia.core-diagnostic.v1' if exception is HIAProgramRejected
+                                  else 'hepta.hia.module-interface-diagnostic.v1')
+                        self.assertEqual(details['schema'], schema)
+                        self.assertEqual(details['source_artifact'], ref)
+                        self.assertFalse(details['accepted'])
+                        self.assertFalse(details['native_artifact_created'])
+                        expected_mcp = deepcopy(expected)
+                        expected_mcp['source_name'] = ref['uri']
+                        if exception is HIAProgramRejected:
+                            expected_mcp['core_related_values'] = []
+                        self.assertEqual(details['diagnostic'], expected_mcp)
+                        assert_shape_identifier_span(self, details['diagnostic'], raw, document, path, expected_code)
+            valid = wire(simple())
+            original, receipt = link_module_workspace(valid, native=self.graph, target=TARGET)
+            checked, observed, mapping = link_module_workspace_with_complete_map(
+                valid, native=self.graph, target=TARGET, source_name='accepted.json')
+            self.assertEqual(checked.canonical_bytes, original.canonical_bytes)
+            self.assertEqual(observed, receipt)
+            self.assertEqual(mapping['core_sha256'], original.sha256)
+
+    def test_concurrent_shape_identifier_bridges_restore_original_source_and_canonical_core(self):
+        from concurrent.futures import ThreadPoolExecutor
+        import threading
+        from types import SimpleNamespace
+        from hepta import hia_agent_contract as contract
+        from hepta import hia_module_interface as interface
+        from hepta import hia_module_selfhost_agent as module_bridge
+        from hepta import hia_typed_workspace_agent as typed_bridge
+        from hepta.hia_agent_service import HIAAgentService
+        from hepta.hia_core_api import link_module_workspace_with_complete_map
+        cases = [shape_identifier_cases()[7], shape_identifier_cases()[15]]
+        inputs = [(label, doc, shape_identifier_wire(doc), path, exc, code)
+                  for label, doc, path, exc, code in cases]
+        valid = wire(simple())
+        expected, _ = link_module_workspace(valid, native=self.graph, target=TARGET)
+        image = (self.folder / 'graph.image.bin').read_bytes()
+        image_hash = sha256(image).hexdigest()
+        barrier, state = threading.Barrier(2), threading.local()
+        original_keys = interface._keys
+        def observed_keys(value, keys, where, **options):
+            if getattr(state, 'active', False) and not state.nested and where == 'module interface':
+                state.nested = True
+                label, document, raw, path, exception, code = inputs[1 - state.index]
+                try:
+                    with self.assertRaises(exception) as nested:
+                        link_module_workspace_with_complete_map(raw, native=state.graph,
+                            target=TARGET, source_name='nested-' + label)
+                    diagnostic = program_diagnostic(nested.exception)
+                    assert_shape_identifier_span(self, diagnostic, raw, document, path, code)
+                    state.observations.append({'route': state.route, 'nested': diagnostic})
+                    barrier.wait(timeout=5)
+                finally:
+                    state.nested = False
+            return original_keys(value, keys, where, **options)
+        def run_one(index):
+            label, document, raw, path, exception, code = inputs[index]
+            state.index, state.active, state.nested = index, False, False
+            state.observations = []
+            state.graph = NativeCoreModuleGraph(image, image_hash)
+            calls, actual_run = [], state.graph.run
+            def observed_graph(packet):
+                returned = actual_run(packet)
+                stem = 'shape-parallel-' + label + '-' + str(len(calls))
+                (self.folder / (stem + '.input')).write_bytes(packet)
+                (self.folder / (stem + '.output')).write_bytes(returned)
+                calls.append({'input_sha256': sha256(packet).hexdigest(),
+                              'output_sha256': sha256(returned).hexdigest(), 'image_sha256': image_hash})
+                return returned
+            state.graph.run = observed_graph
+            service = HIAAgentService(self.folder / ('shape-parallel-service-' + label))
+            service._diagnostic_test_graph = state.graph
+            try:
+                source = service.store.put(raw, 'input')
+                args = {'context': {'id': 'source-control', 'sha256': 'b' * 64},
+                        'change': {'kind': 'import', 'format': interface.MCP_FORMAT, 'source': source}}
+                for route in ('sdk', 'module-mcp', 'typed-mcp'):
+                    state.active, state.route = True, route
+                    count = len(calls)
+                    with self.assertRaises(exception) as caught:
+                        if route == 'sdk':
+                            link_module_workspace_with_complete_map(raw, native=state.graph,
+                                target=TARGET, source_name='outer-' + label)
+                        else:
+                            (module_bridge if route == 'module-mcp' else typed_bridge).create_candidate(service, args)
+                    self.assertEqual(len(calls), count)
+                    diagnostic = program_diagnostic(caught.exception)
+                    assert_shape_identifier_span(self, diagnostic, raw, document, path, code)
+                    self.assertEqual(diagnostic['source_name'], 'outer-' + label if route == 'sdk' else source['uri'])
+                    if route != 'sdk':
+                        response = service._error(label + '-' + route, caught.exception)
+                        contract.validate(response, service.tools['hia_candidate']['outputSchema'])
+                        self.assertEqual(response['error']['code'], code)
+                        detail, _ = service.store.get_json(response['error']['details_artifact'])
+                        self.assertEqual(detail['source_artifact'], source)
+                        assert_shape_identifier_span(self, detail['diagnostic'], raw, document, path, code)
+                    state.observations.append({'route': route, 'outer': diagnostic})
+                    state.active = False
+                    original, receipt = link_module_workspace(valid, native=state.graph, target=TARGET)
+                    checked, repeated, mapping = link_module_workspace_with_complete_map(
+                        valid, native=state.graph, target=TARGET, source_name='accepted-' + label)
+                    self.assertEqual(checked.canonical_bytes, expected.canonical_bytes)
+                    self.assertEqual(checked.canonical_bytes, original.canonical_bytes)
+                    self.assertEqual(repeated, receipt)
+                    self.assertEqual(mapping['core_sha256'], expected.sha256)
+                    with self.assertRaises(exception) as plain:
+                        link_module_workspace(raw, native=state.graph, target=TARGET)
+                    self.assertEqual((plain.exception.code, str(plain.exception)), (code, str(caught.exception)))
+                    fields = {'code', 'location', 'related_values'} if exception is HIAProgramRejected else {'code'}
+                    self.assertEqual(set(vars(plain.exception)), fields)
+                self.assertEqual(len(state.observations), 6)
+                return {'thread': threading.get_ident(), 'source_sha256': sha256(raw).hexdigest(),
+                        'canonical_sha256': expected.sha256, 'observations': state.observations, 'graph_calls': calls}
+            finally:
+                state.active = False
+                service.close()
+                del state.graph.run
+        def selected(service, context):
+            return SimpleNamespace(admit_workspace=lambda raw, **options:
+                interface._link_module_workspace_with_projection(raw, native=service._diagnostic_test_graph, target=TARGET))
+        with patch.object(interface, '_keys', side_effect=observed_keys), \
+                patch.object(module_bridge, '_context', return_value={'module_selfhost_entry': 'entrypoint'}), \
+                patch.object(typed_bridge, '_context', return_value={'typed_workspace_entry': 'entrypoint'}), \
+                patch.object(module_bridge, 'check_current', side_effect=selected), \
+                patch.object(typed_bridge, 'check_current', side_effect=selected), \
+                patch.object(module_bridge, '_admit', side_effect=lambda service, raw, context:
+                    selected(service, context).admit_workspace(raw)), ThreadPoolExecutor(max_workers=2) as pool:
+            futures = [pool.submit(run_one, index) for index in range(2)]
+            observations = [future.result(timeout=20) for future in futures]
+        self.assertEqual(len({row['thread'] for row in observations}), 2)
+        self.assertEqual({row['source_sha256'] for row in observations}, {sha256(row[2]).hexdigest() for row in inputs})
+        self.assertEqual({row['canonical_sha256'] for row in observations}, {expected.sha256})
+        (self.folder / 'CONCURRENT_SHAPE_IDENTIFIER_OBSERVATIONS.json').write_text(json.dumps({
+            'schema': 'hepta.hia.module-shape-identifier-concurrent-source-controls.v1',
+            'observations': observations, 'external_mcp_transport_qualified': False,
+            'installed_product_qualified': False}, ensure_ascii=False, sort_keys=True, indent=2) + '\n')
 
     def test_original_escaped_tokens_crlf_and_actual_call_targets(self):
         typed, _ = adapt_workspace_interfaces(project(), native=self.graph, target=TARGET)

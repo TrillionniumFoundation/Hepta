@@ -84,7 +84,7 @@ def _bounded_refusal_paths(paths):
     for path in paths:
         if path is None or path in seen:
             continue
-        if type(path) is not str or not path.startswith("/"):
+        if type(path) is not str or path != "" and not path.startswith("/"):
             raise ValueError("an original module JSON pointer is required")
         if len(result) == _MAX_INTERFACE_DIAGNOSTIC_PATHS:
             return tuple(result), False
@@ -188,9 +188,30 @@ def _freeze(value):
     return decode_json(raw), raw
 
 
-def _keys(value, keys, where):
-    _require(type(value) is dict and set(value) == set(keys),
-             where + " requires exactly " + ", ".join(sorted(keys)))
+def _keys(value, keys, where, *, source_path=None):
+    _require_source(type(value) is dict and set(value) == set(keys),
+             where + " requires exactly " + ", ".join(sorted(keys)),
+             paths=(source_path,))
+
+
+def _ident_source(value, where, *, source_path=None):
+    """Retain the original name checker and its exact declared field."""
+    try:
+        return _ident(value, where)
+    except HIAProgramRejected as error:
+        source = _INTERFACE_DIAGNOSTIC_SOURCE.get()
+        if source is not None and source_path is not None:
+            try:
+                paths, complete = _bounded_refusal_paths((source_path,))
+                error.module_interface_origin = {
+                    "source_sha256": source[0], "source_bytes": source[1],
+                    "paths": paths, "related_paths": (),
+                    "paths_complete": complete, "related_paths_complete": True,
+                }
+            except (ValueError, KeyError, TypeError, IndexError, AttributeError,
+                    StopIteration, OverflowError, RuntimeError):
+                pass
+        raise
 
 
 def _target(target):
@@ -364,10 +385,12 @@ def _checked_signature(row, schema, *, source_path=None):
 
 
 def _interface(value, *, source_path=None):
-    _keys(value, {"schema", "namespace", "core_schema", "targets", "imports", "exports"}, "module interface")
+    _keys(value, {"schema", "namespace", "core_schema", "targets", "imports", "exports"}, "module interface",
+          source_path=source_path)
     _require_source(value["schema"] == INTERFACE_SCHEMA, "explicit module-interface.v1 required",
                     paths=(_source_path(source_path, "schema"),))
-    _ident(value["namespace"], "module namespace")
+    _ident_source(value["namespace"], "module namespace",
+                  source_path=_source_path(source_path, "namespace"))
     schema = value["core_schema"]
     _require_source(type(schema) is str and schema in PRIMITIVE_SCHEMAS, "primitive Core schema required",
                     paths=(_source_path(source_path, "core_schema"),))
@@ -378,15 +401,19 @@ def _interface(value, *, source_path=None):
                             if type(value[field]) is not list])
     imports, exports = [], []
     for index, row in enumerate(value["imports"]):
-        _keys(row, _SIGNATURE | {"alias", "namespace", "symbol"}, "import contract")
+        _keys(row, _SIGNATURE | {"alias", "namespace", "symbol"}, "import contract",
+              source_path=_source_path(source_path, "imports", index))
         for field in ("alias", "namespace", "symbol"):
-            _ident(row[field], "import " + field)
+            _ident_source(row[field], "import " + field,
+                          source_path=_source_path(source_path, "imports", index, field))
         imports.append({key: row[key] for key in ("alias", "namespace", "symbol")}
                        | _checked_signature(row, schema,
                                             source_path=_source_path(source_path, "imports", index)))
     for index, row in enumerate(value["exports"]):
-        _keys(row, _SIGNATURE | {"symbol"}, "export contract")
-        _ident(row["symbol"], "export symbol")
+        _keys(row, _SIGNATURE | {"symbol"}, "export contract",
+              source_path=_source_path(source_path, "exports", index))
+        _ident_source(row["symbol"], "export symbol",
+                      source_path=_source_path(source_path, "exports", index, "symbol"))
         exports.append({"symbol": row["symbol"], **_checked_signature(
             row, schema, source_path=_source_path(source_path, "exports", index))})
     return {"schema": INTERFACE_SCHEMA, "namespace": value["namespace"], "core_schema": schema,
@@ -526,7 +553,8 @@ def adapt_workspace_interfaces(workspace, *, native, target):
 def _adapt_typed(workspace, target):
     value, raw = _freeze(workspace)
     mapped = _source_diagnostics_active(raw)
-    _keys(value, {"schema", "target", "entry", "modules"}, "typed module workspace")
+    _keys(value, {"schema", "target", "entry", "modules"}, "typed module workspace",
+          source_path="" if mapped else None)
     _require_source(value["schema"] == WORKSPACE_SCHEMA, "explicit module-workspace.v1 required",
                     paths=("/schema",) if mapped else ())
     _require_source(type(value["target"]) is str and value["target"] == target,
@@ -537,7 +565,7 @@ def _adapt_typed(workspace, target):
     interfaces, modules = [], []
     for index, item in enumerate(value["modules"]):
         path = f"/modules/{index}" if mapped else None
-        _keys(item, {"core", "interface"}, "typed module")
+        _keys(item, {"core", "interface"}, "typed module", source_path=path)
         contract = _interface(item["interface"], source_path=_source_path(path, "interface"))
         _require_source(target in contract["targets"], "selected target is outside module interface",
                  "E_HIA_MODULE_TARGET", paths=(_source_path(path, "interface", "targets"),),

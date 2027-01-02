@@ -190,6 +190,10 @@ def module_rejection(error, raw, *, positioned, source_artifact, target, unavail
     from .hia_diagnostics import _core_rejection_document
     if not isinstance(error, HIAProgramRejected) or type(raw) is not bytes:
         raise TypeError('an original Core refusal and immutable module bytes are required')
+    if type(getattr(error, 'module_interface_origin', None)) is dict:
+        _bind_interface_identifier_diagnostic(error, raw, positioned=positioned,
+            source_name=source_artifact['uri'], unavailable=unavailable)
+        return _core_rejection_document(error, raw, source_artifact=source_artifact, source_format=MCP_FORMAT)
     source_name = _source_name(source_artifact['uri'])
     error.source_name = source_name
     error.source_sha256, error.source_bytes = sha256(raw).hexdigest(), len(raw)
@@ -210,15 +214,8 @@ def module_rejection(error, raw, *, positioned, source_artifact, target, unavail
     return _core_rejection_document(error, raw, source_artifact=source_artifact, source_format=MCP_FORMAT)
 
 
-def bind_module_interface_diagnostic(error, raw, *, positioned, source_name, unavailable=None):
-    """Locate the original interface refusal without another parser or graph.
-
-    Only an explicit mapping caller enters the diagnostic scope. Check sites
-    retain JSON pointers from that exact input; unavailable or foreign position
-    observations cannot invent coordinates or replace the original refusal.
-    """
-    if not isinstance(error, ModuleInterfaceRejected) or type(raw) is not bytes:
-        raise TypeError('an original module-interface refusal and immutable bytes are required')
+def _interface_refusal_diagnostic(error, raw, *, positioned, source_name, unavailable=None):
+    """Bind retained check-site pointers to the one original position arena."""
     source_name = _source_name(source_name)
     digest = sha256(raw).hexdigest()
     diagnostic = {
@@ -263,8 +260,35 @@ def bind_module_interface_diagnostic(error, raw, *, positioned, source_name, una
     except (ValueError, KeyError, TypeError, IndexError, OverflowError, OSError, RuntimeError) as failure:
         diagnostic.update(line=None, column=None, span=None, related=[], interface_location=None)
         diagnostic['source_mapping'].update(status='failed', reason=str(failure)[:4096])
-    # Ordinary interface APIs never attach this opt-in diagnostic document.
+    return diagnostic
+
+
+def bind_module_interface_diagnostic(error, raw, *, positioned, source_name, unavailable=None):
+    """Locate the original interface refusal without another parser or graph.
+
+    Only an explicit mapping caller enters the diagnostic scope. Check sites
+    retain JSON pointers from that exact input; unavailable or foreign position
+    observations cannot invent coordinates or replace the original refusal.
+    """
+    if not isinstance(error, ModuleInterfaceRejected) or type(raw) is not bytes:
+        raise TypeError('an original module-interface refusal and immutable bytes are required')
+    diagnostic = _interface_refusal_diagnostic(error, raw, positioned=positioned,
+        source_name=source_name, unavailable=unavailable)
     error.module_interface_diagnostic = diagnostic
+    return error
+
+
+def _bind_interface_identifier_diagnostic(error, raw, *, positioned, source_name, unavailable=None):
+    """Keep an E_HIA_NAME refusal in its existing Core diagnostic schema."""
+    if not isinstance(error, HIAProgramRejected) or type(raw) is not bytes:
+        raise TypeError('an original Core refusal and immutable module bytes are required')
+    diagnostic = _interface_refusal_diagnostic(error, raw, positioned=positioned,
+        source_name=source_name, unavailable=unavailable)
+    error.source_name = diagnostic['source_name']
+    error.source_sha256, error.source_bytes = diagnostic['source_sha256'], diagnostic['source_bytes']
+    error.line, error.column = diagnostic['line'], diagnostic['column']
+    error.source_span, error.related_locations = diagnostic['span'], diagnostic['related']
+    error.source_mapping = diagnostic['source_mapping']
     return error
 
 
@@ -340,6 +364,10 @@ def link_module_workspace_with_map(raw, *, native, target, source_name='<memory>
                 raise
     except ModuleInterfaceRejected as error:
         bind_module_interface_diagnostic(error, raw, positioned=positioned, source_name=source_name)
+        raise
+    except HIAProgramRejected as error:
+        if type(getattr(error, 'module_interface_origin', None)) is dict:
+            _bind_interface_identifier_diagnostic(error, raw, positioned=positioned, source_name=source_name)
         raise
     if complete:
         from .hia_context_source_map import _complete_mapping_for_module_link

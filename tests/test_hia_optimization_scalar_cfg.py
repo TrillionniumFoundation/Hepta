@@ -666,6 +666,416 @@ class OptimizedDirectBuildTests(unittest.TestCase):
                     self.assertEqual(list(Path(directory).iterdir()), [])
 
 
+    def _check_final_delivery_deadline(self, trigger):
+        import json
+        import os
+        import time
+        import types
+        from hepta import artifact_publication, hia_optimization, hia_program_native
+        from hepta import hia_safe_core
+        from tests.test_hia_safe_core_checked_shifts import shift_document
+        from tests.test_hia_safe_core_word_calls import document as word_document
+
+        scopes = (
+            ("none-object", affine(9), {"kind": "object"}),
+            ("none-shared", affine(9), {"kind": "shared"}),
+            ("safe-core", affine(8), {"kind": "shared", "machine_validation": "safe-core"}),
+            ("scalar-calls", foldable_scalar_calls(9),
+             {"kind": "shared", "machine_validation": "safe-core-scalar-calls"}),
+            ("word64-calls", word_document("load", "le", depth=2),
+             {"kind": "shared", "machine_validation": "safe-core-word64-calls",
+              "foreign_buffer_exports": (("entry", 32),)}),
+            ("checked-shifts", shift_document(version=9),
+             {"kind": "shared", "machine_validation": "safe-core-checked-shifts"}),
+        )
+        real_digest = hia_optimization._digest
+        real_require = hia_optimization.require_verified
+        real_compile = hia_program_native.compile_program_machine
+        real_machine_proof = hia_safe_core.validate_safe_core_artifact
+        real_publish = artifact_publication.publish_verified
+        real_verify = artifact_publication.verify_published
+        real_withdraw = artifact_publication.withdraw_own_link
+        real_temporary = tempfile.TemporaryDirectory
+        real_open, real_close = os.open, os.close
+        root = os.environ.get("HIA_OPT_DIRECT_DEADLINE_EVIDENCE_DIR")
+        for scope, source, options in scopes:
+            candidate, _ = fold_constants(source)
+            for boundary, tick in (("before", 9.999), ("exact", 10.0), ("after", 10.001)):
+                with self.subTest(trigger=trigger, scope=scope, boundary=boundary), \
+                        tempfile.TemporaryDirectory() as directory:
+                    output = Path(directory) / "qualified-output"
+                    events = []
+                    state = {"clock": 0.0, "triggers": 0, "publishes": 0, "withdrawals": 0}
+                    retained = {}
+                    held = set()
+                    stage_directory = None
+                    class ActualTemporaryDirectory:
+                        def __init__(self, *args, **kwargs):
+                            self.original = real_temporary(*args, **kwargs)
+                        def __enter__(self):
+                            nonlocal stage_directory
+                            stage_directory = self.original.__enter__()
+                            return stage_directory
+                        def __exit__(self, *args):
+                            result = self.original.__exit__(*args)
+                            retained["real_cleanup_completed"] = not Path(stage_directory).exists()
+                            self_test.assertTrue(retained["real_cleanup_completed"])
+                            if trigger == "cleanup":
+                                expire_after_work("complete-real-temporary-cleanup")
+                            return result
+                    self_test = self
+                    def open_actual(path, *args, **kwargs):
+                        descriptor = real_open(path, *args, **kwargs)
+                        if stage_directory is not None and isinstance(path, (str, os.PathLike))                                 and Path(path).parent == Path(stage_directory):
+                            held.add(descriptor)
+                        return descriptor
+                    def close_actual(descriptor):
+                        result = real_close(descriptor)
+                        held.discard(descriptor)
+                        return result
+                    case = None
+                    if root is not None:
+                        case = Path(root) / (trigger + "-" + scope + "-" + boundary)
+                        case.mkdir(parents=True, exist_ok=False)
+
+                    def clock():
+                        return state["clock"]
+
+                    def expire_after_work(label):
+                        events.append(label)
+                        state["triggers"] += 1
+                        state["clock"] = tick
+
+                    def digest(value):
+                        result = real_digest(value)
+                        if type(value) is dict and {"base_core_sha256", "candidate_core_sha256",
+                                "artifact_sha256", "machine_validation"} <= set(value):
+                            retained["binding"] = deepcopy(value)
+                            retained["binding_sha256"] = result
+                            if trigger == "binding":
+                                expire_after_work("complete-binding-digest")
+                        return result
+
+                    def require(*args, **kwargs):
+                        result = real_require(*args, **kwargs)
+                        retained["core_verification"] = deepcopy(result)
+                        return result
+
+                    def compile_actual(image, **kwargs):
+                        result = real_compile(image, **kwargs)
+                        payload = Path(kwargs["output"]).read_bytes()
+                        self.assertEqual(sha256(image.object_bytes).hexdigest(), result["object_sha256"])
+                        self.assertEqual(sha256(payload).hexdigest(), result["artifact_sha256"])
+                        self.assertTrue(payload.startswith(b"\x7fELF"))
+                        retained["native"] = deepcopy(result)
+                        if case is not None:
+                            (case / "OBJECT.bin").write_bytes(image.object_bytes)
+                            (case / "FINAL_IMAGE.bin").write_bytes(payload)
+                        return result
+
+                    def prove_actual(*args, **kwargs):
+                        result = real_machine_proof(*args, **kwargs)
+                        retained["machine_verification"] = deepcopy(result)
+                        return result
+
+                    def publish(*args, **kwargs):
+                        result = real_publish(*args, **kwargs)
+                        if Path(args[1]).absolute() == output.absolute():
+                            state["publishes"] += 1
+                            events.append("target-published")
+                        return result
+
+                    def verify(*args, **kwargs):
+                        result = real_verify(*args, **kwargs)
+                        # Compilation has its own publication. Only the exact
+                        # caller destination is the final optimized delivery.
+                        if Path(args[1]).absolute() == output.absolute() and trigger == "published":
+                            retained["published_verification"] = deepcopy(result)
+                            expire_after_work("complete-target-byte-verification")
+                        return result
+
+                    def withdraw(*args, **kwargs):
+                        result = real_withdraw(*args, **kwargs)
+                        if Path(args[1]).absolute() == output.absolute():
+                            state["withdrawals"] += 1
+                            retained["withdrawal_result"] = result
+                        return result
+
+                    try:
+                        with patch.object(hia_optimization, "time", types.SimpleNamespace(
+                                monotonic=clock, monotonic_ns=time.monotonic_ns)), \
+                             patch.object(hia_optimization, "tempfile", types.SimpleNamespace(
+                                 TemporaryDirectory=ActualTemporaryDirectory)), \
+                             patch.object(os, "open", side_effect=open_actual), \
+                             patch.object(os, "close", side_effect=close_actual), \
+                             patch.object(hia_optimization, "_digest", side_effect=digest), \
+                             patch.object(hia_optimization, "require_verified", side_effect=require), \
+                             patch.object(hia_program_native, "compile_program_machine", side_effect=compile_actual), \
+                             patch.object(hia_safe_core, "validate_safe_core_artifact", side_effect=prove_actual), \
+                             patch.object(artifact_publication, "publish_verified", side_effect=publish), \
+                             patch.object(artifact_publication, "verify_published", side_effect=verify), \
+                             patch.object(artifact_publication, "withdraw_own_link", side_effect=withdraw):
+                            if boundary == "before":
+                                result = build_optimized_direct(source, candidate, output, timeout_seconds=10.0, **options)
+                                retained["returned"] = deepcopy(result)
+                                self.assertEqual(result["status"], "verified_core_direct_native_bound")
+                                self.assertEqual(result["binding_sha256"], real_digest(result["binding"]))
+                                self.assertEqual(sha256(output.read_bytes()).hexdigest(), result["native"]["artifact_sha256"])
+                                self.assertEqual(state["publishes"], 1)
+                                self.assertEqual(state["withdrawals"], 0)
+                            else:
+                                with self.assertRaisesRegex(OptimizationRejected, "E_HIA_OPT_DIRECT_BUDGET"):
+                                    build_optimized_direct(source, candidate, output, timeout_seconds=10.0, **options)
+                                self.assertFalse(output.exists())
+                                self.assertEqual(list(Path(directory).iterdir()), [])
+                                self.assertEqual(state["publishes"], 0 if trigger == "binding" else 1)
+                                self.assertEqual(state["withdrawals"], 1 if trigger == "published" else 0)
+                                if trigger == "published":
+                                    self.assertIs(retained["withdrawal_result"], True)
+                        self.assertEqual(state["triggers"], 1)
+                        self.assertEqual(held, set())
+                        self.assertTrue(retained["real_cleanup_completed"])
+                        if trigger == "cleanup" and boundary == "before":
+                            self.assertEqual(retained["returned"]["elapsed_seconds"], tick)
+                        self.assertEqual(retained["core_verification"]["status"], "verified")
+                        self.assertIn("native", retained)
+                        if options.get("machine_validation", "none") != "none":
+                            self.assertEqual(retained["machine_verification"]["status"], "smt_validated")
+                            self.assertTrue(retained["machine_verification"]["complete"])
+                    finally:
+                        if case is not None:
+                            retained.update(state=state, events=events, output_exists=output.exists(),
+                                            scope=scope, trigger=trigger, boundary=boundary,
+                                            timeout_seconds=10.0, injected_observation_seconds=tick)
+                            (case / "OBSERVATION.json").write_text(
+                                json.dumps(retained, sort_keys=True, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+
+    def test_complete_binding_digest_precedes_the_original_publication_deadline(self):
+        self._check_final_delivery_deadline("binding")
+
+    def test_final_target_verification_preserves_the_original_delivery_deadline(self):
+        self._check_final_delivery_deadline("published")
+
+
+    def test_original_withdrawal_refusal_or_error_is_not_replayed_after_cleanup(self):
+        import time
+        import types
+        from hepta import artifact_publication, hia_optimization
+        real_verify = artifact_publication.verify_published
+        real_withdraw = artifact_publication.withdraw_own_link
+        source = affine(9)
+        candidate, _ = fold_constants(source)
+        for outcome in ("refused", "error-before-effect", "error-after-effect"):
+            with self.subTest(outcome=outcome), tempfile.TemporaryDirectory() as directory:
+                output = Path(directory) / "result.o"
+                state = {"clock": 0.0, "withdrawals": 0}
+                def verify(*args, **kwargs):
+                    value = real_verify(*args, **kwargs)
+                    if Path(args[1]).absolute() == output.absolute():
+                        state["clock"] = 10.0
+                    return value
+                def withdraw(*args, **kwargs):
+                    self.assertEqual(Path(args[1]).absolute(), output.absolute())
+                    state["withdrawals"] += 1
+                    if outcome == "refused":
+                        return False
+                    if outcome == "error-after-effect":
+                        self.assertIs(real_withdraw(*args, **kwargs), True)
+                    raise artifact_publication.PublicationRejected(
+                        "E_PUBLISH_IO: original withdrawal outcome; no automatic replay")
+                with patch.object(hia_optimization, "time", types.SimpleNamespace(
+                        monotonic=lambda: state["clock"], monotonic_ns=time.monotonic_ns)), \
+                     patch.object(artifact_publication, "verify_published", side_effect=verify), \
+                     patch.object(artifact_publication, "withdraw_own_link", side_effect=withdraw):
+                    error = OptimizationRejected if outcome == "refused" else artifact_publication.PublicationRejected
+                    message = "E_HIA_OPT_DIRECT_BUDGET" if outcome == "refused" else "E_PUBLISH_IO: original withdrawal outcome"
+                    with self.assertRaisesRegex(error, message):
+                        build_optimized_direct(source, candidate, output, timeout_seconds=10.0)
+                self.assertEqual(state["withdrawals"], 1)
+                self.assertEqual(output.exists(), outcome != "error-after-effect")
+                self.assertEqual(list(Path(directory).iterdir()), [] if outcome == "error-after-effect" else [output])
+                if output.exists():
+                    self.assertTrue(output.read_bytes().startswith(b"\x7fELF"))
+
+    def _check_selected_publication_cleanup(self, *, cleanup_error=False):
+        """Selection controls use real hosted bytes, not a native executor."""
+        import os
+        import time
+        import types
+        from hepta import artifact_publication, artifact_publication_native, hia_optimization
+
+        variable = "HEPTA_HIA_ARTIFACT_PUBLICATION_MANIFEST"
+        selected = "selection-control-only-not-an-executable.manifest.json"
+        real_publish = artifact_publication.publish_verified
+        real_verify = artifact_publication.verify_published
+        real_temporary = tempfile.TemporaryDirectory
+        real_open, real_close = os.open, os.close
+        source = affine(9)
+        candidate, _ = fold_constants(source)
+        boundaries = (("error", 10.001),) if cleanup_error else (
+            ("before", 9.999), ("exact", 10.0), ("after", 10.001))
+        for selection in ("kept", "cleared", "verification", "cleanup"):
+            for boundary, tick in boundaries:
+                with self.subTest(selection=selection, boundary=boundary), \
+                        real_temporary() as directory, patch.dict(os.environ):
+                    os.environ.pop(variable, None)
+                    if selection in {"kept", "cleared"}:
+                        os.environ[variable] = selected
+                    output = Path(directory) / "result.o"
+                    state = {"clock": 0.0, "cleanups": 0, "target_dispatches": []}
+                    held = set()
+                    stage_directory = None
+                    self_test = self
+
+                    class ActualTemporaryDirectory:
+                        def __init__(self, *args, **kwargs):
+                            self.original = real_temporary(*args, **kwargs)
+                        def __enter__(self):
+                            nonlocal stage_directory
+                            stage_directory = self.original.__enter__()
+                            return stage_directory
+                        def __exit__(self, *args):
+                            result = self.original.__exit__(*args)
+                            state["cleanups"] += 1
+                            self_test.assertFalse(Path(stage_directory).exists())
+                            if selection in {"cleared", "verification"}:
+                                os.environ.pop(variable, None)
+                            elif selection == "cleanup":
+                                os.environ[variable] = selected
+                            state["clock"] = tick
+                            if cleanup_error:
+                                raise OSError("E_TEST_SELECTED_CLEANUP_AFTER_REAL_EXIT")
+                            return result
+
+                    def open_actual(path, *args, **kwargs):
+                        descriptor = real_open(path, *args, **kwargs)
+                        if (stage_directory is not None and isinstance(path, (str, os.PathLike))
+                                and Path(path).parent == Path(stage_directory)):
+                            held.add(descriptor)
+                        return descriptor
+
+                    def close_actual(descriptor):
+                        result = real_close(descriptor)
+                        held.discard(descriptor)
+                        return result
+
+                    def selected_dispatch(manifest, operation, stage, destination, expected=b""):
+                        self.assertEqual(manifest, selected)
+                        self.assertIn(operation, {"publish", "verify"})
+                        if Path(destination).absolute() == output.absolute():
+                            state["target_dispatches"].append(operation)
+                        # Exercise the real dispatch boundary and real files.
+                        # No selected binary, sealed descriptor or namespace is
+                        # executed or qualified by this selection-only control.
+                        with patch.dict(os.environ):
+                            os.environ.pop(variable, None)
+                            function = real_publish if operation == "publish" else real_verify
+                            return function(stage, destination, expected)
+
+                    def publish(stage, destination, expected):
+                        result = real_publish(stage, destination, expected)
+                        if Path(destination).absolute() == output.absolute():
+                            state["identity"] = (output.stat().st_dev, output.stat().st_ino)
+                            state["payload"] = output.read_bytes()
+                            self.assertTrue(state["payload"].startswith(b"\x7fELF"))
+                            if selection == "verification":
+                                os.environ[variable] = selected
+                        return result
+
+                    with patch.object(hia_optimization, "time", types.SimpleNamespace(
+                            monotonic=lambda: state["clock"], monotonic_ns=time.monotonic_ns)), \
+                         patch.object(hia_optimization, "tempfile", types.SimpleNamespace(
+                             TemporaryDirectory=ActualTemporaryDirectory)), \
+                         patch.object(os, "open", side_effect=open_actual), \
+                         patch.object(os, "close", side_effect=close_actual), \
+                         patch.object(artifact_publication_native, "invoke_native", side_effect=selected_dispatch), \
+                         patch.object(artifact_publication, "publish_verified", side_effect=publish), \
+                         patch.object(artifact_publication, "withdraw_own_link",
+                                      side_effect=AssertionError("no withdrawal replay after cleanup")) as withdrawal:
+                        if boundary == "before":
+                            result = build_optimized_direct(source, candidate, output, timeout_seconds=10.0)
+                            self.assertEqual(result["status"], "verified_core_direct_native_bound")
+                            self.assertEqual(result["elapsed_seconds"], tick)
+                            self.assertEqual(result["native"]["artifact_sha256"],
+                                             sha256(state["payload"]).hexdigest())
+                        else:
+                            error = OSError if cleanup_error else OptimizationRejected
+                            message = ("E_TEST_SELECTED_CLEANUP_AFTER_REAL_EXIT" if cleanup_error
+                                       else "E_HIA_OPT_DIRECT_BUDGET")
+                            with self.assertRaisesRegex(error, message):
+                                build_optimized_direct(source, candidate, output, timeout_seconds=10.0)
+                        withdrawal.assert_not_called()
+                    self.assertEqual(state["cleanups"], 1)
+                    self.assertEqual(held, set())
+                    self.assertEqual(output.read_bytes(), state["payload"])
+                    self.assertEqual((output.stat().st_dev, output.stat().st_ino), state["identity"])
+                    self.assertEqual(list(Path(directory).iterdir()), [output])
+                    expected_dispatches = (["publish", "verify"] if selection in {"kept", "cleared"}
+                                           else ["verify"] if selection == "verification" else [])
+                    self.assertEqual(state["target_dispatches"], expected_dispatches)
+
+    def test_selected_native_publication_never_falls_back_to_hosted_cleanup_withdrawal(self):
+        self._check_selected_publication_cleanup()
+
+    def test_selected_native_cleanup_error_retains_the_original_failure_and_publication(self):
+        self._check_selected_publication_cleanup(cleanup_error=True)
+
+    def test_real_staging_cleanup_precedes_the_original_delivery_deadline(self):
+        self._check_final_delivery_deadline("cleanup")
+
+    def test_cleanup_failure_and_replacement_preserve_original_error_and_foreign_inode(self):
+        import os
+        import time
+        import types
+        from hepta import hia_optimization
+        real_temporary = tempfile.TemporaryDirectory
+        source = affine(9)
+        candidate, _ = fold_constants(source)
+        for cleanup_failure in (False, True):
+            for replacement in (False, True):
+                with self.subTest(cleanup_failure=cleanup_failure, replacement=replacement), \
+                        real_temporary() as directory:
+                    output = Path(directory) / "result.o"
+                    state = {"clock": 0.0, "cleanup_calls": 0}
+                    foreign = b"a different writer's complete artifact"
+                    class ActualTemporaryDirectory:
+                        def __init__(self, *args, **kwargs):
+                            self.original = real_temporary(*args, **kwargs)
+                        def __enter__(self):
+                            self.name = self.original.__enter__()
+                            return self.name
+                        def __exit__(self, *args):
+                            result = self.original.__exit__(*args)
+                            state["cleanup_calls"] += 1
+                            state["removed"] = not Path(self.name).exists()
+                            if replacement:
+                                other = Path(directory) / "other.o"
+                                other.write_bytes(foreign)
+                                os.replace(other, output)
+                                state["foreign_inode"] = (output.stat().st_dev, output.stat().st_ino)
+                            state["clock"] = 10.001
+                            if cleanup_failure:
+                                raise OSError("E_TEST_CLEANUP_AFTER_REAL_EXIT")
+                            return result
+                    with patch.object(hia_optimization, "time", types.SimpleNamespace(
+                            monotonic=lambda: state["clock"], monotonic_ns=time.monotonic_ns)), \
+                         patch.object(hia_optimization, "tempfile", types.SimpleNamespace(
+                            TemporaryDirectory=ActualTemporaryDirectory)):
+                        error = OSError if cleanup_failure else OptimizationRejected
+                        message = "E_TEST_CLEANUP_AFTER_REAL_EXIT" if cleanup_failure else "E_HIA_OPT_DIRECT_BUDGET"
+                        with self.assertRaisesRegex(error, message):
+                            build_optimized_direct(source, candidate, output, timeout_seconds=10.0)
+                    self.assertEqual(state["cleanup_calls"], 1)
+                    self.assertTrue(state["removed"])
+                    if replacement:
+                        self.assertEqual(output.read_bytes(), foreign)
+                        self.assertEqual((output.stat().st_dev, output.stat().st_ino), state["foreign_inode"])
+                        self.assertEqual(list(Path(directory).iterdir()), [output])
+                    else:
+                        self.assertFalse(output.exists())
+                        self.assertEqual(list(Path(directory).iterdir()), [])
+
+
 @unittest.skipUnless(_NATIVE, "Linux x86-64, GNU ld and pinned Z3 are required")
 class OptimizedDirectScalarCallBuildTests(unittest.TestCase):
     def test_explicit_call_profile_binds_actual_v8_v9_images_and_live_calls(self):
