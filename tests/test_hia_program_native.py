@@ -99,7 +99,350 @@ def minimal_document():
     ]}
 
 
+
+def _modern_deadline_image(version):
+    document = minimal_document()
+    document["schema"] = "hepta.hia.program.v" + str(version)
+    for fn in document["functions"]:
+        fn["return_loans"] = [None] * len(fn["returns"])
+    program = verify_program(document)
+    return program, emit_program_machine(program)
+
+
+def _deadline_native9(info):
+    return tuple(getattr(info, field) for field in (
+        "st_dev", "st_ino", "st_mode", "st_uid", "st_gid", "st_nlink",
+        "st_size", "st_mtime_ns", "st_ctime_ns"))
+
+
 class DirectObjectTests(unittest.TestCase):
+    def test_actual_receipt_and_cleanup_deadlines_cover_v8_v9_outputs(self):
+        from hepta import hia_program_native as native
+        import builtins
+        real_hash, real_dict = native.sha256, builtins.dict
+        real_cleanup = tempfile.TemporaryDirectory.cleanup
+        self.deadline_observations = []
+        for version in (8, 9):
+            program, image = _modern_deadline_image(version)
+            for phase in ("receipt_hash", "receipt_frames", "cleanup"):
+                for elapsed in (0.499, 0.5, 0.501):
+                    with self.subTest(version=version, phase=phase, elapsed=elapsed), \
+                            tempfile.TemporaryDirectory() as temporary:
+                        output = Path(temporary) / "program.o"
+                        clock, events = [100.0], []
+                        observation = {
+                            "version": version, "phase": phase, "elapsed": elapsed,
+                            "core_sha256": program.sha256,
+                            "object_sha256": image.sha256,
+                            "object_hex": image.object_bytes.hex(), "events": events}
+                        self.deadline_observations.append(observation)
+
+                        def mark(event):
+                            events.append(event)
+                            if phase == event:
+                                clock[0] = 100.0 + elapsed
+
+                        def measured_hash(*args, **kwargs):
+                            result = real_hash(*args, **kwargs)
+                            if args and args[0] is image.text_bytes and output.exists():
+                                class Digest:
+                                    def hexdigest(self):
+                                        value = result.hexdigest()
+                                        mark("receipt_hash")
+                                        return value
+                                return Digest()
+                            return result
+
+                        def measured_dict(*args, **kwargs):
+                            result = real_dict(*args, **kwargs)
+                            if args and args[0] is image.function_frames and output.exists():
+                                mark("receipt_frames")
+                            return result
+
+                        def measured_cleanup(directory):
+                            stage = Path(directory.name)
+                            selected = (stage.parent == Path(temporary)
+                                        and stage.name.startswith(".hia-direct-"))
+                            result = real_cleanup(directory)
+                            if selected:
+                                self.assertFalse(stage.exists())
+                                mark("cleanup")
+                            return result
+
+                        try:
+                            with patch.object(native, "time", SimpleNamespace(monotonic=lambda: clock[0])), \
+                                    patch.object(native, "sha256", measured_hash), \
+                                    patch.object(native, "dict", measured_dict, create=True), \
+                                    patch.object(tempfile.TemporaryDirectory, "cleanup", measured_cleanup):
+                                if elapsed < 0.5:
+                                    result = compile_program_machine(
+                                        image, program=program, output=output,
+                                        kind="object", timeout_seconds=0.5)
+                                    self.assertTrue(result["ok"])
+                                    self.assertEqual(output.read_bytes(), image.object_bytes)
+                                    self.assertEqual(result["machine_text_sha256"],
+                                                     sha256(image.text_bytes).hexdigest())
+                                    self.assertEqual(result["function_frames"], dict(image.function_frames))
+                                else:
+                                    with self.assertRaisesRegex(native.HIAProgramNativeRejected,
+                                                                "E_HIA_PROGRAM_LIMIT"):
+                                        compile_program_machine(
+                                            image, program=program, output=output,
+                                            kind="object", timeout_seconds=0.5)
+                                    self.assertFalse(output.exists())
+                            self.assertCountEqual(events, ["receipt_hash", "receipt_frames", "cleanup"])
+                            self.assertFalse(list(Path(temporary).glob(".hia-direct-*")))
+                        finally:
+                            observation["output_exists"] = output.exists()
+                            if output.exists():
+                                observation["output_sha256"] = sha256(output.read_bytes()).hexdigest()
+
+    def test_actual_post_close_changes_are_not_withdrawn_as_our_output(self):
+        from hepta import hia_program_native as native
+        import errno
+        import os
+        import stat
+        real_close = os.close
+        self.deadline_observations = []
+        for version in (8, 9):
+            program, image = _modern_deadline_image(version)
+            for kind in ("in_place_size", "replacement", "symlink", "extra_link"):
+                for elapsed in (0.5, 0.501):
+                    with self.subTest(version=version, kind=kind, elapsed=elapsed), \
+                            tempfile.TemporaryDirectory() as temporary:
+                        output = Path(temporary) / "program.o"
+                        clock, changes = [100.0], []
+                        observation = {"version": version, "kind": kind, "elapsed": elapsed,
+                                       "object_sha256": image.sha256, "changes": changes}
+                        self.deadline_observations.append(observation)
+
+                        def change_after_real_close(descriptor):
+                            caller = sys._getframe(1)
+                            selected = (caller.f_code.co_name == "close_publication_pin"
+                                        and caller.f_globals.get("__name__") == native.__name__)
+                            retained = os.fstat(descriptor) if selected else None
+                            result = real_close(descriptor)
+                            if selected:
+                                with self.assertRaises(OSError) as closed:
+                                    os.fstat(descriptor)
+                                self.assertEqual(closed.exception.errno, errno.EBADF)
+                                self.assertEqual(output.read_bytes(), image.object_bytes)
+                                row = {"before": list(_deadline_native9(retained)), "fd_closed": True}
+                                if kind == "in_place_size":
+                                    with output.open("ab") as stream:
+                                        stream.write(b"foreign-after-close")
+                                elif kind == "replacement":
+                                    output.unlink()
+                                    for attempt in range(64):
+                                        output.write_bytes(image.object_bytes)
+                                        output.chmod(stat.S_IMODE(retained.st_mode))
+                                        os.utime(output, ns=(retained.st_atime_ns, retained.st_mtime_ns))
+                                        current = output.lstat()
+                                        reused = ((current.st_dev, current.st_ino)
+                                                  == (retained.st_dev, retained.st_ino))
+                                        if reused or attempt == 63:
+                                            row.update(allocation_attempts=attempt + 1,
+                                                       inode_reused=reused)
+                                            break
+                                        output.unlink()
+                                elif kind == "symlink":
+                                    foreign = Path(temporary) / "foreign.o"
+                                    foreign.write_bytes(image.object_bytes)
+                                    output.unlink()
+                                    output.symlink_to(foreign)
+                                else:
+                                    os.link(output, Path(temporary) / "foreign-link.o")
+                                current = output.lstat()
+                                row["after"] = list(_deadline_native9(current))
+                                row["same_dev_ino"] = ((current.st_dev, current.st_ino)
+                                                       == (retained.st_dev, retained.st_ino))
+                                self.assertNotEqual(row["before"], row["after"])
+                                changes.append(row)
+                                clock[0] = 100.0 + elapsed
+                            return result
+
+                        try:
+                            with patch.object(native, "time", SimpleNamespace(monotonic=lambda: clock[0])), \
+                                    patch.object(os, "close", change_after_real_close), \
+                                    self.assertRaisesRegex(native.HIAProgramNativeRejected,
+                                                           "E_HIA_PROGRAM_LIMIT"):
+                                compile_program_machine(image, program=program, output=output,
+                                                        kind="object", timeout_seconds=0.5)
+                            self.assertEqual(len(changes), 1)
+                            self.assertEqual(list(_deadline_native9(output.lstat())), changes[0]["after"])
+                            expected = image.object_bytes + (b"foreign-after-close"
+                                                             if kind == "in_place_size" else b"")
+                            self.assertEqual(output.read_bytes(), expected)
+                            self.assertFalse(list(Path(temporary).glob(".hia-direct-*")))
+                        finally:
+                            observation["output_exists"] = output.exists() or output.is_symlink()
+                            if observation["output_exists"]:
+                                observation["output_native9"] = list(_deadline_native9(output.lstat()))
+                                observation["output_sha256"] = sha256(output.read_bytes()).hexdigest()
+
+    def test_actual_selected_native_tail_has_no_hosted_withdrawal_fallback(self):
+        from hepta import hia_program_native as native
+        from hepta import artifact_publication, artifact_publication_native
+        import os
+        selector = "HEPTA_HIA_ARTIFACT_PUBLICATION_MANIFEST"
+        real_cleanup = tempfile.TemporaryDirectory.cleanup
+        hosted = {"publish": artifact_publication.publish_verified,
+                  "verify": artifact_publication.verify_published}
+        self.deadline_observations = []
+        for version in (8, 9):
+            program, image = _modern_deadline_image(version)
+            for initially_selected in (False, True):
+                for elapsed in (0.499, 0.5, 0.501):
+                    with self.subTest(version=version, initially_selected=initially_selected,
+                                      elapsed=elapsed), tempfile.TemporaryDirectory() as temporary:
+                        output = Path(temporary) / "program.o"
+                        clock, calls, cleanups = [100.0], [], []
+                        observation = {"version": version, "initially_selected": initially_selected,
+                                       "elapsed": elapsed, "native_executor_executed": False,
+                                       "calls": calls, "cleanups": cleanups}
+                        self.deadline_observations.append(observation)
+
+                        def selected_contract(manifest, action, *args):
+                            self.assertEqual(manifest, "selection-control-only")
+                            self.assertIn(action, ("publish", "verify"))
+                            calls.append(action)
+                            with patch.dict(os.environ):
+                                os.environ.pop(selector, None)
+                                return hosted[action](*args)
+
+                        def selected_cleanup(directory):
+                            stage = Path(directory.name)
+                            selected = (stage.parent == Path(temporary)
+                                        and stage.name.startswith(".hia-direct-"))
+                            result = real_cleanup(directory)
+                            if selected:
+                                self.assertFalse(stage.exists())
+                                cleanups.append(str(stage))
+                                if initially_selected:
+                                    os.environ.pop(selector, None)
+                                else:
+                                    os.environ[selector] = "selection-control-only"
+                                clock[0] = 100.0 + elapsed
+                            return result
+
+                        try:
+                            with patch.dict(os.environ), \
+                                    patch.object(artifact_publication_native, "invoke_native", selected_contract), \
+                                    patch.object(native, "time", SimpleNamespace(monotonic=lambda: clock[0])), \
+                                    patch.object(tempfile.TemporaryDirectory, "cleanup", selected_cleanup):
+                                os.environ.pop(selector, None)
+                                if initially_selected:
+                                    os.environ[selector] = "selection-control-only"
+                                if elapsed < 0.5:
+                                    result = compile_program_machine(image, program=program, output=output,
+                                                                     kind="object", timeout_seconds=0.5)
+                                    self.assertTrue(result["ok"])
+                                else:
+                                    with self.assertRaisesRegex(native.HIAProgramNativeRejected,
+                                                                "E_HIA_PROGRAM_LIMIT"):
+                                        compile_program_machine(image, program=program, output=output,
+                                                                kind="object", timeout_seconds=0.5)
+                            self.assertEqual(calls, ["publish", "verify"] if initially_selected else [])
+                            self.assertEqual(len(cleanups), 1)
+                            self.assertEqual(output.read_bytes(), image.object_bytes)
+                        finally:
+                            observation["output_exists"] = output.exists()
+                            if output.exists():
+                                observation["output_sha256"] = sha256(output.read_bytes()).hexdigest()
+
+    def test_actual_staged_withdrawal_refusal_is_not_retried_after_cleanup(self):
+        from hepta import hia_program_native as native
+        from hepta.artifact_publication import PublicationRejected
+        real_verify, real_withdraw = native.verify_published, native.withdraw_own_link
+        self.deadline_observations = []
+        for version in (8, 9):
+            program, image = _modern_deadline_image(version)
+            for refusal in ("false", "error", "deleted_then_error"):
+                with self.subTest(version=version, refusal=refusal), \
+                        tempfile.TemporaryDirectory() as temporary:
+                    output = Path(temporary) / "program.o"
+                    clock, calls = [100.0], []
+                    self.deadline_observations.append({
+                        "version": version, "refusal": refusal,
+                        "object_sha256": image.sha256, "withdrawals": calls})
+
+                    def expire_after_real_verify(*args, **kwargs):
+                        result = real_verify(*args, **kwargs)
+                        clock[0] = 100.5
+                        return result
+
+                    def controlled_withdraw(*args, **kwargs):
+                        calls.append([str(value) for value in args])
+                        if refusal == "false":
+                            return False
+                        if refusal == "deleted_then_error":
+                            self.assertTrue(real_withdraw(*args, **kwargs))
+                        raise PublicationRejected("CONTROL_WITHDRAW_REFUSAL")
+
+                    expected = native.HIAProgramNativeRejected if refusal == "false" else PublicationRejected
+                    message = "E_HIA_PROGRAM_LIMIT" if refusal == "false" else "CONTROL_WITHDRAW_REFUSAL"
+                    with patch.object(native, "time", SimpleNamespace(monotonic=lambda: clock[0])), \
+                            patch.object(native, "verify_published", expire_after_real_verify), \
+                            patch.object(native, "withdraw_own_link", controlled_withdraw), \
+                            self.assertRaisesRegex(expected, message):
+                        compile_program_machine(image, program=program, output=output,
+                                                kind="object", timeout_seconds=0.5)
+                    self.assertEqual(len(calls), 1)
+                    self.assertEqual(output.exists(), refusal != "deleted_then_error")
+                    if output.exists():
+                        self.assertEqual(output.read_bytes(), image.object_bytes)
+                    self.assertFalse(list(Path(temporary).glob(".hia-direct-*")))
+                    self.deadline_observations[-1]["output_exists"] = output.exists()
+
+    def test_actual_cleanup_error_preserves_failure_and_closes_publication_fd(self):
+        from hepta import hia_program_native as native
+        import errno
+        import os
+        real_cleanup, real_close = tempfile.TemporaryDirectory.cleanup, os.close
+        self.deadline_observations = []
+        for version in (8, 9):
+            program, image = _modern_deadline_image(version)
+            with self.subTest(version=version), tempfile.TemporaryDirectory() as temporary:
+                output = Path(temporary) / "program.o"
+                cleanups, closed_fds = [], []
+                self.deadline_observations.append({
+                    "version": version, "object_sha256": image.sha256,
+                    "cleanups": cleanups, "closed_fds": closed_fds})
+
+                def failing_after_real_cleanup(directory):
+                    stage = Path(directory.name)
+                    selected = (stage.parent == Path(temporary)
+                                and stage.name.startswith(".hia-direct-"))
+                    result = real_cleanup(directory)
+                    if selected:
+                        self.assertFalse(stage.exists())
+                        cleanups.append(str(stage))
+                        raise OSError("CONTROL_AFTER_ACTUAL_CLEANUP")
+                    return result
+
+                def observed_close(descriptor):
+                    caller = sys._getframe(1)
+                    selected = (caller.f_code.co_name == "close_publication_pin"
+                                and caller.f_globals.get("__name__") == native.__name__)
+                    result = real_close(descriptor)
+                    if selected:
+                        with self.assertRaises(OSError) as closed:
+                            os.fstat(descriptor)
+                        self.assertEqual(closed.exception.errno, errno.EBADF)
+                        closed_fds.append(descriptor)
+                    return result
+
+                with patch.object(native, "time", SimpleNamespace(monotonic=lambda: 100.0)), \
+                        patch.object(tempfile.TemporaryDirectory, "cleanup", failing_after_real_cleanup), \
+                        patch.object(os, "close", observed_close), \
+                        self.assertRaisesRegex(OSError, "CONTROL_AFTER_ACTUAL_CLEANUP"):
+                    compile_program_machine(image, program=program, output=output,
+                                            kind="object", timeout_seconds=0.5)
+                self.assertEqual(len(cleanups), 1)
+                self.assertEqual(len(closed_fds), 1)
+                self.assertFalse(output.exists())
+                self.deadline_observations[-1]["output_exists"] = output.exists()
+
     def test_object_deadline_expiry_during_real_reemission_prevents_publication(self):
         from hepta import hia_program_native as native
         program = verify_program(minimal_document())

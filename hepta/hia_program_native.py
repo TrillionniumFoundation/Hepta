@@ -1059,7 +1059,67 @@ def compile_program_machine(image, *, program, output, kind="shared", linker="cc
                      "version": version.stdout.splitlines()[0] if version.stdout else "",
                      "default_target": default_target, "mode": linker_mode,
                      "role": "link_generated_object_only"}
-    with tempfile.TemporaryDirectory(prefix=".hia-direct-", dir=destination.parent) as directory:
+    # Keep publication custody until real staging cleanup and complete receipt
+    # construction have finished. The same caller deadline covers delivery.
+    import contextlib
+    publication_fd = None
+    publication_identity = None
+    publication_committed = False
+    publication_native_selected = False
+    withdrawal_attempted = False
+
+    def close_publication_pin():
+        nonlocal publication_fd, publication_identity
+        if publication_fd is not None:
+            descriptor = publication_fd
+            try:
+                publication_identity = os.fstat(descriptor)
+            finally:
+                publication_fd = None
+                os.close(descriptor)
+
+    def withdraw_retained_publication():
+        nonlocal withdrawal_attempted
+        if publication_identity is None or not publication_committed or withdrawal_attempted:
+            return False
+        withdrawal_attempted = True
+        # The selected native protocol has no retained-inode withdrawal after
+        # staging cleanup. Keep its refusal instead of substituting hosted I/O.
+        if publication_native_selected or os.environ.get("HEPTA_HIA_ARTIFACT_PUBLICATION_MANIFEST"):
+            return False
+        try:
+            current = destination.lstat()
+            fields = ("st_dev", "st_ino", "st_mode", "st_uid", "st_gid", "st_nlink",
+                      "st_size", "st_mtime_ns", "st_ctime_ns")
+            # A closed inode can be reused. This is a full point-in-time
+            # identity comparison, not an atomic compare-and-unlink promise.
+            if (stat.S_ISREG(current.st_mode)
+                    and all(getattr(current, key) == getattr(publication_identity, key)
+                            for key in fields)):
+                destination.unlink()
+                return True
+        except OSError:
+            pass
+        return False
+
+    def delivery_boundary(exc_type, _exception, _traceback):
+        # ExitStack removes the real staging directory, then refreshes and
+        # closes the retained FD, before this final delivery decision.
+        if exc_type is not None:
+            withdraw_retained_publication()
+            return False
+        try:
+            check_deadline()
+        except BaseException:
+            withdraw_retained_publication()
+            raise
+        return False
+
+    with contextlib.ExitStack() as lifetime:
+        lifetime.push(delivery_boundary)
+        lifetime.callback(close_publication_pin)
+        directory = lifetime.enter_context(tempfile.TemporaryDirectory(
+            prefix=".hia-direct-", dir=destination.parent))
         obj = Path(directory) / "program.o"
         obj.write_bytes(image.object_bytes)
         artifact = obj
@@ -1097,52 +1157,75 @@ def compile_program_machine(image, *, program, output, kind="shared", linker="cc
                 _reject("implementation or linker driver changed during build", "E_HIA_PROGRAM_STALE")
         recheck()
         check_deadline()
+        publication_fd = os.open(artifact, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
+                                 | getattr(os, "O_CLOEXEC", 0))
+        publication_identity = os.fstat(publication_fd)
+        observed_stage = artifact.lstat()
+        if (not stat.S_ISREG(publication_identity.st_mode)
+                or (publication_identity.st_dev, publication_identity.st_ino)
+                    != (observed_stage.st_dev, observed_stage.st_ino)):
+            _reject("retained staging inode differs", "E_HIA_PROGRAM_ORIGIN")
+        check_deadline()
+        publication_native_selected = bool(os.environ.get("HEPTA_HIA_ARTIFACT_PUBLICATION_MANIFEST"))
         published = publish_verified(artifact, destination, data)
+        publication_committed = True
         try:
-            recheck(); verify_published(artifact, destination, data)
+            recheck()
+            publication_native_selected = (publication_native_selected
+                or bool(os.environ.get("HEPTA_HIA_ARTIFACT_PUBLICATION_MANIFEST")))
+            verify_published(artifact, destination, data)
+            observed_publication = destination.lstat()
+            if ((observed_publication.st_dev, observed_publication.st_ino)
+                    != (publication_identity.st_dev, publication_identity.st_ino)):
+                _reject("retained publication inode differs", "E_HIA_PROGRAM_ORIGIN")
+            check_deadline()
+            result = {"schema": "hepta.hia.program.direct-native.v1", "ok": True, **scan_fields,
+                    "status": "native_emitted_not_executed", "profile": image.profile,
+                    "target": image.target, "kind": kind, "output": str(destination),
+                    "supported_core_schemas": ([program.as_dict()["schema"]] if binary64_sse2 is not None else
+                                               sorted(CORE_SCHEMAS) if scan_simd is None else ["hepta.hia.program.v9"]),
+                    "supported_opcodes": sorted(SUPPORTED_OPCODES) if scan_simd is None and binary64_sse2 is None else sorted({
+                        op["op"] for fn in program.as_dict()["functions"] for b in fn["blocks"] for op in b["ops"]}),
+                    "input_sha256": image.input_sha256, "core_sha256": image.core_sha256,
+                    "implementation_sha256": image.implementation_sha256,
+                    "machine_text_sha256": sha256(image.text_bytes).hexdigest(), "object_sha256": image.sha256,
+                    "artifact_sha256": published["sha256"], "artifact_bytes": published["bytes"],
+                    "machine_text_bytes": len(image.text_bytes), "exports": list(image.exports),
+                    "binary_inventory": inventory, "build_host": host, "toolchain": toolchain, "flags": flags,
+                    "function_frames": dict(image.function_frames),
+                    "machine_plan_sha256": image.machine_plan_sha256,
+                    "foreign_buffer_exports": [list(pair) for pair in image.foreign_buffer_exports],
+                    "implicit_profitability_optimizer_used": False,
+                    "parent_death_guarded_linker": bool(parent_death_guard) if kind == "shared" else False,
+                    "external_abi": ("SysV AMD64 scalar C functions plus explicit synchronous borrowed-byte pointer/length entrypoints"
+                                     if image.foreign_buffer_exports else
+                                     "SysV AMD64 scalar C functions; resources and multiple results are internal"),
+                    "runtime_assumptions": (["Linux x86-64 LP64 runtime and ordinary C scalar ABI",
+                        "calloc/malloc return null or fresh nonaliasing allocations; calloc initializes every byte",
+                        "free releases a live allocation; libc memory functions implement their standard byte semantics",
+                        "abort terminates execution; traps do not promise cleanup",
+                        "linker, loader, libc and host hardware are trusted; native execution has no VM step/heap/call quotas"]
+                        if binary64_sse2 is None else _binary64_runtime_assumptions(binary64_sse2)) +
+                        (["foreign caller supplies live, correctly sized allocations for the synchronous call",
+                          "mutable foreign ranges are exclusive and read-only ranges are not concurrently mutated",
+                          "numeric guards do not prove allocation provenance or pointer liveness"] if image.foreign_buffer_exports else []) +
+                        (["all CPUs available to the caller retain the verified scan ISA for the lifetime of use"]
+                         if scan_simd is not None else []),
+                    "claims": {"standalone_core_reverified": True, "direct_machine_code": True,
+                        "llvm_ir_used": False, "llvm_codegen_used": False, "assembler_used": False,
+                        "source_ast_required": False, "rust_reference_required": False,
+                        "rust_codegen_used": False, "c_codegen_used": False, "fallback_used": False,
+                        "external_linker_used": kind == "shared", "native_execution_qualified": False,
+                        "backend_refinement_proved": False, "whole_language_soundness_proved": False,
+                        "self_hosted": False, "foreign_buffer_entrypoints_exposed": bool(image.foreign_buffer_exports)}}
             check_deadline()
         except BaseException:
+            # Preserve one original withdrawal attempt, including False or
+            # selected-native rejection. The later boundary must not retry it.
+            withdrawal_attempted = True
             withdraw_own_link(artifact, destination)
             raise
-    return {"schema": "hepta.hia.program.direct-native.v1", "ok": True, **scan_fields,
-            "status": "native_emitted_not_executed", "profile": image.profile,
-            "target": image.target, "kind": kind, "output": str(destination),
-            "supported_core_schemas": ([program.as_dict()["schema"]] if binary64_sse2 is not None else
-                                       sorted(CORE_SCHEMAS) if scan_simd is None else ["hepta.hia.program.v9"]),
-            "supported_opcodes": sorted(SUPPORTED_OPCODES) if scan_simd is None and binary64_sse2 is None else sorted({
-                op["op"] for fn in program.as_dict()["functions"] for b in fn["blocks"] for op in b["ops"]}),
-            "input_sha256": image.input_sha256, "core_sha256": image.core_sha256,
-            "implementation_sha256": image.implementation_sha256,
-            "machine_text_sha256": sha256(image.text_bytes).hexdigest(), "object_sha256": image.sha256,
-            "artifact_sha256": published["sha256"], "artifact_bytes": published["bytes"],
-            "machine_text_bytes": len(image.text_bytes), "exports": list(image.exports),
-            "binary_inventory": inventory, "build_host": host, "toolchain": toolchain, "flags": flags,
-            "function_frames": dict(image.function_frames),
-            "machine_plan_sha256": image.machine_plan_sha256,
-            "foreign_buffer_exports": [list(pair) for pair in image.foreign_buffer_exports],
-            "implicit_profitability_optimizer_used": False,
-            "parent_death_guarded_linker": bool(parent_death_guard) if kind == "shared" else False,
-            "external_abi": ("SysV AMD64 scalar C functions plus explicit synchronous borrowed-byte pointer/length entrypoints"
-                             if image.foreign_buffer_exports else
-                             "SysV AMD64 scalar C functions; resources and multiple results are internal"),
-            "runtime_assumptions": (["Linux x86-64 LP64 runtime and ordinary C scalar ABI",
-                "calloc/malloc return null or fresh nonaliasing allocations; calloc initializes every byte",
-                "free releases a live allocation; libc memory functions implement their standard byte semantics",
-                "abort terminates execution; traps do not promise cleanup",
-                "linker, loader, libc and host hardware are trusted; native execution has no VM step/heap/call quotas"]
-                if binary64_sse2 is None else _binary64_runtime_assumptions(binary64_sse2)) +
-                (["foreign caller supplies live, correctly sized allocations for the synchronous call",
-                  "mutable foreign ranges are exclusive and read-only ranges are not concurrently mutated",
-                  "numeric guards do not prove allocation provenance or pointer liveness"] if image.foreign_buffer_exports else []) +
-                (["all CPUs available to the caller retain the verified scan ISA for the lifetime of use"]
-                 if scan_simd is not None else []),
-            "claims": {"standalone_core_reverified": True, "direct_machine_code": True,
-                "llvm_ir_used": False, "llvm_codegen_used": False, "assembler_used": False,
-                "source_ast_required": False, "rust_reference_required": False,
-                "rust_codegen_used": False, "c_codegen_used": False, "fallback_used": False,
-                "external_linker_used": kind == "shared", "native_execution_qualified": False,
-                "backend_refinement_proved": False, "whole_language_soundness_proved": False,
-                "self_hosted": False, "foreign_buffer_entrypoints_exposed": bool(image.foreign_buffer_exports)}}
+    return result
 
 
 def build_program_machine(document, output, *, kind="shared", linker="cc", target=TARGET,

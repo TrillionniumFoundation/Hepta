@@ -78,6 +78,8 @@ jobs:
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_authoring_return_tails
       - name: Core v9 returned-loan inspection and Agent editing interfaces
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_v9_interface_context
+      - name: Explicit version migration behavior and canonical entry controls
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_core_upgrade
       - name: Complete current-cold generation input and no-fallback controls
         run: python -B tools/run_hia_unittest_gate.py experiments.hia_compiler_owners_modular.test_cold_chain_inputs
       - name: Complete recursive bootstrap and actual predecessor custody controls
