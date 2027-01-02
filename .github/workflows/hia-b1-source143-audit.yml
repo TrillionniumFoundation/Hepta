@@ -1,0 +1,142 @@
+name: HIA b1 complete source-only preparation
+
+'on':
+  push:
+    branches:
+      - audit/hia-core-b1-source143-5ff1fe7-h48-v1
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hia-b1-source143-${{ github.sha }}-${{ github.run_attempt }}
+  cancel-in-progress: false
+
+jobs:
+  source_prepare:
+    name: Original143 WRITE for exact source 03dae834
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      GIT_OPTIONAL_LOCKS: '0'
+      HIA_SOURCE_AUDIT_ROOT: ${{ runner.temp }}/hia-b1-source143-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - name: Prepare private run evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          test ! -e "$HIA_SOURCE_AUDIT_ROOT"
+          mkdir -m 700 "$HIA_SOURCE_AUDIT_ROOT"
+          mkdir -m 700 "$HIA_SOURCE_AUDIT_ROOT/run-logs"
+      - name: Check out the exact audit carrier
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          path: carrier
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Select the original source interpreter version
+        id: python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.14.10'
+      - name: Install the original source dependencies
+        shell: bash
+        env:
+          SOURCE_PYTHON: ${{ steps.python.outputs.python-path }}
+        run: |
+          set -euo pipefail
+          "$SOURCE_PYTHON" -m pip install jsonschema==4.26.0 z3-solver==4.15.4.0 \
+            > "$HIA_SOURCE_AUDIT_ROOT/run-logs/dependencies.stdout" \
+            2> "$HIA_SOURCE_AUDIT_ROOT/run-logs/dependencies.stderr"
+      - name: Check out the independently tested source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 03dae8342036045edfd5e039a9ca1838cc118a03
+          path: tested-source
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Fetch the complete original source parent history
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C "$GITHUB_WORKSPACE/tested-source" rev-parse --is-shallow-repository)" = true
+          git -C "$GITHUB_WORKSPACE/tested-source" fetch --unshallow --no-tags origin \
+            03dae8342036045edfd5e039a9ca1838cc118a03 \
+            > "$HIA_SOURCE_AUDIT_ROOT/run-logs/complete-history.stdout" \
+            2> "$HIA_SOURCE_AUDIT_ROOT/run-logs/complete-history.stderr"
+          test "$(git -C "$GITHUB_WORKSPACE/tested-source" rev-parse --is-shallow-repository)" = false
+      - name: Retain the actual carrier workflow
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp "$GITHUB_WORKSPACE/carrier/.github/workflows/hia-b1-source143-audit.yml" \
+            "$HIA_SOURCE_AUDIT_ROOT/run-logs/carrier-workflow.yml"
+      - name: Admit complete source bytes, Git modes and all real parents
+        id: admit
+        shell: bash
+        env:
+          SOURCE_PYTHON: ${{ steps.python.outputs.python-path }}
+        run: |
+          set -euo pipefail
+          "$SOURCE_PYTHON" -I -B "$GITHUB_WORKSPACE/carrier/.github/hia-source143-audit/audit.py" admit \
+            --source "$GITHUB_WORKSPACE/tested-source" \
+            --carrier "$GITHUB_WORKSPACE/carrier" \
+            --evidence "$HIA_SOURCE_AUDIT_ROOT/evidence" \
+            --contract "$GITHUB_WORKSPACE/carrier/.github/hia-source143-audit/contract.json" \
+            > "$HIA_SOURCE_AUDIT_ROOT/run-logs/admission.stdout" \
+            2> "$HIA_SOURCE_AUDIT_ROOT/run-logs/admission.stderr"
+      - name: Run every original143 author under the original 900 plus 3 owner
+        id: write143
+        shell: bash
+        env:
+          SOURCE_PYTHON: ${{ steps.python.outputs.python-path }}
+        run: |
+          set -euo pipefail
+          "$SOURCE_PYTHON" -I -B "$GITHUB_WORKSPACE/carrier/.github/hia-source143-audit/audit.py" stage \
+            --source "$GITHUB_WORKSPACE/tested-source" \
+            --carrier "$GITHUB_WORKSPACE/carrier" \
+            --evidence "$HIA_SOURCE_AUDIT_ROOT/evidence" \
+            --contract "$GITHUB_WORKSPACE/carrier/.github/hia-source143-audit/contract.json" \
+            --stage write143 \
+            > "$HIA_SOURCE_AUDIT_ROOT/run-logs/write143.stdout" \
+            2> "$HIA_SOURCE_AUDIT_ROOT/run-logs/write143.stderr"
+      - name: Independently recheck original evidence and seal generated postimages
+        if: ${{ always() }}
+        shell: bash
+        env:
+          SOURCE_PYTHON: ${{ steps.python.outputs.python-path }}
+        run: |
+          set -euo pipefail
+          "$SOURCE_PYTHON" -I -B "$GITHUB_WORKSPACE/carrier/.github/hia-source143-audit/audit.py" seal \
+            --source "$GITHUB_WORKSPACE/tested-source" \
+            --carrier "$GITHUB_WORKSPACE/carrier" \
+            --evidence "$HIA_SOURCE_AUDIT_ROOT/evidence" \
+            --contract "$GITHUB_WORKSPACE/carrier/.github/hia-source143-audit/contract.json" \
+            > "$HIA_SOURCE_AUDIT_ROOT/run-logs/seal.stdout" \
+            2> "$HIA_SOURCE_AUDIT_ROOT/run-logs/seal.stderr"
+      - name: Preserve complete original streams and reviewed source artifacts
+        if: ${{ always() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hia-b1-source143-${{ github.sha }}-${{ github.run_attempt }}
+          retention-days: 30
+          if-no-files-found: error
+          path: |
+            ${{ env.HIA_SOURCE_AUDIT_ROOT }}/run-logs
+            ${{ env.HIA_SOURCE_AUDIT_ROOT }}/evidence.zip
+            ${{ env.HIA_SOURCE_AUDIT_ROOT }}/evidence/*.json
+            ${{ env.HIA_SOURCE_AUDIT_ROOT }}/evidence/*.txt
+            ${{ env.HIA_SOURCE_AUDIT_ROOT }}/evidence/source.commit
+            ${{ env.HIA_SOURCE_AUDIT_ROOT }}/evidence/source.tree.z
+            ${{ env.HIA_SOURCE_AUDIT_ROOT }}/evidence/source.index.z
+            ${{ env.HIA_SOURCE_AUDIT_ROOT }}/evidence/complete-parent-commits.batch
+            ${{ env.HIA_SOURCE_AUDIT_ROOT }}/evidence/retained-controls
+            ${{ env.HIA_SOURCE_AUDIT_ROOT }}/evidence/write143/*.json
+            ${{ env.HIA_SOURCE_AUDIT_ROOT }}/evidence/write143/*.txt
+            ${{ env.HIA_SOURCE_AUDIT_ROOT }}/evidence/write143/*.log
+            ${{ env.HIA_SOURCE_AUDIT_ROOT }}/evidence/write143/stdout
+            ${{ env.HIA_SOURCE_AUDIT_ROOT }}/evidence/write143/stderr
+            ${{ env.HIA_SOURCE_AUDIT_ROOT }}/evidence/write143/generated-postimages
