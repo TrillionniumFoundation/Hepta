@@ -33,7 +33,8 @@ AARCH64_TARGET = "aarch64-unknown-linux-gnu"
 TARGETS = frozenset({TARGET, AARCH64_TARGET})
 # Distinguish an omitted legacy linker from an explicit external-linker request.
 _DEFAULT_MODULE_LINKER = object()
-_SIGNATURE = {"params", "results", "effects", "return_loans"}
+_SIGNATURE_FIELDS = ("params", "results", "effects", "return_loans")
+_SIGNATURE = set(_SIGNATURE_FIELDS)
 _INTERFACE_DIAGNOSTIC_SOURCE = ContextVar("hia_module_interface_diagnostic_source", default=None)
 _MAX_INTERFACE_DIAGNOSTIC_PATHS = 32
 
@@ -349,7 +350,8 @@ def _signature(function):
 
 
 def _checked_signature(row, schema, *, source_path=None):
-    for field in _SIGNATURE:
+    # List-shape refusal priority is part of the interface's diagnostic contract.
+    for field in _SIGNATURE_FIELDS:
         _require_source(type(row[field]) is list, "signature " + field + " must be a list",
                         paths=(_source_path(source_path, field),))
     _require_source(all(type(t) is str and t in TYPES for t in row["params"] + row["results"]),

@@ -100,6 +100,131 @@ class CompleteSourceMapTests(unittest.TestCase):
         self.assertEqual(mapping["core_sha256"], checked.sha256)
         return checked, mapping
 
+    def assert_declaration_refusal(self, document, path, related=()):
+        text = json.dumps(document, ensure_ascii=False, indent=2)
+        text = text.replace('"functions"', r'"\u0066unctions"')
+        text = text.replace('"return_loans"', r'"\u0072eturn_loans"')
+        raw = ("\r\n" + text.replace("\n", "\r\n") + "\r\n").encode("utf-8")
+        with self.assertRaises(HIAProgramRejected) as ordinary:
+            verify_program(raw)
+        with self.assertRaises(HIAProgramRejected) as mapped:
+            verify_source_with_map(raw, source_name="declaration-é.json")
+        self.assertEqual((type(mapped.exception), mapped.exception.code, str(mapped.exception)),
+                         (type(ordinary.exception), ordinary.exception.code, str(ordinary.exception)))
+        self.assertEqual(mapped.exception.related_values, ordinary.exception.related_values)
+        context = dict(mapped.exception.location)
+        origin = context.pop("composite_origin")
+        self.assertEqual(context, {} if ordinary.exception.location is None else ordinary.exception.location)
+        self.assertEqual(origin["source_paths"], [path])
+        self.assertEqual(origin["related_source_paths"], list(related))
+        self.assertEqual(origin["kind"], "declaration")
+        self.assertEqual(origin["stage"], "elaboration")
+        self.assertFalse(origin["synthetic"])
+        diagnostic = program_diagnostic(mapped.exception)
+        self.assertEqual(diagnostic["source_name"], "declaration-é.json")
+        self.assertEqual(diagnostic["source_sha256"], sha256(raw).hexdigest())
+        self.assertEqual(diagnostic["source_bytes"], len(raw))
+        mapping = diagnostic["source_mapping"]
+        self.assertEqual((mapping["status"], mapping["location_status"]), ("partial", "located"))
+        self.assertFalse(mapping["complete"])
+        self.assertFalse(mapping["whole_core_admission_checked"])
+        self.assertFalse(mapping["mapping_grants_admission"])
+        self.assertEqual([row["path"] for row in diagnostic["related"]], list(related))
+        spans = [(path, diagnostic["span"])] + [
+            (row["path"], row["span"]) for row in diagnostic["related"]]
+        for pointer, span in spans:
+            value = document
+            for part in pointer.split("/")[1:]:
+                part = part.replace("~1", "/").replace("~0", "~")
+                value = value[int(part)] if type(value) is list else value[part]
+            self.assertEqual(json.loads(raw[span["byte_start"]:span["byte_end"]]), value)
+            for byte_key, line_key, column_key in (
+                    ("byte_start", "line", "column"), ("byte_end", "end_line", "end_column")):
+                prefix = raw[:span[byte_key]].decode("utf-8")
+                self.assertEqual(span[line_key], prefix.count("\n") + 1)
+                self.assertEqual(span[column_key], len(prefix.rsplit("\n", 1)[-1]) + 1)
+        return diagnostic
+
+    def test_early_composite_signatures_locate_original_fields_without_changing_valid_core(self):
+        for schema in sorted(COMPOSITE_SCHEMAS):
+            value = alias_program()
+            value["schema"] = schema
+            original = deepcopy(value)
+            with self.subTest(schema=schema, case="valid"):
+                self.checked_map(value)
+                self.assertEqual(value, original)
+            for field, invalid in (
+                    ("name", False), ("params", False), ("params", [{"name": "x", "type": "不存在"}]),
+                    ("returns", False), ("returns", ["不存在"]), ("effects", False),
+                    ("effects", ["not_an_effect"])):
+                bad = deepcopy(value)
+                bad["functions"][0][field] = invalid
+                with self.subTest(schema=schema, field=field, value=invalid):
+                    self.assert_declaration_refusal(bad, "/functions/0/" + field)
+
+    def test_early_returned_loan_refusals_bind_actual_annotations_and_related_declarations(self):
+        value = composite_returned_loan_program()
+        self.checked_map(value)
+        result = "/functions/0/returns/0"
+        formal = "/functions/0/params/0"
+        cases = [
+            ("arity-type", False, "return_loans", ("/functions/0/returns",)),
+            ("arity-count", [], "return_loans", ("/functions/0/returns",)),
+            ("annotation-type", [False], "return_loans/0", (result,)),
+            ("missing-param", [{"fields": ["first"]}], "return_loans/0", (result,)),
+            ("param-type", [{"param": False, "fields": ["first"]}],
+             "return_loans/0/param", (result, "/functions/0/params")),
+            ("unknown-param", [{"param": "absent", "fields": ["first"]}],
+             "return_loans/0/param", (result, "/functions/0/params")),
+            ("path-type", [{"param": "pair", "fields": False}],
+             "return_loans/0/fields", (result, formal)),
+            ("field-type", [{"param": "pair", "fields": [False]}],
+             "return_loans/0/fields/0", (result, formal)),
+            ("unknown-field", [{"param": "pair", "fields": ["absent"]}],
+             "return_loans/0/fields/0", (result, formal)),
+        ]
+        for label, loans, suffix, related in cases:
+            bad = deepcopy(value)
+            bad["functions"][0]["return_loans"] = loans
+            with self.subTest(case=label):
+                self.assert_declaration_refusal(bad, "/functions/0/" + suffix, related)
+        bad = deepcopy(value)
+        bad["functions"][0]["returns"] = ["mutbuf"]
+        with self.subTest(case="insufficient-permission"):
+            self.assert_declaration_refusal(bad, "/functions/0/return_loans/0", (result, formal))
+        bad = deepcopy(value)
+        del bad["functions"][0]["return_loans"]
+        with self.subTest(case="missing-origin-has-no-token"):
+            self.assert_declaration_refusal(bad, "/functions/0", (result,))
+        bad = alias_program()
+        bad["schema"] = "hepta.hia.composite.v4"
+        bad["functions"][0]["return_loans"] = [False]
+        with self.subTest(case="nonloan-annotation"):
+            self.assert_declaration_refusal(bad, "/functions/0/return_loans/0", (result,))
+
+    def test_signature_capture_does_not_locate_later_unobserved_task_protocol_checks(self):
+        bad = alias_program()
+        bad["functions"][0]["effects"] = False
+        self.assert_declaration_refusal(bad, "/functions/0/effects")
+        task = task_program()
+        task["types"][2]["cancel"] = "not_found"
+        raw = wire(task)
+        with self.assertRaises(HIAProgramRejected) as ordinary:
+            verify_program(raw)
+        with self.assertRaises(HIAProgramRejected) as mapped:
+            verify_source_with_map(raw)
+        self.assertEqual((mapped.exception.code, str(mapped.exception)),
+                         (ordinary.exception.code, str(ordinary.exception)))
+        self.assertEqual(mapped.exception.location, ordinary.exception.location)
+        diagnostic = program_diagnostic(mapped.exception)
+        self.assertEqual(diagnostic["source_mapping"]["status"], "partial")
+        self.assertEqual(diagnostic["source_mapping"]["location_status"], "unlocated")
+        self.assertFalse(diagnostic["source_mapping"]["complete"])
+        self.assertIsNone(diagnostic["span"])
+        self.assertEqual(diagnostic["related"], [])
+        self.checked_map(alias_program())
+        self.checked_map(composite_returned_loan_program())
+
     def test_all_primitive_versions_keep_exact_core_and_complete_identities(self):
         for version in range(1, 10):
             with self.subTest(version=version):

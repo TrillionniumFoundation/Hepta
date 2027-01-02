@@ -202,7 +202,122 @@ def _module_cli_result(argv):
 
 
 
+def signature_order_cases():
+    """Multiple malformed fields keep one declared diagnostic priority."""
+    order = ("params", "results", "effects", "return_loans")
+    cases = []
+    for kind in ("imports", "exports"):
+        for first in range(len(order)):
+            document = simple()
+            if kind == "imports":
+                row = deepcopy(document["modules"][0]["interface"]["exports"][0])
+                row.update(alias="callee", namespace="provider")
+                document["modules"][0]["interface"]["imports"] = [row]
+            else:
+                row = document["modules"][0]["interface"]["exports"][0]
+            for index in range(first, len(order)):
+                row[order[index]] = (False, 1, {}, "not-a-list")[index]
+            cases.append((kind + ":" + order[first], document,
+                          "/modules/0/interface/" + kind + "/0/" + order[first], order[first]))
+    return cases
+
+
 class ModuleSourceMapSourceTests(unittest.TestCase):
+    def test_signature_field_priority_preserves_plain_errors_locations_and_valid_projection(self):
+        from hepta import hia_module_interface as interface
+        from hepta.hia_program import verify_program
+        for version in range(1, 10):
+            document = simple(version)
+            original = deepcopy(document)
+            raw = wire(document)
+            legacy, _, admitted_raw = interface._adapt_typed(raw, TARGET)
+            self.assertEqual(admitted_raw, raw)
+            self.assertEqual(document, original)
+            self.assertEqual(
+                verify_program(legacy["modules"][0]["core"]).canonical_bytes,
+                verify_program(document["modules"][0]["core"]).canonical_bytes)
+        for label, document, path, field in signature_order_cases():
+            raw = wire(document).replace(b'"return_loans"', br'"\u0072eturn_loans"')
+            with self.subTest(case=label), self.assertRaises(ModuleInterfaceRejected) as plain:
+                link_module_workspace(raw, native=None, target=TARGET)
+            self.assertEqual(vars(plain.exception), {"code": "E_HIA_MODULE_INTERFACE"})
+            self.assertEqual(str(plain.exception),
+                             "E_HIA_MODULE_INTERFACE: signature " + field + " must be a list")
+            with patch("hepta.hia_module_source_map._link_adapted_workspace",
+                       side_effect=AssertionError("invalid signature reached the graph")) as graph:
+                with self.assertRaises(ModuleInterfaceRejected) as mapped:
+                    link_module_workspace_with_map(raw, native=None, target=TARGET,
+                                                   source_name="signature-order.json")
+            graph.assert_not_called()
+            self.assertEqual((mapped.exception.code, str(mapped.exception)),
+                             (plain.exception.code, str(plain.exception)))
+            assert_interface_span(self, program_diagnostic(mapped.exception), raw, document, path,
+                                  "E_HIA_MODULE_INTERFACE")
+
+    def test_signature_refusal_priority_is_identical_in_independent_hash_seed_processes(self):
+        import subprocess
+        import sys
+        from hepta import hia_module_interface as interface
+        cases = signature_order_cases()
+        payload = json.dumps([
+            {"label": label, "raw": wire(document).decode("utf-8")}
+            for label, document, _, _ in cases], ensure_ascii=False)
+        # Do not use -E/-I: this control must actually select each new process's
+        # hash seed. It adapts/locates rejected declarations, never runs a graph.
+        script = r'''
+import hashlib
+import json
+import os
+from pathlib import Path
+import sys
+from hepta import hia_module_interface as interface
+from hepta.hia_core_api import link_module_workspace, link_module_workspace_with_map
+from hepta.hia_diagnostics import program_diagnostic
+
+results = []
+for case in json.load(sys.stdin):
+    raw = case["raw"].encode("utf-8")
+    try:
+        link_module_workspace(raw, native=None, target=interface.TARGET)
+    except interface.ModuleInterfaceRejected as error:
+        plain = {"code": error.code, "message": str(error), "fields": sorted(vars(error))}
+    else:
+        raise AssertionError("invalid signature was accepted")
+    try:
+        link_module_workspace_with_map(raw, native=None, target=interface.TARGET,
+                                       source_name="signature-order.json")
+    except interface.ModuleInterfaceRejected as error:
+        results.append({"label": case["label"], "plain": plain,
+                        "diagnostic": program_diagnostic(error)})
+    else:
+        raise AssertionError("invalid mapped signature was accepted")
+print(json.dumps({"seed": os.environ["PYTHONHASHSEED"],
+                  "module_sha256": hashlib.sha256(Path(interface.__file__).read_bytes()).hexdigest(),
+                  "results": results}, sort_keys=True, ensure_ascii=False))
+'''
+        expected = None
+        source_sha = sha256(Path(interface.__file__).read_bytes()).hexdigest()
+        for seed in ("0", "1", "7", "123456"):
+            with self.subTest(seed=seed):
+                child = subprocess.run([sys.executable, "-B", "-c", script],
+                    input=payload, text=True, capture_output=True, check=True, timeout=15,
+                    cwd=Path(__file__).resolve().parents[1],
+                    env={**os.environ, "PYTHONHASHSEED": seed})
+                packet = json.loads(child.stdout)
+                self.assertEqual(packet["seed"], seed)
+                self.assertEqual(packet["module_sha256"], source_sha)
+                self.assertEqual(len(packet["results"]), len(cases))
+                for actual, (label, document, path, field) in zip(packet["results"], cases):
+                    self.assertEqual(actual["label"], label)
+                    self.assertEqual(actual["plain"], {
+                        "code": "E_HIA_MODULE_INTERFACE", "fields": ["code"],
+                        "message": "E_HIA_MODULE_INTERFACE: signature " + field + " must be a list"})
+                    assert_interface_span(self, actual["diagnostic"], wire(document), document, path,
+                                          "E_HIA_MODULE_INTERFACE")
+                if expected is None:
+                    expected = packet["results"]
+                self.assertEqual(packet["results"], expected)
+
     def test_shape_and_identifier_origins_preserve_plain_errors_and_reject_foreign_scopes(self):
         from hepta import hia_module_interface as interface
         from hepta import hia_module_source_map as maps

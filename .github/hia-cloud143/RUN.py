@@ -17,7 +17,7 @@ OWNER_PINS = {
     'ORIGINAL_OWNER.py': '415fc329ce3feae64dc6d3dc10aa1863a992d7b6ac1e83bc0df6a4fbaf72ceea',
     'MAINTENANCE_OWNER.py': '45d8226e159a328eeba8daa541b1e1135f282a27cdb9dca395fd9290dd7b256c',
 }
-BRANCH = 'codex/hia-proof-obligations-cloud143-generation-a79e-r1'
+BRANCH = 'codex/hia-source-map-declarations-cloud143-generation-a79e-r1'
 
 
 def require(value, message):
@@ -147,8 +147,11 @@ def main(argv=None):
                 and completed['cli_source_controls_passed'] is True
                 and completed['cli_module_discovery_complete'] is True
                 and completed['cli_native_execution_qualified'] is False
-                and completed['proof_source_controls_passed'] is True,
-                'incomplete original source maintenance or explicit CLI/proof source controls')
+                and completed['proof_source_controls_passed'] is True
+                and completed['source_map_source_controls_passed'] is True
+                and completed['source_map_module_discovery_complete'] is True
+                and completed['source_map_native_execution_qualified'] is False,
+                'incomplete original source maintenance or explicit CLI/proof/source-map controls')
         report.update(status='PASS', github=github, candidate_tree=completed['candidate_tree'],
                       source_files=completed['source_files'], source_bytes=completed['source_bytes'],
                       related_natural_count=completed['related_natural_count'],
@@ -158,6 +161,12 @@ def main(argv=None):
                       cli_native_execution_qualified=False,
                       proof_source_natural_count=completed['proof_source_natural_count'],
                       proof_source_natural_ids=completed['proof_source_natural_ids'],
+                      source_map_source_natural_count=completed['source_map_source_natural_count'],
+                      source_map_module_natural_count=completed['source_map_module_natural_count'],
+                      source_map_native_discovered_count=completed['source_map_native_discovered_count'],
+                      source_map_source_natural_ids=completed['source_map_source_natural_ids'],
+                      source_map_module_natural_ids=completed['source_map_module_natural_ids'],
+                      source_map_native_execution_qualified=False,
                       changed_outputs=completed['changed_outputs'])
     except BaseException as error:
         report.update(error=repr(error), traceback=traceback.format_exc())

@@ -438,6 +438,7 @@ class _Elaborator:
         self._native_function_session = (None if function_owner is None else
             function_owner.session(self, legacy=legacy))
     def _reference_initialize(self, document, *, legacy=False):
+        capture = getattr(self, "_origin_capture", None)
         _keys(document, {"schema", "module", "types", "functions"}, "nominal program")
         if type(document["schema"]) is not str or document["schema"] not in COMPOSITE_SCHEMAS:
             _reject("unsupported nominal program schema", "E_HIA_SCHEMA")
@@ -461,14 +462,22 @@ class _Elaborator:
         self.functions, self.signatures, self.return_origins = {}, {}, {}
         self.helpers, self.helper_names = [], {}
         for fn in functions:
+            if capture is not None:
+                capture.at(fn)
             fields = {"name", "params", "returns", "effects", "entry", "blocks"}
             if self.parameter_loan_returns and type(fn) is dict and "return_loans" in fn:
                 fields.add("return_loans")
             _keys(fn, fields, "function")
+            if capture is not None:
+                capture.declaration(fn, "name")
             name = _name(fn["name"], "function")
             if name in self.functions:
                 _reject("duplicate nominal function", "E_HIA_NAME")
+            if capture is not None:
+                capture.declaration(fn, "params")
             params = self.parameters(fn["params"])
+            if capture is not None:
+                capture.declaration(fn, "returns")
             if type(fn["returns"]) is not list:
                 _reject("function returns must be a list", "E_HIA_TYPE")
             returns = tuple(self.types.resolve(t) for t in fn["returns"])
@@ -476,14 +485,21 @@ class _Elaborator:
                    for t in returns):
                 _reject("stored loans may not escape a function", "E_HIA_LOAN")
             if self.parameter_loan_returns:
+                if capture is not None:
+                    capture.declaration(fn, "return_loans", related=(("returns",), ("params",)))
                 self.return_origins[name] = (self.types.loan_origins(fn, params, returns)
-                    if selected is not None else self.loan_origins(fn, params, returns))
+                    if selected is not None else self.loan_origins(
+                        fn, params, returns, _origin_capture=capture))
+            if capture is not None:
+                capture.declaration(fn, "effects")
             effects = fn["effects"]
             if (type(effects) is not list or any(type(e) is not str or e not in EFFECTS for e in effects)
                     or len(set(effects)) != len(effects)):
                 _reject("unknown/duplicate nominal function effect", "E_HIA_EFFECT")
             self.functions[name] = fn
             self.signatures[name] = (params, returns)
+        if capture is not None:
+            capture.at(None)
         # Concrete tasks, including unused declarations, must name a full
         # checked polling/cancellation protocol; no foreign function contracts.
         for definition in document["types"]:
@@ -495,7 +511,7 @@ class _Elaborator:
             function_owner.session(self, legacy=legacy))
 
     @staticmethod
-    def loan_origins(fn, params, returns):
+    def loan_origins(fn, params, returns, *, _origin_capture=None):
         """Resolve v4 source names/field paths, never caller-supplied slot IDs.
 
         Only a primitive incoming loan or a loan-only record's primitive leaf
@@ -504,28 +520,46 @@ class _Elaborator:
         formal's actual generated entry parameter. Primitive Core then checks
         ancestry, permission, CFG joins and every call independently.
         """
+        capture = _origin_capture
+        if capture is not None:
+            capture.declaration(fn, "return_loans", related=(("returns",),))
         annotations = fn.get("return_loans", [None] * len(returns))
         if type(annotations) is not list or len(annotations) != len(returns):
             _reject("nominal return_loans must match return arity", "E_HIA_LOAN")
         parameters, result = dict(params), []
-        for typ, annotation in zip(returns, annotations):
+        for result_index, (typ, annotation) in enumerate(zip(returns, annotations)):
+            related = (("returns", result_index),)
+            if capture is not None:
+                capture.declaration(fn, "return_loans", result_index, related=related)
             if not typ.has_loans:
                 if annotation is not None:
                     _reject("nonloan nominal result requires a null origin", "E_HIA_LOAN")
                 result.append(None)
                 continue
             _keys(annotation, {"param", "fields"}, "nominal returned-loan origin")
+            if capture is not None:
+                capture.declaration(fn, "return_loans", result_index, "param",
+                                    related=related + (("params",),))
             name = _name(annotation["param"], "returned-loan parameter")
             if name not in parameters:
                 _reject("returned loan names no original parameter", "E_HIA_LOAN")
             selected = parameters[name]
+            if capture is not None:
+                parameter_index = next(i for i, (candidate, _) in enumerate(params) if candidate == name)
+                related += (("params", parameter_index),)
+                capture.declaration(fn, "return_loans", result_index, "param", related=related)
             if selected.kind not in {"primitive", "record"} or selected.owns:
                 _reject("returned-loan origin requires an incoming loan-only parameter", "E_HIA_LOAN")
+            if capture is not None:
+                capture.declaration(fn, "return_loans", result_index, "fields", related=related)
             path = annotation["fields"]
             if type(path) is not list or len(path) > MAX_TYPE_DEPTH:
                 _reject("returned-loan field path exceeds finite budget", "E_HIA_LIMIT")
             offset = 0
-            for field in path:
+            for field_index, field in enumerate(path):
+                if capture is not None:
+                    capture.declaration(fn, "return_loans", result_index, "fields", field_index,
+                                        related=related)
                 _name(field, "returned-loan field")
                 if selected.kind != "record":
                     _reject("returned-loan path must traverse record fields", "E_HIA_LOAN")
@@ -536,6 +570,8 @@ class _Elaborator:
                     offset += len(nested.flat)
                 else:
                     _reject("returned-loan path names no record field", "E_HIA_LOAN")
+            if capture is not None:
+                capture.declaration(fn, "return_loans", result_index, related=related)
             if (selected.kind != "primitive" or selected.key not in {"readbuf", "mutbuf"}
                     or typ.key == "mutbuf" and selected.key != "mutbuf"):
                 _reject("returned-loan field must be an incoming loan with sufficient permission", "E_HIA_LOAN")

@@ -14,6 +14,9 @@ REPORT = {'schema': 'hepta.audit.cloud143-source-maintenance.v1',
           'related_controls_passed': False, 'cli_source_controls_passed': False,
           'cli_module_discovery_complete': False, 'cli_native_execution_qualified': False,
           'proof_source_controls_passed': False,
+          'source_map_source_controls_passed': False,
+          'source_map_module_discovery_complete': False,
+          'source_map_native_execution_qualified': False,
           'commands': [], 'closure_failures': []}
 BEFORE = {}
 HELD = {}
@@ -171,6 +174,64 @@ try:
     REPORT.update(proof_source_controls_passed=True,
                   proof_source_natural_count=24,
                   proof_source_natural_ids=pin(OUT / 'proof-source-discovery.stdout'))
+    source_map_source = INPUT['source_map_source_selectors']
+    source_map_module = INPUT['source_map_module_selectors']
+    source_map_native = INPUT['source_map_native_selectors']
+    expected_map_source = INPUT['source_map_expected_source_ids']
+    expected_map_native = INPUT['source_map_expected_native_ids']
+    expected_map_module = INPUT['source_map_expected_module_ids']
+    require(source_map_source == [
+                'tests.test_hia_complete_source_map.AgentCompleteSourceMapTests',
+                'tests.test_hia_complete_source_map.CompleteSourceMapAssemblyTests',
+                'tests.test_hia_complete_source_map.CompleteSourceMapSelectionTests',
+                'tests.test_hia_complete_source_map.CompleteSourceMapTests',
+                'tests.test_hia_module_source_map.ModuleSourceMapSourceTests']
+            and source_map_module == ['tests.test_hia_complete_source_map',
+                                      'tests.test_hia_module_source_map']
+            and source_map_native == ['tests.test_hia_module_source_map.ModuleSourceMapNativeTests']
+            and INPUT['source_map_controls_seconds'] == 180
+            and INPUT['source_map_native_execution_qualified'] is False,
+            'complete source-map source/native selector scope differs')
+    for names, count, selectors in (
+            (expected_map_source, 69, source_map_source),
+            (expected_map_native, 22, source_map_native),
+            (expected_map_module, 91, source_map_module)):
+        require(type(names) is list and len(names) == len(set(names)) == count
+                and all(type(name) is str and '_FailedTest' not in name
+                        and any(name.startswith(selector + '.') for selector in selectors)
+                        for name in names)
+                and all(any(name.startswith(selector + '.') for name in names)
+                        for selector in selectors),
+                'source-map complete expected natural domain differs')
+    require(set(expected_map_source).isdisjoint(expected_map_native)
+            and set(expected_map_module) == set(expected_map_source) | set(expected_map_native)
+            and [name for name in expected_map_module if name in set(expected_map_source)] == expected_map_source
+            and [name for name in expected_map_module if name in set(expected_map_native)] == expected_map_native,
+            'source-map complete natural partition or order differs')
+    for label, args in (
+        ('source-map-source-discovery', [str(PYTHON), '-B', '-c', DISCOVERY_CODE,
+                                         json.dumps(source_map_source)]),
+        ('source-map-source-full', [str(PYTHON), '-B', 'tools/run_hia_unittest_gate.py',
+                                    *source_map_source]),
+        ('source-map-module-discovery', [str(PYTHON), '-B', '-c', DISCOVERY_CODE,
+                                         json.dumps(source_map_module)])):
+        run_recorded(args, output=OUT, label=label, remaining=remaining,
+                     maximum=180, records=REPORT['commands'])
+    source_map_discovery = json.loads((OUT / 'source-map-source-discovery.stdout').read_bytes())
+    source_map_module_discovery = json.loads((OUT / 'source-map-module-discovery.stdout').read_bytes())
+    require(source_map_discovery == {'selectors': source_map_source,
+                                      'count': 69, 'ids': expected_map_source}
+            and type(source_map_discovery['count']) is int
+            and source_map_module_discovery == {'selectors': source_map_module,
+                                                'count': 91, 'ids': expected_map_module}
+            and type(source_map_module_discovery['count']) is int,
+            'actual complete source-map natural discovery differs')
+    REPORT.update(source_map_source_controls_passed=True,
+                  source_map_module_discovery_complete=True,
+                  source_map_source_natural_count=69, source_map_module_natural_count=91,
+                  source_map_native_discovered_count=22,
+                  source_map_source_natural_ids=pin(OUT / 'source-map-source-discovery.stdout'),
+                  source_map_module_natural_ids=pin(OUT / 'source-map-module-discovery.stdout'))
     REPORT['status'] = 'PASS'
 except BaseException as error:
     REPORT.update(error=repr(error), traceback=traceback.format_exc())

@@ -93,6 +93,7 @@ class _ElaborationOriginCapture:
         self.records = {}
         self.helper_requests = {}
         self.current = None
+        self.current_related = ()
         # A malformed source still receives its original semantic refusal.
         # Register only actual containers; this is not a second shape checker.
         functions = document.get("functions")
@@ -129,6 +130,35 @@ class _ElaborationOriginCapture:
     def at(self, source):
         row = self.source_objects.get(id(source))
         self.current = row[1:] if row is not None and row[0] is source else None
+        self.current_related = ()
+
+    def declaration(self, source, *parts, related=()):
+        """Observe an actual declaration check in its original source container.
+
+        Missing fields stop at the nearest existing container. This does not
+        reconstruct a token, resolve a type, or infer a generated name.
+        """
+        self.at(source)
+        if self.current is None:
+            return
+        root = self.current[0]
+
+        def locate(path):
+            node, pointer = source, root
+            for part in path:
+                if type(node) is dict and type(part) is str and part in node:
+                    node = node[part]
+                elif type(node) is list and type(part) is int and 0 <= part < len(node):
+                    node = node[part]
+                else:
+                    break
+                pointer += "/" + str(part).replace("~", "~0").replace("/", "~1")
+            return pointer
+
+        primary = locate(parts)
+        self.current = (primary, "declaration")
+        self.current_related = tuple(dict.fromkeys(
+            path for path in (locate(parts) for parts in related) if path != primary))
 
     def _path(self, source):
         row = self.source_objects.get(id(source))
@@ -246,7 +276,8 @@ class _ElaborationOriginCapture:
     def elaboration_refusal(self, error):
         origin = None if self.current is None else {
             "source_paths": [self.current[0]], "kind": self.current[1],
-            "stage": "elaboration", "synthetic": False, "related_source_paths": []}
+            "stage": "elaboration", "synthetic": False,
+            "related_source_paths": list(self.current_related)}
         self._bind(error, origin)
 
     def primitive_refusal(self, error, lowered):

@@ -214,8 +214,11 @@ def validate_related_controls(common, config, root, retained, maintained):
             and maintained['cli_source_controls_passed'] is True
             and maintained['cli_module_discovery_complete'] is True
             and maintained['cli_native_execution_qualified'] is False
-            and maintained['proof_source_controls_passed'] is True,
-            'original maintenance or CLI/proof source completion flags are not true')
+            and maintained['proof_source_controls_passed'] is True
+            and maintained['source_map_source_controls_passed'] is True
+            and maintained['source_map_module_discovery_complete'] is True
+            and maintained['source_map_native_execution_qualified'] is False,
+            'original maintenance or CLI/proof/source-map completion flags are not true')
     gate = common.pin(common.SOURCE / 'tools/run_hia_unittest_gate.py')
     require({k: gate[k] for k in ('bytes', 'sha256', 'git_blob')} == common.INPUT['related_gate_source'],
             'complete nonempty anomaly-free original gate source differs')
@@ -239,7 +242,13 @@ def validate_related_controls(common, config, root, retained, maintained):
         ('proof-source-discovery', [config['python'], '-B', '-c', discovery_literals[0],
                                     json.dumps(common.INPUT['proof_source_selectors'])], 180),
         ('proof-source-full', [config['python'], '-B', 'tools/run_hia_unittest_gate.py',
-                               *common.INPUT['proof_source_selectors']], 180)]
+                               *common.INPUT['proof_source_selectors']], 180),
+        ('source-map-source-discovery', [config['python'], '-B', '-c', discovery_literals[0],
+                                         json.dumps(common.INPUT['source_map_source_selectors'])], 180),
+        ('source-map-source-full', [config['python'], '-B', 'tools/run_hia_unittest_gate.py',
+                                    *common.INPUT['source_map_source_selectors']], 180),
+        ('source-map-module-discovery', [config['python'], '-B', '-c', discovery_literals[0],
+                                         json.dumps(common.INPUT['source_map_module_selectors'])], 180)]
     require(len(maintained['commands']) == len(expected), 'maintenance command result count differs')
     for record, (label, argv, maximum) in zip(maintained['commands'], expected):
         require(record['label'] == label and record['argv'] == argv
@@ -269,8 +278,9 @@ def validate_related_controls(common, config, root, retained, maintained):
             'complete original natural test order or final clean summary differs')
     cli = validate_cli_controls(common.INPUT, retained, maintained)
     proof = validate_proof_controls(common.INPUT, retained, maintained)
+    source_map = validate_source_map_controls(common.INPUT, retained, maintained)
     return {'selectors': selectors, 'count': len(ids), 'ids': ids, 'cli': cli,
-            'proof_source': proof,
+            'proof_source': proof, 'source_map_source': source_map,
             'actual_gate_source': {k: gate[k] for k in ('bytes', 'sha256', 'git_blob')}}
 
 
@@ -356,6 +366,72 @@ def validate_proof_controls(inputs, retained, maintained):
             'complete proof source natural order or original strict-gate result differs')
     return {'selectors': selectors, 'count': 24, 'ids': expected,
             'native_execution_qualified': False, 'formal_qualified': False}
+
+
+def validate_source_map_controls(inputs, retained, maintained):
+    source = inputs['source_map_source_selectors']
+    module = inputs['source_map_module_selectors']
+    native = inputs['source_map_native_selectors']
+    require(source == [
+                'tests.test_hia_complete_source_map.AgentCompleteSourceMapTests',
+                'tests.test_hia_complete_source_map.CompleteSourceMapAssemblyTests',
+                'tests.test_hia_complete_source_map.CompleteSourceMapSelectionTests',
+                'tests.test_hia_complete_source_map.CompleteSourceMapTests',
+                'tests.test_hia_module_source_map.ModuleSourceMapSourceTests']
+            and module == ['tests.test_hia_complete_source_map', 'tests.test_hia_module_source_map']
+            and native == ['tests.test_hia_module_source_map.ModuleSourceMapNativeTests']
+            and inputs['source_map_controls_seconds'] == 180
+            and inputs['source_map_native_execution_qualified'] is False,
+            'source-map source/native selectors or budget differ')
+    expected_source = inputs['source_map_expected_source_ids']
+    expected_native = inputs['source_map_expected_native_ids']
+    expected_module = inputs['source_map_expected_module_ids']
+    for names, count, selectors in (
+            (expected_source, 69, source), (expected_native, 22, native),
+            (expected_module, 91, module)):
+        require(type(names) is list and len(names) == len(set(names)) == count
+                and all(type(name) is str and '_FailedTest' not in name
+                        and any(name.startswith(selector + '.') for selector in selectors)
+                        for name in names)
+                and all(any(name.startswith(selector + '.') for name in names)
+                        for selector in selectors),
+                'complete expected source-map natural domain differs')
+    require(set(expected_source).isdisjoint(expected_native)
+            and set(expected_module) == set(expected_source) | set(expected_native)
+            and [name for name in expected_module if name in set(expected_source)] == expected_source
+            and [name for name in expected_module if name in set(expected_native)] == expected_native,
+            'source-map source/native partition or order differs')
+    source_discovery = json.loads(retained['maintenance/source-map-source-discovery.stdout'][0])
+    module_discovery = json.loads(retained['maintenance/source-map-module-discovery.stdout'][0])
+    require(source_discovery == {'selectors': source, 'count': 69, 'ids': expected_source}
+            and type(source_discovery['count']) is int
+            and module_discovery == {'selectors': module, 'count': 91, 'ids': expected_module}
+            and type(module_discovery['count']) is int
+            and maintained['source_map_source_controls_passed'] is True
+            and maintained['source_map_module_discovery_complete'] is True
+            and maintained['source_map_native_execution_qualified'] is False
+            and type(maintained['source_map_source_natural_count']) is int
+            and maintained['source_map_source_natural_count'] == 69
+            and type(maintained['source_map_module_natural_count']) is int
+            and maintained['source_map_module_natural_count'] == 91
+            and type(maintained['source_map_native_discovered_count']) is int
+            and maintained['source_map_native_discovered_count'] == 22
+            and maintained['source_map_source_natural_ids']
+                == retained['maintenance/source-map-source-discovery.stdout'][1]
+            and maintained['source_map_module_natural_ids']
+                == retained['maintenance/source-map-module-discovery.stdout'][1],
+            'source-map reports and complete discovery bindings differ')
+    stderr = retained['maintenance/source-map-source-full.stderr'][0].decode('utf-8')
+    started = re.findall(r'(?m)^[^\r\n()]+ \(([^()\r\n]+)\)(?: \.\.\.|[ \t]*\r?$)', stderr)
+    summaries = re.findall(r'(?m)^Ran (\d+) tests? in [0-9.]+s\r?$', stderr)
+    require(started == expected_source and summaries == ['69']
+            and re.search(r'\nOK\s*\Z', stderr) is not None,
+            'complete source-map natural order or original strict-gate result differs')
+    return {'source_selectors': source, 'source_count': 69, 'source_ids': expected_source,
+            'module_selectors': module, 'module_discovered_count': 91,
+            'module_discovered_ids': expected_module, 'native_selectors': native,
+            'native_discovered_count': 22, 'native_discovered_ids': expected_native,
+            'native_execution_qualified': False}
 
 
 def main(argv=None):
@@ -455,6 +531,16 @@ def main(argv=None):
                 and final['proof_source_natural_count'] == maintained['proof_source_natural_count']
                 and final['proof_source_natural_ids'] == maintained['proof_source_natural_ids'],
                 'outer final proof discovery binding differs')
+        require(type(final['source_map_source_natural_count']) is int
+                and final['source_map_source_natural_count'] == maintained['source_map_source_natural_count']
+                and type(final['source_map_module_natural_count']) is int
+                and final['source_map_module_natural_count'] == maintained['source_map_module_natural_count']
+                and type(final['source_map_native_discovered_count']) is int
+                and final['source_map_native_discovered_count'] == maintained['source_map_native_discovered_count']
+                and final['source_map_source_natural_ids'] == maintained['source_map_source_natural_ids']
+                and final['source_map_module_natural_ids'] == maintained['source_map_module_natural_ids']
+                and final['source_map_native_execution_qualified'] is False,
+                'outer final source-map discovery binding differs')
         before_domains = common.capture_domains()
         for name, value in before_domains.items():
             require(value == json.loads(retained['maintenance/' + name + '_AFTER.json'][0]),
