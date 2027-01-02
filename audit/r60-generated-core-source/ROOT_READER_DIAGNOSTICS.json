@@ -1,0 +1,17 @@
+{
+  "schema": "hepta.root.source-review-reader-diagnostics.v1",
+  "candidate_source_modified": false,
+  "original_project_commands_replayed": false,
+  "first_reader": {
+    "path": "REVIEW_CORE_B2F05_ORIGINALS.py",
+    "exit_code": 1,
+    "error": "ValueError: frozen natural method domain: capacity_dag_source_natural_ids",
+    "cause": "Reader compared the report's immutable discovery-file pin to the frozen literal ID list; the original report stores the pin, and the full ID list is in the original discovery stdout."
+  },
+  "display_reader": {
+    "exit_code": 1,
+    "error": "KeyError: slice(None, 2, None)",
+    "cause": "Display-only code tried to slice the pin dictionary as a list."
+  },
+  "correction": "Read the complete original discovery stdout, verify its exact file pin against the report, then compare decoded IDs and counts with the frozen input. Keep the original reader unchanged."
+}
