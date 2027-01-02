@@ -50,7 +50,7 @@
 | [Android audit persistence](../experiments/hia_a64_persistence/README.md) | Two device runs used 24 processes each to check actual archive writes, reopening, pagination and session isolation. | Isolated audit entry point with rename-based publication. Service integration remains open. |
 | [Android service](../experiments/hia_a64_service/README.md) | Two device runs built a 479-function service and checked two sessions and restart. Each batch returned 15 replies and one notification without a reply. | In-memory dispatch, a replacement query entry, synthetic metadata and host-planned layouts. Persistent storage and SSH remain open. |
 | [All ARM64 service entry points](../experiments/hia_a64_roles/README.md) | Two phone trials ran the other 58 service entry points with 79 calls and 13 cross-process transfers per trial. Across both studies all 62 roles ran. | Isolated component calls. Returned action plans were left unexecuted. |
-| [Installed ARM64 programs on Android](../experiments/hia_a64_exec/README.md) | Four private installations on a physical phone ran eleven scalar programs and four original services. Each checked 8,036 results and 29 service requests. Two additional trials covered 181,152 division and remainder pairs each. | Host admission and reference checks remain. The other 58 were exercised in a separate trial. There is no APK, system deployment or iOS result. |
+| [Installed ARM64 programs on Android](../experiments/hia_a64_exec/README.md) | Four private installations on a physical phone ran eleven scalar programs and four original services. Each checked 8,036 results and 29 service requests. Two additional trials covered 181,152 division and remainder pairs each. | Host admission and reference checks remain. The other 58 were exercised in a separate trial. This earlier trial used no APK and did not qualify system deployment or iOS. The later [signed Android application trial](../experiments/hia_android_lifecycle/README.md) covers a separate bounded JNI/Activity/Service lifecycle. |
 | [Standalone ARM64 compiler on Android](../experiments/hia_a64_cli/README.md) | Two phone trials regenerated the 327,680-byte compiler from text. Linux reproduced all 74 builds with the phone-produced x86-64 compiler. Four scalar tools produced eleven complete objects. | The host checks Core semantics. This build trial checked bytes. The installation trial above executes a subset. |
 | [Android text-only startup](../experiments/hia_a64_awk/README.md) | Two physical device trials made all four compiler images locally from text using system awk and shell. Each ran [93 additional products](../experiments/hia_a64_resident/README.md) in a suite with 689 calls in 212 processes. | Restricted first interpreter. No iOS qualification. |
 | [Android ARM64 cold bootstrap](../experiments/hia_a64_cold/README.md) | Two physical Android runs produced identical compiler generations from HIA. Each used 144 processes and 968 calls. HIA emits the caller and ELF without prebuilt objects. | Linux executes the first HIA pass in a restricted interpreter and relays the products. Service qualification remains open. |
@@ -302,16 +302,20 @@ MCP outcomes remain separate recorded gates. Further work includes loaded-addres
 source maps, broader nominal/target domains, complete native service ownership
 and measured NDU net benefit. Historical evidence below retains its source pins.
 
-## Integrated source and remaining migration — 2026-12-22
+## Historical integration snapshot — 2026-12-22
 
-The current integration joins the complete module-compiler development with the
-v9 language and twelve-tool Runtime adapter. The published `cc9c4ec` Hepta /
+This section and its layer table retain the source-specific integration state
+recorded on 2026-12-22, not the latest qualification boundary. That integration
+joined the complete module-compiler development with the v9 language and
+twelve-tool Runtime adapter. The published `cc9c4ec` Hepta /
 `529d2c1` Runtime pair has retained source, cold, installed-compiler, Worker and
 actual Rust MCP/SSH outcomes described below. The later `d0be133` source has
 separate local M3 native-Core construction and ordinary Worker outcomes. The
-next fifth selection adds private M3 JSON owners to that composition; its final
-source and joint qualification remain required. Whole-product HIA ownership
-remains an active migration.
+fifth selection was then awaiting final-source and joint qualification. The
+later [439ec91 / ea03612 matrix](evidence/hia-mcp-439ec91/README.md) passed all
+nine profiles, including all five module compositions. It qualifies that exact
+pair; a changed source or installation still requires its own observations.
+Whole-product HIA ownership remains an active migration.
 
 The current acceptance surface now exposes `hia-checked-release-v1` through
 ordinary discovery and objective artifacts. It requires Core admission, exact
@@ -335,13 +339,20 @@ verifications, all 281 scalar calls, 27 refusals and 28 compiler-word cases, wit
 identical complete 520,109-byte JSON output. No verifier authority or owner
 budget changed; this diagnostic does not establish a cold or MCP pass.
 
-| Layer | Implemented and observed | Remaining acceptance |
+| Layer | Implemented and observed at this historical snapshot | Acceptance not yet supplied by this snapshot |
 | --- | --- | --- |
 | Core and direct backends | Typed assembly/Core, explicit effects and resource rules, direct x86-64 ELF emission, and separately declared ARM64 object profiles | Complete target-specific calling, resource, OS and device semantics |
 | Native compiler | Bounded classic/keyword compiler sources; complete modular backend owners; actual fresh M0→M3 and separate M3 installation at the retained `cc9c4ec` source; three development profiles passed their Worker and Rust MCP/SSH gates; the fourth M3 native-Core composition has separate local construction and Worker results at `d0be133` | Fresh qualification of the fifth private JSON/Core composition and the final source pair; broader compiler/target domains and retirement of host admission/custody duties |
 | Explicit module workspace | Caller-supplied Typed modules; HIA graph/frontend/object/linker chain; complete Core admission and native-output publication bindings; complete-pipeline source objects through API, CLI and Agent selection | General complete-compiler workspace ingress, automatic partitioning and retirement of host admission/custody duties; the complete-pipeline source selector currently frames one closed primitive-v8 module |
 | Agent service | Current source catalog has twelve tools including coherent slot status; selected native journal, ledger, helper and byte-proof paths | Complete HIA request service, durable storage, transport and deployment ownership |
 | Runtime | Rust adapter, native helper contracts, exact Hepta pairing, launch-unknown preservation and dynamic descriptor preparation; the published pair passed the default twelve-tool cycle and three explicit module-profile MCP/SSH scenarios, including their declared restart/replay checks | Fourth and fifth composition qualification against their exact paired Runtime; replacement of remaining Rust/Python owners and product-wide installation/restart/upgrade qualification |
+
+The table above describes the historical acceptance boundary. Later work
+implemented and exercised an [HIA Tarjan partitioner](../experiments/hia_native_partition/README.md)
+on all 62 retained source inputs. The remaining workspace task is unified
+product ingress and retirement of host admission/custody duties, not invention
+of a partition algorithm. The later nine-profile matrix also supplies the
+fourth and fifth composition outcomes for its exact source pair.
 
 ### Service-owned execution scratch
 
@@ -354,7 +365,7 @@ resource limits, proof queries and loaded-byte checks. No public path selector i
 introduced. Exact-source cold, selected-proof and paired MCP outcomes remain
 separate acceptance gates for this source change.
 
-### Latest retained qualification pair
+### Retained cc9c4ec / 529d2c1 qualification pair
 
 The published pair is Hepta
 [`cc9c4ec0951037cf42123b6fa5330b38af5534c4`](https://github.com/TrillionniumFoundation/Hepta/commit/cc9c4ec0951037cf42123b6fa5330b38af5534c4)
@@ -404,10 +415,11 @@ complete-compiler object case. Its local index is
 `2835aa65d06435519cc9ed4d9fe788c05dfa3d1c465624c5a336a66cada88f08`.
 Those are separate local outcomes, not a fourth-profile Rust MCP pass.
 
-This candidate adds the fifth private JSON/Core selection. Its new source
-requires fresh construction, failure/recovery, ordinary Worker and joint MCP
-outcomes. It inherits neither prior native/MCP successes nor product-wide HIA
-ownership, deployment, upgrade or rollback qualification.
+The fifth private JSON/Core selection was a new candidate in this snapshot.
+Its later construction, interruption/recovery, Worker and joint MCP outcomes
+are retained in the [439ec91 / ea03612 qualification](evidence/hia-mcp-439ec91/README.md).
+Those nine-profile results do not transfer to a later source or installation,
+or establish product-wide HIA ownership, deployment, upgrade or rollback.
 
 ### Integrated histories
 
@@ -439,7 +451,7 @@ behavior. These observations qualify their declared source/profile and CI
 environment; they do not qualify a later source tree or activate an installed
 service.
 
-### Compiler capacity and actual module behavior
+## Compiler capacity and actual module behavior
 
 <!-- BEGIN GENERATED HIA COMPILER CAPACITY -->
 This source inventory is generated from the current checked-in assembly; it is separate from the pinned historical execution observations below.
@@ -533,8 +545,13 @@ The ordinary worker implements five explicit
 | `module-built-classic-v9-object-development-v1` | Four HIA owners construct the complete current compiler from the current M0 installation. |
 | `module-built-classic-v9-native-core-object-development-v1` | The same compiler installation is paired with the HIA whole primitive-Core admission owner. |
 | `module-built-classic-v9-generational-object-development-v1` | The installed M3 compiler comes from the original current-source M0→M3 generation chain and a separate atomic installation. |
-| `module-built-classic-v9-generational-native-core-object-development-v1` | The selected actual M3 compiler constructs a new whole primitive-Core admission image; a separate outer manifest binds this call and the original M3 lineage. Local construction and Worker results are retained at `d0be133`; a changed source and joint MCP pair need their own qualification. |
-| `module-built-classic-v9-generational-native-json-core-object-development-v1` | Two new actual M3 compilations construct private JSON decoder/canonicalizer owners over the original M3 Core composition. Construction, private five-stage raw-artifact intake and selection are implemented; final-source native and MCP qualification are pending. |
+| `module-built-classic-v9-generational-native-core-object-development-v1` | The selected actual M3 compiler constructs a new whole primitive-Core admission image; a separate outer manifest binds this call and the original M3 lineage. Local results at `d0be133` precede the later nine-profile `439ec91 / ea03612` qualification; changed sources and pairs require new qualification. |
+| `module-built-classic-v9-generational-native-json-core-object-development-v1` | Two actual M3 compilations construct private JSON decoder/canonicalizer owners over the original M3 Core composition. Construction, private five-stage raw-artifact intake and selection are implemented. Its native and MCP outcomes are retained for the exact `439ec91 / ea03612` pair; a later pair is not automatically qualified. |
+
+The [439ec91 / ea03612 matrix](evidence/hia-mcp-439ec91/README.md) passed all
+five module profiles within its nine-profile private SSH qualification on one
+Linux host. Its generated module objects remained unexecuted. These results
+preserve each profile's original authority and do not activate a deployment.
 
 The [M3 installation](../experiments/hia_compiler_modules_v9_generations/README.md)
 binds its original baseline, all 19 generation records and 175 native calls,
@@ -556,7 +573,8 @@ outcomes. Its manifest binds the actual M3 compiler image and the original
 nine-field file custody; the original three selections are not upgraded
 implicitly. The fresh composition then requires native admission controls,
 ordinary Worker and Rust MCP/SSH evidence for its exact final source pair.
-The earlier three-profile qualification does not supply these new results.
+The earlier three-profile qualification does not supply these results; the
+later nine-profile matrix supplies them only for its own exact source pair.
 
 The fifth [private JSON/Core composition](HIA_M3_NATIVE_JSON_CORE_COMPOSITION.md)
 binds the original M3 Core installation and two new actual M3-built JSON images.
@@ -634,35 +652,54 @@ reading. Adding a twelfth frontend route requires a coordinated service,
 SDK, schema, catalog and actual slot-observation owner upgrade. Source
 registration alone cannot activate that replacement.
 
+That eleven-tool count applies only to the frozen route. A later
+[complete native service assembly and private startup](evidence/hia-native-f94386a/README.md#complete-native-service-assembly-and-private-startup)
+returned twelve HIA tools and three local tools. It did not activate the
+ordinary installation or qualify nonempty recovery and remote Worker delivery.
+
 The common Mac/Android scalar fixtures, direct ARM objects and finite native
-checks retain their specific target domains. Complete ARM compiler selfhosting,
-mobile application lifecycle, Windows and GPU/NPU execution are separate work.
+checks retain their specific target domains. A physical Android phone already
+booted the [standalone HIA compiler](../experiments/hia_a64_cli/README.md),
+reproduced its native generations and ran the original x86-64-targeting compiler
+as ARM64. The separate [signed application trial](../experiments/hia_android_lifecycle/README.md)
+observed bounded JNI, Activity, Service and private-state lifecycle behavior.
+Complete language/ABI coverage, ordinary mobile Worker ownership and product
+installation/upgrade/recovery remain separate from these finite observations.
+iPhone, Windows product qualification and GPU/NPU execution are separate targets.
 
 ## Completion gates
 
 1. Check the live language projections and complete support identity against each
-   final source tree. Qualify the new private M3 JSON/Core composition from a fresh M0
-   in that exact source root, retaining the actual generation, installation,
-   controlled-interruption and recovery records. Repeat cold and selected-proof
-   gates for the combined source; earlier successful source identities remain
-   separate observations.
+   final source tree. Requalify changed module compositions, including private
+   M3 JSON/Core, from a fresh M0 in that exact source root. Retain the actual
+   generation, installation, controlled-interruption and recovery records, and
+   repeat cold and selected-proof gates. Preserve the five module compositions and
+   nine-profile outcomes at `439ec91 / ea03612` as separate source-bound results.
 2. Qualify all selected ordinary Worker and Rust MCP/SSH paths for the next exact
    Hepta/Runtime pair, preserving the published pair's completed outcomes. Then
-   extend general complete-compiler workspace ingress. Preserve the finite Typed
-   route and the single-module source-object route as distinct compile-only
-   profiles. A cold rebuild or object receipt does not grant target execution
-   authority or establish product-wide deployment.
-3. Complete HIA ownership of Runtime request/state/transport paths, then run
-   native slot leases, adoption, rollback and restart recovery end to end.
-4. Validate clean installation, upgrade and rollback on every declared device
-   profile before removing the replaced owner.
+   integrate general complete-compiler workspace ingress with the existing
+   native partitioner and module owners. Preserve the finite Typed and
+   single-module source-object routes as distinct compile-only profiles. Build
+   on the retained two-machine managed-process observation while separately
+   qualifying dedicated Rust MCP routing and controller restart across machines.
+   A cold rebuild or object receipt does not grant target execution authority or
+   establish product-wide deployment.
+3. Integrate the existing native service, controller, Store and helper owners
+   into ordinary Runtime request/state/transport paths. Qualify nonempty state,
+   native slot leases, adoption, rollback and restart recovery end to end before
+   changing defaults or retiring the replaced host owner.
+4. Extend the retained Android compiler and bounded application-lifecycle
+   observations into each declared device's product profile. Validate clean
+   installation, upgrade and rollback there; a compiler fixed point, component
+   entry call or signed test APK does not qualify every language or OS behavior.
 5. Preserve every unique branch change in the selected main history, test the
    integrated behavior, and delete only branches whose exact heads are accounted
    for. Keep concurrent updates protected by explicit expected-head checks.
 
 The contract, source identities and qualifications below are the technical
-reference points. Historical CURRENT snapshots remain available in Git history;
-this file presents one current state rather than appending competing snapshots.
+reference points. Historical observations in this index retain their named
+source/profile boundaries; the completion gates above describe the remaining
+integration work without reopening already demonstrated implementation steps.
 
 ## Technical references
 

@@ -37,11 +37,12 @@ KEYWORD_FAMILY = "keyword-modules-v1"
 PROFILE = "hepta.hia.program.selfhost-elf-linux-x86_64.v1"
 TARGET = "x86_64-unknown-linux-gnu"
 CORE_SCHEMAS = frozenset({"hepta.hia.program.v8", "hepta.hia.program.v9"})
+SUPPORT_CONTRACT = "docs/HIA_SELFHOST_CORE_SUPPORT.json"
 SOURCE_FILES = (
     "examples/hia_bootstrap/selfhost.hepta",
     "examples/hia_bootstrap/core_json_frontend.hepta",
     "examples/hia_bootstrap/core_json_cli_packer.hepta",
-    "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+    SUPPORT_CONTRACT,
 )
 # v1 keeps its exact four source keys. The opt-in family has its own set.
 KEYWORD_COMPONENT_SOURCES = (
@@ -74,6 +75,46 @@ class SelfhostBuildRejected(ValueError):
 
 def _reject(code, message):
     raise SelfhostBuildRejected(code, message)
+
+
+def compiler_capacity_profile():
+    """Describe the packaged compiler's structural bounds without selecting it.
+
+    The support contract is a packaged input to both admitted compiler families.
+    Discovery reads its capacity fields rather than maintaining a second copy
+    of native limits. It does not load an executable or qualify the compiler.
+    """
+    contract = json.loads(_source_resource_path(SUPPORT_CONTRACT).read_bytes())
+    if (type(contract) is not dict
+            or contract.get("schema") != "hepta.hia.selfhost-core-support.v1"
+            or type(contract.get("profile")) is not str
+            or not contract["profile"]
+            or type(contract.get("target")) is not dict
+            or contract["target"].get("triple") != TARGET
+            or type(contract.get("syntax")) is not dict
+            or contract["syntax"].get("accepted_input_core") != sorted(CORE_SCHEMAS)
+            or type(contract.get("limits")) is not dict):
+        raise ValueError("invalid selfhost compiler capacity contract")
+    fields = {
+        "functions_total": "functions",
+        "blocks_total": "blocks_total",
+        "blocks_per_function": "blocks_per_function",
+        "instructions_total_excluding_terminators": "instructions",
+        "ssa_names_per_function": "ssa_names_per_function",
+        "parameters_or_arguments": "parameters_or_arguments",
+        "internal_function_results": "function_results",
+        "instruction_results": "instruction_results",
+        "explicit_scalar_exports": "explicit_exports",
+        "core_structural_nodes": "core_structural_nodes",
+        "relative_relocations": "relative_relocations",
+    }
+    limits = {}
+    for name, source in fields.items():
+        value = contract["limits"].get(source)
+        if type(value) is not int or value <= 0:
+            raise ValueError("invalid selfhost compiler capacity: " + source)
+        limits[name] = value
+    return {"support_profile": contract["profile"], "structural_limits": limits}
 
 
 def _require_host():

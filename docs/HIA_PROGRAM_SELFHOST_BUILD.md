@@ -120,12 +120,23 @@ Key bounds are:
 | Canonical Core JSON input | 8 MiB |
 | Rendered assembly and generated ELF object | 1 MiB each |
 | Functions / total blocks / blocks per function | 128 / 1536 / 256 |
-| Instructions / SSA names per function | 8192 / 2048 |
+| Instructions across the complete program, excluding block terminators | 8192 |
+| SSA names per function | 2048 |
 | Public scalar exports | 1 to 128 |
 | Parameters per export | 0 to 16 non-unit scalars |
 | Results per export | Zero or one scalar, including unit |
 | Compiler stderr capture | 64 KiB |
 | Compilation wall-time deadline | 30 seconds in the CLI |
+
+`hia capabilities` exposes these structural bounds under
+`build.profiles.selfhost.structural_limits`, together with the packaged compiler's
+`support_profile`. The counts come from `HIA_SELFHOST_CORE_SUPPORT.json` for both
+compiler families. `instructions_total_excluding_terminators` counts instruction
+operations across every function; `ret`, `jump`, `branch` and `trap` terminators
+are counted through the separate block limits. Internal functions may return up
+to three values, while each public scalar export retains its zero-or-one-result
+ABI. Discovery describes the capacity contract; native compilation still checks
+the complete program after explicit compiler selection.
 
 The Python API can set an explicit finite compilation deadline in `(0, 3600]`
 seconds. This covers child execution and complete pipe draining; it does not

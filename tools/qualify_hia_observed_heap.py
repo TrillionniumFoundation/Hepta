@@ -473,7 +473,8 @@ def qualify(lean, output, sources, retained, *, retain_bytes, retain_json, depen
         lean, directory / "call-entry-prefix-refusals", all_sources[0], original_observations[0],
         original_complete_manifests[0], retained, cross_call_basis=original_entry_bases[0],
         retain_bytes=retain_bytes, retain_json=retain_json, dependencies=dependencies,
-        overall_deadline=overall_deadline, kernel_modules=kernel_modules)
+        overall_deadline=overall_deadline, kernel_modules=kernel_modules,
+        check_complete_case=lambda path: _check_counted_resource_case(kernel_modules, path))
     kernel_modules._unchanged()
     for path in sorted(kernel_modules.directory.rglob("*")):
         if path.is_file():

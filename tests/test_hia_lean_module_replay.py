@@ -892,6 +892,130 @@ class SharedOrganizationDeadline(unittest.TestCase):
             spawn.assert_not_called()
 
 
+class DagFinalRefusal(unittest.TestCase):
+    def fixture(self, root):
+        body = b"""namespace HiaMiniTrace
+open HiaMiniBase
+theorem left : step 0 = 1 := step_zero
+theorem right : step 0 = 1 := step_zero
+theorem changed : False := by decide +kernel
+end HiaMiniTrace
+#print axioms HiaMiniBase.step_zero
+#print axioms HiaMiniTrace.left
+#print axioms HiaMiniTrace.right
+"""
+        raw = b"import Lean.Elab.Tactic.Omega\n" + replay.inline_model(MODEL) + body
+        source = root / "refusal.lean"
+        source.write_bytes(raw)
+        engine = SharedOrganizationDeadline().engine(root)
+        engine.overall_deadline = time.monotonic() + replay.GATE_SECONDS
+        cuts = [0, raw.index(b"theorem right"), raw.index(b"theorem changed"), len(raw)]
+        return engine, source, raw, cuts, [[], [], [0, 1]]
+
+    def run_case(self, root, fault="semantic"):
+        engine, source, raw, cuts, dependencies = self.fixture(root)
+        def batch(commands, cwd, environment, deadline, budget, *, refill, completed):
+            self.assertLessEqual(len(commands), 2)
+            self.assertLessEqual(deadline, time.monotonic() + replay.CASE_SECONDS)
+            self.assertEqual(budget, replay.MAX_OUTPUT)
+            commands, processes = list(commands), []
+            index = 0
+            while index < len(commands):
+                command = commands[index]
+                lines = Path(command[-1]).read_text().splitlines()
+                final = any(line.startswith("theorem changed") for line in lines)
+                failed = final or fault == "earlier_error" and index == 0
+                out = "".join("'" + line.removeprefix("#print axioms ")
+                              + "' does not depend on any axioms\n"
+                              for line in lines if line.startswith("#print axioms "))
+                if final and fault == "missing_audit":
+                    out = ""
+                if final and fault == "forbidden_axiom":
+                    out = out.replace("does not depend on any axioms", "depends on axioms: [sorryAx]", 1)
+                if failed and fault != "no_error":
+                    if fault == "header_error":
+                        line = 1
+                    elif fault == "appended_audit_error":
+                        line = next(i + 1 for i, text in enumerate(lines) if text.startswith("#print axioms"))
+                    else:
+                        marker = "theorem changed" if final else "theorem "
+                        line = next(i + 1 for i, text in enumerate(lines) if text.startswith(marker))
+                    out = str(command[-1]) + ":" + str(line) + ":1: error: type mismatch\n" + out
+                code = 1 if failed else 0
+                if final and fault == "signal":
+                    code = -9
+                if final and fault == "deadline":
+                    code = None
+                if not failed:
+                    Path(command[2]).write_bytes(b"fresh checked predecessor")
+                process = {"returncode": code, "timed_out": final and fault == "deadline",
+                    "output_limit_exceeded": final and fault == "output_limit",
+                    "output_decode_error": final and fault == "decode_error",
+                    "child_reaped": not (final and fault == "unreaped"),
+                    "stdout": out, "stderr": "", "captured_output_bytes": len(out.encode()),
+                    "elapsed_seconds": 0.001, "command": command}
+                processes.append(process)
+                completed(index, process)
+                if not failed:
+                    next_command = refill()
+                    if next_command is not None:
+                        commands.append(next_command)
+                index += 1
+            return processes
+        with patch.object(replay, "run_batch", side_effect=batch):
+            process = engine.check_dag_case(source, boundaries=cuts, dependencies=dependencies,
+                                            expected_source=raw)
+        return process, raw
+
+    def test_completed_final_refusal_retains_full_source_and_axiom_audit(self):
+        with tempfile.TemporaryDirectory() as directory:
+            process, raw = self.run_case(Path(directory))
+        self.assertEqual(process["status"], "FAILED")
+        self.assertEqual(process["failure_kind"], "kernel_exit")
+        self.assertEqual(process["returncode"], 1)
+        self.assertEqual(process["failed_unit"], "HiaReplayUnit2")
+        self.assertEqual(process["source_sha256"], replay.digest(raw))
+        self.assertEqual(process["source_bytes"], len(raw))
+        self.assertEqual(process["original_case_seconds"], 60.0)
+        self.assertEqual(process["max_live_children"], 2)
+        self.assertTrue(process["all_original_bytes_accounted_for"])
+        self.assertEqual([(unit["start"], unit["stop"]) for unit in process["units"]],
+                         [(0, raw.index(b"theorem right")),
+                          (raw.index(b"theorem right"), raw.index(b"theorem changed")),
+                          (raw.index(b"theorem changed"), len(raw))])
+        self.assertTrue(all("olean_sha256" in unit for unit in process["units"][:-1]))
+        self.assertNotIn("olean_sha256", process["units"][-1])
+        errors, locations = replay.original_module_refusal_lines(process, raw)
+        self.assertEqual(errors, [raw[:raw.index(b"theorem changed")].count(b"\n") + 1])
+        self.assertEqual(locations[0]["restored_header_lines"], 5)
+        self.assertEqual(len(process["axiom_inventory"]), 3)
+
+    def test_incomplete_process_or_prior_failure_cannot_supply_a_refusal(self):
+        for fault in ("deadline", "output_limit", "decode_error", "unreaped", "signal", "earlier_error"):
+            with self.subTest(fault=fault), tempfile.TemporaryDirectory() as directory:
+                process, raw = self.run_case(Path(directory), fault)
+                self.assertEqual(process["status"], "FAILED")
+                self.assertIsNone(process["returncode"])
+                self.assertNotEqual(process["failure_kind"], "kernel_exit")
+                with self.assertRaisesRegex(ValueError, "bounded kernel refusal"):
+                    replay.original_module_refusal_lines(process, raw)
+
+    def test_exit_alone_cannot_replace_original_errors_and_complete_axiom_audit(self):
+        for fault in ("missing_audit", "forbidden_axiom", "no_error", "header_error", "appended_audit_error"):
+            with self.subTest(fault=fault), tempfile.TemporaryDirectory() as directory:
+                process, raw = self.run_case(Path(directory), fault)
+                self.assertEqual(process["status"], "FAILED")
+                with self.assertRaises(ValueError):
+                    replay.original_module_refusal_lines(process, raw)
+
+    def test_changed_dependency_inventory_cannot_move_the_error_into_original_source(self):
+        with tempfile.TemporaryDirectory() as directory:
+            process, raw = self.run_case(Path(directory))
+        process["units"][-1]["dependencies"] = [0]
+        with self.assertRaisesRegex(ValueError, "declaration dependencies changed"):
+            replay.original_module_refusal_lines(process, raw)
+
+
 class RefinedDeclarationOrganization(unittest.TestCase):
     def plan(self, raw, unit_bytes=1):
         boundaries, graph = replay.refine_declaration_dag(

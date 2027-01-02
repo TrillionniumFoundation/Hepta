@@ -317,7 +317,16 @@ def original_module_error_lines(process, raw):
                 "entry refusal failed in the appended axiom audit")
         start, stop = unit["start"], unit["stop"]
         require(digest(raw[start:stop]) == unit["original_sha256"], "entry refusal unit region changed")
-        header_lines = len(process["model_regions"]) + int(index > 0)
+        # A DAG unit can import several prior declarations, whereas a serial
+        # replay imports only its immediate predecessor. Count the actual
+        # checked dependency inventory before mapping an original error.
+        if process.get("declaration_dependency_organization"):
+            dependencies = process["dependency_inventory"][unit["index"]]
+            require(unit["dependencies"] == dependencies,
+                    "entry refusal declaration dependencies changed")
+            header_lines = len(process["model_regions"]) + len(dependencies)
+        else:
+            header_lines = len(process["model_regions"]) + int(index > 0)
         header_lines += _preamble(unit["before"]).count("\n")
         body_lines = raw[start:stop].count(b"\n")
         first_original = raw[:start].count(b"\n")
@@ -1268,6 +1277,19 @@ class DagColdModules(ColdModules):
             result["timed_out"]=any(row["process"]["timed_out"] for row in result["units"])
             result["output_limit_exceeded"]=any(row["process"]["output_limit_exceeded"] for row in result["units"])
             result["output_decode_error"]=any(row["process"]["output_decode_error"] for row in result["units"])
+            # Only a final original declaration may supply a completed
+            # negative control. Every predecessor must have produced its
+            # freshly checked module; the final unit imports them all and
+            # still emits the complete original axiom audit. Earlier failures,
+            # signals and incomplete processes remain failed batches.
+            if finished == set(range(final)) and set(rows) == set(range(final + 1)):
+                last = rows[final]["process"]
+                code = last["returncode"]
+                if (type(code) is int and code > 0 and last["child_reaped"]
+                        and not last["timed_out"] and not last["output_limit_exceeded"]
+                        and not last["output_decode_error"]):
+                    result.update(returncode=code, failure_kind="kernel_exit",
+                                  failed_unit=rows[final]["name"])
             integrity_started=time.monotonic();self._unchanged();result["final_integrity_seconds"]=time.monotonic()-integrity_started
             if len(finished)==len(plan["units"]) and result["returncode"]==0:
                 _audit_original_axioms(result["stdout"]+result["stderr"],result["axiom_inventory"])

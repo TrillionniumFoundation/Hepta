@@ -154,7 +154,8 @@ def cross_call_control(proof, manifest):
 
 
 def qualify_negatives(lean, directory, source, observations, complete_manifest, retained,
-                      *, cross_call_basis, retain_bytes, retain_json, dependencies, overall_deadline, kernel_modules):
+                      *, cross_call_basis, retain_bytes, retain_json, dependencies, overall_deadline,
+                      kernel_modules, check_complete_case):
     require(kernel_modules.overall_deadline == overall_deadline, "refusal replay whole-gate deadline differs")
     directory.mkdir()
     proof, basis = positive_basis(source, observations, complete_manifest)
@@ -169,14 +170,19 @@ def qualify_negatives(lean, directory, source, observations, complete_manifest, 
         "model_theorems": dependencies(log, prefix="HiaObservedCallEntries", expected=entries.MODEL_THEOREMS),
         "local_basis_theorems": dependencies(log, prefix="HiaActualCallEntries", expected=entries.THEOREMS)},
         "negative_controls": [], "complete_program_claimed_by_local_basis": False}
-    controls = negative_controls(proof, basis) + [cross_call_control(*cross_call_basis)]
-    for control in controls:
+    controls = [(control, False) for control in negative_controls(proof, basis)]
+    controls.append((cross_call_control(*cross_call_basis), True))
+    for control, complete_source in controls:
         require(len(control["source"].encode()) <= 2 << 20, "call-entry refusal exceeds original proof byte budget")
         path = directory / (control["label"] + ".lean")
         fact = retain_bytes(path, control["source"].encode(), retained)
-        process = kernel_modules.check_case(path, required_models=REPLAY_MODELS, append_audit=True)
-        errors, locations = original_module_refusal_lines(process, path.read_bytes())
+        # The cross-call control retains every original complete sample. Use
+        # the same bounded dependency organization as those complete positives;
+        # no smaller local basis, cached success or extra deadline replaces it.
+        process = (check_complete_case(path) if complete_source else
+            kernel_modules.check_case(path, required_models=REPLAY_MODELS, append_audit=True))
         process_fact = retain_json(directory / (control["label"] + "-process.json"), process, retained)
+        errors, locations = original_module_refusal_lines(process, path.read_bytes())
         rejection_log = (process["stdout"] + process["stderr"]).lower()
         semantic_refusal = ("type mismatch" in rejection_log or
             ("decide" in rejection_log and "is false" in rejection_log))
@@ -193,6 +199,7 @@ def qualify_negatives(lean, directory, source, observations, complete_manifest, 
              "replay_unit_error_locations": locations,
               "original_axiom_queries_checked": True,
              "original_kernel_rejected_at_changed_entry_boundary": True,
+             "complete_original_source_dag_replayed": complete_source,
              "all_prior_positive_proofs_retained": True})
         retain_json(directory / "progress.json", result, retained)
     return result

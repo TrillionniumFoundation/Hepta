@@ -132,13 +132,14 @@ class AuthoringDiscoverySourceTests(unittest.TestCase):
         from hepta.hia_macos_scalar_profile import CATALOG_FILE
         from hepta.hia_language_registry import ordinary_execution_modes
         names = ("HIA_AGENT_ASSEMBLY.md", "HIA_PROGRAM.md")
+        support_name = "HIA_SELFHOST_CORE_SUPPORT.json"
         catalogs = tuple(contract._catalog_filename(mode) for mode in
                          (None, *(item["execution_mode"] for item in ordinary_execution_modes())))
         with tempfile.TemporaryDirectory(prefix="hia-authoring-resources-") as folder:
             installed = Path(folder) / "installed"
             docs = installed / "hepta/_data/docs"
             docs.mkdir(parents=True)
-            for name in (*names, *catalogs):
+            for name in (*names, support_name, *catalogs):
                 (docs / name).write_bytes((ROOT / "docs" / name).read_bytes())
             with (patch.object(resources, "__file__", str(installed / "hepta/hia_json_preflight_native.py")),
                   patch.object(contract, "CATALOG_PATH", docs / catalogs[0])):
@@ -147,6 +148,19 @@ class AuthoringDiscoverySourceTests(unittest.TestCase):
                                  {docs / name for name in names})
                 for item in described.values():
                     self.assertEqual(item["sha256"], sha256(Path(item["path"]).read_bytes()).hexdigest())
+                # Selfhost capacity discovery has the same installed-only
+                # resource boundary and never borrows another checkout's limits.
+                support_path = docs / support_name
+                original_support = support_path.read_bytes()
+                support_path.unlink()
+                with self.assertRaises(FileNotFoundError):
+                    build_profiles()
+                invalid_support = json.loads(original_support)
+                invalid_support["limits"]["instructions"] = True
+                support_path.write_text(json.dumps(invalid_support))
+                with self.assertRaisesRegex(ValueError, "invalid selfhost compiler capacity"):
+                    build_profiles()
+                support_path.write_bytes(original_support)
                 # Discovery resolves all declared catalogs from this same
                 # installed resource root and must not borrow a checkout copy.
                 (docs / CATALOG_FILE).unlink()
@@ -302,6 +316,52 @@ class BuildProfileTests(unittest.TestCase):
                       *row["cli_arguments"], "--output", str(target)])
         self.assertEqual(failure.exception.code, 2)
         self.assertFalse(target.exists())
+
+    def test_selfhost_capacity_is_available_in_api_and_cli_without_compilation(self):
+        from tools.hia_selfhost_limits import (
+            MAX_FUNCTIONS, MAX_BLOCKS, MAX_INSTRUCTIONS, MAX_CORE_NODES, MAX_RELOCATIONS,
+        )
+        expected = {
+            "functions_total": MAX_FUNCTIONS,
+            "blocks_total": MAX_BLOCKS,
+            "blocks_per_function": 256,
+            "instructions_total_excluding_terminators": MAX_INSTRUCTIONS,
+            "ssa_names_per_function": 2048,
+            "parameters_or_arguments": 16,
+            "internal_function_results": 3,
+            "instruction_results": 3,
+            "explicit_scalar_exports": 128,
+            "core_structural_nodes": MAX_CORE_NODES,
+            "relative_relocations": MAX_RELOCATIONS,
+        }
+        with patch("hepta.hia_program_selfhost.build_program_selfhost",
+                   side_effect=AssertionError("capacity discovery compiled")), \
+             patch("subprocess.Popen", side_effect=AssertionError("capacity discovery launched a process")):
+            row = build_profiles()["selfhost"]
+            output, errors = io.StringIO(), io.StringIO()
+            with redirect_stdout(output), redirect_stderr(errors):
+                self.assertEqual(hia_main(["capabilities"]), 0, errors.getvalue())
+            described = json.loads(output.getvalue())["build"]["profiles"]["selfhost"]
+        self.assertEqual(row["structural_limits"], expected)
+        self.assertEqual(described["structural_limits"], expected)
+        support = json.loads((ROOT / row["support_contract"]).read_bytes())
+        self.assertEqual(row["support_profile"], support["profile"])
+        self.assertFalse(described["whole_language_self_hosted"])
+        row["structural_limits"]["functions_total"] = 0
+        self.assertEqual(build_profiles()["selfhost"]["structural_limits"], expected)
+
+    def test_selfhost_instruction_limit_counts_all_functions_but_not_terminators(self):
+        from tools.hia_selfhost_capacity import instruction_capacity_source
+        limit = build_profiles()["selfhost"]["structural_limits"][
+            "instructions_total_excluding_terminators"]
+        source, _ = instruction_capacity_source(limit)
+        functions = assemble_program(source).as_dict()["functions"]
+        blocks = [block for function in functions for block in function["blocks"]]
+        self.assertGreater(len(functions), 1)
+        self.assertEqual(sum(len(block["ops"]) for block in blocks), limit)
+        self.assertGreater(sum(len(block["ops"]) + 1 for block in blocks), limit)
+        self.assertTrue(all(sum(len(block["ops"]) for block in function["blocks"]) < limit
+                            for function in functions))
 
 
     def test_complete_pipeline_descriptor_requires_source_export_and_new_output_directory(self):
