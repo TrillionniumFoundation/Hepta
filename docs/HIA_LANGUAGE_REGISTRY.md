@@ -6,6 +6,34 @@ Each selected checker admits its exact subject. A Core schema version does not i
 
 The additive capability_layers declaration separates public source syntax, compiler ownership, target emission and proof domains. The Agent manifest's selected_capabilities binds those layers to its actual issued profiles. Read their immutable profile manifests before proposing a build or execution.
 
+## Ordinary CLI installation
+
+This declaration describes selection and retained owners. It does not inspect the current installation or activate a CLI, Worker or target.
+
+| Property | Ordinary CLI installation declaration |
+| --- | --- |
+| discovery_observes_or_activates_installation | false |
+| entry | "hia" |
+| environment_selector | "HEPTA_HIA_CLI_MANIFEST" |
+| hosted_fallback_after_selected_refusal | false |
+| installation_author | "tools/install_hia_cli_native.py" |
+| installation_operation | "explicit create-only" |
+| installation_record | "_data/hia-native-cli/installation.json" |
+| invalid_or_unreadable_installation | "reject" |
+| native_owner_profile | {"action": "verify-optimization", "action_number": 16, "appended_namespace_fields": ["candidate", "profile", "policy"], "argument_help": {"candidate": "Proposed standalone Core JSON bytes, never a proof receipt", "input": "Original standalone Core JSON bytes", "policy": "Exact versioned optimization policy JSON"}, "atomic_selection_lock_held": false, "backend_refinement_proved": false, "build_encoding_namespace_fields": ["encoding_manifest", "encoding_manifest_sha256"], "bundle_schema": "hepta.hia.cli-native-bundle.v2", "control_owner": "HIA argument, presentation and continuation images", "control_schema": "hepta.hia.cli-control-native.v2", "description": "Check one explicit whole-Core structural relation; no execution or backend-refinement authority.", "fallback_used": false, "foreign_semantic_owners": ["Python Core admission and obligation encoding", "pinned Z3"], "format_schema": "hepta.hia.cli-format-native.v2", "formatter_state_base": 1280, "namespace_field_count": 25, "native_execution_qualified": false, "native_semantic_checker_implemented": false, "other_native_helper_selection": "rejected", "profile": "hia.cli.native-control-modern-optimization.v1", "profile_selection_is_admission": false, "profiles": ["hia.optimization.scalar-cfg.v8-v9.v1", "hia.optimization.scalar-resource-relations.v8-v9.v1"], "receipt_grants_admission": false, "receipt_grants_execution": false, "route_source_files": ["cli.py", "hia_cli_native.py", "hia_core_api.py", "hia_native_helpers.py", "hia_optimization.py"], "schema": "hepta.hia.cli-native-modern-profile.v1", "selection_checks": "entry, after each input read, before and after semantic checking, and before publication", "semantic_checker": "hepta.hia_core_api.verify_core_optimization", "semantic_effect": 45} |
+| ordinary_entry_without_manifest_environment | true |
+| qualification_granted | false |
+| record_schema | "hepta.hia.cli-native-installation.v1" |
+| requires_matching_source_cold_build | true |
+| retained_foreign_owners | ["semantic action bodies", "read_bounded file policy", "publication bodies", "ordinary successful pretty-JSON presentation"] |
+| schema | "hepta.hia.cli-native-installation-profile.v1" |
+| selected_owner | "native-cli-control-format" |
+| selection_order | ["explicit HEPTA_HIA_CLI_MANIFEST", "recorded native CLI in this installed package", "original hosted development entry when no installation is present"] |
+| unsupported_native_action_or_owner | "original native refusal" |
+| whole_cli_native | false |
+| whole_core_native | false |
+| worker_native | false |
+
 ## Assembly
 
 | Property | Implemented contract |
