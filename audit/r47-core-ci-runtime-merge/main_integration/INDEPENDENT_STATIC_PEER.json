@@ -1,0 +1,173 @@
+{
+  "schema": "hepta.audit.core-main-d5d9-runtime-peer-static.v1",
+  "candidate": {
+    "git_blob": "55f180bd9a70aeed603444acdb095a423585d463",
+    "bytes": 409249,
+    "sha256": "215f436417a3ed87c1b926a228e2b20b9cd8d65cece49152d1c19ac93dcf6a9b"
+  },
+  "parents": {
+    "source": "f835354b4dbf52c1441da9ee6d78d45fc4210e25",
+    "main": "d5d9b688768c22c5e19cb7756da96386085afb51",
+    "base": "2d5a0a030f1b286fdd69e0d7a71bd88a257b7d34"
+  },
+  "status": "PASS_LIMITED_STATIC_REVIEW",
+  "project_imports": 0,
+  "project_functions_executed": 0,
+  "tests_executed": 0,
+  "authors_executed": 0,
+  "product_executions": 0,
+  "all_seven_after_byte_pins_verified": true,
+  "original_inputs": [
+    {
+      "index": 0,
+      "path": ".github/workflows/hia-core.yml",
+      "version": "before",
+      "pin": {
+        "bytes": 140320,
+        "git_blob": "49bb3e284b9e36878742c934fee28541ced1c5c1",
+        "mode": "100644",
+        "sha256": "e4ccb15352b24c424ca8ef92719159742894d15408e1875ea389d9ad2b784de7"
+      }
+    },
+    {
+      "index": 1,
+      "path": "tests/test_hia_derived_refresh.py",
+      "version": "before",
+      "pin": {
+        "bytes": 97721,
+        "git_blob": "9cc23261eb26706fe86172b6b8d4b1bfd70d8bf1",
+        "mode": "100644",
+        "sha256": "16fd5ff4b6492872040d3d1a1f34eb3712ff1adb8a92234ac068d41f7da92f05"
+      }
+    },
+    {
+      "index": 2,
+      "path": "tools/refresh_hia_derived.py",
+      "version": "before",
+      "pin": {
+        "bytes": 31296,
+        "git_blob": "7b98ec124c260bc96a6672acb19cd1d186a39f6a",
+        "mode": "100644",
+        "sha256": "bf66755be183f5d4a8a3c5f2a27c59159780a2fc108d5a9450c50120a1c13452"
+      }
+    },
+    {
+      "index": 3,
+      "path": "tests/test_hia_construction_refresh.py",
+      "version": "before",
+      "pin": {
+        "bytes": 11406,
+        "git_blob": "cc466d69f7eef9ab1329c21f1bc50cd8450fb470",
+        "mode": "100644",
+        "sha256": "0e6c2001b3c0f46c711240090b8368108233833b312f49647dd0fc155e8aa87a"
+      }
+    },
+    {
+      "index": 4,
+      "path": "tests/test_hia_current_native_source_authority.py",
+      "version": "before",
+      "pin": {
+        "bytes": 19164,
+        "git_blob": "4274c6965ce00c7cd0ce36be15122593694893a1",
+        "mode": "100644",
+        "sha256": "090976fc57450c484a3564872d70bc5d21e4f0c0d99f0b327bae68618db987a5"
+      }
+    },
+    {
+      "index": 5,
+      "path": "tests/test_hia_integrated_workflow.py",
+      "version": "before",
+      "pin": {
+        "bytes": 44550,
+        "git_blob": "cac29e955d7661d3f0cd43ad35253ab12eaf8c00",
+        "mode": "100644",
+        "sha256": "5f10cdbcb1e27f0dee65189f3fae0a23b160afdf1c00a854b2fa82a2f4c8327e"
+      }
+    },
+    {
+      "index": 6,
+      "path": "tools/refresh_hia_derived.py",
+      "version": "main",
+      "pin": {
+        "git_blob": "f86d82d23d1d1ac44d5ab83b17ca2944152972cc",
+        "bytes": 35045,
+        "mode": "100644"
+      }
+    }
+  ],
+  "unchanged_production_functions": [
+    "require",
+    "generated",
+    "document_envelope",
+    "check_generated_input",
+    "regular_bytes",
+    "stamp",
+    "capture",
+    "recheck",
+    "check_ci_dependencies",
+    "dependency_probe",
+    "author_environment",
+    "check_staged_ci_dependencies",
+    "commands",
+    "installation_commands",
+    "construction_commands",
+    "authority_commands",
+    "current_inventory_commands",
+    "run_stage",
+    "publish",
+    "main"
+  ],
+  "explicit_addition_inverse_ast": {
+    "input_paths": "Removing only the explicit new-domain addition restores the complete source-parent AST.",
+    "check_author_domain": "Removing only the explicit new-domain addition restores the complete source-parent AST.",
+    "maintenance_commands": "Removing only the explicit new-domain addition restores the complete source-parent AST.",
+    "expected_outputs": "Removing only the explicit new-domain addition restores the complete source-parent AST.",
+    "refresh": "Removing only the explicit new-domain addition restores the complete source-parent AST."
+  },
+  "all_existing_global_assignments_ast_equal": true,
+  "static_sequences": {
+    "original_stages": 121,
+    "new_current_stages": 22,
+    "combined_stages": 143,
+    "sha256_original_added_combined": [
+      "46c4ce2d792b26ecd4a71966bba6f4165d5966ff8cb1f7dc4efe8ec3134bfaff",
+      "526e720569a203c5cd1ad08f027520d497564e88ecd4f0def1207e0412ab9f9e",
+      "8b295f2b41410bbbdaa663da7667d890d1422930680c498a0342aea442b5480d"
+    ],
+    "old_sequence_is_exact_ordered_projection": true,
+    "insert_before": "mcp:64-roles-and-http",
+    "last_stage": "selfhost:source-contract"
+  },
+  "workflow_inverse": "Removing only the new CurrentConsumedSourceAuthorRefreshTests step and the one exact 22-author loop recovers all 140320 source-parent workflow bytes; set -eu and git diff --exit-code remain.",
+  "rewrite_guards": {
+    "unchanged_functions": [
+      "generated",
+      "check_generated_input",
+      "regular_bytes",
+      "stamp",
+      "capture",
+      "recheck",
+      "check_ci_dependencies",
+      "dependency_probe",
+      "author_environment",
+      "check_staged_ci_dependencies",
+      "run_stage",
+      "publish",
+      "main"
+    ],
+    "expected_outputs": "Every old domain, non-generated mutation, physical rewrite, nonempty declared replay and publication guard is AST-preserved; a new 27-output complete replay guard is appended.",
+    "source_branch_core_admission_result_guard_retained": true
+  },
+  "reviewed_test_relationships": [
+    "Historical 121-command and older projections remain explicit; the new prefix is removed only for historical comparisons.",
+    "Current native source authority retains its historical 310 comparison after only explicit current-source projection.",
+    "Construction sequence adds current-source before MCP and preserves authority/construction/installation/inventory order.",
+    "Integrated shell retains all old mutation/failure assertions and adds current-domain mutation/failure with exact observed prefix."
+  ],
+  "findings": [],
+  "limits": [
+    "Static source/AST/literal-sequence review only. No execution of any project function, author or test.",
+    "Official 143-author replay and SUPPORT writer remain required; no author, platform, product or release qualification is granted.",
+    "Retirement body was not read or copied into this review."
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "base": {
+    "commit": "8d39dc1646eadaa91e532f71578371e08a6d7a40",
+    "tree": "dc3a7ae9e6e0eb0d592f508cba1139f48118a841"
+  },
+  "candidate": {
+    "bytes": 142938,
+    "git_blob": "d1b66f15c333207267fac9309bd072100fcb840e",
+    "sha256": "34e8f9cc7e6eb1b2f4a11799035d4c95ae08da1eca1910857f14aefdf83343f7"
+  },
+  "checks": {
+    "drift": "A different selected serial/boot/build fails the same existing digest check. No serial override, device switching, server restart or authorization mutation is added.",
+    "duplicates": "Exactly one matching online row required; duplicate matching rows reject even for identical serials. That selected row must contain exactly one canonical transport_id field; competing/duplicate/noncanonical fields reject.",
+    "guard_preservation": "Original capture, server/feature handling, fixture/source/retained-object checks, native ABI observer, 240 whole/45 cleanup reserve/+3 capture reap and own-directory cleanup remain unchanged.",
+    "identity": "Serial is read from the selected row, while boot/build use the unchanged adb -t fixed transport argv. SHA256(serial+NUL+boot+NUL+build) must still equal the exact pinned tool-device manifest binding before native work and again before cleanup.",
+    "offline": "Offline/unauthorized/missing selected transport cannot form a selected online row and rejects before device effects. Unrelated online transports remain unselected.",
+    "selection": "Exact type int >0 excludes bool/float/string. Selection uses the exact canonical transport_id token among online device rows, not first-device or substring choice.",
+    "tests": "All original test classes AST are identical. The eight added component methods cover single/multiple unrelated online devices, selected serial, missing/offline, duplicate/ambiguous/noncanonical tokens and invalid argument types. No full original suite or hardware result is claimed."
+  },
+  "device_commands_by_peer": 0,
+  "files": [
+    {
+      "after": {
+        "bytes": 34018,
+        "git_blob": "8c5a6266fd6b4f079c916942ca988cfc676cea7f",
+        "sha256": "116ffe215f1a4cc78faa3207c32a6269b465d74085e17037de1cbdc4d5acf7c9"
+      },
+      "before": {
+        "bytes": 33440,
+        "git_blob": "56c8952796db51d5c595d2823e775a5fd6f664cc",
+        "sha256": "36bbf52fbbc40f7ca53f81f9623a4b798a35b507528dcf4854b761dcb46f1255"
+      },
+      "before_matches_exact8d39_rows": true,
+      "path": "tools/qualify_hia_android_arm64_scalar.py"
+    },
+    {
+      "after": {
+        "bytes": 31070,
+        "git_blob": "cb43ac31eb79ea08476de535e58821c12b97299e",
+        "sha256": "b32c01a25673899e255fa830162b608997d6f96344ecb3667c724ca0d63d2d3a"
+      },
+      "before": {
+        "bytes": 28187,
+        "git_blob": "cac2ba63890acb6387456e9d6a02a7d8830ead13",
+        "sha256": "8583fe30d920fdc17d1d114cb81ed714e8a7d001fe4a0d10234366725418bdfe"
+      },
+      "before_matches_exact8d39_rows": true,
+      "path": "tests/test_hia_android_arm64_scalar.py"
+    }
+  ],
+  "finding": "No new concrete static blocker found in the reviewed explicit-transport selection change.",
+  "new_test_methods": [
+    "test_original_single_device_selection",
+    "test_unrelated_online_devices_do_not_change_the_selected_transport",
+    "test_device_serial_is_taken_from_the_selected_transport",
+    "test_missing_or_nononline_selected_transport_refuses",
+    "test_duplicate_online_transport_refuses_even_for_identical_serials",
+    "test_ambiguous_or_noncanonical_transport_fields_refuse",
+    "test_invalid_transport_identifiers_refuse",
+    "test_nontext_device_list_refuses"
+  ],
+  "old_declared_test_methods_preserved": 24,
+  "old_functions_except_main_ast_equal": [
+    "complete_source_snapshot",
+    "elf_function",
+    "pinned_tools",
+    "require",
+    "require_shell_v2_feature",
+    "validate_android_observer"
+  ],
+  "old_test_classes_ast_equal": 3,
+  "remaining_limits": [
+    "Device binding remains the original point-in-time multi-command observation; no atomic transport reservation is added or claimed.",
+    "Full original suite, official generated-source closure and same-new-source native qualification remain required. Existing R2 admission FAIL is not relabeled."
+  ],
+  "review_type": "full-source static review only",
+  "schema": "hepta.audit.android-explicit-transport-peer.v1",
+  "source_changes_by_peer": 0,
+  "tests_executed_by_peer": 0
+}

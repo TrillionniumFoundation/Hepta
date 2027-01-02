@@ -1,0 +1,831 @@
+{
+  "baseline": "f835354b4dbf52c1441da9ee6d78d45fc4210e25",
+  "candidate_tree": "92ff92fa60a645403cccd5cacb1cb246cf527896",
+  "changed": [
+    "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+    "tests/test_hia_android_arm64_scalar.py",
+    "tools/qualify_hia_android_arm64_scalar.py"
+  ],
+  "closure_failures": [],
+  "commands": [
+    {
+      "argv": [
+        "/home/qq/HeptaRuntimeTasks/hia-final-source-python-rog-to-ai395-a79e-r1/python/bin/python3.14",
+        "-B",
+        "-c",
+        "import json,unittest; s=unittest.defaultTestLoader.loadTestsFromNames(['tests.test_hia_android_arm64_scalar']); walk=lambda t: sum((walk(x) for x in t),[]) if isinstance(t,unittest.TestSuite) else [t.id()]; ids=walk(s); print(json.dumps({'count':s.countTestCases(),'ids':ids},sort_keys=True))"
+      ],
+      "command_budget_seconds": 174.50411868200172,
+      "elapsed_seconds": 0.12032171299506444,
+      "label": "00-natural-discovery",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "native9": {
+          "st_ctime_ns": 1798861595671089191,
+          "st_dev": 66306,
+          "st_gid": 1000,
+          "st_ino": 103462259,
+          "st_mode": 33152,
+          "st_mtime_ns": 1798861595671089191,
+          "st_nlink": 1,
+          "st_size": 0,
+          "st_uid": 1000
+        },
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 4052,
+        "git_blob": "a016de9bce3e8ace8f235304e8879705815169cf",
+        "native9": {
+          "st_ctime_ns": 1798861595671089191,
+          "st_dev": 66306,
+          "st_gid": 1000,
+          "st_ino": 103462258,
+          "st_mode": 33152,
+          "st_mtime_ns": 1798861595671089191,
+          "st_nlink": 1,
+          "st_size": 4052,
+          "st_uid": 1000
+        },
+        "sha256": "0d14fad87f1c7f2f21f71f71c0a439593cb379a9a04adc1e678a599653919d55"
+      },
+      "timeout": false
+    },
+    {
+      "argv": [
+        "/home/qq/HeptaRuntimeTasks/hia-final-source-python-rog-to-ai395-a79e-r1/python/bin/python3.14",
+        "-B",
+        "tools/run_hia_unittest_gate.py",
+        "tests.test_hia_android_arm64_scalar"
+      ],
+      "command_budget_seconds": 174.38361772599455,
+      "elapsed_seconds": 1.7552156770107104,
+      "label": "00-full-android-source-controls",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 6086,
+        "git_blob": "99b4f2c2582b6714d343ecafd5c24ed688adb444",
+        "native9": {
+          "st_ctime_ns": 1798861597426523560,
+          "st_dev": 66306,
+          "st_gid": 1000,
+          "st_ino": 103462262,
+          "st_mode": 33152,
+          "st_mtime_ns": 1798861597426523560,
+          "st_nlink": 1,
+          "st_size": 6086,
+          "st_uid": 1000
+        },
+        "sha256": "2b8d39ddf236769acde2fcabee3d60a43ee985f4fb3264847766136ff3a0dac4"
+      },
+      "stdout": {
+        "bytes": 0,
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "native9": {
+          "st_ctime_ns": 1798861597425824445,
+          "st_dev": 66306,
+          "st_gid": 1000,
+          "st_ino": 103462261,
+          "st_mode": 33152,
+          "st_mtime_ns": 1798861597425824445,
+          "st_nlink": 1,
+          "st_size": 0,
+          "st_uid": 1000
+        },
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timeout": false
+    },
+    {
+      "argv": [
+        "/home/qq/HeptaRuntimeTasks/hia-final-source-python-rog-to-ai395-a79e-r1/python/bin/python3.14",
+        "-B",
+        "-m",
+        "tools.generate_hia_current_release_inventory",
+        "--core-root",
+        "/home/qq/HeptaRuntimeTasks/hia-coref835-android-transport-selection-a79e-r1/source",
+        "--check"
+      ],
+      "command_budget_seconds": 172.6281232689944,
+      "elapsed_seconds": 0.563852785009658,
+      "label": "01-current-inventory-check",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "native9": {
+          "st_ctime_ns": 1798861597990627956,
+          "st_dev": 66306,
+          "st_gid": 1000,
+          "st_ino": 103462264,
+          "st_mode": 33152,
+          "st_mtime_ns": 1798861597990627956,
+          "st_nlink": 1,
+          "st_size": 0,
+          "st_uid": 1000
+        },
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 278,
+        "git_blob": "24f3202effae0278b6aa39beddeb87d074a613a1",
+        "native9": {
+          "st_ctime_ns": 1798861597990627956,
+          "st_dev": 66306,
+          "st_gid": 1000,
+          "st_ino": 103462263,
+          "st_mode": 33152,
+          "st_mtime_ns": 1798861597990627956,
+          "st_nlink": 1,
+          "st_size": 278,
+          "st_uid": 1000
+        },
+        "sha256": "59bc79326f2c4bea985ed32061f8c793e179407d1056c4ec2e24d3cfa5e4485c"
+      },
+      "timeout": false
+    },
+    {
+      "argv": [
+        "/home/qq/HeptaRuntimeTasks/hia-final-source-python-rog-to-ai395-a79e-r1/python/bin/python3.14",
+        "-B",
+        "-m",
+        "tools.generate_hia_current_native_source_authority",
+        "--root",
+        "/home/qq/HeptaRuntimeTasks/hia-coref835-android-transport-selection-a79e-r1/source",
+        "--check"
+      ],
+      "command_budget_seconds": 172.06392276698898,
+      "elapsed_seconds": 0.17965589600498788,
+      "label": "02-native-authority-check",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "native9": {
+          "st_ctime_ns": 1798861598170636409,
+          "st_dev": 66306,
+          "st_gid": 1000,
+          "st_ino": 103462266,
+          "st_mode": 33152,
+          "st_mtime_ns": 1798861598170636409,
+          "st_nlink": 1,
+          "st_size": 0,
+          "st_uid": 1000
+        },
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 406,
+        "git_blob": "b33e4b466ef880867bb4eebd25c98507755a249a",
+        "native9": {
+          "st_ctime_ns": 1798861598170636409,
+          "st_dev": 66306,
+          "st_gid": 1000,
+          "st_ino": 103462265,
+          "st_mode": 33152,
+          "st_mtime_ns": 1798861598170636409,
+          "st_nlink": 1,
+          "st_size": 406,
+          "st_uid": 1000
+        },
+        "sha256": "1cdc9dafb2a121183e6787975265ed21d91f1eb6bdcf31cfa8858fca5e1850a2"
+      },
+      "timeout": false
+    },
+    {
+      "argv": [
+        "/home/qq/HeptaRuntimeTasks/hia-final-source-python-rog-to-ai395-a79e-r1/python/bin/python3.14",
+        "-B",
+        "tools/qualify_hia_mcp_author_closure.py",
+        "--check-contract"
+      ],
+      "command_budget_seconds": 171.8839458829898,
+      "elapsed_seconds": 0.051012520998483524,
+      "label": "03-mcp-contract-check",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "native9": {
+          "st_ctime_ns": 1798861598221964867,
+          "st_dev": 66306,
+          "st_gid": 1000,
+          "st_ino": 103462268,
+          "st_mode": 33152,
+          "st_mtime_ns": 1798861598221964867,
+          "st_nlink": 1,
+          "st_size": 0,
+          "st_uid": 1000
+        },
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 161,
+        "git_blob": "6b241563679b8231adab67189422226d069db38b",
+        "native9": {
+          "st_ctime_ns": 1798861598221964867,
+          "st_dev": 66306,
+          "st_gid": 1000,
+          "st_ino": 103462267,
+          "st_mode": 33152,
+          "st_mtime_ns": 1798861598221964867,
+          "st_nlink": 1,
+          "st_size": 161,
+          "st_uid": 1000
+        },
+        "sha256": "eb2115c7a772c93b7d8dd47a18a36ea5f8bd7011f80b9a1991961c135c0a3355"
+      },
+      "timeout": false
+    },
+    {
+      "argv": [
+        "/home/qq/HeptaRuntimeTasks/hia-final-source-python-rog-to-ai395-a79e-r1/python/bin/python3.14",
+        "-B",
+        "tools/generate_hia_language_registry.py",
+        "--check"
+      ],
+      "command_budget_seconds": 171.83260055498977,
+      "elapsed_seconds": 1.1685301389952656,
+      "label": "04-registry-check",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "native9": {
+          "st_ctime_ns": 1798861599390830464,
+          "st_dev": 66306,
+          "st_gid": 1000,
+          "st_ino": 103462270,
+          "st_mode": 33152,
+          "st_mtime_ns": 1798861599390830464,
+          "st_nlink": 1,
+          "st_size": 0,
+          "st_uid": 1000
+        },
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 26,
+        "git_blob": "e471765ad2839cbbfdcac4cdb1e23f8a3e0b91a6",
+        "native9": {
+          "st_ctime_ns": 1798861599390830464,
+          "st_dev": 66306,
+          "st_gid": 1000,
+          "st_ino": 103462269,
+          "st_mode": 33152,
+          "st_mtime_ns": 1798861599390830464,
+          "st_nlink": 1,
+          "st_size": 26,
+          "st_uid": 1000
+        },
+        "sha256": "033cc0a1dccde66201af2d461e45abc3efdf5da47d76cff23b7d8738e0df2276"
+      },
+      "timeout": false
+    },
+    {
+      "argv": [
+        "/home/qq/HeptaRuntimeTasks/hia-final-source-python-rog-to-ai395-a79e-r1/python/bin/python3.14",
+        "-B",
+        "tools/generate_hia_selfhost_contract.py"
+      ],
+      "command_budget_seconds": 170.66369465999014,
+      "elapsed_seconds": 0.21729772099934053,
+      "label": "05-support-write",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "native9": {
+          "st_ctime_ns": 1798861599608502331,
+          "st_dev": 66306,
+          "st_gid": 1000,
+          "st_ino": 103462272,
+          "st_mode": 33152,
+          "st_mtime_ns": 1798861599608502331,
+          "st_nlink": 1,
+          "st_size": 0,
+          "st_uid": 1000
+        },
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 179,
+        "git_blob": "9c49c7a585df098883e97e493dc7edf59286723c",
+        "native9": {
+          "st_ctime_ns": 1798861599608502331,
+          "st_dev": 66306,
+          "st_gid": 1000,
+          "st_ino": 103462271,
+          "st_mode": 33152,
+          "st_mtime_ns": 1798861599608502331,
+          "st_nlink": 1,
+          "st_size": 179,
+          "st_uid": 1000
+        },
+        "sha256": "eafcdfef440a2b530074c1e554120667810f8f65a6e0ba39e7f8cefc08183589"
+      },
+      "timeout": false
+    },
+    {
+      "argv": [
+        "/home/qq/HeptaRuntimeTasks/hia-final-source-python-rog-to-ai395-a79e-r1/python/bin/python3.14",
+        "-B",
+        "tools/generate_hia_selfhost_contract.py",
+        "--check"
+      ],
+      "command_budget_seconds": 170.4460640210018,
+      "elapsed_seconds": 0.21893391100456938,
+      "label": "06-support-check",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "native9": {
+          "st_ctime_ns": 1798861599827772850,
+          "st_dev": 66306,
+          "st_gid": 1000,
+          "st_ino": 103462274,
+          "st_mode": 33152,
+          "st_mtime_ns": 1798861599827772850,
+          "st_nlink": 1,
+          "st_size": 0,
+          "st_uid": 1000
+        },
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 179,
+        "git_blob": "04355af074825dc5972b03deceb0d71df69b2cdd",
+        "native9": {
+          "st_ctime_ns": 1798861599827772850,
+          "st_dev": 66306,
+          "st_gid": 1000,
+          "st_ino": 103462273,
+          "st_mode": 33152,
+          "st_mtime_ns": 1798861599827772850,
+          "st_nlink": 1,
+          "st_size": 179,
+          "st_uid": 1000
+        },
+        "sha256": "bf98e4c50868b73410a587566bb992e90d51c0d6e7ce09174a51fbebd15f59e7"
+      },
+      "timeout": false
+    },
+    {
+      "argv": [
+        "/home/qq/HeptaRuntimeTasks/hia-final-source-python-rog-to-ai395-a79e-r1/python/bin/python3.14",
+        "-B",
+        "-c",
+        "from tests.test_hia_selfhost_language_coverage import validate_inventory; validate_inventory(); print(\"Original coverage inventory checked\")"
+      ],
+      "command_budget_seconds": 170.22676121399854,
+      "elapsed_seconds": 2.088033481995808,
+      "label": "07-coverage-check",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "native9": {
+          "st_ctime_ns": 1798861601916167918,
+          "st_dev": 66306,
+          "st_gid": 1000,
+          "st_ino": 103462277,
+          "st_mode": 33152,
+          "st_mtime_ns": 1798861601916167918,
+          "st_nlink": 1,
+          "st_size": 0,
+          "st_uid": 1000
+        },
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 36,
+        "git_blob": "e920376dc12219f88f30c551e0df38e1200aef01",
+        "native9": {
+          "st_ctime_ns": 1798861601916167918,
+          "st_dev": 66306,
+          "st_gid": 1000,
+          "st_ino": 103462276,
+          "st_mode": 33152,
+          "st_mtime_ns": 1798861601916167918,
+          "st_nlink": 1,
+          "st_size": 36,
+          "st_uid": 1000
+        },
+        "sha256": "19c19cc014a70612f1e8750549a65ec93c0f479e03a60b53fec9dcf5716f3152"
+      },
+      "timeout": false
+    }
+  ],
+  "copied_git_metadata": {
+    "fsck": {
+      "argv": [
+        "/usr/bin/git",
+        "-C",
+        "/home/qq/HeptaRuntimeTasks/hia-coref835-android-transport-selection-a79e-r1/source",
+        "fsck",
+        "--full",
+        "--strict"
+      ],
+      "elapsed_seconds": 1.0822047349938657,
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "native9": {
+          "st_ctime_ns": 1798861595544894742,
+          "st_dev": 66306,
+          "st_gid": 1000,
+          "st_ino": 103462256,
+          "st_mode": 33152,
+          "st_mtime_ns": 1798861595544894742,
+          "st_nlink": 1,
+          "st_size": 0,
+          "st_uid": 1000
+        },
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "native9": {
+          "st_ctime_ns": 1798861595544894742,
+          "st_dev": 66306,
+          "st_gid": 1000,
+          "st_ino": 103462255,
+          "st_mode": 33152,
+          "st_mtime_ns": 1798861595544894742,
+          "st_nlink": 1,
+          "st_size": 0,
+          "st_uid": 1000
+        },
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "head": {
+      "argv": [
+        "/usr/bin/git",
+        "-C",
+        "/home/qq/HeptaRuntimeTasks/hia-coref835-android-transport-selection-a79e-r1/source",
+        "rev-parse",
+        "HEAD"
+      ],
+      "elapsed_seconds": 0.006083365005906671,
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "native9": {
+          "st_ctime_ns": 1798861594461911320,
+          "st_dev": 66306,
+          "st_gid": 1000,
+          "st_ino": 103462252,
+          "st_mode": 33152,
+          "st_mtime_ns": 1798861594461911320,
+          "st_nlink": 1,
+          "st_size": 0,
+          "st_uid": 1000
+        },
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 41,
+        "git_blob": "e95e56caed8ed9f1447178216bce17e68738b0c6",
+        "native9": {
+          "st_ctime_ns": 1798861594461911320,
+          "st_dev": 66306,
+          "st_gid": 1000,
+          "st_ino": 103462251,
+          "st_mode": 33152,
+          "st_mtime_ns": 1798861594461911320,
+          "st_nlink": 1,
+          "st_size": 41,
+          "st_uid": 1000
+        },
+        "sha256": "1c37bd66f905d5465ade127d41492a4e5b05fff65ee6c6601ffe34baf82e4ce3"
+      }
+    },
+    "shallow": {
+      "argv": [
+        "/usr/bin/git",
+        "-C",
+        "/home/qq/HeptaRuntimeTasks/hia-coref835-android-transport-selection-a79e-r1/source",
+        "rev-parse",
+        "--is-shallow-repository"
+      ],
+      "elapsed_seconds": 0.0014038380031706765,
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "native9": {
+          "st_ctime_ns": 1798861594463457402,
+          "st_dev": 66306,
+          "st_gid": 1000,
+          "st_ino": 103462254,
+          "st_mode": 33152,
+          "st_mtime_ns": 1798861594463457402,
+          "st_nlink": 1,
+          "st_size": 0,
+          "st_uid": 1000
+        },
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 5,
+        "git_blob": "27ba77ddaf61532f217964734769a42cdabc17dc",
+        "native9": {
+          "st_ctime_ns": 1798861594463457402,
+          "st_dev": 66306,
+          "st_gid": 1000,
+          "st_ino": 103462253,
+          "st_mode": 33152,
+          "st_mtime_ns": 1798861594463457402,
+          "st_nlink": 1,
+          "st_size": 5,
+          "st_uid": 1000
+        },
+        "sha256": "a17fcf0a2f50e2d495e4f90ce263410edc183add6c62699a2facbccf60410f74"
+      }
+    }
+  },
+  "derived_projection": {
+    "inventory_paths_unchanged": true,
+    "native_authority_paths_unchanged": true,
+    "official_writer": [
+      "05-support-write",
+      [
+        "tools/generate_hia_selfhost_contract.py"
+      ]
+    ],
+    "other_support_fields_equal": true,
+    "support_source_sha_updates": [
+      "tests/test_hia_android_arm64_scalar.py",
+      "tools/qualify_hia_android_arm64_scalar.py"
+    ]
+  },
+  "elapsed_seconds": 15.013490736004314,
+  "full_refresh_passed": false,
+  "full_refresh_scope": "The complete unfiltered Android source-control module and seven explicitly selected required author/check commands are executed. The complete 121-stage maintenance refresh and device qualification are not executed here.",
+  "outputs": {
+    "GENERATED_OUTPUTS.json": {
+      "bytes": 577953,
+      "git_blob": "a7bf13b5fe4754ab1b97b7b101c253db6ed9ee71",
+      "native9": {
+        "st_ctime_ns": 1798861602951471572,
+        "st_dev": 66306,
+        "st_gid": 1000,
+        "st_ino": 103462281,
+        "st_mode": 33152,
+        "st_mtime_ns": 1798861602951471572,
+        "st_nlink": 1,
+        "st_size": 577953,
+        "st_uid": 1000
+      },
+      "sha256": "0ef06b17bc98ec9c0bbe261237a013946cd94abda0093ccbc2334b0666ecf676"
+    },
+    "SOURCE_AFTER.json": {
+      "bytes": 4169988,
+      "git_blob": "009d0fe9bb68ea7643dd6ba11bbbaa99e8252c1c",
+      "native9": {
+        "st_ctime_ns": 1798861602842667862,
+        "st_dev": 66306,
+        "st_gid": 1000,
+        "st_ino": 103462278,
+        "st_mode": 33152,
+        "st_mtime_ns": 1798861602842667862,
+        "st_nlink": 1,
+        "st_size": 4169988,
+        "st_uid": 1000
+      },
+      "sha256": "9b24587818cfbca8891d095f2157aa44b29a568f2dfa3c6236924214673adc6c"
+    },
+    "SOURCE_ROWS.json": {
+      "bytes": 1944173,
+      "git_blob": "233e3ece00dc0c4f1b76a78c9b933e60d6bc401b",
+      "native9": {
+        "st_ctime_ns": 1798861602948759663,
+        "st_dev": 66306,
+        "st_gid": 1000,
+        "st_ino": 103462279,
+        "st_mode": 33152,
+        "st_mtime_ns": 1798861602948759663,
+        "st_nlink": 1,
+        "st_size": 1944173,
+        "st_uid": 1000
+      },
+      "sha256": "84ceed9bcde021d99f3bd3b81e3de7d0886d642a730ca863e2613896996aba75"
+    },
+    "TREES.json": {
+      "bytes": 86772,
+      "git_blob": "8dcbb1025da3ce27ba8c96dc7507f2082a06ccd3",
+      "native9": {
+        "st_ctime_ns": 1798861602949562203,
+        "st_dev": 66306,
+        "st_gid": 1000,
+        "st_ino": 103462280,
+        "st_mode": 33152,
+        "st_mtime_ns": 1798861602949562203,
+        "st_nlink": 1,
+        "st_size": 86772,
+        "st_uid": 1000
+      },
+      "sha256": "3013734989c9d39a56804d08286709407976a09bf9673389f701ad68c1c13e29"
+    }
+  },
+  "physical_base": {
+    "bytes": 303001500,
+    "commit_claim": "Published source-tree bytes only; copied Git metadata retains its actual prior head/history.",
+    "files": 7493,
+    "ordinary_git_head_claimed": false,
+    "published_commit": "f835354b4dbf52c1441da9ee6d78d45fc4210e25",
+    "tree": "0dff16a500b159d93fac9d034007483e00688eec"
+  },
+  "physical_writes": [
+    "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+    "tests/test_hia_android_arm64_scalar.py",
+    "tools/qualify_hia_android_arm64_scalar.py"
+  ],
+  "planned_commands": [
+    {
+      "argv": [
+        "/home/qq/HeptaRuntimeTasks/hia-final-source-python-rog-to-ai395-a79e-r1/python/bin/python3.14",
+        "-B",
+        "-c",
+        "import json,unittest; s=unittest.defaultTestLoader.loadTestsFromNames(['tests.test_hia_android_arm64_scalar']); walk=lambda t: sum((walk(x) for x in t),[]) if isinstance(t,unittest.TestSuite) else [t.id()]; ids=walk(s); print(json.dumps({'count':s.countTestCases(),'ids':ids},sort_keys=True))"
+      ],
+      "label": "00-natural-discovery"
+    },
+    {
+      "argv": [
+        "/home/qq/HeptaRuntimeTasks/hia-final-source-python-rog-to-ai395-a79e-r1/python/bin/python3.14",
+        "-B",
+        "tools/run_hia_unittest_gate.py",
+        "tests.test_hia_android_arm64_scalar"
+      ],
+      "label": "00-full-android-source-controls"
+    },
+    {
+      "argv": [
+        "/home/qq/HeptaRuntimeTasks/hia-final-source-python-rog-to-ai395-a79e-r1/python/bin/python3.14",
+        "-B",
+        "-m",
+        "tools.generate_hia_current_release_inventory",
+        "--core-root",
+        "/home/qq/HeptaRuntimeTasks/hia-coref835-android-transport-selection-a79e-r1/source",
+        "--check"
+      ],
+      "label": "01-current-inventory-check"
+    },
+    {
+      "argv": [
+        "/home/qq/HeptaRuntimeTasks/hia-final-source-python-rog-to-ai395-a79e-r1/python/bin/python3.14",
+        "-B",
+        "-m",
+        "tools.generate_hia_current_native_source_authority",
+        "--root",
+        "/home/qq/HeptaRuntimeTasks/hia-coref835-android-transport-selection-a79e-r1/source",
+        "--check"
+      ],
+      "label": "02-native-authority-check"
+    },
+    {
+      "argv": [
+        "/home/qq/HeptaRuntimeTasks/hia-final-source-python-rog-to-ai395-a79e-r1/python/bin/python3.14",
+        "-B",
+        "tools/qualify_hia_mcp_author_closure.py",
+        "--check-contract"
+      ],
+      "label": "03-mcp-contract-check"
+    },
+    {
+      "argv": [
+        "/home/qq/HeptaRuntimeTasks/hia-final-source-python-rog-to-ai395-a79e-r1/python/bin/python3.14",
+        "-B",
+        "tools/generate_hia_language_registry.py",
+        "--check"
+      ],
+      "label": "04-registry-check"
+    },
+    {
+      "argv": [
+        "/home/qq/HeptaRuntimeTasks/hia-final-source-python-rog-to-ai395-a79e-r1/python/bin/python3.14",
+        "-B",
+        "tools/generate_hia_selfhost_contract.py"
+      ],
+      "label": "05-support-write"
+    },
+    {
+      "argv": [
+        "/home/qq/HeptaRuntimeTasks/hia-final-source-python-rog-to-ai395-a79e-r1/python/bin/python3.14",
+        "-B",
+        "tools/generate_hia_selfhost_contract.py",
+        "--check"
+      ],
+      "label": "06-support-check"
+    },
+    {
+      "argv": [
+        "/home/qq/HeptaRuntimeTasks/hia-final-source-python-rog-to-ai395-a79e-r1/python/bin/python3.14",
+        "-B",
+        "-c",
+        "from tests.test_hia_selfhost_language_coverage import validate_inventory; validate_inventory(); print(\"Original coverage inventory checked\")"
+      ],
+      "label": "07-coverage-check"
+    }
+  ],
+  "python": {
+    "base_prefix": "/home/qq/HeptaRuntimeTasks/hia-final-source-python-rog-to-ai395-a79e-r1/python",
+    "packages": {
+      "PyYAML": "6.0.3",
+      "jsonschema": "4.26.0",
+      "setuptools": "78.1.1",
+      "wheel": "0.46.3",
+      "z3-solver": "4.15.4.0"
+    },
+    "prefix": "/home/qq/HeptaRuntimeTasks/hia-final-source-python-rog-to-ai395-a79e-r1/python",
+    "version": "3.14.10 (main, Oct 26 2026, 14:17:03) [GCC 15.2.0]",
+    "z3": "4.15.4"
+  },
+  "schema": "hepta.audit.coref835-android-source-controls-and-authors.v1",
+  "source_bytes": 303004961,
+  "source_controls": {
+    "device_execution": false,
+    "discovered_ids": [
+      "tests.test_hia_android_arm64_scalar.AndroidAdbTransportSelectionTests.test_ambiguous_or_noncanonical_transport_fields_refuse",
+      "tests.test_hia_android_arm64_scalar.AndroidAdbTransportSelectionTests.test_device_serial_is_taken_from_the_selected_transport",
+      "tests.test_hia_android_arm64_scalar.AndroidAdbTransportSelectionTests.test_duplicate_online_transport_refuses_even_for_identical_serials",
+      "tests.test_hia_android_arm64_scalar.AndroidAdbTransportSelectionTests.test_invalid_transport_identifiers_refuse",
+      "tests.test_hia_android_arm64_scalar.AndroidAdbTransportSelectionTests.test_missing_or_nononline_selected_transport_refuses",
+      "tests.test_hia_android_arm64_scalar.AndroidAdbTransportSelectionTests.test_nontext_device_list_refuses",
+      "tests.test_hia_android_arm64_scalar.AndroidAdbTransportSelectionTests.test_original_single_device_selection",
+      "tests.test_hia_android_arm64_scalar.AndroidAdbTransportSelectionTests.test_unrelated_online_devices_do_not_change_the_selected_transport",
+      "tests.test_hia_android_arm64_scalar.AndroidArm64ScalarSourceTests.test_current_core_and_finite_frame_boundaries",
+      "tests.test_hia_android_arm64_scalar.AndroidArm64ScalarSourceTests.test_every_step_width_normalization_and_portable_core_results",
+      "tests.test_hia_android_arm64_scalar.AndroidArm64ScalarSourceTests.test_explicit_target_and_hosted_selection_are_required",
+      "tests.test_hia_android_arm64_scalar.AndroidArm64ScalarSourceTests.test_invalid_current_core_never_publishes",
+      "tests.test_hia_android_arm64_scalar.AndroidArm64ScalarSourceTests.test_mac_frozen_object_and_text_bytes_survive_shared_lowering",
+      "tests.test_hia_android_arm64_scalar.AndroidArm64ScalarSourceTests.test_mapping_records_require_whole_stable_rx_private_extents",
+      "tests.test_hia_android_arm64_scalar.AndroidArm64ScalarSourceTests.test_observation_parser_rejects_incomplete_ordinary_records",
+      "tests.test_hia_android_arm64_scalar.AndroidArm64ScalarSourceTests.test_old_text_only_transcript_cannot_acquire_mapping_qualification",
+      "tests.test_hia_android_arm64_scalar.AndroidArm64ScalarSourceTests.test_original_adb_cli_feature_lines_are_recognized_without_widening",
+      "tests.test_hia_android_arm64_scalar.AndroidArm64ScalarSourceTests.test_profile_is_detached_and_has_no_unearned_qualification",
+      "tests.test_hia_android_arm64_scalar.AndroidArm64ScalarSourceTests.test_public_discovery_builds_actual_android_elf_without_host_tools",
+      "tests.test_hia_android_arm64_scalar.AndroidArm64ScalarSourceTests.test_source_change_and_publication_keep_original_refusals",
+      "tests.test_hia_android_arm64_scalar.AndroidArm64ScalarSourceTests.test_valid_core_outside_profile_retains_refusals",
+      "tests.test_hia_android_arm64_scalar.AndroidCompleteSourceIdentityTests.test_complete_tree_accepts_committed_executable_source",
+      "tests.test_hia_android_arm64_scalar.AndroidCompleteSourceIdentityTests.test_content_drift_and_extra_files_still_refuse",
+      "tests.test_hia_android_arm64_scalar.AndroidCompleteSourceIdentityTests.test_executable_bit_drift_is_not_hidden_by_unchanged_byte_hashes",
+      "tests.test_hia_android_arm64_scalar.AndroidCompleteSourceIdentityTests.test_group_execute_only_matches_git_tree",
+      "tests.test_hia_android_arm64_scalar.AndroidCompleteSourceIdentityTests.test_other_execute_only_matches_git_tree",
+      "tests.test_hia_android_arm64_scalar.AndroidCompleteSourceIdentityTests.test_owner_execute_only_matches_git_tree",
+      "tests.test_hia_android_arm64_scalar.AndroidCompleteSourceIdentityTests.test_symlink_cannot_replace_an_identical_source_file",
+      "tests.test_hia_android_arm64_scalar.ArmCompleteSourceModeTests.test_actual_mode_change_is_rejected_against_the_declared_tree",
+      "tests.test_hia_android_arm64_scalar.ArmCompleteSourceModeTests.test_complete_source_matches_actual_git_for_both_tracked_modes",
+      "tests.test_hia_android_arm64_scalar.ArmCompleteSourceModeTests.test_correct_modes_and_hashes_do_not_accept_a_wrong_tree",
+      "tests.test_hia_android_arm64_scalar.ArmCompleteSourceModeTests.test_executable_support_keeps_source_inventory_hash_and_symlink_refusals"
+    ],
+    "errors": 0,
+    "expected": 32,
+    "failures": 0,
+    "gate_source": {
+      "bytes": 1474,
+      "git_blob": "235603e28602761b7406f7a50dc3b07b9e2bc752",
+      "sha256": "5d90f1c76ba8a3c829bb331c14701124ce7bb54b335217daf9de0302d9468a10"
+    },
+    "selector": "tests.test_hia_android_arm64_scalar",
+    "skips": 0,
+    "tests_run": 32
+  },
+  "source_files": 7493,
+  "source_input_changes": {
+    "tests/test_hia_android_arm64_scalar.py": {
+      "after": {
+        "bytes": 31070,
+        "git_blob": "cb43ac31eb79ea08476de535e58821c12b97299e",
+        "sha256": "b32c01a25673899e255fa830162b608997d6f96344ecb3667c724ca0d63d2d3a"
+      },
+      "before": {
+        "bytes": 28187,
+        "git_blob": "cac2ba63890acb6387456e9d6a02a7d8830ead13",
+        "sha256": "8583fe30d920fdc17d1d114cb81ed714e8a7d001fe4a0d10234366725418bdfe"
+      }
+    },
+    "tools/qualify_hia_android_arm64_scalar.py": {
+      "after": {
+        "bytes": 34018,
+        "git_blob": "8c5a6266fd6b4f079c916942ca988cfc676cea7f",
+        "sha256": "116ffe215f1a4cc78faa3207c32a6269b465d74085e17037de1cbdc4d5acf7c9"
+      },
+      "before": {
+        "bytes": 33440,
+        "git_blob": "56c8952796db51d5c595d2823e775a5fd6f664cc",
+        "sha256": "36bbf52fbbc40f7ca53f81f9623a4b798a35b507528dcf4854b761dcb46f1255"
+      }
+    }
+  },
+  "status": "PASS",
+  "whole_product_qualified": false
+}
