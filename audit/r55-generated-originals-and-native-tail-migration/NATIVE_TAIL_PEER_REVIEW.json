@@ -1,0 +1,91 @@
+{
+  "schema": "hia.lowlevel-native-tail.static-peer.v1",
+  "status": "NO_CONCRETE_STATIC_BLOCKER_IN_REVIEWED_R1",
+  "source_base": {
+    "commit": "52abf18337fa6650d2d9303e1ed0f7a3b9aab21d",
+    "tree": "24ef9b042f918571ae814a56b1b8a9fe68b13e7c"
+  },
+  "source_pins": [
+    {
+      "bytes": 61843,
+      "git_blob": "0162b2d636d90d2c54dcf109e381c425b0f42bfc",
+      "mode": "100644",
+      "path": "hepta/hia_program_native.py",
+      "sha256": "45e6929e2086ea642043d0f2de890b8784c0bb19d6d0d86a52d90345f64d4da2"
+    },
+    {
+      "path": "hepta/hia_program_native.py",
+      "bytes": 66063,
+      "sha256": "f0dde61f648d739b0fcebd83c44bc3490ac2c3eafa061d2e85ef17fbb0fb5efc",
+      "git_blob": "d2ddfcf39098f07faf86a28c97781aaf0cda46e8",
+      "role": "candidate"
+    },
+    {
+      "bytes": 6374,
+      "git_blob": "67b4a06babb2098f71f130a72aff362790117a78",
+      "mode": "100644",
+      "path": "hepta/artifact_publication.py",
+      "sha256": "09e17b2982a990706e8ee2ee23d3c009b1d2753261c5da2cf76927529122360d"
+    },
+    {
+      "bytes": 13973,
+      "git_blob": "d9a3fb196c3f163c2a97baa852d9dc6b635935b7",
+      "mode": "100644",
+      "path": "hepta/artifact_publication_native.py",
+      "sha256": "792a3c7f76469cdb4a49da67afd51070f15cd99dd53fa842fe2f3192f4b8bf02"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "location": "compile_program_machine",
+      "finding": "Only this top-level function changes. All 26 other definitions and the complete successful receipt expression retain their original AST. All existing image re-emission, target/linker/source checks precede the new lifetime logic unchanged."
+    },
+    {
+      "id": "F2",
+      "location": "ExitStack callbacks",
+      "finding": "LIFO order is actual TemporaryDirectory cleanup, then fstat and close of the retained publication descriptor, then delivery_boundary. The full receipt is constructed before this exit sequence and the original deadline is checked after the sequence."
+    },
+    {
+      "id": "F3",
+      "location": "withdraw_retained_publication",
+      "finding": "Late hosted withdrawal requires publication_committed, a retained identity and no earlier withdrawal attempt; compares exact nine stat fields on an ordinary current destination. This retains the stated point-in-time contract, not atomic compare-and-unlink or immunity against later writes."
+    },
+    {
+      "id": "F4",
+      "location": "publication selection and late withdrawal",
+      "finding": "A native selection observed before publish or before verify, or present at late withdrawal, causes the retained withdrawal helper to refuse hosted fallback. The original in-body withdraw_own_link dispatch remains in place and is attempted only once even on False or an exception. No native executable or policy was invoked by this review."
+    },
+    {
+      "id": "F5",
+      "location": "original publication contract",
+      "finding": "The existing publish_verified and verify_published contracts already require staged and destination ordinary files to identify the same hard-linked inode. The additional retained-inode comparison is consistent with that contract; successful receipt contents and declared native/refinement qualifications are unchanged."
+    }
+  ],
+  "validation": {
+    "AST_report_original_stdout": "{\n  \"R1_reader_failure\": \"Ambiguous result-name selection included the existing linker Call as well as the receipt Dict; R2 selects the actual Dict and independently compares its complete AST.\",\n  \"SMT_executions\": 0,\n  \"after\": {\n    \"bytes\": 66063,\n    \"git_blob\": \"d2ddfcf39098f07faf86a28c97781aaf0cda46e8\",\n    \"sha256\": \"f0dde61f648d739b0fcebd83c44bc3490ac2c3eafa061d2e85ef17fbb0fb5efc\"\n  },\n  \"before\": {\n    \"bytes\": 61843,\n    \"git_blob\": \"0162b2d636d90d2c54dcf109e381c425b0f42bfc\",\n    \"sha256\": \"45e6929e2086ea642043d0f2de890b8784c0bb19d6d0d86a52d90345f64d4da2\"\n  },\n  \"changed\": [\n    \"compile_program_machine\"\n  ],\n  \"native_executions\": 0,\n  \"project_executions\": 0,\n  \"python\": \"3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]\",\n  \"result_assignment_types\": [\n    \"Call\",\n    \"Dict\"\n  ],\n  \"returned_receipt_expression_AST_identical\": true,\n  \"schema\": \"hia.lowlevel-native-tail.peer-static-metadata.v1\",\n  \"source_edits\": 0,\n  \"status\": \"PASS_AST_ONLY\",\n  \"top_level_definitions\": 27,\n  \"unchanged_top_level_definitions\": 26\n}\n\n",
+    "AST_tool_result": {
+      "chunk_id": "9efc9b",
+      "wall_time_seconds": 0.398913826,
+      "exit_code": 0,
+      "original_token_count": 263,
+      "output": "{\n  \"R1_reader_failure\": \"Ambiguous result-name selection included the existing linker Call as well as the receipt Dict; R2 selects the actual Dict and independently compares its complete AST.\",\n  \"SMT_executions\": 0,\n  \"after\": {\n    \"bytes\": 66063,\n    \"git_blob\": \"d2ddfcf39098f07faf86a28c97781aaf0cda46e8\",\n    \"sha256\": \"f0dde61f648d739b0fcebd83c44bc3490ac2c3eafa061d2e85ef17fbb0fb5efc\"\n  },\n  \"before\": {\n    \"bytes\": 61843,\n    \"git_blob\": \"0162b2d636d90d2c54dcf109e381c425b0f42bfc\",\n    \"sha256\": \"45e6929e2086ea642043d0f2de890b8784c0bb19d6d0d86a52d90345f64d4da2\"\n  },\n  \"changed\": [\n    \"compile_program_machine\"\n  ],\n  \"native_executions\": 0,\n  \"project_executions\": 0,\n  \"python\": \"3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]\",\n  \"result_assignment_types\": [\n    \"Call\",\n    \"Dict\"\n  ],\n  \"returned_receipt_expression_AST_identical\": true,\n  \"schema\": \"hia.lowlevel-native-tail.peer-static-metadata.v1\",\n  \"source_edits\": 0,\n  \"status\": \"PASS_AST_ONLY\",\n  \"top_level_definitions\": 27,\n  \"unchanged_top_level_definitions\": 26\n}\n\n"
+    },
+    "initial_reader_failure": {
+      "kind": "metadata_reader_failure",
+      "tool_chunk_id": "10e198",
+      "exit_code": 1,
+      "stderr": "Traceback (most recent call last):\n  File \"<stdin>\", line 12, in <module>\nAssertionError\n",
+      "reason_pending": "Initial static reader selected all assignments named result, including the pre-existing linker result. No project or source was executed or edited."
+    }
+  },
+  "qualifications": {
+    "project_execution": false,
+    "SMT_execution": false,
+    "native_execution": false,
+    "metadata_AST_only": true,
+    "candidate_test_suite_executed": false,
+    "source_ref_changed": false
+  },
+  "remaining": "The final regression leaf and actual same-source CI are still pending. This report is limited to the exact production R1 bytes and publication interfaces listed above."
+}

@@ -1,0 +1,37 @@
+{
+  "schema": "hia.r55.root.metadata-reader-failures.v1",
+  "project_evidence_changed": false,
+  "project_executions": 0,
+  "records": [
+    {
+      "label": "generation-reader-R1",
+      "tool_result": {
+        "chunk_id": "88d304",
+        "wall_time_seconds": 0.000020712,
+        "exit_code": 1,
+        "original_token_count": 116,
+        "output": "Traceback (most recent call last):\n  File \"/tmp/hia-root-r55-native9-originals-a79e-r1/REVIEW.py\", line 237, in <module>\n    main()\n  File \"/tmp/hia-root-r55-native9-originals-a79e-r1/REVIEW.py\", line 146, in main\n    require(ids == maintenance[key + '_natural_ids'], 'source IDs/report: ' + prefix)\n  File \"/tmp/hia-root-r55-native9-originals-a79e-r1/REVIEW.py\", line 30, in require\n    raise AssertionError(message)\nAssertionError: source IDs/report: related\n"
+      }
+    },
+    {
+      "label": "intermediate-original-shape-probe",
+      "tool_result": {
+        "chunk_id": "9fd9b9",
+        "wall_time_seconds": 0.000637575,
+        "exit_code": 1,
+        "original_token_count": 31,
+        "output": "Traceback (most recent call last):\n  File \"<stdin>\", line 7, in <module>\nTypeError: object of type 'NoneType' has no len()\n"
+      }
+    },
+    {
+      "label": "tail-reader-R1",
+      "tool_result": {
+        "chunk_id": "e1fe3b",
+        "wall_time_seconds": 0.000026911,
+        "exit_code": 1,
+        "original_token_count": 123,
+        "output": "Traceback (most recent call last):\n  File \"/tmp/hia-root-r55-native9-originals-a79e-r1/TAIL_REVIEW.py\", line 157, in <module>\n    main()\n  File \"/tmp/hia-root-r55-native9-originals-a79e-r1/TAIL_REVIEW.py\", line 56, in main\n    require((z.getinfo(row['path']).external_attr >> 16) & 0o777 == int(row['mode'], 8) & 0o777, 'ZIP original mode')\n                                                                    ^^^^^^^^^^^^^^^^^^^\nTypeError: int() can't convert non-string with explicit base\n"
+      }
+    }
+  ]
+}
