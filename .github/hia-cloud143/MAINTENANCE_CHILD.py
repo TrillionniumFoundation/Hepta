@@ -17,6 +17,9 @@ REPORT = {'schema': 'hepta.audit.cloud143-source-maintenance.v1',
           'source_map_source_controls_passed': False,
           'source_map_module_discovery_complete': False,
           'source_map_native_execution_qualified': False,
+          'json_spans_source_controls_passed': False,
+          'json_spans_module_discovery_complete': False,
+          'json_spans_native_execution_qualified': False,
           'commands': [], 'closure_failures': []}
 BEFORE = {}
 HELD = {}
@@ -232,6 +235,61 @@ try:
                   source_map_native_discovered_count=22,
                   source_map_source_natural_ids=pin(OUT / 'source-map-source-discovery.stdout'),
                   source_map_module_natural_ids=pin(OUT / 'source-map-module-discovery.stdout'))
+    json_spans_source = INPUT['json_spans_source_selectors']
+    json_spans_module = INPUT['json_spans_module_selectors']
+    json_spans_native = INPUT['json_spans_native_selectors']
+    expected_json_source = INPUT['json_spans_expected_source_ids']
+    expected_json_native = INPUT['json_spans_expected_native_ids']
+    expected_json_module = INPUT['json_spans_expected_module_ids']
+    require(json_spans_source == [
+                'tests.test_hia_json_source_spans.JsonPositionsTests',
+                'tests.test_hia_json_source_spans.CompositeOriginalTextTests']
+            and json_spans_module == ['tests.test_hia_json_source_spans']
+            and json_spans_native == ['tests.test_hia_json_source_spans.ModuleOriginalTextTests']
+            and INPUT['json_spans_controls_seconds'] == 180
+            and INPUT['json_spans_native_execution_qualified'] is False,
+            'complete json-spans source/native selector scope differs')
+    for names, count, selectors in (
+            (expected_json_source, 11, json_spans_source),
+            (expected_json_native, 3, json_spans_native),
+            (expected_json_module, 14, json_spans_module)):
+        require(type(names) is list and len(names) == len(set(names)) == count
+                and all(type(name) is str and '_FailedTest' not in name
+                        and any(name.startswith(selector + '.') for selector in selectors)
+                        for name in names)
+                and all(any(name.startswith(selector + '.') for name in names)
+                        for selector in selectors),
+                'json-spans complete expected natural domain differs')
+    require(set(expected_json_source).isdisjoint(expected_json_native)
+            and set(expected_json_module) == set(expected_json_source) | set(expected_json_native)
+            and [name for selector in json_spans_source for name in expected_json_module
+                 if name.startswith(selector + '.')] == expected_json_source
+            and [name for name in expected_json_module if name in set(expected_json_native)] == expected_json_native,
+            'json-spans complete natural partition or order differs')
+    for label, args in (
+        ('json-spans-source-discovery', [str(PYTHON), '-B', '-c', DISCOVERY_CODE,
+                                         json.dumps(json_spans_source)]),
+        ('json-spans-source-full', [str(PYTHON), '-B', 'tools/run_hia_unittest_gate.py',
+                                    *json_spans_source]),
+        ('json-spans-module-discovery', [str(PYTHON), '-B', '-c', DISCOVERY_CODE,
+                                         json.dumps(json_spans_module)])):
+        run_recorded(args, output=OUT, label=label, remaining=remaining,
+                     maximum=180, records=REPORT['commands'])
+    json_spans_discovery = json.loads((OUT / 'json-spans-source-discovery.stdout').read_bytes())
+    json_spans_module_discovery = json.loads((OUT / 'json-spans-module-discovery.stdout').read_bytes())
+    require(json_spans_discovery == {'selectors': json_spans_source,
+                                      'count': 11, 'ids': expected_json_source}
+            and type(json_spans_discovery['count']) is int
+            and json_spans_module_discovery == {'selectors': json_spans_module,
+                                                'count': 14, 'ids': expected_json_module}
+            and type(json_spans_module_discovery['count']) is int,
+            'actual complete json-spans natural discovery differs')
+    REPORT.update(json_spans_source_controls_passed=True,
+                  json_spans_module_discovery_complete=True,
+                  json_spans_source_natural_count=11, json_spans_module_natural_count=14,
+                  json_spans_native_discovered_count=3,
+                  json_spans_source_natural_ids=pin(OUT / 'json-spans-source-discovery.stdout'),
+                  json_spans_module_natural_ids=pin(OUT / 'json-spans-module-discovery.stdout'))
     REPORT['status'] = 'PASS'
 except BaseException as error:
     REPORT.update(error=repr(error), traceback=traceback.format_exc())

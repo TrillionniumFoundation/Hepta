@@ -217,8 +217,11 @@ def validate_related_controls(common, config, root, retained, maintained):
             and maintained['proof_source_controls_passed'] is True
             and maintained['source_map_source_controls_passed'] is True
             and maintained['source_map_module_discovery_complete'] is True
-            and maintained['source_map_native_execution_qualified'] is False,
-            'original maintenance or CLI/proof/source-map completion flags are not true')
+            and maintained['source_map_native_execution_qualified'] is False
+            and maintained['json_spans_source_controls_passed'] is True
+            and maintained['json_spans_module_discovery_complete'] is True
+            and maintained['json_spans_native_execution_qualified'] is False,
+            'original maintenance or CLI/proof/source-map/JSON spans completion flags are not true')
     gate = common.pin(common.SOURCE / 'tools/run_hia_unittest_gate.py')
     require({k: gate[k] for k in ('bytes', 'sha256', 'git_blob')} == common.INPUT['related_gate_source'],
             'complete nonempty anomaly-free original gate source differs')
@@ -248,7 +251,13 @@ def validate_related_controls(common, config, root, retained, maintained):
         ('source-map-source-full', [config['python'], '-B', 'tools/run_hia_unittest_gate.py',
                                     *common.INPUT['source_map_source_selectors']], 180),
         ('source-map-module-discovery', [config['python'], '-B', '-c', discovery_literals[0],
-                                         json.dumps(common.INPUT['source_map_module_selectors'])], 180)]
+                                         json.dumps(common.INPUT['source_map_module_selectors'])], 180),
+        ('json-spans-source-discovery', [config['python'], '-B', '-c', discovery_literals[0],
+                                         json.dumps(common.INPUT['json_spans_source_selectors'])], 180),
+        ('json-spans-source-full', [config['python'], '-B', 'tools/run_hia_unittest_gate.py',
+                                    *common.INPUT['json_spans_source_selectors']], 180),
+        ('json-spans-module-discovery', [config['python'], '-B', '-c', discovery_literals[0],
+                                         json.dumps(common.INPUT['json_spans_module_selectors'])], 180)]
     require(len(maintained['commands']) == len(expected), 'maintenance command result count differs')
     for record, (label, argv, maximum) in zip(maintained['commands'], expected):
         require(record['label'] == label and record['argv'] == argv
@@ -279,8 +288,10 @@ def validate_related_controls(common, config, root, retained, maintained):
     cli = validate_cli_controls(common.INPUT, retained, maintained)
     proof = validate_proof_controls(common.INPUT, retained, maintained)
     source_map = validate_source_map_controls(common.INPUT, retained, maintained)
+    json_spans = validate_json_spans_controls(common.INPUT, retained, maintained)
     return {'selectors': selectors, 'count': len(ids), 'ids': ids, 'cli': cli,
             'proof_source': proof, 'source_map_source': source_map,
+            'json_spans_source': json_spans,
             'actual_gate_source': {k: gate[k] for k in ('bytes', 'sha256', 'git_blob')}}
 
 
@@ -434,6 +445,70 @@ def validate_source_map_controls(inputs, retained, maintained):
             'native_execution_qualified': False}
 
 
+def validate_json_spans_controls(inputs, retained, maintained):
+    source = inputs['json_spans_source_selectors']
+    module = inputs['json_spans_module_selectors']
+    native = inputs['json_spans_native_selectors']
+    require(source == [
+                'tests.test_hia_json_source_spans.JsonPositionsTests',
+                'tests.test_hia_json_source_spans.CompositeOriginalTextTests']
+            and module == ['tests.test_hia_json_source_spans']
+            and native == ['tests.test_hia_json_source_spans.ModuleOriginalTextTests']
+            and inputs['json_spans_controls_seconds'] == 180
+            and inputs['json_spans_native_execution_qualified'] is False,
+            'json-spans source/native selectors or budget differ')
+    expected_source = inputs['json_spans_expected_source_ids']
+    expected_native = inputs['json_spans_expected_native_ids']
+    expected_module = inputs['json_spans_expected_module_ids']
+    for names, count, selectors in (
+            (expected_source, 11, source), (expected_native, 3, native),
+            (expected_module, 14, module)):
+        require(type(names) is list and len(names) == len(set(names)) == count
+                and all(type(name) is str and '_FailedTest' not in name
+                        and any(name.startswith(selector + '.') for selector in selectors)
+                        for name in names)
+                and all(any(name.startswith(selector + '.') for name in names)
+                        for selector in selectors),
+                'complete expected json-spans natural domain differs')
+    require(set(expected_source).isdisjoint(expected_native)
+            and set(expected_module) == set(expected_source) | set(expected_native)
+            and [name for selector in source for name in expected_module
+                 if name.startswith(selector + '.')] == expected_source
+            and [name for name in expected_module if name in set(expected_native)] == expected_native,
+            'json-spans source/native partition or order differs')
+    source_discovery = json.loads(retained['maintenance/json-spans-source-discovery.stdout'][0])
+    module_discovery = json.loads(retained['maintenance/json-spans-module-discovery.stdout'][0])
+    require(source_discovery == {'selectors': source, 'count': 11, 'ids': expected_source}
+            and type(source_discovery['count']) is int
+            and module_discovery == {'selectors': module, 'count': 14, 'ids': expected_module}
+            and type(module_discovery['count']) is int
+            and maintained['json_spans_source_controls_passed'] is True
+            and maintained['json_spans_module_discovery_complete'] is True
+            and maintained['json_spans_native_execution_qualified'] is False
+            and type(maintained['json_spans_source_natural_count']) is int
+            and maintained['json_spans_source_natural_count'] == 11
+            and type(maintained['json_spans_module_natural_count']) is int
+            and maintained['json_spans_module_natural_count'] == 14
+            and type(maintained['json_spans_native_discovered_count']) is int
+            and maintained['json_spans_native_discovered_count'] == 3
+            and maintained['json_spans_source_natural_ids']
+                == retained['maintenance/json-spans-source-discovery.stdout'][1]
+            and maintained['json_spans_module_natural_ids']
+                == retained['maintenance/json-spans-module-discovery.stdout'][1],
+            'json-spans reports and complete discovery bindings differ')
+    stderr = retained['maintenance/json-spans-source-full.stderr'][0].decode('utf-8')
+    started = re.findall(r'(?m)^[^\r\n()]+ \(([^()\r\n]+)\)(?: \.\.\.|[ \t]*\r?$)', stderr)
+    summaries = re.findall(r'(?m)^Ran (\d+) tests? in [0-9.]+s\r?$', stderr)
+    require(started == expected_source and summaries == ['11']
+            and re.search(r'\nOK\s*\Z', stderr) is not None,
+            'complete json-spans natural order or original strict-gate result differs')
+    return {'source_selectors': source, 'source_count': 11, 'source_ids': expected_source,
+            'module_selectors': module, 'module_discovered_count': 14,
+            'module_discovered_ids': expected_module, 'native_selectors': native,
+            'native_discovered_count': 3, 'native_discovered_ids': expected_native,
+            'native_execution_qualified': False}
+
+
 def main(argv=None):
     global TOKEN, OUTPUT
     parser = argparse.ArgumentParser()
@@ -541,6 +616,16 @@ def main(argv=None):
                 and final['source_map_module_natural_ids'] == maintained['source_map_module_natural_ids']
                 and final['source_map_native_execution_qualified'] is False,
                 'outer final source-map discovery binding differs')
+        require(type(final['json_spans_source_natural_count']) is int
+                and final['json_spans_source_natural_count'] == maintained['json_spans_source_natural_count']
+                and type(final['json_spans_module_natural_count']) is int
+                and final['json_spans_module_natural_count'] == maintained['json_spans_module_natural_count']
+                and type(final['json_spans_native_discovered_count']) is int
+                and final['json_spans_native_discovered_count'] == maintained['json_spans_native_discovered_count']
+                and final['json_spans_source_natural_ids'] == maintained['json_spans_source_natural_ids']
+                and final['json_spans_module_natural_ids'] == maintained['json_spans_module_natural_ids']
+                and final['json_spans_native_execution_qualified'] is False,
+                'outer final JSON spans discovery binding differs')
         before_domains = common.capture_domains()
         for name, value in before_domains.items():
             require(value == json.loads(retained['maintenance/' + name + '_AFTER.json'][0]),
