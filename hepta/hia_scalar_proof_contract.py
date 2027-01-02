@@ -23,6 +23,20 @@ PROVED_MEANING = (
     "Unproved obligations remain open; this is neither global safety nor execution authority."
 )
 
+# The Agent publishes this exact Core-equivalence scope without importing
+# the executable SMT encoder. The checker re-exports these immutable
+# declarations; this module is already in its fresh call-encoder identity.
+SCALAR_CORE_METHOD = "independent_scalar_call_core_equivalence"
+SCALAR_CORE_PROFILE = "hia.agent.nontrapping-scalar-call-core-equivalence.v1"
+SCALAR_CORE_CHECKER = "hepta.hia_scalar_call_equivalence.validate_equivalence"
+SCALAR_CORE_DOMAIN = (SCALAR_CORE_PROFILE + ": exact primitive v8/v9 base and candidate Core; one common exported "
+          "unsigned scalar ABI, two to four reachable straight-line functions per side, "
+          "acyclic direct calls, pure wrapping operations, no resources or traps. "
+          "Every well-typed ABI argument tuple is compared using shared symbolic inputs.")
+SCALAR_CORE_PROPERTY = ("All inputs to the exact common exported Core ABI reach normal returns with "
+            "identical complete returned values in both nontrapping call closures. "
+            "This relates candidate Core to the retained baseline Core; it does not "
+            "establish a human specification, machine refinement, performance or execution authority.")
 _PROPERTIES = {
     "validate_translation": (
         "all_input_return_and_first_trap_equivalence",
@@ -170,6 +184,18 @@ def finish_scalar_proof(result, scope, *, started_ns=None, deadline_ms=None):
                  "runtime": {"implementation": platform.python_implementation(), "version": platform.python_version()},
                  "solver": deepcopy(solver), "machine_checked_implementation": False},
         execution_authority=False)
+    # Source/scope hashing, detached identities and runtime metadata are part
+    # of an explicitly requested whole-proof deadline. The elapsed sample
+    # precedes any late-result cleanup; it does not time its own publication.
+    if (started_ns is not None and type(deadline_ms) is int and deadline_ms > 0
+            and result["status"] in {"proved", "disproved"}):
+        result["wall_ns"] = time.monotonic_ns() - started_ns
+        if result["wall_ns"] > deadline_ms * 1_000_000:
+            _unestablished(result, "proof_deadline_exhausted")
+            if not any(row["id"] == "requested_property"
+                       for row in result["unproved_obligations"]):
+                result["unproved_obligations"].append(_item("requested_property",
+                    "The requested property is not established by this result; inspect status, reason and any replayed counterexample."))
     return result
 
 

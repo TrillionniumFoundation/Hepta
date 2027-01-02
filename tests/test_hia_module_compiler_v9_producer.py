@@ -22,6 +22,7 @@ class CurrentModuleProfileTests(unittest.TestCase):
         from hepta.hia_agent_service import HIAAgentService
         from hepta.hia_agent_store import AgentRejected
         service = object.__new__(HIAAgentService)
+        service.module_selfhost = None
         service._macos = None
         service.producer = SimpleNamespace(object_only_runtime=True)
         service.complete_pipeline_source = service.typed_workspace = None
@@ -37,6 +38,7 @@ class CurrentModuleProfileTests(unittest.TestCase):
     def test_object_only_request_journal_binds_the_exact_selected_backend(self):
         from hepta.hia_agent_service import HIAAgentService
         service = object.__new__(HIAAgentService)
+        service.module_selfhost = None
         service.producer = SimpleNamespace(object_only_runtime=True)
         service.complete_pipeline_source = service.typed_workspace = service.hosted_scalar = None
         service.scalar_call_execution = None

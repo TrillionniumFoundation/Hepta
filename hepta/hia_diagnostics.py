@@ -63,6 +63,14 @@ def bind_assembly_diagnostic(error, raw, source_name, *, locations=None):
 def program_diagnostic(error, *, source_name=None):
     """Serialize a language refusal; ordinary driver errors keep their shape."""
     if not isinstance(error, HIAProgramRejected):
+        interface = getattr(error, "module_interface_diagnostic", None)
+        if type(interface) is dict:
+            from .hia_module_interface import ModuleInterfaceRejected
+            if isinstance(error, ModuleInterfaceRejected):
+                result = deepcopy(interface)
+                if source_name is not None:
+                    result["source_name"] = _source_name(source_name)
+                return result
         return {"code": "E_DRIVER", "message": str(error), "phase": "driver"}
     name = getattr(error, "source_name", None) if source_name is None else _source_name(source_name)
     result = {"code": error.code, "message": str(error),

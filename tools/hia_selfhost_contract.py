@@ -23,6 +23,9 @@ CONTRACT_PATH = "docs/HIA_SELFHOST_CORE_SUPPORT.json"
 PROFILE = 'selfhost-core-linux-x86_64-v95-core-json-v9-word-memory64-owned-buffer-exec'
 # Non-package closure; every hepta Python file is inventoried separately below.
 SOURCE_FILES = (
+    'docs/HIA_MODULE_SELFHOST_MCP.md',
+    'tests/test_hia_agent_module_selfhost.py',
+    'tests/test_hia_agent_module_selfhost_native.py',
     'docs/HIA_MODULE_SELFHOST_CONTINUATION.md',
     'tests/test_hia_module_selfhost_continuation.py',
     'tests/test_hia_module_selfhost_discovery.py',
@@ -263,6 +266,7 @@ SOURCE_FILES = (
     'tests/test_hia_caller_inventory.py',
     'tests/test_hia_agent_selfhost_producer.py',
     'tests/test_hia_ndu_contract_types.py',
+    'tests/test_hia_ndu_modern_proof.py',
     'tests/test_hia_program_selfhost_deadline.py',
     'docs/HIA_WORD_MEMORY_V9.md',
     'docs/hia-opcode-catalog.v9.json',
@@ -1752,6 +1756,7 @@ SOURCE_FILES = (*SOURCE_FILES,
     'tests/test_hia_current_collection_release.py',
     'tests/test_hia_current_release_inventory.py',
     'tests/test_hia_current_release_source_view.py',
+    'tests/test_hia_current_root_system_tools.py',
     'tests/test_hia_current_scalar_workspace_release.py',
     'tests/test_hia_current_selected_release_members.py',
     'tests/test_hia_current_worker_core_products.py',

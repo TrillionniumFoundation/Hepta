@@ -205,6 +205,110 @@ class OptimizationVerificationTests(unittest.TestCase):
         with patch.object(z3, "get_version_string", return_value="99.0.0"):
             self.assertEqual(verify_optimization(original, original)["status"], "unknown")
 
+    def test_complete_evidence_sealing_obeys_the_original_deadline(self):
+        from hepta import hia_optimization as optimization
+        real_wire, real_digest = optimization._wire, optimization._digest
+        limit = 5_000_000_000
+        cases = [(7, False), (8, False), (9, False), (8, True), (9, True)]
+        for version, resource in cases:
+            document = resource_program() if resource else constant_program()
+            document["schema"] = "hepta.hia.program.v" + str(version)
+            expected_profile = (optimization.RESOURCE_CFG_PROFILE if version == 7 else
+                                optimization.RESOURCE_V89_PROFILE if resource else
+                                optimization.SCALAR_CFG_PROFILE)
+            for wire_ns, hash_ns, expected in ((1, 1, "verified"),
+                    (limit, 0, "timeout"), (0, limit, "timeout"),
+                    (limit + 1, 0, "timeout"), (0, limit + 1, "timeout")):
+                with self.subTest(version=version, resource=resource,
+                                  wire_ns=wire_ns, hash_ns=hash_ns):
+                    now, phases = [0], []
+
+                    def delayed_wire(value):
+                        data = real_wire(value)
+                        if (type(value) is dict and value.get("schema") == optimization.SCHEMA
+                                and value.get("status") == "verified"):
+                            phases.append("serialization")
+                            now[0] += wire_ns
+                        return data
+
+                    def delayed_digest(value):
+                        digest = real_digest(value)
+                        if (type(value) is dict and value.get("schema") == optimization.SCHEMA
+                                and value.get("status") == "verified"):
+                            phases.append("hash")
+                            now[0] += hash_ns
+                        return digest
+
+                    with patch.object(optimization.time, "monotonic_ns", side_effect=lambda: now[0]), \
+                            patch.object(optimization, "_wire", side_effect=delayed_wire), \
+                            patch.object(optimization, "_digest", side_effect=delayed_digest):
+                        result = verify_optimization(document, document,
+                            {**DEFAULT_POLICY, "timeout_ms": 5000},
+                            required_profile=expected_profile)
+                        returned_ns = optimization.time.monotonic_ns()
+                    self.assertEqual(phases, ["serialization", "hash"])
+                    self.assertEqual(result["status"], expected, result)
+                    self.assertEqual(result["profile"], expected_profile)
+                    self.assertTrue(result["obligations"])
+                    self.assertTrue(all(row["result"] == "unsat" for row in result["obligations"]))
+                    unsigned = {key: value for key, value in result.items()
+                                if key != "verification_sha256"}
+                    self.assertEqual(real_digest(unsigned), result["verification_sha256"])
+                    if expected == "verified":
+                        self.assertTrue(result["claims"]["core_scalar_effect_equivalence_checked"])
+                        self.assertLess(returned_ns, limit)
+                    else:
+                        self.assertIn("evidence sealing", result["reason"])
+                        self.assertEqual(result["elapsed_ns"], returned_ns)
+                        self.assertGreaterEqual(returned_ns, limit)
+                        self.assertFalse(any(result["claims"].values()))
+                        self.assertNotIn("resource_trace_equivalence_checked", result["resource_delta"])
+                        self.assertNotIn("peak_live_bytes_change_under_core_model", result["resource_delta"])
+                        self.assertFalse(result["resource_delta"][
+                            "allocation_failure_sequence_preserved_under_core_model"])
+
+    def test_late_complete_evidence_cannot_reach_either_native_builder(self):
+        from hepta import hia_optimization as optimization
+        from hepta.hia_core_api import verify_core_optimization
+        document = constant_program()
+        document["schema"] = "hepta.hia.program.v9"
+        real_digest = optimization._digest
+        for consumer in ("sdk", "require", "llvm", "direct"):
+            with self.subTest(consumer=consumer), tempfile.TemporaryDirectory() as directory:
+                now = [0]
+                destination = Path(directory) / "never.so"
+
+                def delayed_digest(value):
+                    digest = real_digest(value)
+                    if (type(value) is dict and value.get("schema") == optimization.SCHEMA
+                            and value.get("status") == "verified"):
+                        now[0] += 5_000_000_000
+                    return digest
+
+                with patch.object(optimization.time, "monotonic_ns", side_effect=lambda: now[0]), \
+                        patch.object(optimization, "_digest", side_effect=delayed_digest), \
+                        patch("hepta.hia_program_llvm.build_program_native",
+                              side_effect=AssertionError("late proof reached LLVM")), \
+                        patch("hepta.hia_program_native.emit_program_machine",
+                              side_effect=AssertionError("late proof reached direct emission")), \
+                        patch("hepta.artifact_publication.publish_verified",
+                              side_effect=AssertionError("late proof reached publication")):
+                    if consumer == "sdk":
+                        result = verify_core_optimization(document, document,
+                            profile=optimization.SCALAR_CFG_PROFILE)
+                        self.assertEqual(result["status"], "timeout")
+                    else:
+                        with self.assertRaisesRegex(OptimizationRejected, "NOT_VERIFIED: timeout"):
+                            if consumer == "require":
+                                optimization.require_verified(document, document)
+                            elif consumer == "llvm":
+                                build_optimized_native(document, document, destination)
+                            else:
+                                optimization.build_optimized_direct(document, document, destination,
+                                    kind="shared", machine_validation="safe-core")
+                self.assertFalse(destination.exists())
+                self.assertEqual(list(Path(directory).iterdir()), [])
+
     def test_solver_unknown_cannot_claim_verified(self):
         original_check = z3.Solver.check
         with patch.object(z3.Solver, "check", return_value=z3.unknown), \

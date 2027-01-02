@@ -22,6 +22,44 @@ Each result contains only `id`, `action`, and `program`. A candidate is not an
 approval, behavior proof, or predicted performance improvement. The independent
 translation validator must prove the actual program pair before admission.
 
+## Explicit modern proof selection
+
+The default ranking proof remains
+`hia.scalar-acyclic-bitvector-traps.v1` and the original
+`hepta.hia.ndu-optimization.v1` report. It still refuses primitive
+v8/v9 at that selected-function translation boundary.
+
+The Python `rank_candidates` API and the hosted `optimize --proof-profile` option
+also accept the explicit structural profiles
+`hia.optimization.scalar-cfg.v8-v9.v1` and
+`hia.optimization.scalar-resource-relations.v8-v9.v1`.
+These routes return `hepta.hia.ndu-optimization.v2`. The exact profile is
+part of the objective digest and is retained in the report. Candidate admission
+and the final selected-candidate check each invoke the existing whole-module
+compositional checker again, within the original shared search deadline. They
+bind the actual input and canonical Core hashes, target, policy, checker and
+solver identities, complete model selection, ordered obligations and claims.
+Every unselected function and the remaining module must stay unchanged.
+
+The scalar profile preserves the qualified CFG and acyclic call structure.
+The resource profile additionally preserves its closed barriers and returned
+loan contracts, with the complete word-memory model obligations where needed.
+Unsupported correspondence, a mismatched explicit profile, changed traps,
+missing model obligations, an unknown solver result or an exhausted budget
+cannot authorize a candidate. The finite recipe generator is unchanged; a
+recipe that changes structural correspondence may therefore remain UNKNOWN.
+Strict Core first-trap equivalence is required: native return/abort refinement
+does not substitute for it.
+
+A v2 ranking result is still only advisory selection of exact Core bytes.
+It does not build or load an ELF and grants no multiversion publication.
+The existing background coordinator accepts only v1 ranking reports, and its
+native lifecycle independently retains its primitive-v1–v7 and totality gates.
+No modern ranking receipt can upgrade those consumers or establish termination,
+native resource bounds, backend refinement, or a performance benefit.
+
+`hia-reference routes` and the Python `route_inventory()` include the same detached NDU routing descriptor. Its modern proof descriptions come from the existing structural checker; it explicitly rejects any interpretation as installed CLI/MCP, background adoption or native multiversion publication support.
+
 ## Actual native paired comparison
 
 `tools/qualify_hia_ndu_search.py` freezes its protocol before running builds. The

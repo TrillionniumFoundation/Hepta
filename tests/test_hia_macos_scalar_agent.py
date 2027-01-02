@@ -114,9 +114,10 @@ class MacOSScalarAgentTests(unittest.TestCase):
         from hepta.hia_language_registry import language_registry, mcp_schema_projection, ordinary_execution_modes
         from hepta.cli import agent_capabilities
         cap = declaration()
-        self.assertEqual(ordinary_execution_modes(), [cap])
-        self.assertEqual(language_registry()["ordinary_execution_modes"], [cap])
-        self.assertEqual(agent_capabilities()["language_registry"]["ordinary_execution_modes"], [cap])
+        modes = language_registry()["ordinary_execution_modes"]
+        self.assertEqual(ordinary_execution_modes(), modes)
+        self.assertEqual(agent_capabilities()["language_registry"]["ordinary_execution_modes"], modes)
+        self.assertIn(cap, modes)
         service = self.service()
         self.assertEqual(service._macos.capability, cap)
         projection = mcp_schema_projection(execution_mode=MODE)

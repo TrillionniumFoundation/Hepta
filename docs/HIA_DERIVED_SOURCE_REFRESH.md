@@ -57,7 +57,10 @@ retain their order. The incoming `core_backend_support_result` and
 immediately after `json_decode`, and `assembly_v2_frontend`,
 `assembly_core_frontend`, and `assembly_renderer` after `core_json_frontend`
 and before `selfhost`. These three existing authors rewrite their captured
-bootstrap HIA sources. This number is descriptive, not a permanent ceiling.
+bootstrap HIA sources. `core_admission_result` follows `function_shape` and
+precedes `artifact_publication`, matching the original CI loop. Its existing
+author rewrites the complete captured `core_admission_result.hepta`; copied or
+empty bytes cannot stand in for replay. This number is descriptive, not a permanent ceiling.
 
 | Order | Existing owner | Actual work |
 | --- | --- | --- |

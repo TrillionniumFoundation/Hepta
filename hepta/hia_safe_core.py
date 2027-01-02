@@ -1041,7 +1041,7 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
         if final_refinement_strategy is not None:
             checker["final_refinement_strategy"] = final_refinement_strategy
             checker["final_partition_limits"] = dict(TERMINAL_PARTITION_LIMITS)
-        return {"schema": SCHEMA, "profile": artifact_profile, "ok": status == "smt_validated",
+        result = {"schema": SCHEMA, "profile": artifact_profile, "ok": status == "smt_validated",
                 "status": status, "complete": complete,
                 "artifact_input_profile": artifact_profile,
                 "validation_mode": "independent_supplied_bytes", "subject": subject,
@@ -1063,6 +1063,12 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
                 **({"scalar_call_profile": call_profile} if scalar_calls else {}),
                 **({"word64_call_profile": call_profile} if word64_calls else {}),
                 "elapsed_seconds": time.monotonic() - t.started}
+        # Complete object/final hashes and scope construction spend the same
+        # deadline as the queries. Unknown diagnostics do not recurse or
+        # acquire proof authority, even if their own retention finishes late.
+        if status in {"smt_validated", "refuted"}:
+            check_deadline()
+        return result
 
     def check_deadline():
         try:

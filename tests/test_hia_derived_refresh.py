@@ -1091,6 +1091,112 @@ class CurrentAgentSchemaCaptureDomainTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'declared file domain'):
                     refresh.expected_outputs(stage, rows, stamps)
 
+
+class CurrentCoreAdmissionResultAuthorTests(unittest.TestCase):
+    def test_diagnostic_author_and_its_complete_output_follow_function_shape(self):
+        refresh.check_author_domain(ROOT)
+        authors = refresh.CORE_AUTHORS
+        start = authors.index('program_shape')
+        self.assertEqual(authors[start:start + 8], (
+            'program_shape', 'function_shape', 'core_admission_result',
+            'program_admission_result', 'core_backend_support_result',
+            'core_value_result', 'core_call_result', 'artifact_publication'))
+        commands = tuple(refresh.commands())
+        self.assertEqual(commands[start + 1:start + 9], tuple(
+            ('core:' + name, ('-m', 'tools.generate_hia_' + name))
+            for name in authors[start:start + 8]))
+        self.assertEqual(authors.count('core_admission_result'), 1)
+        paths = set(refresh.input_paths(ROOT))
+        self.assertTrue({
+            'tools/generate_hia_core_admission_result.py',
+            'tools/generate_hia_function_shape.py',
+            'hepta/hia_core_admission_result.py',
+            'hepta/hia_core_diagnostic_protocol.py',
+        } <= paths)
+        self.assertEqual(refresh.CORE_ADMISSION_RESULT_OUTPUTS, frozenset((
+            'examples/hia_bootstrap/core_admission_result.hepta',)))
+        self.assertTrue(refresh.CORE_ADMISSION_RESULT_OUTPUTS <= paths)
+        self.assertTrue(all(refresh.generated(name)
+                            for name in refresh.CORE_ADMISSION_RESULT_OUTPUTS))
+
+    def test_omitted_reordered_or_duplicated_diagnostic_author_refuses_before_capture(self):
+        authors = refresh.CORE_AUTHORS
+        index = authors.index('core_admission_result')
+        changed = (
+            authors[:index] + authors[index + 1:],
+            authors[:index - 1] + (authors[index], authors[index - 1]) + authors[index + 1:],
+            authors[:index] + (authors[index],) + authors[index:],
+        )
+        original = (ROOT / '.github/workflows/hia-core.yml').read_text()
+        header = 'for component in ' + ' '.join(authors) + '; do'
+        self.assertEqual(original.count(header), 1)
+        for candidate in changed:
+            with self.subTest(authors=candidate), tempfile.TemporaryDirectory(
+                    prefix='hia-admission-author-domain-') as directory:
+                root = Path(directory) / 'checkout'
+                workflow = root / '.github/workflows/hia-core.yml'
+                workflow.parent.mkdir(parents=True)
+                workflow.write_text(original.replace(
+                    header, 'for component in ' + ' '.join(candidate) + '; do', 1))
+                workflow.chmod(0o644)
+                before = (workflow.read_bytes(), refresh.stamp(workflow))
+                for check in (True, False):
+                    records = []
+                    with (patch.dict(refresh.os.environ, {'TMPDIR': directory}),
+                          patch.object(refresh, 'capture') as capture,
+                          patch.object(refresh.tempfile, 'TemporaryDirectory') as temporary,
+                          patch.object(refresh, 'run_stage') as replay):
+                        with self.assertRaisesRegex(ValueError, 'original CI author domain differs'):
+                            refresh.refresh(root, check=check, records=records)
+                        capture.assert_not_called()
+                        temporary.assert_not_called()
+                        replay.assert_not_called()
+                    self.assertEqual(records, [])
+                    self.assertEqual((workflow.read_bytes(), refresh.stamp(workflow)), before)
+
+    def test_diagnostic_output_is_captured_without_bootstrap_inventory_rows(self):
+        with tempfile.TemporaryDirectory(prefix='hia-admission-capture-domain-') as directory:
+            with patch('tools.hia_selfhost_contract.bootstrap_source_files', return_value=()):
+                paths = set(refresh.input_paths(Path(directory)))
+            self.assertTrue(refresh.CORE_ADMISSION_RESULT_OUTPUTS <= paths)
+            self.assertNotIn('examples/hia_bootstrap/core_admission_result_extra.hepta', paths)
+
+    def test_diagnostic_output_requires_nonempty_replay_and_rejects_extra_files(self):
+        with tempfile.TemporaryDirectory(prefix='hia-admission-capture-output-') as directory:
+            root = Path(directory) / 'checkout'
+            name, = refresh.CORE_ADMISSION_RESULT_OUTPUTS
+            path = root / name
+            path.parent.mkdir(parents=True)
+            raw = b'retained diagnostic source\n'
+            path.write_bytes(raw)
+            path.chmod(0o644)
+            rows = {name: (raw, refresh.stamp(path))}
+            stage = Path(directory) / 'stage'
+            shutil.copytree(root, stage)
+            stamps = {name: refresh.stamp(stage / name)}
+            with (patch.object(refresh, 'DERIVED_DOCUMENTS', frozenset()),
+                  patch.object(refresh, 'DERIVED_CODE', frozenset())):
+                with self.assertRaisesRegex(ValueError, 'core admission result author did not replay'):
+                    refresh.expected_outputs(stage, rows, stamps)
+                (stage / name).write_bytes(b'')
+                with self.assertRaisesRegex(ValueError, 'core admission result author did not replay'):
+                    refresh.expected_outputs(stage, rows, stamps)
+                replacement = (stage / name).with_suffix('.replacement')
+                replacement.write_bytes(raw)
+                replacement.chmod(0o644)
+                replacement.replace(stage / name)
+                outputs = refresh.expected_outputs(stage, rows, stamps)
+                self.assertEqual(outputs, {name: raw})
+                with patch.object(refresh, 'input_paths', return_value=(name,)):
+                    self.assertEqual(refresh.publish(root, rows, outputs, check=True), [])
+                self.assertEqual((path.read_bytes(), refresh.stamp(path)), rows[name])
+                extra = stage / 'examples/hia_bootstrap/core_admission_result_extra.hepta'
+                extra.write_bytes(raw)
+                extra.chmod(0o644)
+                with self.assertRaisesRegex(ValueError, 'declared file domain'):
+                    refresh.expected_outputs(stage, rows, stamps)
+
+
 class CurrentInstallationSourceRefreshTests(unittest.TestCase):
     def setUp(self):
         from tools import generate_hia_worker_install_sources as author

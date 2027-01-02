@@ -358,6 +358,46 @@ class FunctionShapeResultProtocolTests(unittest.TestCase):
             with self.assertRaises(result.ResultProtocolError):
                 result.decode_result(packet, arena, returned, binding)
 
+    def test_current_shape_reserve_shortfall_is_rejected_before_policy(self):
+        from hepta.hia_core_diagnostic_protocol import diagnostic_scratch_bytes
+        # The result ABI keeps the complete current shape allocation, even
+        # though its own separate protocol does not write the structural table.
+        # Removing that reserve recreated the accepted legacy-sized call.
+        raw = wire(VALID)
+        missing = diagnostic_scratch_bytes(len(raw))
+        self.assertGreater(missing, 0)
+        for state_delta in (-1, -missing, -missing - 1):
+            with self.subTest(state_delta=state_delta):
+                returned, packet, arena, binding, _ = vm_bytes(raw, state_delta=state_delta)
+                self.assertEqual(returned, result.ABI)
+                with self.assertRaises(result.ResultProtocolError):
+                    result.decode_result(packet, arena, returned, binding)
+
+    def test_short_scratch_rejection_tracks_current_capacity_boundaries(self):
+        # Empty, odd/even, power-of-two slot transitions, and the node-cap
+        # transition are actual VM calls. No JSON policy runs for these
+        # insufficient buffers; the host allocator supplies the oracle.
+        for size in (0, 1, 2, 62, 63, 254, 255, 524284, 524285, 524287):
+            for state_delta, arena_delta in ((-1, 0), (0, -1)):
+                with self.subTest(source_bytes=size, state_delta=state_delta, arena_delta=arena_delta):
+                    returned, packet, arena, binding, _ = vm_bytes(
+                        b' ' * size, state_delta=state_delta, arena_delta=arena_delta)
+                    self.assertEqual(returned, result.ABI)
+                    with self.assertRaises(result.ResultProtocolError):
+                        result.decode_result(packet, arena, returned, binding)
+
+    def test_complete_and_surplus_scratch_preserve_the_full_diagnostic(self):
+        duplicate = copy.deepcopy(VALID)
+        duplicate['params'] *= 2
+        for raw in (wire(VALID), wire(duplicate)):
+            expected = reference(raw)
+            for state_delta, arena_delta in ((0, 0), (8, 0), (0, 8), (8, 8)):
+                with self.subTest(source=raw, state_delta=state_delta, arena_delta=arena_delta):
+                    returned, packet, arena, binding, _ = vm_bytes(
+                        raw, state_delta=state_delta, arena_delta=arena_delta)
+                    actual = result.decode_result(packet, arena, returned, binding)
+                    self.assertEqual(exception_tuple(actual.exception()), expected)
+
     def test_explicit_selection_rechecks_actual_files_after_the_call(self):
         # Loader is mocked: this checks real file-custody rejection, not a
         # native mapping or executable proof.  No candidate native code runs.

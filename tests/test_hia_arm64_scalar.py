@@ -3,7 +3,11 @@
 These controls emit/inspect objects; they do not execute A64 or qualify a Mac.
 Actual ABI and semantic execution belong to the separate native qualifier.
 """
+from contextlib import contextmanager
 from copy import deepcopy
+import errno
+from hashlib import sha256
+import json
 import importlib
 import os
 from pathlib import Path
@@ -13,6 +17,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+from hepta import hia_arm64_scalar as scalar
 from hepta.hia_arm64_scalar import (
     PROFILE, TARGET, MacOSArm64ScalarRejected, build_macos_arm64_scalar_object,
     emit_macos_arm64_scalar_object, macos_arm64_scalar_object_profile,
@@ -548,6 +553,213 @@ class CoreObjectTargetDispatchSourceTests(unittest.TestCase):
                                        "--backend", backend, "--target", mismatched])
             self.assertEqual(status, 2)
             self.assertFalse(destination.exists())
+
+
+@contextmanager
+def package_fixture():
+    with tempfile.TemporaryDirectory(prefix="arm64-source-identity-") as temporary:
+        root = Path(temporary) / "hepta"
+        root.mkdir()
+        with patch.object(scalar, "__file__", str(root / "hia_arm64_scalar.py")):
+            yield root
+
+
+def put(path, raw=b"# source identity fixture\n"):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(raw)
+
+
+def digest_paths(root, names):
+    rows = {name: sha256((root / name).read_bytes()).hexdigest() for name in names}
+    return sha256(json.dumps(rows, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+class Arm64SourceSnapshotTests(unittest.TestCase):
+    def test_exact_original_identity_for_nested_hidden_and_similar_names(self):
+        with package_fixture() as root:
+            names = ("normal.py", "nested/child.py", ".hidden/source.py",
+                     "nested/_data/retained.py", "_data_extra/source.py", "_data.py")
+            for index, name in enumerate(names):
+                put(root / name, ("# source " + str(index) + "\n").encode())
+            put(root / "_data" / "excluded.py")
+            put(root / "readme.txt")
+            original_names = [path.relative_to(root).as_posix()
+                              for path in sorted(root.rglob("*.py"))
+                              if path.relative_to(root).parts[0] != "_data"]
+            self.assertEqual(set(original_names), set(names))
+            self.assertEqual(scalar._package_source_snapshot(), digest_paths(root, original_names))
+
+    def test_root_data_is_pruned_before_scandir_and_classification(self):
+        with package_fixture() as root:
+            put(root / "normal.py")
+            put(root / "_data" / "deep" / "excluded.py")
+            put(root / "nested" / "_data" / "retained.py")
+            original = os.scandir
+            visited = []
+            def scan(path):
+                candidate = Path(path)
+                if candidate == root / "_data" or root / "_data" in candidate.parents:
+                    self.fail("root resource tree was traversed")
+                visited.append(candidate)
+                return original(path)
+            with patch.object(os, "scandir", side_effect=scan):
+                result = scalar._package_source_snapshot()
+            self.assertIn(root / "nested" / "_data", visited)
+            self.assertEqual(result, digest_paths(root, ("normal.py", "nested/_data/retained.py")))
+
+    def test_extension_matching_keeps_platform_case_and_hidden_name_rules(self):
+        with package_fixture() as root:
+            candidates = ("normal.py", ".py", ".hidden.py", "CAPITAL.PY", "mixed.Py",
+                          "suffix.py.extra", "x\n.py", "nonascii_\u03c0.py")
+            for name in candidates:
+                put(root / name)
+            selected = [name for name in candidates if Path(name).match("*.py")]
+            self.assertEqual(scalar._package_source_snapshot(), digest_paths(root, selected))
+
+    def test_same_size_same_mtime_mutation_and_new_files_are_fresh(self):
+        with package_fixture() as root:
+            path = root / "normal.py"
+            put(path, b"# AAAA\n")
+            original_stat = path.stat()
+            before = scalar._package_source_snapshot()
+            path.write_bytes(b"# BBBB\n")
+            os.utime(path, ns=(original_stat.st_atime_ns, original_stat.st_mtime_ns))
+            after = scalar._package_source_snapshot()
+            self.assertNotEqual(before, after)
+            self.assertEqual(after, digest_paths(root, ("normal.py",)))
+            put(root / "nested" / "new.py")
+            added = scalar._package_source_snapshot()
+            self.assertNotEqual(after, added)
+            (root / "nested" / "new.py").unlink()
+            self.assertEqual(scalar._package_source_snapshot(), after)
+
+    def test_every_selected_file_is_read_again_on_each_snapshot(self):
+        with package_fixture() as root:
+            names = ("normal.py", "nested/child.py", "nested/_data/retained.py")
+            for name in names:
+                put(root / name)
+            put(root / "_data" / "excluded.py")
+            original = Path.read_bytes
+            reads = []
+            def read(path):
+                reads.append(path.relative_to(root).as_posix())
+                return original(path)
+            with patch.object(Path, "read_bytes", read):
+                first = scalar._package_source_snapshot()
+                second = scalar._package_source_snapshot()
+            self.assertEqual(first, second)
+            self.assertEqual(reads, sorted(names) * 2)
+
+    def test_python_leaf_symlink_and_matching_directory_still_refuse(self):
+        with package_fixture() as root:
+            put(root / "normal.py")
+            target = root.parent / "outside.py"
+            put(target)
+            link = root / "leaf.py"
+            link.symlink_to(target)
+            with self.assertRaises(scalar.MacOSArm64ScalarRejected):
+                scalar._package_source_snapshot()
+            link.unlink()
+            (root / "directory.py").mkdir()
+            with self.assertRaises(scalar.MacOSArm64ScalarRejected):
+                scalar._package_source_snapshot()
+
+    def test_directory_alias_is_not_followed_and_dangling_python_link_refuses(self):
+        with package_fixture() as root:
+            put(root / "normal.py")
+            outside = root.parent / "external"
+            put(outside / "ignored.py")
+            (root / "alias").symlink_to(outside, target_is_directory=True)
+            self.assertEqual(scalar._package_source_snapshot(), digest_paths(root, ("normal.py",)))
+            (root / "dangling.py").symlink_to(root.parent / "missing.py")
+            with self.assertRaises(scalar.MacOSArm64ScalarRejected):
+                scalar._package_source_snapshot()
+
+    def test_unreadable_python_directory_refuses_but_root_data_is_excluded(self):
+        self.assertNotEqual(os.geteuid(), 0, "real EACCES control requires an ordinary uid")
+        with package_fixture() as root:
+            put(root / "normal.py")
+            hidden = root / "unreadable"
+            put(hidden / "child.py")
+            hidden.chmod(0)
+            try:
+                with self.assertRaises(PermissionError) as caught:
+                    scalar._package_source_snapshot()
+                self.assertEqual(caught.exception.errno, errno.EACCES)
+            finally:
+                hidden.chmod(0o700)
+            hidden.rename(root / "_data")
+            (root / "_data").chmod(0)
+            try:
+                self.assertEqual(scalar._package_source_snapshot(), digest_paths(root, ("normal.py",)))
+            finally:
+                (root / "_data").chmod(0o700)
+
+    def test_root_and_nested_io_errors_are_not_silently_omitted(self):
+        with package_fixture() as root:
+            put(root / "normal.py")
+            nested = root / "nested"
+            put(nested / "child.py")
+            original = os.scandir
+            for broken in (root, nested):
+                with self.subTest(directory=broken.name):
+                    failure = OSError(errno.EIO, "controlled directory read error", str(broken))
+                    def scan(path):
+                        if Path(path) == broken:
+                            raise failure
+                        return original(path)
+                    with patch.object(os, "scandir", side_effect=scan):
+                        with self.assertRaises(OSError) as caught:
+                            scalar._package_source_snapshot()
+                    self.assertIs(caught.exception, failure)
+
+    def test_empty_or_missing_package_cannot_yield_an_identity(self):
+        with package_fixture() as root:
+            put(root / "_data" / "excluded.py")
+            with self.assertRaises(scalar.MacOSArm64ScalarRejected):
+                scalar._package_source_snapshot()
+        with package_fixture() as root:
+            root.rmdir()
+            with self.assertRaises(FileNotFoundError):
+                scalar._package_source_snapshot()
+
+    def test_entry_classification_failure_cannot_omit_a_subtree(self):
+        with package_fixture() as root:
+            put(root / "normal.py")
+            put(root / "nested" / "child.py")
+            original = os.scandir
+            failure = OSError(errno.EIO, "controlled classification error")
+            class Entry:
+                def __init__(self, entry):
+                    self.entry = entry
+                    self.name = entry.name
+                def is_dir(self, *, follow_symlinks=True):
+                    if self.name == "nested":
+                        raise failure
+                    return self.entry.is_dir(follow_symlinks=follow_symlinks)
+            @contextmanager
+            def scan(path):
+                with original(path) as entries:
+                    yield (Entry(entry) for entry in entries)
+            with patch.object(os, "scandir", side_effect=scan):
+                with self.assertRaises(OSError) as caught:
+                    scalar._package_source_snapshot()
+            self.assertIs(caught.exception, failure)
+
+    def test_file_read_failure_cannot_produce_a_partial_digest(self):
+        with package_fixture() as root:
+            put(root / "normal.py")
+            put(root / "nested" / "child.py")
+            original = Path.read_bytes
+            failure = OSError(errno.EIO, "controlled source read error")
+            def read(path):
+                if path == root / "nested" / "child.py":
+                    raise failure
+                return original(path)
+            with patch.object(Path, "read_bytes", read):
+                with self.assertRaises(OSError) as caught:
+                    scalar._package_source_snapshot()
+            self.assertIs(caught.exception, failure)
 
 
 if __name__ == "__main__":

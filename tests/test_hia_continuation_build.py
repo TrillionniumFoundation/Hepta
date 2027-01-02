@@ -48,6 +48,53 @@ class ContinuationBuildTests(unittest.TestCase):
         value = expected or b''
         self.assertEqual(owners[1].data, value + untouched[len(value):])
 
+    def test_original_family_author_replays_framing_after_all_five_abis(self):
+        from contextlib import redirect_stdout
+        from io import StringIO
+        from pathlib import Path
+        import tempfile
+        from unittest.mock import patch
+        from tools import generate_hia_continuation as author
+        from tools import generate_hia_continuation_build as framing
+        from tools import refresh_hia_derived as refresh
+
+        commands = tuple(refresh.maintenance_commands())
+        labels = [label for label, _ in commands]
+        self.assertEqual(labels.count('core:continuation'), 1)
+        self.assertEqual(dict(commands)['core:continuation'],
+                         ('-m', 'tools.generate_hia_continuation'))
+        for family in framing.FAMILIES:
+            self.assertLess(labels.index('core:' + family.replace('-', '_')),
+                            labels.index('core:continuation'))
+
+        names = ('continuation_policy.hepta', 'continuation_packer.hepta',
+                 'continuation_inprocess_packer.hepta', 'continuation_build.hepta')
+        expected = {name: (ROOT / 'examples/hia_bootstrap' / name).read_bytes()
+                    for name in names}
+        inputs = ('tools/hia_continuation_syscalls.S', 'tools/hia_continuation_inprocess.S',
+                  *('docs/HIA_' + kind.replace('-', '_').upper() + '_ABI.json'
+                    for kind in framing.FAMILIES))
+        originals = {name: (ROOT / name).read_bytes() for name in inputs}
+        with tempfile.TemporaryDirectory(prefix='hia-continuation-family-author-') as directory:
+            root = Path(directory)
+            for name, raw in originals.items():
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(raw)
+            output = root / 'examples/hia_bootstrap'
+            output.mkdir(parents=True)
+            for name in names:
+                (output / name).write_bytes(b'stale generated output\n')
+            logged = StringIO()
+            with patch.object(author, 'ROOT', root), patch.object(framing, 'ROOT', root), \
+                    redirect_stdout(logged):
+                author.main()
+            self.assertEqual([line.split()[0] for line in logged.getvalue().splitlines()],
+                             list(names))
+            self.assertEqual({path.name: path.read_bytes() for path in output.iterdir()},
+                             expected)
+            self.assertEqual({name: (root / name).read_bytes() for name in inputs}, originals)
+
     def test_rebuild_and_header_equivalence_preserve_all_unit_extents(self):
         self.assertEqual(generate(), OUTPUT.read_bytes())
         self.assertEqual(len(TAGS), 5)

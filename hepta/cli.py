@@ -39,7 +39,8 @@ def agent_capabilities():
         "entry": "hia", "audience": "ai-agent", "language_core": "HIA",
         "actions": list(HIA_AGENT_ACTIONS),
         "hosted_additional_actions": [migrations["entrypoints"]["cli"]["action"], optimization["cli"]["action"],
-                                      source_maps["cli"]["action"]],
+                                      source_maps["cli"]["action"],
+                                      source_maps["explicit_context_maps"]["module_workspace"]["cli"]["action"]],
         "complete_source_maps": source_maps,
         "optimization_entrypoints": optimization,
         "migration": migrations,
@@ -453,6 +454,44 @@ def _source_map_main(argv):
         return 2
 
 
+def _module_source_map_main(argv):
+    """Project one verified module link without changing producer selection."""
+    from .hia_complete_source_map import complete_source_map_profile, require_hosted_source_map
+    declaration = complete_source_map_profile()["explicit_context_maps"]["module_workspace"]
+    command = declaration["cli"]
+    parser = argparse.ArgumentParser(
+        prog="hia " + command["action"], description=command["description"])
+    parser.set_defaults(hia_action=command["action"])
+    parser.add_argument("input", help="Original immutable " + declaration["input_format"])
+    parser.add_argument("--graph-manifest", required=True,
+                        help="Explicit existing native module graph manifest")
+    parser.add_argument("--target", required=True, choices=declaration["targets"],
+                        help="Module interface target; no target compilation or execution")
+    parser.add_argument("--output", "-o", help="Publish the complete non-executable map to a new path")
+    args = parser.parse_args(argv)
+    try:
+        # Refuse selected producers before reading either the source or manifest.
+        # This entry does not suspend a scope or add a position owner to one.
+        require_hosted_source_map()
+        if not args.graph_manifest:
+            raise ValueError("module-source-map requires a nonempty --graph-manifest")
+        from .hia_program_tools import read_bounded
+        from .hia_core_module_graph_native import installed_module_graph
+        from .hia_core_api import link_module_workspace_with_complete_map
+        raw = read_bounded(args.input, limit=declaration["max_source_bytes"])
+        require_hosted_source_map()
+        native = installed_module_graph(args.graph_manifest)
+        require_hosted_source_map()
+        _, _, mapping = link_module_workspace_with_complete_map(
+            raw, native=native, target=args.target, source_name=str(args.input))
+        require_hosted_source_map()
+        output_json(publish_json_view(mapping, args.output) if args.output else mapping)
+        return 0
+    except (OSError, ValueError, UnicodeError, subprocess.SubprocessError) as error:
+        output_json(driver_error_document(error, args))
+        return 2
+
+
 def hia_main(argv=None):
     selected = os.environ.get("HEPTA_HIA_CLI_MANIFEST")
     if selected is not None:
@@ -460,8 +499,11 @@ def hia_main(argv=None):
         return installed_cli(selected).run(argv, sys.modules[__name__])
     arguments = sys.argv[1:] if argv is None else list(argv)
     from .hia_complete_source_map import complete_source_map_profile
-    if arguments and arguments[0] == complete_source_map_profile()["cli"]["action"]:
+    source_maps = complete_source_map_profile()
+    if arguments and arguments[0] == source_maps["cli"]["action"]:
         return _source_map_main(arguments[1:])
+    if arguments and arguments[0] == source_maps["explicit_context_maps"]["module_workspace"]["cli"]["action"]:
+        return _module_source_map_main(arguments[1:])
     from .hia_core_upgrade import migration_declaration
     if arguments and arguments[0] == migration_declaration()["entrypoints"]["cli"]["action"]:
         return _migration_main(arguments[1:])

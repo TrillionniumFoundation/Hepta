@@ -333,6 +333,7 @@ def call_with_native_journal(service, tool, arguments, manifest):
     started = hosted.time.monotonic_ns()
     request_id = 'unadmitted-' + hosted.uuid.uuid4().hex
     context_id, response = None, None
+    replayed_response = None
     native_failed = False
     domain_errors = (ValueError, TypeError, OSError, OverflowError, RecursionError, hosted.sqlite3.Error)
     def native_step(operation, *arguments, acknowledgement=False):
@@ -385,6 +386,7 @@ def call_with_native_journal(service, tool, arguments, manifest):
                     service._check_journal_replay_identity()
                     if replay.action == VERIFY_REPLAY:
                         service._replay_verification(cached, arguments)
+                    replayed_response = cached
                     return cached
         hosted.validate(arguments, service.tools[tool]['inputSchema'])
         if tool != 'hia_describe' and arguments['catalog_sha256'] != service.catalog_sha256:
@@ -448,4 +450,24 @@ def call_with_native_journal(service, tool, arguments, manifest):
             if instruction.flags & JOURNAL_WRITE:
                 service.store.db.execute("UPDATE requests SET state='completed',response=? WHERE key=?",
                                         (instruction.response.decode('utf-8'), session.key))
+            # The native journal records the completed attempt independently of
+            # whether its proof response can still be delivered in this context.
+            publication = response if response is not None else replayed_response
+            if (tool == 'hia_verify' and publication is not None
+                    and publication.get('status') == 'completed'
+                    and any(check['claim'] == 'behavior_equivalence'
+                            and check['status'] in {'proved', 'refuted'}
+                            for check in publication['result']['checks'])):
+                try:
+                    if service._remaining_ms(service._context(arguments['context'])) <= 0:
+                        hosted.reject('E_HIA_BUDGET',
+                            'frozen context expired after native journal completion or replay commit',
+                            'verification',
+                            details_artifact=publication['result']['verification_receipt'])
+                except domain_errors as exc:
+                    rejection = service._error(request_id, exc)
+                    # Mutate only the selected private delivery object. Durable
+                    # response bytes, ACKs, effects and request identity remain.
+                    publication.clear()
+                    publication.update(rejection)
     return response

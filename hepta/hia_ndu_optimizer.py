@@ -24,6 +24,8 @@ import time
 from .hia_ndu_scalar_selection import ScalarSelectionRejected, resolve_scalar_selection
 from .hia_program import verify_program
 from .hia_translation_validation import PROFILE as PROOF_PROFILE, SCHEMA as PROOF_SCHEMA, validate_translation
+from .hia_ndu_proof import (MODERN_PROFILES, MODERN_RANK_SCHEMA,
+                            PROOF_PROFILES, fresh_modern_equivalence)
 
 SCHEMA = "hepta.hia.ndu-optimization.v1"
 ROOT = Path(__file__).resolve().parents[1]
@@ -332,8 +334,16 @@ def _fresh_proof(before, after, function, timeout_ms):
     return proved, proof
 
 
+def _fresh_profile_proof(before, after, function, timeout_ms, *, proof_profile, target):
+    if proof_profile == PROOF_PROFILE:
+        return _fresh_proof(before, after, function, timeout_ms)
+    return fresh_modern_equivalence(before, after, function, timeout_ms,
+                                    profile=proof_profile, target=target)
+
+
 def rank_candidates(baseline, candidates, observations, *, function, bridge, objective,
-                    generation=1, timeout_ms=2000, bridge_timeout_s=10.0):
+                    generation=1, timeout_ms=2000, bridge_timeout_s=10.0,
+                    proof_profile=PROOF_PROFILE):
     """Return a fresh, bounded decision; never execute or publish a candidate.
 
     observations: id -> {runtime_ns, uncertainty_ns, search_ns, program_sha256}.
@@ -348,6 +358,10 @@ def rank_candidates(baseline, candidates, observations, *, function, bridge, obj
     before = verify_program(baseline)
     if type(function) is not str or function not in before.scalar_entrypoints:
         _reject("function must name an existing public scalar entrypoint")
+    if type(proof_profile) is not str or proof_profile not in PROOF_PROFILES:
+        _reject("an explicit declared proof profile is required")
+    modern = proof_profile != PROOF_PROFILE
+    report_schema = MODERN_RANK_SCHEMA if modern else SCHEMA
     _integer(generation, "generation", minimum=1, maximum=(1 << 64) - 1)
     _integer(timeout_ms, "timeout_ms", minimum=1, maximum=5000)
     if type(bridge_timeout_s) not in (int, float) or not 0 < bridge_timeout_s <= 60:
@@ -360,6 +374,10 @@ def rank_candidates(baseline, candidates, observations, *, function, bridge, obj
     for field in ("target", "measurement_profile"):
         if type(objective[field]) is not str or not 1 <= len(objective[field]) <= 256:
             _reject("objective " + field + " must be bounded text")
+    if modern:
+        from .hia_optimization import TARGETS
+        if objective["target"] not in TARGETS:
+            _reject("modern structural proof target is outside its declared profile")
     ns_to_ms_q32(cap)
     if type(candidates) is not list or len(candidates) > 32:
         _reject("at most thirty-two finite proposals are allowed")
@@ -434,7 +452,8 @@ def rank_candidates(baseline, candidates, observations, *, function, bridge, obj
                 proof_timeout_ms = min(timeout_ms, remaining_budget // 1_000_000,
                                        (remaining_margin - 1) // 1_000_000)
                 proof_started = time.perf_counter_ns()
-                proved, proof = _fresh_proof(before, program, function, proof_timeout_ms)
+                proved, proof = _fresh_profile_proof(before, program, function, proof_timeout_ms,
+                    proof_profile=proof_profile, target=objective["target"])
                 report.update(equivalence_proved=proved, proof=proof,
                               proof_timeout_ms=proof_timeout_ms,
                               proof_wall_ns=time.perf_counter_ns() - proof_started,
@@ -444,8 +463,11 @@ def rank_candidates(baseline, candidates, observations, *, function, bridge, obj
         candidate_reports.append(report)
     elapsed_before_rank = time.perf_counter_ns() - started
     search_at_rank = supplied_search_ns + elapsed_before_rank
-    objective_sha = _digest({"schema": SCHEMA, "objective": objective, "function": function,
-                             "before_sha256": before.sha256, "before_input_sha256": before.input_sha256})
+    objective_binding = {"schema": report_schema, "objective": objective, "function": function,
+                         "before_sha256": before.sha256, "before_input_sha256": before.input_sha256}
+    if modern:
+        objective_binding["proof_profile"] = proof_profile
+    objective_sha = _digest(objective_binding)
     rows = [{"id": "abstain", "cost_q32": ns_to_ms_q32(base_lower * calls),
              "uncertainty_q32": ns_to_ms_q32(observed["abstain"]["uncertainty_ns"] * calls),
              "resource_q32": 0, "hard_violation": False,
@@ -507,7 +529,8 @@ def rank_candidates(baseline, candidates, observations, *, function, bridge, obj
                                    (remaining_margin - 1) // 1_000_000)
             final_proof_admission.update(solver_started=True, timeout_ms=proof_timeout_ms)
             proof_started = time.perf_counter_ns()
-            proved, final_proof = _fresh_proof(before, checked[selected], function, proof_timeout_ms)
+            proved, final_proof = _fresh_profile_proof(before, checked[selected], function, proof_timeout_ms,
+                proof_profile=proof_profile, target=objective["target"])
             final_proof_admission["wall_ns"] = time.perf_counter_ns() - proof_started
             if not proved:
                 selected, reason = "abstain", "selected_candidate_fresh_proof_failed"
@@ -524,7 +547,11 @@ def rank_candidates(baseline, candidates, observations, *, function, bridge, obj
         else:
             reason = "fresh_proof_and_robust_cost_gate_passed"
     admitted = selected != "abstain"
-    return {"schema": SCHEMA, "before_sha256": before.sha256, "before_input_sha256": before.input_sha256,
+    proof_selection = ({"proof_profile": proof_profile,
+                        "proof_scope": "whole_module_structural_core_equivalence",
+                        "modern_ranking_grants_native_publication": False} if modern else {})
+    return {"schema": report_schema, **proof_selection,
+            "before_sha256": before.sha256, "before_input_sha256": before.input_sha256,
             "function": function, "generation": generation, "objective": objective,
             "objective_sha256": objective_sha, "observations_sha256": _digest(observed),
             "selected_id": selected, "admitted": admitted, "reason": reason,

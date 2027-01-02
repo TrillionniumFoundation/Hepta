@@ -108,6 +108,93 @@ class SafeCoreArtifactTests(unittest.TestCase):
         self.assertEqual(len(partial["obligations"]), 5)
         self.assertTrue(all(row["result"] == row["expected"] for row in partial["obligations"]))
 
+    def test_complete_report_hashing_cannot_return_a_late_proof_or_refutation(self):
+        import hepta.hia_safe_core as checker
+        original_digest = checker.sha256
+        directory = self.newdir()
+        for outcome, object_bytes, final_bytes in (
+                ("proved", self.image.object_bytes, self.data),
+                ("refuted", *self.wrong_addition())):
+            for label, elapsed in (("before", 0.999), ("exact", 1.0), ("after", 1.001)):
+                with self.subTest(outcome=outcome, boundary=label):
+                    clock, sealed = {"now": 0.0}, []
+                    query_directory = directory / (outcome + "-" + label)
+
+                    def digest(data=b"", *args, **kwargs):
+                        value = original_digest(data, *args, **kwargs)
+                        if data is final_bytes:
+                            sealed.append(value.hexdigest())
+                            clock["now"] = elapsed
+                        return value
+
+                    with patch.object(checker.time, "monotonic", side_effect=lambda: clock["now"]), \
+                         patch.object(checker, "sha256", side_effect=digest):
+                        if outcome == "proved" and elapsed < 1.0:
+                            result = validate_safe_core_artifact(self.core, object_bytes, final_bytes,
+                                timeout_ms=1000, query_directory=query_directory)
+                        else:
+                            with self.assertRaises(SafeCoreRejected) as caught:
+                                validate_safe_core_artifact(self.core, object_bytes, final_bytes,
+                                    timeout_ms=1000, query_directory=query_directory)
+                            result = caught.exception.validation
+                            if elapsed >= 1.0:
+                                self.assertIn("deadline", str(caught.exception))
+                                self.assertIsNone(caught.exception.counterexample)
+                            else:
+                                self.assertIsInstance(caught.exception.counterexample, dict)
+                    self.assertTrue(sealed)
+                    self.assertTrue(all(value == sha256(final_bytes).hexdigest() for value in sealed))
+                    self.assertEqual(clock["now"], elapsed)
+                    self.assertEqual(result["subject"]["object_sha256"], sha256(object_bytes).hexdigest())
+                    self.assertEqual(result["subject"]["final_image_sha256"], sha256(final_bytes).hexdigest())
+                    self.assertEqual(len(result["obligations"]), 5)
+                    self.assertEqual([row["result"] for row in result["obligations"]],
+                        ["sat", "unsat", "unsat", "unsat",
+                         "unsat" if outcome == "proved" else "sat"])
+                    for row in result["obligations"]:
+                        self.assertEqual(sha256((query_directory / row["query_file"]).read_bytes()).hexdigest(),
+                                         row["query_sha256"])
+                    if elapsed >= 1.0:
+                        self.assertEqual(result["status"], "unknown")
+                        self.assertFalse(result["ok"])
+                        self.assertFalse(result["complete"])
+                        self.assertEqual(result["claims"], {})
+                    else:
+                        self.assertEqual(result["status"], "smt_validated" if outcome == "proved" else "refuted")
+
+    def test_late_final_byte_report_prevents_actual_safe_core_publication(self):
+        import hepta.hia_safe_core as checker
+        original_digest = checker.sha256
+        original_validate_image = checker.validate_safe_core_image
+        clock, sealed, final_images, entry_clocks = {"now": 0.0}, [], [], []
+        output = self.newdir() / "unqualified.so"
+
+        def validate_image(document, image, final_bytes, **kwargs):
+            final_images.append(final_bytes)
+            entry_clocks.append(clock["now"])
+            return original_validate_image(document, image, final_bytes, **kwargs)
+
+        def digest(data=b"", *args, **kwargs):
+            value = original_digest(data, *args, **kwargs)
+            if final_images and data is final_images[0]:
+                sealed.append(value.hexdigest())
+                clock["now"] = 1.0
+            return value
+
+        with patch.object(checker.time, "monotonic", side_effect=lambda: clock["now"]), \
+             patch.object(checker, "sha256", side_effect=digest), \
+             patch.object(checker, "validate_safe_core_image", side_effect=validate_image) as actual:
+            with self.assertRaises(SafeCoreRejected) as caught:
+                checker.build_safe_core(self.core, output, timeout_ms=1000)
+        self.assertEqual(actual.call_count, 1)
+        self.assertEqual(entry_clocks, [0.0])
+        self.assertTrue(sealed)
+        self.assertTrue(all(value == sha256(final_images[0]).hexdigest() for value in sealed))
+        self.assertEqual(clock["now"], 1.0)
+        self.assertEqual(caught.exception.validation["status"], "unknown")
+        self.assertEqual(caught.exception.validation["claims"], {})
+        self.assertIsNone(caught.exception.counterexample)
+        self.assertFalse(output.exists())
     def mutate_pair(self, object_bytes, final_bytes, offset, replacement):
         obj, final = _ELF(object_bytes, 1), _ELF(final_bytes, 3)
         source, linked = bytearray(object_bytes), bytearray(final_bytes)

@@ -24,6 +24,7 @@ from .hia_source_map import _source_name
 
 def context_source_map_profile():
     """The same declaration is projected through the language registry."""
+    from .hia_module_interface import MAX_BYTES, MCP_FORMAT, TARGETS, _MAX_INTERFACE_DIAGNOSTIC_PATHS
     return {
         "schema": "hepta.hia.context-complete-source-map-profile.v1",
         "map_schema": SCHEMA,
@@ -58,11 +59,46 @@ def context_source_map_profile():
         "module_workspace": {
             "sdk_entry": "hepta.hia_core_api.link_module_workspace_with_complete_map",
             "validation_entry": "hepta.hia_core_api.validate_module_complete_source_map",
-            "input_format": "module-workspace-json.v1",
+            "input_format": MCP_FORMAT,
+            "max_source_bytes": MAX_BYTES,
+            "targets": sorted(TARGETS),
+            "cli": {
+                "action": "module-source-map",
+                "description": (
+                    "Map original module JSON and its explicit interfaces through one "
+                    "selected native module graph and the existing whole-Core checks. "
+                    "The mapped program is neither compiled nor executed."
+                ),
+                "required_options": ["--graph-manifest", "--target"],
+                "optional_options": ["--output"],
+                "position_owner": "unselected hosted JSON positions",
+                "graph_selection": "explicit existing native module graph manifest",
+                "selected_native_cli_precedence": True,
+                "selected_producer_fallback": False,
+                "output": "complete non-executable map; new output path only",
+            },
             "native_graph_invocations": 1,
             "same_link_receipt_and_original_positions_required": True,
             "name_resolution": "actual graph function inventory; no generated-name decoding",
             "contract_locations": ["params", "results", "effects", "return_loans", "targets"],
+            "interface_refusals": {
+                "schema": "hepta.hia.module-interface-diagnostic.v1",
+                "source_paths": "original wrapper JSON pointers from the refusing check",
+                "coordinates": "same captured original position arena; no parser or graph replay",
+                "sdk_cli_mcp_preserve_module_error_code": True,
+                "unmapped_api_exception_shape_changed": False,
+                "refusal_paths_per_role_limit": _MAX_INTERFACE_DIAGNOSTIC_PATHS,
+                "truncated_path_inventory_explicit": True,
+                "unavailable_positions": "original refusal retained with explicit unavailable metadata",
+                "object_shape_refusals": "the original containing object; missing fields are not invented",
+                "identifier_refusals": {
+                    "code": "E_HIA_NAME", "schema": "hepta.hia.core-diagnostic.v1",
+                    "fields": ["module namespace", "import alias", "import namespace",
+                               "import symbol", "export symbol"],
+                    "exception_type_changed": False,
+                },
+                "core_admission_claimed": False,
+            },
             "additional_native_owner": False,
             "typed_mcp_uses_existing_hosted_positions": True,
         },

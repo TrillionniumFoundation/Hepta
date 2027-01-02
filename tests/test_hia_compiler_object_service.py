@@ -235,7 +235,7 @@ class RequestAndResultControls(NoNativeTest):
         original = {"context": "context", "native_artifact": "native", "installation": {"fixed": "identity"},
                     "target_profile": "fixed-target", "backend_profile": "fixed-backend"}
         actual = object.__new__(HIAAgentService)
-        actual.complete_pipeline_source = actual.typed_workspace = None
+        actual.module_selfhost = actual.complete_pipeline_source = actual.typed_workspace = None
         actual.identities = original["installation"]
         actual.profiles = {"target": "fixed-target", "backend": "fixed-backend"}
         actual._native = lambda *args, **kwargs: self.fail("invalid receipt reached native subject read")

@@ -332,10 +332,13 @@ class SlotStatusSourceTests(SlotStatusCases, unittest.TestCase):
         catalog = json.loads((ROOT / "docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json").read_bytes())
         self.assertEqual(len(catalog["tools"]), 12)
         from tests.test_hia_core_arm64_composition import (
-            restore_pre_migration_candidate, restore_pre_word64_validation)
+            _catalog_before_module_selfhost, restore_pre_migration_candidate,
+            restore_pre_word64_validation)
+        # Check the complete explicit outer layer before the historical inverses.
+        historical_catalog = _catalog_before_module_selfhost(catalog)
         original_tools = [restore_pre_migration_candidate(
                               self, restore_pre_word64_validation(self, tool))
-                          for tool in catalog["tools"][:11]]
+                          for tool in historical_catalog["tools"][:11]]
         # The separately selected v4 position-aware ARM owner extends exactly
         # the three retained/default result projections of these two tools.
         # Check its complete enum before restoring the unchanged historical pin.
@@ -494,6 +497,7 @@ class SlotStatusSourceTests(SlotStatusCases, unittest.TestCase):
 
     def test_typed_workspace_still_refuses_before_any_store_read(self):
         service = HIAAgentService.__new__(HIAAgentService)
+        service.module_selfhost = None
         service.typed_workspace = object()
         service.hosted_scalar = None
         service.complete_pipeline_source = None

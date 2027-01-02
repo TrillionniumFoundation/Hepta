@@ -12,7 +12,10 @@ from pathlib import Path
 
 from hepta.hia_agent_assembly import render_assembly
 from hepta.hia_core_admission_result import MAGIC, REASONS, TRAILER_BYTES
-from hepta import hia_core_diagnostic_protocol as retained_diagnostic
+from hepta.hia_core_diagnostic_protocol import (
+    TABLE_CAPACITY as DIAGNOSTIC_TABLE_BYTES,
+    TRAILER_BYTES as DIAGNOSTIC_TRAILER_BYTES,
+)
 from tools import generate_hia_function_shape as original
 from tools.generate_hia_core_json_frontend import KEYS, packed
 from tools.generate_hia_selfhost import Builder, compact_authoring_cfg, total_scalar_functions
@@ -38,7 +41,8 @@ def admission_result(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
     if length(s) > 8388608:
         record(w, o, LIMIT, R_BYTE_LIMIT, 0, 0, NONE, 0)
         return LIMIT
-    # Reserve the old, unchanged owner allocation in front of the trailer.
+    # Retain the complete current function-shape allocation, including its
+    # structural diagnostic reserve, before this profile's separate trailer.
     # A short custom ABI call cannot make parser scratch alias its result.
     bound = (length(s) + 1) >> 1
     bound = bound + 1
@@ -47,9 +51,7 @@ def admission_result(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
     slots = 2
     while slots < bound * 4:
         slots = slots * 2
-    # Preserve the complete retained owner allocation before this result trailer.
-    diagnostic_state = RETAINED_TABLE_BYTES + bound * 8 + RETAINED_TRAILER_BYTES
-    required_state = 128 + slots * 24 + 4096 * 40 + diagnostic_state + RESULT_BYTES
+    required_state = 128 + slots * 24 + 4096 * 40 + DIAGNOSTIC_TABLE_BYTES + bound * 8 + DIAGNOSTIC_TRAILER_BYTES + RESULT_BYTES
     required_arena = 64 + bound * 56 + length(s)
     if required_arena < 128 + 65 * 32:
         required_arena = 128 + 65 * 32
@@ -238,9 +240,9 @@ def source_program():
     changed = _instrumented_authors()
     constants = {'K_' + n: 1 << i for i, n in enumerate(KEYS)}
     constants.update({'NONE': (1 << 64) - 1, 'ABI': 0xfffffffd, 'LIMIT': 0xfffffffe,
-                      'RESULT_BYTES': TRAILER_BYTES, 'RESULT_MAGIC': MAGIC, **original.ERRORS})
-    constants.update({'RETAINED_TABLE_BYTES': retained_diagnostic.TABLE_CAPACITY,
-                      'RETAINED_TRAILER_BYTES': retained_diagnostic.TRAILER_BYTES})
+                      'RESULT_BYTES': TRAILER_BYTES, 'RESULT_MAGIC': MAGIC,
+                      'DIAGNOSTIC_TABLE_BYTES': DIAGNOSTIC_TABLE_BYTES,
+                      'DIAGNOSTIC_TRAILER_BYTES': DIAGNOSTIC_TRAILER_BYTES, **original.ERRORS})
     constants.update({'T_' + n: i + 1 for i, n in enumerate(original.TYPES)})
     constants.update({'R_' + n: value for n, value in REASONS.items()})
     literals = {'L_' + n: packed(n) for n in ('ret', 'jump', 'branch', 'trap')}

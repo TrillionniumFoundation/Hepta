@@ -53,6 +53,9 @@ def main(argv=None):
         if action == 'verify-translation':
             h.add_argument('after', help='Candidate standalone HIA JSON program')
         if action == 'optimize':
+            from hepta.hia_ndu_proof import PROOF_PROFILES
+            h.add_argument('--proof-profile', choices=PROOF_PROFILES, default=PROOF_PROFILES[0],
+                           help='Explicit proof relation; modern v2 ranking does not authorize native publication')
             h.add_argument('--bridge', required=True, help='Actual pinned native NDU bridge executable')
             h.add_argument('--bridge-build-receipt', required=True, help='Trusted local build receipt binding the bridge and upstream source')
             h.add_argument('--observations', required=True, help='Exact program-bound host observations for abstain and generated proposals')
@@ -177,7 +180,7 @@ def main(argv=None):
             supplied = observations['abstain']['search_ns']
             preparation_ns = time.perf_counter_ns() - started
             observations['abstain']['search_ns'] = supplied + preparation_ns
-            report = rank_candidates(program, proposals, observations, function=args.function, bridge={'binary': args.bridge, 'build_receipt': args.bridge_build_receipt}, objective=objective, timeout_ms=args.timeout_ms)
+            report = rank_candidates(program, proposals, observations, function=args.function, bridge={'binary': args.bridge, 'build_receipt': args.bridge_build_receipt}, objective=objective, timeout_ms=args.timeout_ms, proof_profile=args.proof_profile)
             report['cli_preparation_cost'] = {'measured_ns': preparation_ns, 'charged_once_to': 'abstain.search_ns', 'supplied_abstain_search_ns': supplied, 'charged_abstain_search_ns': observations['abstain']['search_ns'], 'includes': ['finite_proposal_regeneration', 'bounded_input_decoding', 'lazy_module_imports']}
             output_json(report)
             return 0

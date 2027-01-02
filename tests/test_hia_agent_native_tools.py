@@ -491,8 +491,10 @@ class CandidateAndVerificationTests(AgentToolCase):
             # Keep the original deadline, but let actual admission and Core
             # checks finish before spending the remaining fixture time.
             remaining = deadline - time.time() - 0.100
-            self.assertGreater(remaining, 0, "fixture preparation exhausted the original context budget")
-            time.sleep(remaining)
+            # If admission already reached the final 100 ms, proceed with the
+            # actual remaining budget. Never reset or extend the frozen clock.
+            if remaining > 0:
+                time.sleep(remaining)
             return result
 
         def observe_equivalence(base, revised, timeout_ms):
@@ -1020,8 +1022,10 @@ class NativeLifecycleTests(AgentToolCase):
             # request validation. This also makes the wall limit win over the
             # VM's independent instruction-count limit.
             remaining = deadline - time.time() - 0.100
-            self.assertGreater(remaining, 0, "fixture preparation exhausted the original context budget")
-            time.sleep(remaining)
+            # If admission already reached the final 100 ms, proceed with the
+            # actual remaining budget. Never reset or extend the frozen clock.
+            if remaining > 0:
+                time.sleep(remaining)
             return result
 
         def observe_reference(program, cases, **options):

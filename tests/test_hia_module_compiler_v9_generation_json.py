@@ -419,21 +419,48 @@ class PrivateDescriptionIdentityTests(unittest.TestCase):
 
     def test_description_bounds_source_revalidation_to_entry_and_exit(self):
         with self.metadata_fixture() as (producer, child, _selected, paths, _base):
-            expected = (child.baseline.snapshots + child.snapshots
+            # The Core composition combines each child's requirements before
+            # checking their complete physical observations. The child.check
+            # convenience method is not an entry on this composition path.
+            expected = child._check_requirements()
+            expected_paths = {item.path for item, _limit, _code, _message in expected}
+            self.assertEqual(expected_paths, {paths["module-source"], paths["generation-source"]})
+            observed = []
+            original_read = policy.module._read
+
+            def observe_read(path, limit):
+                result = original_read(path, limit)
+                if path in expected_paths:
+                    observed.append((result, limit))
+                return result
+
+            with (patch.object(child, "_check_requirements",
+                               wraps=child._check_requirements) as requirements,
+                  patch.object(policy.module, "_check_observations",
+                               wraps=policy.module._check_observations) as checked,
+                  patch.object(policy.module, "_read", side_effect=observe_read)):
+                producer.description()
+            self.assertEqual(requirements.call_count, 2)
+            consumed = [[row for row in call.args[0] if row[0].path in expected_paths]
+                        for call in checked.call_args_list]
+            self.assertEqual([rows for rows in consumed if rows], [expected, expected])
+            expected_reads = [(item, limit) for item, limit, _code, _message in expected]
+            self.assertEqual(observed, expected_reads + expected_reads)
+
+            # Preserve the complete composition check as well as the child's
+            # original requirements and complete physical read observations.
+            complete = (child.baseline.snapshots + child.snapshots
                         + producer.composition.snapshots)
-            self.assertEqual([item.path for item, _limit in expected],
+            self.assertEqual([item.path for item, _limit in complete],
                              [paths[name] for name in
                               ("module-source", "generation-source", "core-package")])
-            with patch.object(policy.module, "_check_observations",
-                              wraps=policy.module._check_observations) as source_check:
-                producer.description()
-            self.assertEqual(source_check.call_count, 2)
-            for invocation in source_check.call_args_list:
+            self.assertEqual(checked.call_count, 2)
+            for invocation in checked.call_args_list:
                 self.assertEqual(invocation.kwargs, {})
                 self.assertEqual(len(invocation.args), 1)
                 requirements = invocation.args[0]
-                self.assertEqual(len(requirements), len(expected))
-                for requirement, (original, limit) in zip(requirements, expected):
+                self.assertEqual(len(requirements), len(complete))
+                for requirement, (original, limit) in zip(requirements, complete):
                     self.assertEqual(len(requirement), 4)
                     self.assertIs(requirement[0], original)
                     self.assertEqual(requirement[1], limit)
@@ -597,6 +624,7 @@ class RequestProgramReaderTests(unittest.TestCase):
         producer.json_owner = owner
         self.producer, self.owner = producer, owner
         self.service = object.__new__(HIAAgentService)
+        self.service.module_selfhost = None
         self.service.producer, self.service.store = producer, self.store
         self.service.profiles = {}  # This wire fixture issues no word64 proof profile.
         self.service.hosted_scalar = self.service.typed_workspace = self.service.complete_pipeline_source = None

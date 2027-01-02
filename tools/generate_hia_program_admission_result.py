@@ -9,6 +9,7 @@ import ast
 from pathlib import Path
 from hepta.hia_agent_assembly import render_assembly
 from hepta import hia_core_admission_result as function_result
+from hepta import hia_core_diagnostic_protocol as retained_diagnostic
 from hepta import hia_program_admission_result as result
 from tools import generate_hia_core_admission_result as function_author
 from tools import generate_hia_program_shape as program_author
@@ -206,8 +207,8 @@ def source_program():
     constants = {
         **program_author.ERRORS, **{'K_' + name: 1 << i for i, name in enumerate(KEYS)},
         'ABI': result.ABI, 'LIMIT': 0xfffffffe,
-        'RETAINED_TABLE_BYTES': function_author.retained_diagnostic.TABLE_CAPACITY,
-        'RETAINED_TRAILER_BYTES': function_author.retained_diagnostic.TRAILER_BYTES,
+        'RETAINED_TABLE_BYTES': retained_diagnostic.TABLE_CAPACITY,
+        'RETAINED_TRAILER_BYTES': retained_diagnostic.TRAILER_BYTES,
         'PROGRAM_BYTES': result.TRAILER_BYTES, 'OUTER_BYTES': result.OUTER_BYTES,
         'FUNCTION_BYTES': function_result.TRAILER_BYTES, 'RESULT_MAGIC': result.MAGIC,
         **{'P_' + name: value for name, value in result.REASONS.items()},

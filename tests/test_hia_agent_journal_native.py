@@ -6,7 +6,7 @@ named development manifest. A development image never supplies cold evidence.
 from __future__ import annotations
 
 import ast
-from contextlib import ExitStack
+from contextlib import ExitStack, contextmanager
 from hashlib import sha256
 import json
 import os
@@ -124,23 +124,31 @@ class JournalSourceTests(unittest.TestCase):
         self.assertEqual(len(emissions), 1, 'unique Typed replay emission branch required')
         self.assertIn(typed_assignment, emissions[0].body)
         typed_receipt_field = typed_call.args[3].slice
-        # The new complete-pipeline replay is a separately named data-only
-        # bridge. Admit only its exact selected/completed call and local import.
-        pipeline_expected = ast.parse(
-            "if self.complete_pipeline_source is not None and cached.get('status') == 'completed':\n"
-            "    from .hia_complete_pipeline_agent import replay\n"
-            "    replay(self, tool, cached['result'], arguments)\n").body[0]
-        pipeline_shape = ast.dump(pipeline_expected, include_attributes=False)
-        pipeline_nodes = [node for node in ast.walk(tree) if isinstance(node, ast.If)
-                          and ast.dump(node, include_attributes=False) == pipeline_shape]
-        self.assertEqual(len(pipeline_nodes), 1, 'exact selected completed pipeline replay required')
-        pipeline_imports = [node for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)
-                            and any(alias.name == 'replay' for alias in node.names)]
-        self.assertEqual(pipeline_imports, [pipeline_nodes[0].body[0]])
-        pipeline_names = [node for node in ast.walk(tree)
-                          if isinstance(node, ast.Name) and node.id == 'replay']
-        self.assertEqual(pipeline_names, [pipeline_nodes[0].body[1].value.func],
-                         'one unshadowed complete-pipeline replay call is required')
+        # Each selected/completed replay is a data-only retained-input bridge.
+        # Admit both exact local imports/calls; no additional replay name,
+        # import, shadowing or misplaced call is allowed anywhere in this owner.
+        replay_nodes = []
+        for label, selection, module in (
+            ('module-selfhost', 'module_selfhost', 'hia_module_selfhost_agent'),
+            ('complete-pipeline', 'complete_pipeline_source', 'hia_complete_pipeline_agent'),
+        ):
+            expected = ast.parse(
+                "if self." + selection + " is not None and cached.get('status') == 'completed':\n"
+                "    from ." + module + " import replay\n"
+                "    replay(self, tool, cached['result'], arguments)\n").body[0]
+            shape = ast.dump(expected, include_attributes=False)
+            branches = [node for node in ast.walk(tree) if isinstance(node, ast.If)
+                        and ast.dump(node, include_attributes=False) == shape]
+            self.assertEqual(len(branches), 1, label + ' exact selected completed replay required')
+            replay_nodes.append(branches[0])
+        replay_imports = [node for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)
+                          and any(alias.name == 'replay' for alias in node.names)]
+        self.assertCountEqual(replay_imports, [node.body[0] for node in replay_nodes],
+                              'only both selected local replay imports are allowed')
+        replay_names = [node for node in ast.walk(tree)
+                        if isinstance(node, ast.Name) and node.id == 'replay']
+        self.assertCountEqual(replay_names, [node.body[1].value.func for node in replay_nodes],
+                              'only both unshadowed selected replay calls are allowed')
         for node in ast.walk(tree):
             if node in receipt_fields or node is typed_receipt_field:
                 continue
@@ -323,6 +331,66 @@ class JournalSourceTests(unittest.TestCase):
             with self.subTest(name=name), self.assertRaises(AssertionError):
                 self.assert_reference_owner_has_no_native_dispatch(changed)
 
+    def test_reference_owner_guard_binds_complete_module_selfhost_replay(self):
+        import inspect
+        source = textwrap.dedent(inspect.getsource(HIAAgentService._reference_call))
+        self.assert_reference_owner_has_no_native_dispatch(source)
+        self.assert_reference_owner_has_no_native_dispatch(ast.unparse(ast.parse(source)))
+
+        def module_branch(tree):
+            branches = [node for node in ast.walk(tree) if isinstance(node, ast.If)
+                        and any(isinstance(child, ast.ImportFrom)
+                                and child.module == 'hia_module_selfhost_agent'
+                                for child in node.body)]
+            self.assertEqual(len(branches), 1)
+            return branches[0]
+
+        def changed(kind):
+            tree = ast.parse(source)
+            branch = module_branch(tree)
+            declaration, statement = branch.body
+            call = statement.value
+            if kind == 'missing-completion':
+                branch.test = ast.parse('self.module_selfhost is not None', mode='eval').body
+            elif kind == 'wrong-owner':
+                branch.test = ast.parse(
+                    "self.complete_pipeline_source is not None and cached.get('status') == 'completed'",
+                    mode='eval').body
+            elif kind == 'wrong-import':
+                declaration.module = 'hia_agent_store'
+            elif kind == 'absolute-import':
+                declaration.level = 0
+            elif kind == 'aliased-import':
+                declaration.names[0].asname = 'other_replay'
+            elif kind == 'wrong-callee':
+                call.func.id = 'other_replay'
+            elif kind == 'wrong-result':
+                call.args[2] = ast.Name(id='other_result', ctx=ast.Load())
+            elif kind == 'wrong-argument-order':
+                call.args[2], call.args[3] = call.args[3], call.args[2]
+            elif kind == 'extra-argument':
+                call.args.append(ast.Constant(value=None))
+            elif kind == 'native-dispatch':
+                call.func.id = 'call_with_native_journal'
+            elif kind == 'misplaced-call':
+                branch.body.remove(statement)
+                tree.body[0].body.append(statement)
+            elif kind == 'duplicate-branch':
+                tree.body[0].body.append(ast.parse(ast.unparse(branch)).body[0])
+            elif kind == 'shadowed-reader':
+                tree.body[0].body.extend(ast.parse('replay = object()').body)
+            else:
+                raise AssertionError('unknown exact mutation')
+            return ast.unparse(ast.fix_missing_locations(tree))
+
+        for kind in ('missing-completion', 'wrong-owner', 'wrong-import',
+                     'absolute-import', 'aliased-import', 'wrong-callee',
+                     'wrong-result', 'wrong-argument-order', 'extra-argument',
+                     'native-dispatch', 'misplaced-call', 'duplicate-branch',
+                     'shadowed-reader'):
+            with self.subTest(kind=kind), self.assertRaises(AssertionError):
+                self.assert_reference_owner_has_no_native_dispatch(changed(kind))
+
     def test_independent_core_VM_request_identity(self):
         # Bound the child, rather than risking the test controller when a VM
         # regression allocates excessive memory. No native image is loaded.
@@ -389,6 +457,253 @@ class JournalNativeTests(unittest.TestCase):
         stack.enter_context(patch.object(HIAAgentService, '_reference_call',
                                        side_effect=AssertionError('retained journal owner entered')))
         return stack
+
+    def _behavior_delivery_fixture(self):
+        from tools.hia_agent_native_qualification import Session, ToolClient
+        self.service = HIAAgentService(self.case / 'behavior-state')
+        self.addCleanup(self.service.close)
+        self.client = ToolClient(self.service.call)
+        self.session = Session(self.client, prefix=self._testMethodName)
+
+    def _behavior_delivery_cases(self):
+        from tests.test_hia_optimization_resource_agent import ModernResourceAgentTests
+        return [case for case in ModernResourceAgentTests._deadline_cases(self)
+                if case[0] in {'canonical-v8', 'scalar-v9-refuted', 'word-resource-v9'}]
+
+    def _prepare_behavior_delivery(self, case):
+        from tests.test_hia_optimization_resource_agent import ModernResourceAgentTests
+        return ModernResourceAgentTests._prepare_deadline_case(self, case)
+
+    def _behavior_delivery_arguments(self, base, candidate):
+        from tests.test_hia_optimization_resource_agent import ModernResourceAgentTests
+        return ModernResourceAgentTests._deadline_arguments(self, base, candidate)
+
+    def _behavior_delivery_record(self, arguments):
+        from tests.test_hia_optimization_resource_agent import ModernResourceAgentTests
+        return ModernResourceAgentTests._outer_journal_record(self, arguments)
+
+    @contextmanager
+    def _native_behavior_delivery_stage(self, arguments, stage, remaining):
+        import hepta.hia_agent_journal_native as journal
+        import hepta.hia_agent_service as hosted
+        request_id = 'r-' + hosted.digest(
+            self.service._journal_request_binding('hia_verify', arguments))
+        key = hosted.digest({'tool': 'hia_verify', 'key': arguments['request_key']})
+        original_db = self.service.store.db
+        original_finish = journal.JournalSession.finish
+        original_remaining = self.service._remaining_ms
+        clock = {'events': [], 'finishes': [], 'remaining': None}
+
+        def expire(actual_stage):
+            if actual_stage == stage:
+                clock['events'].append(actual_stage)
+                clock['remaining'] = remaining
+
+        def remaining_ms(context):
+            actual = original_remaining(context)
+            return actual if clock['remaining'] is None else clock['remaining']
+
+        def finish(session, response):
+            instruction = original_finish(session, response)
+            if session.request_id == request_id:
+                clock['finishes'].append({
+                    'action': instruction.action, 'flags': instruction.flags,
+                    'response_sha256': sha256(instruction.response).hexdigest(),
+                    'cached': response is None})
+                expire('native-finish')
+            return instruction
+
+        class Connection:
+            def __getattr__(self, name):
+                return getattr(original_db, name)
+
+            def execute(self, sql, parameters=()):
+                result = original_db.execute(sql, parameters)
+                if sql.startswith('INSERT INTO costs ') and parameters[2] == request_id:
+                    expire('cost-insert')
+                if (sql == "UPDATE requests SET state='completed',response=? WHERE key=?"
+                        and parameters[1] == key):
+                    expire('response-update')
+                if sql == 'COMMIT':
+                    expire('replay-commit')
+                return result
+
+        if stage == 'replay-commit':
+            self._behavior_delivery_record(arguments)
+        with patch.object(journal.JournalSession, 'finish', new=finish), \
+             patch.object(self.service.store, 'db', Connection()), \
+             patch.object(self.service, '_remaining_ms', side_effect=remaining_ms):
+            yield clock
+
+    def test_behavior_delivery_deadline_follows_real_native_finish_and_SQL(self):
+        from hepta.hia_agent_store import AgentRejected
+        from tests.test_hia_optimization_resource_agent import ModernResourceAgentTests
+        with self.selected():
+            self._behavior_delivery_fixture()
+            for case in self._behavior_delivery_cases():
+                base, candidate = self._prepare_behavior_delivery(case)
+                for stage in ('native-finish', 'cost-insert', 'response-update'):
+                    for remaining in (1, 0, -1):
+                        with self.subTest(case=case[0], stage=stage, remaining=remaining):
+                            arguments = self._behavior_delivery_arguments(base, candidate)
+                            with self._native_behavior_delivery_stage(arguments, stage, remaining) as clock:
+                                response = self.client.call('hia_verify', arguments,
+                                    expected_status='completed' if remaining > 0 else 'rejected')
+                            self.assertEqual(clock['events'], [stage])
+                            self.assertEqual(clock['remaining'], remaining)
+                            self.assertEqual(len(clock['finishes']), 1)
+                            final = clock['finishes'][0]
+                            self.assertEqual((final['action'], final['flags'], final['cached']),
+                                             (FINAL, 3, False))
+                            record, stored = self._behavior_delivery_record(arguments)
+                            self.assertEqual(final['response_sha256'],
+                                             sha256(record['response'].encode()).hexdigest())
+                            reference = stored['result']['verification_receipt']
+                            self.assertEqual(stored['result']['checks'][0]['status'], case[5])
+                            receipt = self.session.read_json(reference)
+                            evidence = self.session.read_json(receipt['checks'][0]['evidence_artifact'])
+                            ModernResourceAgentTests._assert_actual_deadline_evidence(
+                                self, evidence, case, base, candidate)
+                            if remaining > 0:
+                                self.assertEqual(response, stored)
+                            else:
+                                self.assertEqual(response['status'], 'rejected', response)
+                                self.assertEqual(response['error']['code'], 'E_HIA_BUDGET')
+                                self.assertEqual(response['error']['phase'], 'verification')
+                                self.assertEqual(response['error']['details_artifact'], reference)
+                                self.assertNotIn('result', response)
+                                with patch.object(self.service, '_remaining_ms', return_value=remaining):
+                                    with self.assertRaises(AgentRejected) as caught:
+                                        self.service._verification(reference, self.session.context, candidate)
+                                self.assertEqual(caught.exception.code, 'E_HIA_BUDGET')
+                            self.assertEqual(self._behavior_delivery_record(arguments)[0], record)
+
+    def test_cached_behavior_delivery_deadline_follows_real_COMMIT_and_native_finish(self):
+        with self.selected():
+            self._behavior_delivery_fixture()
+            for case in self._behavior_delivery_cases():
+                base, candidate = self._prepare_behavior_delivery(case)
+                arguments = self._behavior_delivery_arguments(base, candidate)
+                original = self.client.call('hia_verify', arguments)
+                record, stored = self._behavior_delivery_record(arguments)
+                self.assertEqual(original, stored)
+                for stage in ('replay-commit', 'native-finish'):
+                    for remaining in (1, 0, -1):
+                        with self.subTest(case=case[0], stage=stage, remaining=remaining):
+                            original_rows = rows(self.service)
+                            with self._native_behavior_delivery_stage(arguments, stage, remaining) as clock, \
+                                 patch.object(self.service, '_hia_verify',
+                                              side_effect=AssertionError('completed request executed again')):
+                                response = self.client.call('hia_verify', arguments,
+                                    expected_status='completed' if remaining > 0 else 'rejected')
+                            self.assertEqual(clock['events'], [stage])
+                            self.assertEqual(clock['remaining'], remaining)
+                            self.assertEqual(len(clock['finishes']), 1)
+                            final = clock['finishes'][0]
+                            self.assertEqual((final['action'], final['flags'], final['cached']),
+                                             (NONE, 0, True))
+                            self.assertEqual(rows(self.service), original_rows)
+                            self.assertEqual(self._behavior_delivery_record(arguments)[0], record)
+                            if remaining > 0:
+                                self.assertEqual(response, original)
+                            else:
+                                self.assertEqual(response['status'], 'rejected', response)
+                                self.assertEqual(response['error']['code'], 'E_HIA_BUDGET')
+                                self.assertEqual(response['error']['details_artifact'],
+                                                 original['result']['verification_receipt'])
+                                self.assertNotIn('result', response)
+
+    def test_native_late_behavior_keeps_completed_intent_and_refuses_retry(self):
+        from copy import deepcopy
+        with self.selected():
+            self._behavior_delivery_fixture()
+            case = next(case for case in self._behavior_delivery_cases()
+                        if case[0] == 'scalar-v9-refuted')
+            base, candidate = self._prepare_behavior_delivery(case)
+            arguments = self._behavior_delivery_arguments(base, candidate)
+            with self._native_behavior_delivery_stage(arguments, 'response-update', 0) as clock:
+                response = self.client.call('hia_verify', arguments, expected_status='rejected')
+            self.assertEqual(clock['events'], ['response-update'])
+            self.assertEqual(response['error']['code'], 'E_HIA_BUDGET')
+            record, stored = self._behavior_delivery_record(arguments)
+            self.assertEqual(stored['result']['checks'][0]['status'], 'refuted')
+            with patch.object(self.service, '_remaining_ms', return_value=0), \
+                 patch.object(self.service, '_hia_verify',
+                              side_effect=AssertionError('expired request executed again')):
+                for _ in range(2):
+                    rejected = self.client.call('hia_verify', arguments, expected_status='rejected')
+                    self.assertEqual(rejected['error']['code'], 'E_HIA_BUDGET')
+                    self.assertEqual(rejected['error']['details_artifact'],
+                                     stored['result']['verification_receipt'])
+                conflict = deepcopy(arguments)
+                conflict['candidate'] = base
+                rejected = self.client.call('hia_verify', conflict, expected_status='rejected')
+                self.assertEqual(rejected['error']['code'], 'E_HIA_REQUEST_CONFLICT')
+            self.assertEqual(self._behavior_delivery_record(arguments)[0], record)
+
+    def test_native_late_unknown_finish_and_replay_remain_diagnostic(self):
+        from copy import deepcopy
+        from tests.test_hia_optimization_scalar_cfg import affine
+        with self.selected():
+            self._behavior_delivery_fixture()
+            document = affine(9)
+            changed = deepcopy(document)
+            changed['module'] += '_different'
+            case = ('unknown-skeleton', document, changed, 'calculate', [0],
+                    'unknown', None, None)
+            base, candidate = self._prepare_behavior_delivery(case)
+            arguments = self._behavior_delivery_arguments(base, candidate)
+            with self._native_behavior_delivery_stage(arguments, 'native-finish', 0) as clock:
+                response = self.client.call('hia_verify', arguments)
+            self.assertEqual(clock['events'], ['native-finish'])
+            self.assertEqual(response['status'], 'completed', response)
+            check = response['result']['checks'][0]
+            self.assertEqual(check['status'], 'unknown')
+            self.assertFalse(check['execution_authority_granted'])
+            self.assertFalse(check['global_safety_proved'])
+            record, _ = self._behavior_delivery_record(arguments)
+            for stage in ('replay-commit', 'native-finish'):
+                with self._native_behavior_delivery_stage(arguments, stage, 0) as clock, \
+                     patch.object(self.service, '_hia_verify',
+                                  side_effect=AssertionError('unknown request executed again')):
+                    self.assertEqual(self.client.call('hia_verify', arguments), response)
+                self.assertEqual(clock['events'], [stage])
+                self.assertEqual(self._behavior_delivery_record(arguments)[0], record)
+
+    def test_cached_noncompleted_objects_keep_the_original_native_domain(self):
+        import hepta.hia_agent_journal_native as journal
+        payloads = ['{}', '{"opaque":1}', '{"status":null,"opaque":true}',
+                    '{"status":false}', '{"status":0}', '{"status":""}',
+                    '{"status":"rejected","opaque":[1,"雪"]}',
+                    '{"status":"unknown","opaque":-0.0}']
+        with self.selected():
+            self._behavior_delivery_fixture()
+            for index, payload in enumerate(payloads):
+                with self.subTest(payload=payload):
+                    arguments = {'request_key': 'opaque-native-' + str(index)}
+                    session = self.image.session()
+                    session.prepare(independent_wire(
+                        self.service._journal_request_binding('hia_verify', arguments)))
+                    self.service.store.db.execute('INSERT INTO requests VALUES (?,?,?,?,?,?)',
+                        (session.key, session.request_digest, 'hia_verify', 'completed', payload, '1'))
+                    original = rows(self.service)
+                    finishes = []
+                    actual_finish = journal.JournalSession.finish
+                    def finish(native_session, response):
+                        instruction = actual_finish(native_session, response)
+                        finishes.append((native_session.request_id, response,
+                                         instruction.action, instruction.flags))
+                        return instruction
+                    with patch.object(journal.JournalSession, 'finish', new=finish), \
+                         patch.object(self.service, '_hia_verify',
+                                      side_effect=AssertionError('ordinary cache reexecuted verification')), \
+                         patch.object(self.service, '_remaining_ms',
+                                      side_effect=AssertionError('ordinary cache acquired a proof deadline')), \
+                         patch.object(self.service, '_replay_verification',
+                                      side_effect=AssertionError('ordinary cache acquired proof replay authority')):
+                        self.assertEqual(self.service.call('hia_verify', arguments), json.loads(payload))
+                    self.assertEqual(finishes, [(session.request_id, None, NONE, 0)])
+                    self.assertEqual(rows(self.service), original)
 
     def test_request_identity_keys_unicode_binary64_and_unknown_tool_order(self):
         keys = ['', 'a', '雪' * 192, '🧪' * 193, 7, None]

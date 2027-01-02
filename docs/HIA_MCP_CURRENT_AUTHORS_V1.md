@@ -1,7 +1,9 @@
 # Current Core MCP author closure
 
-The explicit `hepta.hia.mcp-current-author-sources.v1` contract binds 220 Hepta
-source members. Its canonical role map contains all 64 service, bridge and audit
+The explicit `hepta.hia.mcp-current-author-sources.v1` contract records its complete
+Hepta source member domain in `files` and its size in `source_file_count` within
+`HIA_MCP_CURRENT_AUTHOR_SOURCES_V1.json`. Its canonical role map contains all 64
+service, bridge and audit
 roles and their 62 complete HIA sources. The full HTTP session is one additional
 source, outside those canonical counts. The public catalog retains all 12 tools
 and both existing independent scalar validation method declarations.
@@ -25,7 +27,20 @@ The public catalog order is separate from the retained private ordinal prefix.
 The new slot tool is public schema 12, SDK 15, service 16 and bridge 13. Resource
 service ordinal 12 and metadata service ordinals 13–15 remain fixed. Full input
 and output schemas are retained, including null constants and unsigned 64-bit
-output checks. No functions are removed to fit a compiler budget.
+output checks. Each consumer must satisfy its original compiler limits.
+
+The author replay records the exact Core schema, function, block and operation
+counts for each emitted source in the `sources` entries of its `REPORT.json`.
+Those counts describe the complete bytes admitted and round-tripped in that
+replay. A consumer that exceeds a single native module's bounds requires an
+explicit complete module workspace and its own native qualification. Source
+replay supplies no native acceptance.
+
+## Historical partition evidence
+
+The following counts and partition acceptance belong only to the fixed
+`e66065090e86ea406850b7b0bbb157406a9a6d62` source set. They do not describe
+this merged checkout or establish its native acceptance.
 
 The complete source can exceed a single native module's bounds. The exact
 `e66065090e86ea406850b7b0bbb157406a9a6d62` source set has an output schema with

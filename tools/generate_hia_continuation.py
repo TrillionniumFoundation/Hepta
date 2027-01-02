@@ -356,6 +356,13 @@ def main():
         path=ROOT/'examples/hia_bootstrap'/(name+'.hepta')
         path.write_text(render_assembly(document(source,name)))
         print(path.name,path.stat().st_size)
+    # The selected framing command embeds the current five family ABIs. Replay
+    # it with the policy and packers after those ABI authors in the ordinary
+    # source chain, so a new unit or mode cannot leave a stale tracked header.
+    from tools.generate_hia_continuation_build import generate
+    path=ROOT/'examples/hia_bootstrap/continuation_build.hepta'
+    path.write_bytes(generate())
+    print(path.name,path.stat().st_size)
 
 
 if __name__=='__main__':main()

@@ -444,5 +444,163 @@ class V9ExpansionResourceContractTests(unittest.TestCase):
             verify_program(relabelled)
 
 
+class GuardedEvidenceDeadlineTests(unittest.TestCase):
+    def test_complete_guarded_evidence_sealing_keeps_the_policy_deadline(self):
+        from hepta import hia_guarded_optimization as guarded
+        from hepta.hia_call_expansion import propose_expanded_guarded
+        from hepta.hia_optimization import DEFAULT_POLICY
+        from tests.test_hia_call_expansion import checked_loop_resources
+        import hashlib
+        import json
+        import time
+
+        chain = propose_expanded_guarded(checked_loop_resources(), maximum=16)
+        intermediate = chain["expansion"]["candidate_core"]
+        proposal = chain["guarded"]
+        policy = {**DEFAULT_POLICY, "timeout_ms": 5000}
+        limit = policy["timeout_ms"] * 1_000_000
+        original_digest = guarded._digest
+        cases = (
+            ("before", 1, 1),
+            ("serialization-exact", limit, 0),
+            ("serialization-late", limit + 1, 0),
+            ("hash-exact", 0, limit),
+            ("hash-late", 0, limit + 1),
+        )
+        for label, serialization_ns, hashing_ns in cases:
+            with self.subTest(label=label):
+                clock, sealed = [1_000_000_000], []
+                started = clock[0]
+
+                def complete_digest(value):
+                    if type(value) is not dict or value.get("schema") != guarded.VERIFY_SCHEMA:
+                        return original_digest(value)
+                    # Serialize and hash the actual retained solver evidence.
+                    # Advance the injected clock only at the two sealing edges.
+                    raw = guarded._wire(value)
+                    if value["status"] == "verified":
+                        clock[0] += serialization_ns
+                    actual = hashlib.sha256(raw).hexdigest()
+                    if value["status"] == "verified":
+                        clock[0] += hashing_ns
+                    sealed.append({"input": json.loads(raw), "digest": actual,
+                                   "after_ns": clock[0]})
+                    return actual
+
+                with patch("hepta.hia_guarded_optimization.time.monotonic_ns",
+                           side_effect=lambda: clock[0]), patch(
+                           "hepta.hia_guarded_optimization._digest", side_effect=complete_digest):
+                    report = guarded.verify_guarded_optimization(intermediate, proposal, policy)
+                    returned_at = time.monotonic_ns()
+
+                late = serialization_ns + hashing_ns >= limit
+                self.assertEqual(report["status"], "timeout" if late else "verified", report)
+                self.assertEqual([row["input"]["status"] for row in sealed],
+                                 ["verified", "timeout"] if late else ["verified"])
+                self.assertTrue(report["obligations"])
+                self.assertTrue(all(row["result"] == "unsat" for row in report["obligations"]))
+                self.assertEqual(sealed[0]["input"]["obligations"], report["obligations"])
+                self.assertEqual(report["policy"], policy)
+                for row in sealed:
+                    self.assertNotIn("verification_sha256", row["input"])
+                    self.assertEqual(row["digest"], original_digest(row["input"]))
+                self.assertEqual(report["verification_sha256"],
+                    original_digest({key: value for key, value in report.items()
+                                     if key != "verification_sha256"}))
+                # elapsed_ns is sampled before its own final serialization.
+                # The independent observation is made after the call returned.
+                self.assertGreaterEqual(report["elapsed_ns"], 0)
+                self.assertLessEqual(report["elapsed_ns"], returned_at - started)
+                if late:
+                    self.assertGreaterEqual(returned_at, started + limit)
+                    self.assertEqual(report["reason"],
+                                     "verification deadline exhausted during evidence sealing")
+                    self.assertEqual(report["claims"], {
+                        "deployment_authority": False, "backend_refinement_proved": False,
+                        "whole_language_soundness_proved": False, "performance_qualified": False})
+                    self.assertIsNone(report["resource_delta"]["peak_live_bytes_change_under_core_model"])
+                    self.assertIs(report["resource_delta"]["allocation_failure_sequence_preserved"], False)
+                    self.assertIs(report["resource_delta"]["resource_trace_equivalence_checked"], False)
+                else:
+                    self.assertLess(returned_at, started + limit)
+                    self.assertIs(report["claims"]["inductive_invariants_checked"], True)
+                    self.assertIs(report["claims"]["removed_checks_nontrapping"], True)
+                    self.assertIs(report["claims"]["original_fallback_preserved"], True)
+                    self.assertIs(report["claims"]["core_resource_trace_equivalence_checked"], True)
+                    self.assertEqual(report["resource_delta"]["peak_live_bytes_change_under_core_model"], 0)
+                    self.assertIs(report["resource_delta"]["allocation_failure_sequence_preserved"], True)
+                    self.assertIs(report["resource_delta"]["resource_trace_equivalence_checked"], True)
+
+    def test_late_guarded_evidence_cannot_construct_core_or_start_native_build(self):
+        from hepta import hia_guarded_optimization as guarded
+        from hepta.hia_call_expansion import (propose_expanded_guarded, verify_expanded_guarded,
+            expanded_guarded_program, build_expanded_guarded_native)
+        from hepta.hia_optimization import DEFAULT_POLICY, OptimizationRejected
+        from tests.test_hia_call_expansion import checked_loop_resources
+        from pathlib import Path
+        import tempfile
+        import time
+
+        base = checked_loop_resources()
+        chain = propose_expanded_guarded(base, maximum=16)
+        intermediate, proposal = chain["expansion"]["candidate_core"], chain["guarded"]
+        policy = {**DEFAULT_POLICY, "timeout_ms": 5000}
+        limit = policy["timeout_ms"] * 1_000_000
+        original_digest = guarded._digest
+        for consumer in ("guarded-program", "guarded-native", "chain-report",
+                         "chain-program", "chain-native"):
+            for overrun in (0, 1):
+                with self.subTest(consumer=consumer, overrun=overrun):
+                    clock, sealed = [1_000_000_000], []
+                    started = clock[0]
+
+                    def late_digest(value):
+                        actual = original_digest(value)
+                        if type(value) is dict and value.get("schema") == guarded.VERIFY_SCHEMA:
+                            self.assertNotIn("verification_sha256", value)
+                            sealed.append(value["status"])
+                            if value["status"] == "verified":
+                                clock[0] += limit + overrun
+                        return actual
+
+                    with tempfile.TemporaryDirectory() as tmp:
+                        output = Path(tmp) / "never.so"
+                        calls = {
+                            "guarded-program": lambda: guarded.guarded_program(intermediate, proposal, policy),
+                            "guarded-native": lambda: guarded.build_guarded_native(
+                                intermediate, proposal, output, policy=policy),
+                            "chain-report": lambda: verify_expanded_guarded(base, chain, policy),
+                            "chain-program": lambda: expanded_guarded_program(base, chain, policy),
+                            "chain-native": lambda: build_expanded_guarded_native(
+                                base, chain, output, policy=policy),
+                        }
+                        with patch("hepta.hia_guarded_optimization.time.monotonic_ns",
+                                   side_effect=lambda: clock[0]), patch(
+                                   "hepta.hia_guarded_optimization._digest", side_effect=late_digest), patch(
+                                   "hepta.hia_program_llvm.emit_program_llvm",
+                                   side_effect=AssertionError("late proof reached LLVM emission")) as emitter, patch(
+                                   "hepta.hia_program_llvm.build_program_native",
+                                   side_effect=AssertionError("late proof reached native compilation")) as compiler, patch(
+                                   "hepta.artifact_publication.publish_verified",
+                                   side_effect=AssertionError("late proof reached publication")) as publication:
+                            if consumer == "chain-report":
+                                report = calls[consumer]()
+                                self.assertEqual(report["status"], "timeout", report)
+                                self.assertEqual(report["stages"][-1]["status"], "timeout")
+                                self.assertFalse(any(report["claims"].values()))
+                            else:
+                                with self.assertRaisesRegex(
+                                        OptimizationRejected, "deadline exhausted during evidence sealing"):
+                                    calls[consumer]()
+                            returned_at = time.monotonic_ns()
+                        emitter.assert_not_called()
+                        compiler.assert_not_called()
+                        publication.assert_not_called()
+                        self.assertFalse(output.exists())
+                        self.assertEqual(list(Path(tmp).iterdir()), [])
+                    self.assertEqual(sealed, ["verified", "timeout"])
+                    self.assertGreaterEqual(returned_at, started + limit)
+
+
 if __name__ == "__main__":
     unittest.main()

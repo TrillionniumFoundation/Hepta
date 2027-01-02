@@ -52,6 +52,7 @@ class CompilerProducerConfigurationTests(unittest.TestCase):
             producer.selection = SimpleNamespace(check=forbidden)
             producer.manifest = root / 'absent.json'
             service = object.__new__(HIAAgentService)
+            service.module_selfhost = None
             service.producer = producer
             service.store = SimpleNamespace(root=root)
             with (patch.object(producer, 'description', side_effect=forbidden),

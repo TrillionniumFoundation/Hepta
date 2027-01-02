@@ -665,6 +665,52 @@ _PIPELINE_SOURCE_DESCRIPTIONS = {
 for name, suffix in _PIPELINE_SOURCE_DESCRIPTIONS.items():
     next(item for item in tools if item['name'] == name)['description'] += suffix
 
+# Explicit module graph -> pinned selfhost object continuation. The old result
+# schema is the exact else branch; caller input schemas select no executable.
+from hepta.hia_module_selfhost_producer import PROFILE as MODULE_SELFHOST_PROFILE
+MODULE_SELFHOST_FIELD = 'module_selfhost_profile'
+for name in ('hia_verify', 'hia_emit'):
+    selected_tool = next(item for item in tools if item['name'] == name)
+    result = selected_tool['outputSchema']['properties']['result']
+    original = copy.deepcopy(result)
+    result['properties'][MODULE_SELFHOST_FIELD] = {'const': MODULE_SELFHOST_PROFILE}
+    selected = {
+        'required': [MODULE_SELFHOST_FIELD, 'target_triple', 'object_format'],
+        'properties': {'target_triple': {'const': 'x86_64-unknown-linux-gnu'},
+                       'object_format': {'const': 'elf'}},
+        'not': {'anyOf': [{'required': [field]} for field in (
+            'hosted_scalar_object_profile', 'hosted_scalar_object_owner_profile',
+            'hosted_scalar_object_proof_profile', 'selfhost_delivery_profile',
+            'typed_scalar_workspace_profile', 'complete_pipeline_source_profile')]},
+    }
+    if name == 'hia_verify':
+        selected['properties'].update({
+            'subject': CORE_SUBJECT,
+            'checks': {'maxItems': 1, 'items': {'properties': {
+                'claim': {'const': 'core_admission'},
+                'subject': {'properties': {'kind': {'const': 'core'},
+                                          'base_program': {'const': None},
+                                          'base_core_sha256': {'const': None}}},
+                'checker': {'properties': {'method': {'const': 'core_admission'}}}}}},
+        })
+    else:
+        result['properties']['codegen_backend']['enum'].append('hia-selfhost-module')
+        selected['properties'].update({
+            'codegen_backend': {'const': 'hia-selfhost-module'},
+            'linker_used': {'const': False},
+        })
+    result['allOf'] = [{'if': {'required': [MODULE_SELFHOST_FIELD]},
+                       'then': selected, 'else': original}]
+
+_MODULE_SELFHOST_DESCRIPTIONS = {
+    'hia_candidate': ' An exclusive operator-pinned module-selfhost-object profile accepts only declared module-workspace-json.v1. It runs the original native graph and complete interface/Core checks, retaining the original wrapper and full canonical Core. Tool arguments cannot select either executable.',
+    'hia_verify': ' Module selfhost supports only fresh graph/interface/Core admission, with subject.kind=core and no base. No machine-code, equivalence or execution proof is offered.',
+    'hia_emit': ' Module selfhost repeats graph/interface/Core admission and compares all issued canonical bytes before the original pinned selfhost compiler emits an object. No inline, direct-emitter or linker fallback occurs. Replay checks original bytes without codegen. Source maps are separate from the unimplemented machine map; execution, adoption and slots remain unavailable.',
+}
+for name, suffix in _MODULE_SELFHOST_DESCRIPTIONS.items():
+    next(item for item in tools if item['name'] == name)['description'] += suffix
+
+
 catalog = {
     'schema': 'hepta.hia.agent-native-tool-catalog.v1',
     'status': 'implemented_candidate_contract',

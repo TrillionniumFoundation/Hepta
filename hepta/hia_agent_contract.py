@@ -345,6 +345,13 @@ def installation_manifest(*, execution_mode=None):
     if hosted is not None:
         hosted.check_selection()
         producer = hosted
+    from .hia_module_selfhost_producer import selected_module_selfhost_producer
+    module_selfhost = selected_module_selfhost_producer()
+    if module_selfhost is not None:
+        if producer is not None:
+            raise ValueError("module selfhost installation cannot mix other producer identities")
+        module_selfhost.check_selection()
+        producer = module_selfhost
     typed = selected_typed_workspace_producer()
     if typed is not None:
         if producer is not None:

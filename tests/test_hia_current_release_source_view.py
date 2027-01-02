@@ -413,4 +413,113 @@ class RealMetadataOwnerControls(unittest.TestCase):
           Path(paths['receipt_path']).read_bytes(),argv=self.spec['argv'],cwd=self.core,env=self.env,seconds=20,cleanup=3,
           implementation=v.digest(OWNER.read_bytes()),paths=paths)
 
+    def diagnostic_owner(self, code, seconds=20):
+        """One real inert original owner; never a native installation."""
+        owner=load('diagnostic_owner_'+str(id(self)),OWNER)
+        python=Path(sys.executable).resolve(strict=True)
+        argv=[str(python),'-I','-S','-B','-c',code]
+        paths={k:str(self.base/('diagnostic-'+name)) for k,name in
+          (('stdout_path','stdout.bin'),('stderr_path','stderr.bin'),('receipt_path','owner.json'))}
+        returned=owner.run_owned(argv,cwd=self.core,env=self.env,**paths,
+          qualification_seconds=seconds,cleanup_seconds=3)
+        request=Path(paths['receipt_path']+'.request.json').read_bytes()
+        receipt=Path(paths['receipt_path']).read_bytes()
+        arguments={'argv':argv,'cwd':self.core,'env':self.env,'seconds':seconds,'cleanup':3,
+          'implementation':v.digest(OWNER.read_bytes()),'paths':paths}
+        return returned,request,receipt,arguments
+    def test_actual_timeout_preserves_its_bound_receipt_diagnostic(self):
+        returned,request,receipt,arguments=self.diagnostic_owner('import time;time.sleep(5)',1)
+        actual=v.document(receipt)
+        self.assertEqual(actual['status'],'QUALIFICATION_TIMEOUT')
+        self.assertEqual(actual['returncode'],-9)
+        self.assertTrue(actual['timed_out'])
+        self.assertTrue(actual['cleanup']['complete'])
+        self.assertTrue(actual['cleanup']['observed_echild'])
+        self.assertEqual(actual['cleanup']['remaining_direct_children'],[])
+        original=v.document(request)
+        self.assertEqual(original['deadline_ns']-original['started_ns'],1_000_000_000)
+        with self.assertRaises(ValueError) as caught:
+            v.validate_owner(returned,request,receipt,**arguments)
+        reason=caught.exception.args[0]['actual completed owner required']
+        self.assertEqual(reason,{'status':'QUALIFICATION_TIMEOUT','returncode':-9,'timed_out':True,
+          'supervisor_returncode':1,'qualification_seconds':1,'cleanup_seconds':3,
+          'request_sha256':v.digest(request),'receipt_sha256':v.digest(receipt)})
+    def test_actual_nonzero_exit_preserves_its_bound_receipt_diagnostic(self):
+        returned,request,receipt,arguments=self.diagnostic_owner('raise SystemExit(7)')
+        self.assertEqual(v.document(receipt)['status'],'QUALIFICATION_FAILED')
+        self.assertEqual(returned['returncode'],7)
+        with self.assertRaises(ValueError) as caught:
+            v.validate_owner(returned,request,receipt,**arguments)
+        reason=caught.exception.args[0]['actual completed owner required']
+        self.assertEqual(reason['status'],'QUALIFICATION_FAILED')
+        self.assertEqual(reason['returncode'],7)
+        self.assertIs(reason['timed_out'],False)
+        self.assertEqual(reason['request_sha256'],v.digest(request))
+        self.assertEqual(reason['receipt_sha256'],v.digest(receipt))
+    def test_failure_diagnostic_requires_exact_returned_receipt_first(self):
+        returned,request,receipt,arguments=self.diagnostic_owner('raise SystemExit(7)')
+        variants=[]
+        for name in ('events','status','receipt_sha256','supervisor_returncode'):
+            changed=copy.deepcopy(returned);changed.pop(name);variants.append(changed)
+        changed=copy.deepcopy(returned);changed['unreviewed']=True;variants.append(changed)
+        changed=copy.deepcopy(returned);changed['returncode']=0;variants.append(changed)
+        changed=copy.deepcopy(returned);changed['receipt_sha256']='0'*64;variants.append(changed)
+        for changed in variants:
+            with self.subTest(changed=changed),self.assertRaisesRegex(ValueError,
+                    '^full persisted receipt and exact two returned fields required$'):
+                v.validate_owner(changed,request,receipt,**arguments)
+    def test_failure_diagnostic_requires_original_request_identity_first(self):
+        returned,request,receipt,arguments=self.diagnostic_owner('raise SystemExit(7)')
+        original=v.document(request)
+        variants=[]
+        for key,value in (('command',['/unselected']),('cwd','/another'),
+                          ('qualification_seconds',21),('cleanup_seconds',4),
+                          ('implementation_sha256','0'*64)):
+            changed=copy.deepcopy(original);changed[key]=value;variants.append(changed)
+        for changed in variants:
+            with self.subTest(changed=changed),self.assertRaisesRegex(ValueError,
+                    'owner argv/environment/path/implementation/budget differs'):
+                v.validate_owner(returned,v.wire(changed),receipt,**arguments)
+    def test_completed_receipt_with_supervisor_failure_is_not_promoted(self):
+        returned,request,receipt,arguments=self.diagnostic_owner('pass')
+        self.assertEqual(v.document(receipt)['status'],'OWNED_PROCESS_COMPLETED')
+        self.assertEqual(returned['supervisor_returncode'],0)
+        relation=v.validate_owner(returned,request,receipt,**arguments)
+        self.assertEqual(relation['receipt_sha256'],v.digest(receipt))
+        changed=copy.deepcopy(returned);changed['supervisor_returncode']=1
+        with self.assertRaises(ValueError) as caught:
+            v.validate_owner(changed,request,receipt,**arguments)
+        reason=caught.exception.args[0]['actual completed owner required']
+        self.assertEqual(reason['status'],'OWNED_PROCESS_COMPLETED')
+        self.assertEqual(reason['supervisor_returncode'],1)
+        self.assertEqual(reason['returncode'],0)
+    def test_failure_diagnostic_requires_persisted_request_binding(self):
+        returned,request,receipt,arguments=self.diagnostic_owner('raise SystemExit(7)')
+        actual=v.document(receipt)
+        for key,value in (('schema','wrong'),('request_sha256','0'*64),
+                          ('implementation_sha256','0'*64),('parent_pid',actual['parent_pid']+1),
+                          ('qualification_seconds',21),('cleanup_seconds',4)):
+            changed=copy.deepcopy(actual);changed[key]=value;raw=v.wire(changed)
+            bound={**changed,'supervisor_returncode':returned['supervisor_returncode'],
+                   'receipt_sha256':v.digest(raw)}
+            with self.subTest(field=key),self.assertRaisesRegex(ValueError,
+                    '^persisted owner receipt binding differs$'):
+                v.validate_owner(bound,request,raw,**arguments)
+    def test_completed_owner_semantic_and_cleanup_guards_remain_strict(self):
+        returned,request,receipt,arguments=self.diagnostic_owner('pass')
+        actual=v.document(receipt);variants=[]
+        for key,value in (('schema','wrong'),('status','QUALIFICATION_TIMEOUT'),('returncode',7),
+                          ('timed_out',True),('exit_observed_before_deadline',False),
+                          ('qualification_started',False),('subreaper_enabled',False),
+                          ('event_overflow',True),('interrupted_signals',[15]),('owner_error','injected')):
+            changed=copy.deepcopy(actual);changed[key]=value;variants.append(changed)
+        for key,value in (('attempted',False),('complete',False),('observed_echild',False),
+                          ('leader_reaped',False),('deadline_exceeded',True),('errors',['injected']),
+                          ('remaining_direct_children',[1]),('elapsed_ns',3_000_000_000)):
+            changed=copy.deepcopy(actual);changed['cleanup'][key]=value;variants.append(changed)
+        for changed in variants:
+            raw=v.wire(changed);bound={**changed,'supervisor_returncode':0,'receipt_sha256':v.digest(raw)}
+            with self.subTest(changed=changed),self.assertRaises(ValueError):
+                v.validate_owner(bound,request,raw,**arguments)
+
 if __name__=='__main__':unittest.main()

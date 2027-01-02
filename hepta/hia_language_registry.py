@@ -490,7 +490,7 @@ def render_language_reference():
                 "target", "core_schemas", "kinds", "required_api_options", "api_entries",
                 "package_cli", "required_package_cli_options", "input_scope", "deadline",
                 "complete_linked_core_required", "interface_effects_and_returned_loans_checked",
-                "source_map_emitted", "machine_map_emitted", "MCP_available",
+                "source_map_emitted", "machine_map_emitted", "MCP_available", "MCP_operator_route",
                 "backend_refinement_proved", "generated_program_executed"):
         encoded = json.dumps(continuation[key], ensure_ascii=False, sort_keys=True).replace("|", "\\|")
         lines.append("| " + key + " | " + encoded + " |")

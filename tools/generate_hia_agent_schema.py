@@ -12,7 +12,7 @@ from hepta.hia_agent_payload_schema_native import COST_POLICY_ROLE, OBJECTIVE_RO
 from hepta.hia_agent_plan_schema_native import PLAN_ROLE, NativeAgentPlanSchema
 from hepta.hia_agent_verify_response_schema_native import RETAINED_RECEIPT_ROLE
 from tools.generate_hia_elf_linker import LinkerBuilder
-from tools.generate_hia_selfhost import compact_authoring_cfg, total_scalar_functions
+from tools.generate_hia_selfhost import compact_authoring_cfg, fold_authoring_constants, total_scalar_functions
 from tools.generate_hia_worker_request import data_source, decimal_program
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -120,6 +120,36 @@ def _schema_string_symbols(w:mutbuf, node:u64, bitmap:u64) -> u64:
     symbol = value_symbol(w, get(w, node + 24), get(w, node + 32))
     return (bitmap >> symbol) & 1
 '''
+
+
+SCHEMA_TABLE_HEAD = r'''
+def _schema_table_head(size:u64, expected_size:u64, word:u64, expected_word:u64) -> bool:
+    return size == expected_size and word == expected_word
+'''
+
+
+def _response_boolean_source():
+    """Admit the complete private single-read helper before inlining it."""
+    expected = ('def _schema_boolean(w:mutbuf, node:u64) -> u64:\n'
+                '    kind = get(w, node)\n'
+                '    return choose(kind == 1 or kind == 2, 1, 0)\n')
+    selected = [node for node in ast.parse(SCHEMA_LEAF_PREDICATES).body
+                if isinstance(node, ast.FunctionDef) and node.name == '_schema_boolean']
+    if (len(selected) != 1 or ast.dump(selected[0], include_attributes=False)
+            != ast.dump(ast.parse(expected).body[0], include_attributes=False)):
+        raise ValueError('response inlining requires the exact private single-get boolean helper')
+    return expected
+
+
+def _response_leaf_predicates(referenced_bodies):
+    """Retain a helper whenever any original generated body still names it."""
+    if any(isinstance(node, ast.Name) and node.id == '_schema_boolean'
+           for body in referenced_bodies for node in ast.walk(ast.parse(body))):
+        return SCHEMA_LEAF_PREDICATES
+    original = _response_boolean_source() + '\n'
+    if SCHEMA_LEAF_PREDICATES.count(original) != 1:
+        raise ValueError('response boolean helper must have one complete source spelling')
+    return SCHEMA_LEAF_PREDICATES.replace(original, '', 1)
 
 
 def _share_schema_leaf_expression(expression, node):
@@ -395,17 +425,33 @@ def unique_strings(w:mutbuf, node:u64) -> u64:
 
 
 
-def table(name, entries):
+def table(name, entries, *, share_heads=False):
+    if type(share_heads) is not bool:
+        raise ValueError('schema table head sharing must be an explicit boolean')
     lines = [f'def {name}(w:mutbuf, start:u64, size:u64) -> u64:']
     for offset in range(0, max(len(text) for _, text in entries), 8):
         lines += [f'    word_{offset} = 0', f'    if size > {offset}:',
                   f'        remaining = size - {offset}',
                   f'        word_{offset} = ascii_word(w, start + {offset}, choose(remaining > 8, 8, remaining))']
+    # All original reads complete in their original order before these total
+    # scalar comparisons. Empty strings retain their original size-only test.
+    heads = {}
+    if share_heads:
+        for _, text in entries:
+            raw = text.encode('ascii')
+            if raw:
+                key = len(raw), int.from_bytes(raw[:8], 'little')
+                if key not in heads:
+                    head = f'head_{len(heads)}'
+                    heads[key] = head
+                    lines.append(f'    {head} = _schema_table_head(size, {key[0]}, word_0, {key[1]})')
     lines.append('    selected = 0')
     for value, text in entries:
         raw = text.encode('ascii')
-        checks = [f'size == {len(raw)}']
-        for offset in range(0, len(raw), 8):
+        shared = share_heads and bool(raw)
+        checks = ([heads[len(raw), int.from_bytes(raw[:8], 'little')]] if shared
+                  else [f'size == {len(raw)}'])
+        for offset in range(8 if shared else 0, len(raw), 8):
             word = raw[offset:offset + 8]
             checks.append(f'word_{offset} == {int.from_bytes(word, "little")}')
         condition = ' and '.join(checks)
@@ -474,7 +520,13 @@ class Catalog:
         lines = ['def _schema_property_dispatch(s:readbuf, w:mutbuf, node:u64, predicate:u64) -> u64:',
                  '    if predicate == 0:', '        return 1']
         for expression, ordinal in self.property_predicates.items():
-            lines += [f'    if predicate == {ordinal}:', f'        return {expression}']
+            lines.append(f'    if predicate == {ordinal}:')
+            if self.compact_properties and expression == '_schema_boolean(w, node)':
+                # Inline the admitted body, never the old two-get expression.
+                lines.extend('        ' + line[4:] for line in
+                             _response_boolean_source().splitlines()[1:])
+            else:
+                lines.append(f'        return {expression}')
         return '\n'.join(lines + ['    return 0']) + '\n'
 
     def add(self, schema):
@@ -882,14 +934,21 @@ def source_program(raw, *, profile='input'):
         helpers = helpers[:start] + helpers[end:]
     extra = {'payload': PAYLOAD_HELPERS, 'plan': PLAN_HELPERS}.get(profile, '')
     scratch = NativeAgentPlanSchema.AUXILIARY_BYTES if profile == 'plan' else 8192
+    leaf_predicates = (SCHEMA_LEAF_PREDICATES if any(
+        '_schema_boolean(' in rule or '_schema_string_symbols(' in rule
+        for rule in referenced_bodies) else '')
+    if profile == 'response' and leaf_predicates:
+        leaf_predicates = _response_leaf_predicates(referenced_bodies)
     source = '\n'.join((ENTRY, dispatch,
         table('pinned_catalog', [(1, sha256(raw).hexdigest())]),
-        table('property_key', [(code, key) for key, code in catalog.keys.items()]),
-        table('value_symbol', [(code, value) for value, code in catalog.symbols.items()]),
+        table('property_key', [(code, key) for key, code in catalog.keys.items()],
+              share_heads=(profile == 'response')),
+        table('value_symbol', [(code, value) for value, code in catalog.symbols.items()],
+              share_heads=(profile == 'response')),
+        SCHEMA_TABLE_HEAD if profile == 'response' else '',
         helpers, REQUIRED_PROPERTIES if any('_schema_required_properties(' in rule
                                            for rule in referenced_bodies) else '',
-        SCHEMA_LEAF_PREDICATES if any('_schema_boolean(' in rule or '_schema_string_symbols(' in rule
-                                     for rule in referenced_bodies) else '',
+        leaf_predicates,
         property_dispatch, extra, receipt, *rules,
         data_source(), decimal_program() if numeric else ''))
     return (source.replace('SCHEMA_AUXILIARY_BYTES', str(scratch))
@@ -1049,16 +1108,60 @@ def _renumber_schema_values_result(document):
     return result, checked
 
 
+def _response_schema_nodes(nodes):
+    """Select the response closure only after admitting its exact u64 identity.
+
+    The inherited decoder's widen helper converts its argument at the call
+    boundary, then returns that u64 unchanged. Keep that conversion and its
+    unique argument evaluation in the caller; no schema rule is removed.
+    """
+    expected = ast.parse('def widen(value:u64) -> u64:\n    return value\n').body[0]
+    selected = [node for node in nodes
+                if isinstance(node, ast.FunctionDef) and node.name == 'widen']
+    if (len(selected) != 1 or nodes[0] is selected[0]
+            or ast.dump(selected[0], include_attributes=False)
+            != ast.dump(expected, include_attributes=False)):
+        raise ValueError('response schema requires the exact private widen identity')
+    retained = [node for node in nodes if node is not selected[0]]
+    for node in retained:
+        for parent in ast.walk(node):
+            for child in ast.iter_child_nodes(parent):
+                if isinstance(child, ast.Name) and child.id == 'widen':
+                    if (not isinstance(parent, ast.Call) or parent.func is not child
+                            or len(parent.args) != 1 or parent.keywords
+                            or isinstance(parent.args[0], ast.Starred)):
+                        raise ValueError('response widen requires one direct positional argument')
+    return retained
+
+
+class _ResponseSchemaBuilder(LinkerBuilder):
+    def expr(self, value):
+        if (isinstance(value, ast.Call) and isinstance(value.func, ast.Name)
+                and value.func.id == 'widen'):
+            if (len(value.args) != 1 or value.keywords
+                    or isinstance(value.args[0], ast.Starred)):
+                raise ValueError('response widen requires one direct positional argument')
+            # This is the same conversion as LinkerBuilder's ordinary call
+            # argument admission. Evaluate first, exactly once, in place.
+            return self.cast(self.expr(value.args[0]), 'u64')
+        return super().expr(value)
+
+
 def _document_result(raw=None, *, profile='input'):
     nodes = ast.parse(source_program(CATALOG.read_bytes() if raw is None else raw,
                                      profile=profile)).body
+    # Totality is computed from the complete original functions, including
+    # widen, so existing short-circuit decisions remain unchanged.
+    total = total_scalar_functions(nodes)
+    if profile == 'response':
+        nodes = _response_schema_nodes(nodes)
     names = {node.name: f'f{index}' for index, node in enumerate(nodes)}
     signatures = {node.name: ([arg.annotation.id for arg in node.args.args], node.returns.id)
                   for node in nodes}
-    total = total_scalar_functions(nodes)
     functions = []
     for node in nodes:
-        builder = LinkerBuilder(node, names, signatures, total)
+        builder_class = _ResponseSchemaBuilder if profile == 'response' else LinkerBuilder
+        builder = builder_class(node, names, signatures, total)
         builder.statements(node.body)
         functions.append({'name': names[node.name], 'params': [builder.param(p) for p in builder.params],
                           'returns': [builder.returns], 'effects': ['read', 'write', 'trap'],
@@ -1066,8 +1169,11 @@ def _document_result(raw=None, *, profile='input'):
     module = {'input': SOURCE.stem, 'response': RESPONSE_SOURCE.stem,
               'verify': VERIFY_RESPONSE_SOURCE.stem, 'payload': PAYLOAD_SOURCE.stem,
               'plan': PLAN_SOURCE.stem}[profile]
-    return _renumber_schema_values_result(_share_constant_return_tails(compact_authoring_cfg({
-        'schema': 'hepta.hia.program.v8', 'module': module, 'functions': functions})))
+    result = compact_authoring_cfg({
+        'schema': 'hepta.hia.program.v8', 'module': module, 'functions': functions})
+    if profile == 'response':
+        result = fold_authoring_constants(result)
+    return _renumber_schema_values_result(_share_constant_return_tails(result))
 
 
 def document(raw=None, *, profile='input'):

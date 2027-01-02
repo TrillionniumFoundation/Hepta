@@ -8,6 +8,8 @@ It does not introduce an evaluator, package resolver or machine proof.
 """
 from __future__ import annotations
 
+from contextlib import contextmanager
+from contextvars import ContextVar
 from hashlib import sha256
 import math
 import struct
@@ -32,6 +34,8 @@ TARGETS = frozenset({TARGET, AARCH64_TARGET})
 # Distinguish an omitted legacy linker from an explicit external-linker request.
 _DEFAULT_MODULE_LINKER = object()
 _SIGNATURE = {"params", "results", "effects", "return_loans"}
+_INTERFACE_DIAGNOSTIC_SOURCE = ContextVar("hia_module_interface_diagnostic_source", default=None)
+_MAX_INTERFACE_DIAGNOSTIC_PATHS = 32
 
 
 class ModuleInterfaceRejected(ValueError):
@@ -43,6 +47,128 @@ class ModuleInterfaceRejected(ValueError):
 def _require(condition, message, code="E_HIA_MODULE_INTERFACE"):
     if not condition:
         raise ModuleInterfaceRejected(code, message)
+
+
+@contextmanager
+def _module_interface_source_scope(raw):
+    """Record refusal paths only for an explicit original-source map caller.
+
+    This metadata scope selects no parser, linker or admission authority. The
+    ordinary interface APIs retain their original exception fields and perform
+    no source-position work. A nested caller cannot reuse another input's hash.
+    """
+    if type(raw) is not bytes:
+        raise TypeError("original immutable module bytes are required for diagnostics")
+    token = _INTERFACE_DIAGNOSTIC_SOURCE.set((sha256(raw).hexdigest(), len(raw)))
+    try:
+        yield
+    finally:
+        _INTERFACE_DIAGNOSTIC_SOURCE.reset(token)
+
+
+def _source_path(parent, *parts):
+    if parent is None:
+        return None
+    return parent + "".join("/" + str(part).replace("~", "~0").replace("/", "~1")
+                           for part in parts)
+
+
+def _source_diagnostics_active(raw):
+    source = _INTERFACE_DIAGNOSTIC_SOURCE.get()
+    return source is not None and source == (sha256(raw).hexdigest(), len(raw))
+
+
+def _bounded_refusal_paths(paths):
+    """Bound optional metadata, never the original accepted/rejected input."""
+    result, seen = [], set()
+    for path in paths:
+        if path is None or path in seen:
+            continue
+        if type(path) is not str or path != "" and not path.startswith("/"):
+            raise ValueError("an original module JSON pointer is required")
+        if len(result) == _MAX_INTERFACE_DIAGNOSTIC_PATHS:
+            return tuple(result), False
+        seen.add(path)
+        result.append(path)
+    return tuple(result), True
+
+
+def _require_source(condition, message, code="E_HIA_MODULE_INTERFACE", *,
+                    paths=(), related_paths=()):
+    """Preserve the exact original refusal and optionally retain its check site."""
+    try:
+        _require(condition, message, code)
+    except ModuleInterfaceRejected as error:
+        source = _INTERFACE_DIAGNOSTIC_SOURCE.get()
+        if source is not None:
+            try:
+                primary = paths() if callable(paths) else paths
+                related = related_paths() if callable(related_paths) else related_paths
+                primary, primary_complete = _bounded_refusal_paths(primary)
+                related, related_complete = _bounded_refusal_paths(related)
+                if primary:
+                    error.module_interface_origin = {
+                        "source_sha256": source[0], "source_bytes": source[1],
+                        "paths": primary, "related_paths": related,
+                        "paths_complete": primary_complete,
+                        "related_paths_complete": related_complete,
+                    }
+            except (ValueError, KeyError, TypeError, IndexError, AttributeError,
+                    StopIteration, OverflowError, RuntimeError):
+                # Optional provenance must never replace the first refusal.
+                pass
+        raise
+
+
+def _different_contract_paths(prefix, expected, found, fields):
+    """Use the already compared fields; do not infer a different contract."""
+    for field in fields:
+        path = _source_path(prefix, field)
+        left, right = expected[field], found[field]
+        # Effects are normalized as a set before comparison. Their sorted
+        # indexes are not positions in the original declaration.
+        if field != "effects" and type(left) is list and type(right) is list and len(left) == len(right):
+            for index, (a, b) in enumerate(zip(left, right)):
+                if a != b:
+                    yield _source_path(path, index)
+        else:
+            yield path
+
+
+def _resolved_contract_paths(document, graph, targets, module_index, section, index, fields,
+                             expected, found):
+    """Point to the provider selected by the same native graph observation."""
+    rows = graph["function_names"]
+    if section == "imports":
+        offset = sum(len(module["imports"]) for module in document["modules"][:module_index])
+        resolved = rows[targets[offset + index]]
+    else:
+        resolved, = [row for row in rows if row["module_index"] == module_index
+                     and row["source_name"] == found["symbol"]]
+    provider = document["modules"][resolved["module_index"]]["core"]
+    function_index, function = next((fi, fn) for fi, fn in enumerate(provider["functions"])
+                                    if fn["name"] == resolved["source_name"])
+    prefix = f"/modules/{resolved['module_index']}/core/functions/{function_index}"
+    result = []
+    for field in fields:
+        if field == "params":
+            result.append(prefix + "/params")
+        elif field == "results":
+            result.append(prefix + "/returns")
+        elif field == "effects":
+            result.append(prefix + "/effects")
+        elif field == "return_loans":
+            for ri, (wanted, actual) in enumerate(zip(expected[field], found[field])):
+                if wanted == actual:
+                    continue
+                if "return_loans" in function:
+                    result.append(prefix + "/return_loans/" + str(ri))
+                for origin in (wanted, actual):
+                    if type(origin) is int and 0 <= origin < len(function["params"]):
+                        result.append(prefix + "/params/" + str(origin) + "/name")
+        else:
+            result.append(prefix + "/name")
+    return result
 
 
 def _wire(value):
@@ -62,9 +188,30 @@ def _freeze(value):
     return decode_json(raw), raw
 
 
-def _keys(value, keys, where):
-    _require(type(value) is dict and set(value) == set(keys),
-             where + " requires exactly " + ", ".join(sorted(keys)))
+def _keys(value, keys, where, *, source_path=None):
+    _require_source(type(value) is dict and set(value) == set(keys),
+             where + " requires exactly " + ", ".join(sorted(keys)),
+             paths=(source_path,))
+
+
+def _ident_source(value, where, *, source_path=None):
+    """Retain the original name checker and its exact declared field."""
+    try:
+        return _ident(value, where)
+    except HIAProgramRejected as error:
+        source = _INTERFACE_DIAGNOSTIC_SOURCE.get()
+        if source is not None and source_path is not None:
+            try:
+                paths, complete = _bounded_refusal_paths((source_path,))
+                error.module_interface_origin = {
+                    "source_sha256": source[0], "source_bytes": source[1],
+                    "paths": paths, "related_paths": (),
+                    "paths_complete": complete, "related_paths_complete": True,
+                }
+            except (ValueError, KeyError, TypeError, IndexError, AttributeError,
+                    StopIteration, OverflowError, RuntimeError):
+                pass
+        raise
 
 
 def _target(target):
@@ -73,17 +220,19 @@ def _target(target):
     return target
 
 
-def _targets(targets):
-    _require(type(targets) is list and 0 < len(targets) <= len(TARGETS)
+def _targets(targets, *, source_path=None):
+    _require_source(type(targets) is list and 0 < len(targets) <= len(TARGETS)
              and all(type(t) is str and t in TARGETS for t in targets)
              and len(targets) == len(set(targets)),
-             "interface targets must explicitly name supported targets", "E_HIA_MODULE_TARGET")
+             "interface targets must explicitly name supported targets", "E_HIA_MODULE_TARGET",
+             paths=(source_path,))
     return sorted(targets)
 
 
 def module_selfhost_continuation_profile():
     """Describe the explicit module route without selecting either native owner."""
     from .hia_program_selfhost import PROFILE, TARGET as SELFHOST_TARGET, CORE_SCHEMAS
+    from .hia_module_selfhost_producer import module_selfhost_mcp_profile
     return {
         "profile": "hia.module-interface.pinned-selfhost.v1",
         "backend": "selfhost", "default_selected": False,
@@ -107,7 +256,8 @@ def module_selfhost_continuation_profile():
         "deadline": "one original module deadline for graph, admission, compilation and publication",
         "module_adapter_inlining_used": False, "external_linker_used": False,
         "fallback_used": False, "source_map_emitted": False, "machine_map_emitted": False,
-        "MCP_available": False, "ordinary_module_hia_cli_available": False,
+        "MCP_available": False, "MCP_operator_route": module_selfhost_mcp_profile(),
+        "ordinary_module_hia_cli_available": False,
         "backend_refinement_proved": False, "generated_program_executed": False,
         "whole_native_delivery_qualified": False,
     }
@@ -198,49 +348,74 @@ def _signature(function):
                              for origin in function.get("return_loans", [None] * len(function["returns"]))]}
 
 
-def _checked_signature(row, schema):
+def _checked_signature(row, schema, *, source_path=None):
     for field in _SIGNATURE:
-        _require(type(row[field]) is list, "signature " + field + " must be a list")
-    _require(all(type(t) is str and t in TYPES for t in row["params"] + row["results"]),
-             "signature type is outside primitive Core")
+        _require_source(type(row[field]) is list, "signature " + field + " must be a list",
+                        paths=(_source_path(source_path, field),))
+    _require_source(all(type(t) is str and t in TYPES for t in row["params"] + row["results"]),
+             "signature type is outside primitive Core",
+             paths=lambda: (_source_path(source_path, field, index)
+                            for field in ("params", "results")
+                            for index, typ in enumerate(row[field])
+                            if type(typ) is not str or typ not in TYPES))
     effects = row["effects"]
-    _require(all(type(e) is str and e in EFFECTS for e in effects)
-             and len(effects) == len(set(effects)), "unknown or repeated signature effect")
-    _require(len(row["return_loans"]) == len(row["results"]),
-             "return_loans must contain one entry per result")
-    for typ, origin in zip(row["results"], row["return_loans"]):
+    _require_source(all(type(e) is str and e in EFFECTS for e in effects)
+             and len(effects) == len(set(effects)), "unknown or repeated signature effect",
+             paths=(_source_path(source_path, "effects"),))
+    _require_source(len(row["return_loans"]) == len(row["results"]),
+             "return_loans must contain one entry per result",
+             paths=(_source_path(source_path, "return_loans"),),
+             related_paths=(_source_path(source_path, "results"),))
+    for index, (typ, origin) in enumerate(zip(row["results"], row["return_loans"])):
         if typ in {"readbuf", "mutbuf"}:
-            _require(schema in {"hepta.hia.program.v8", "hepta.hia.program.v9"}
+            _require_source(schema in {"hepta.hia.program.v8", "hepta.hia.program.v9"}
                      and type(origin) is int and 0 <= origin < len(row["params"])
                      and row["params"][origin] in {"readbuf", "mutbuf"}
                      and (typ != "mutbuf" or row["params"][origin] == "mutbuf"),
-                     "borrowed result requires a compatible zero-based loan parameter position")
+                     "borrowed result requires a compatible zero-based loan parameter position",
+                     paths=(_source_path(source_path, "return_loans", index),),
+                     related_paths=(_source_path(source_path, "results", index),
+                                    _source_path(source_path, "params")))
         else:
-            _require(origin is None, "nonloan result requires a null return_loans entry")
+            _require_source(origin is None, "nonloan result requires a null return_loans entry",
+                            paths=(_source_path(source_path, "return_loans", index),),
+                            related_paths=(_source_path(source_path, "results", index),))
     return {"params": list(row["params"]), "results": list(row["results"]),
             "effects": sorted(effects), "return_loans": list(row["return_loans"])}
 
 
-def _interface(value):
-    _keys(value, {"schema", "namespace", "core_schema", "targets", "imports", "exports"}, "module interface")
-    _require(value["schema"] == INTERFACE_SCHEMA, "explicit module-interface.v1 required")
-    _ident(value["namespace"], "module namespace")
+def _interface(value, *, source_path=None):
+    _keys(value, {"schema", "namespace", "core_schema", "targets", "imports", "exports"}, "module interface",
+          source_path=source_path)
+    _require_source(value["schema"] == INTERFACE_SCHEMA, "explicit module-interface.v1 required",
+                    paths=(_source_path(source_path, "schema"),))
+    _ident_source(value["namespace"], "module namespace",
+                  source_path=_source_path(source_path, "namespace"))
     schema = value["core_schema"]
-    _require(type(schema) is str and schema in PRIMITIVE_SCHEMAS, "primitive Core schema required")
-    targets = _targets(value["targets"])
-    _require(type(value["imports"]) is list and type(value["exports"]) is list,
-             "module imports and exports must be lists")
+    _require_source(type(schema) is str and schema in PRIMITIVE_SCHEMAS, "primitive Core schema required",
+                    paths=(_source_path(source_path, "core_schema"),))
+    targets = _targets(value["targets"], source_path=_source_path(source_path, "targets"))
+    _require_source(type(value["imports"]) is list and type(value["exports"]) is list,
+             "module imports and exports must be lists",
+             paths=lambda: [_source_path(source_path, field) for field in ("imports", "exports")
+                            if type(value[field]) is not list])
     imports, exports = [], []
-    for row in value["imports"]:
-        _keys(row, _SIGNATURE | {"alias", "namespace", "symbol"}, "import contract")
+    for index, row in enumerate(value["imports"]):
+        _keys(row, _SIGNATURE | {"alias", "namespace", "symbol"}, "import contract",
+              source_path=_source_path(source_path, "imports", index))
         for field in ("alias", "namespace", "symbol"):
-            _ident(row[field], "import " + field)
+            _ident_source(row[field], "import " + field,
+                          source_path=_source_path(source_path, "imports", index, field))
         imports.append({key: row[key] for key in ("alias", "namespace", "symbol")}
-                       | _checked_signature(row, schema))
-    for row in value["exports"]:
-        _keys(row, _SIGNATURE | {"symbol"}, "export contract")
-        _ident(row["symbol"], "export symbol")
-        exports.append({"symbol": row["symbol"], **_checked_signature(row, schema)})
+                       | _checked_signature(row, schema,
+                                            source_path=_source_path(source_path, "imports", index)))
+    for index, row in enumerate(value["exports"]):
+        _keys(row, _SIGNATURE | {"symbol"}, "export contract",
+              source_path=_source_path(source_path, "exports", index))
+        _ident_source(row["symbol"], "export symbol",
+                      source_path=_source_path(source_path, "exports", index, "symbol"))
+        exports.append({"symbol": row["symbol"], **_checked_signature(
+            row, schema, source_path=_source_path(source_path, "exports", index))})
     return {"schema": INTERFACE_SCHEMA, "namespace": value["namespace"], "core_schema": schema,
             "targets": targets, "imports": imports, "exports": exports}
 
@@ -377,22 +552,33 @@ def adapt_workspace_interfaces(workspace, *, native, target):
 
 def _adapt_typed(workspace, target):
     value, raw = _freeze(workspace)
-    _keys(value, {"schema", "target", "entry", "modules"}, "typed module workspace")
-    _require(value["schema"] == WORKSPACE_SCHEMA, "explicit module-workspace.v1 required")
-    _require(type(value["target"]) is str and value["target"] == target,
-             "workspace target differs from explicit selected target", "E_HIA_MODULE_TARGET")
-    _require(type(value["modules"]) is list and 1 <= len(value["modules"]) <= 1024,
-             "module count exceeds existing native graph profile")
+    mapped = _source_diagnostics_active(raw)
+    _keys(value, {"schema", "target", "entry", "modules"}, "typed module workspace",
+          source_path="" if mapped else None)
+    _require_source(value["schema"] == WORKSPACE_SCHEMA, "explicit module-workspace.v1 required",
+                    paths=("/schema",) if mapped else ())
+    _require_source(type(value["target"]) is str and value["target"] == target,
+             "workspace target differs from explicit selected target", "E_HIA_MODULE_TARGET",
+             paths=("/target",) if mapped else ())
+    _require_source(type(value["modules"]) is list and 1 <= len(value["modules"]) <= 1024,
+             "module count exceeds existing native graph profile", paths=("/modules",) if mapped else ())
     interfaces, modules = [], []
-    for item in value["modules"]:
-        _keys(item, {"core", "interface"}, "typed module")
-        contract = _interface(item["interface"])
-        _require(target in contract["targets"], "selected target is outside module interface",
-                 "E_HIA_MODULE_TARGET")
+    for index, item in enumerate(value["modules"]):
+        path = f"/modules/{index}" if mapped else None
+        _keys(item, {"core", "interface"}, "typed module", source_path=path)
+        contract = _interface(item["interface"], source_path=_source_path(path, "interface"))
+        _require_source(target in contract["targets"], "selected target is outside module interface",
+                 "E_HIA_MODULE_TARGET", paths=(_source_path(path, "interface", "targets"),),
+                 related_paths=("/target",))
         core = item["core"]
-        _require(type(core) is dict and core.get("module") == contract["namespace"]
+        _require_source(type(core) is dict and core.get("module") == contract["namespace"]
                  and core.get("schema") == contract["core_schema"],
-                 "module namespace/Core schema differs from its interface", "E_HIA_MODULE_CONTRACT")
+                 "module namespace/Core schema differs from its interface", "E_HIA_MODULE_CONTRACT",
+                 paths=lambda: [
+                     _source_path(path, "interface", field)
+                     for field, core_field in (("namespace", "module"), ("core_schema", "schema"))
+                     if type(core) is not dict or core.get(core_field) != contract[field]],
+                 related_paths=(_source_path(path, "core"),))
         interfaces.append(contract)
         modules.append({"core": core,
                         "imports": [{"alias": row["alias"], "module": row["namespace"],
@@ -428,6 +614,7 @@ def _link_module_workspace_with_projection(workspace, *, native, target,
 def _link_adapted_workspace(legacy, required, raw, *, native, target,
                             include_provenance=False):
     """One shared linking/admission path, also used by source-map callers."""
+    mapped = _source_diagnostics_active(raw)
     _require(type(include_provenance) is bool, "include_provenance must be a bool")
     try:
         document, checked, graph, targets = _resolve(
@@ -436,15 +623,22 @@ def _link_adapted_workspace(legacy, required, raw, *, native, target,
         _bind_workspace_input(error, raw, WORKSPACE_SCHEMA)
         raise
     actual, bindings = _resolved_interfaces(document, checked, graph, targets, target)
-    for declared, observed in zip(required, actual):
+    for module_index, (declared, observed) in enumerate(zip(required, actual)):
         for section in ("imports", "exports"):
-            _require(len(declared[section]) == len(observed[section]),
-                     "declared and resolved interface inventories differ", "E_HIA_MODULE_CONTRACT")
+            path = f"/modules/{module_index}/interface/{section}"
+            _require_source(len(declared[section]) == len(observed[section]),
+                     "declared and resolved interface inventories differ", "E_HIA_MODULE_CONTRACT",
+                     paths=(path,) if mapped else ())
             for index, (expected, found) in enumerate(zip(declared[section], observed[section])):
                 differences = sorted(key for key in expected if expected[key] != found[key])
-                _require(not differences,
+                _require_source(not differences,
                          declared["namespace"] + " " + section + "[" + str(index) + "] differs in "
-                         + ", ".join(differences), "E_HIA_MODULE_CONTRACT")
+                         + ", ".join(differences), "E_HIA_MODULE_CONTRACT",
+                         paths=lambda: _different_contract_paths(path + "/" + str(index),
+                                                                 expected, found, differences) if mapped else (),
+                         related_paths=lambda: _resolved_contract_paths(
+                             document, graph, targets, module_index, section, index, differences,
+                             expected, found) if mapped else ())
     report = {"schema": "hepta.hia.module-interface-link.v1", "status": "VERIFIED_UNPUBLISHED",
               "target": target, "workspace_schema": WORKSPACE_SCHEMA,
               "workspace_input_sha256": sha256(raw).hexdigest(),
@@ -481,6 +675,39 @@ def module_workspace_projection(workspace, *, target):
     return _wire(legacy), interfaces, raw
 
 
+def _same_retained_value_types(left, right):
+    """Add corresponding value-type identity after the existing equality.
+
+    This is not JSON serialization: no aggregate byte limit is introduced.
+    Same-type scalar equality remains the original comparison, including
+    -0.0 == 0.0. Iterator frames and visited container pairs avoid recursion
+    and repeated traversal of shared retained metadata.
+    """
+    frames = [iter(((left, right),))]
+    seen = set()
+    while frames:
+        try:
+            first, second = next(frames[-1])
+        except StopIteration:
+            frames.pop()
+            continue
+        kind = type(first)
+        if kind is not type(second):
+            return False
+        if kind is dict:
+            children = zip(first.values(), map(second.__getitem__, first))
+        elif kind is list or kind is tuple:
+            children = zip(first, second)
+        else:
+            continue
+        pair = (id(first), id(second))
+        if pair in seen:
+            continue
+        seen.add(pair)
+        frames.append(iter(children))
+    return True
+
+
 def check_module_workspace_receipt(workspace, canonical, graph, report, *, target):
     """Check retained original evidence without invoking a native owner.
 
@@ -498,8 +725,10 @@ def check_module_workspace_receipt(workspace, canonical, graph, report, *, targe
     _require(type(observed_graph) is dict and type(graph) is dict,
              "module graph receipt must be an object")
     graph_hashes = {"native_graph_input_sha256", "native_graph_result_sha256"}
+    retained_graph = {k: v for k, v in observed_graph.items() if k not in graph_hashes}
     _require(set(observed_graph) == set(graph) | graph_hashes
-             and {k: v for k, v in observed_graph.items() if k not in graph_hashes} == graph,
+             and retained_graph == graph
+             and _same_retained_value_types(retained_graph, graph),
              "module receipt differs from the retained original graph")
     from .hia_core_module_graph_native import encode_workspace
     packet, _, _, _, _ = encode_workspace(legacy_raw)
@@ -538,7 +767,8 @@ def check_module_workspace_receipt(workspace, canonical, graph, report, *, targe
                            "old_workspace_wire_changed": False, "fallback_used": False,
                            "backend_refinement_proved": False, "execution_authority_granted": False,
                            "MCP_available": False, "whole_language_self_hosted": False}}
-    _require(report == expected, "retained module link receipt does not bind its exact inputs")
+    _require(report == expected and _same_retained_value_types(report, expected),
+             "retained module link receipt does not bind its exact inputs")
     return legacy_raw
 
 

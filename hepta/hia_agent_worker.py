@@ -34,6 +34,12 @@ def main(argv=None):
     parser.add_argument("--expected-native-helpers-sha256")
     parser.add_argument("--selfhost-compiler-manifest")
     parser.add_argument("--selfhost-compiler-sha256")
+    from .hia_module_selfhost_producer import (
+        PROFILE as MODULE_SELFHOST_PROFILE, module_selfhost_producer_scope,
+    )
+    parser.add_argument("--module-selfhost-profile", choices=(MODULE_SELFHOST_PROFILE,))
+    parser.add_argument("--module-selfhost-graph-manifest")
+    parser.add_argument("--module-selfhost-graph-manifest-sha256")
     parser.add_argument("--selfhost-module-profile",
                         choices=module_worker_profiles())
     parser.add_argument("--selfhost-delivery-profile")
@@ -124,6 +130,27 @@ def main(argv=None):
         from .hia_linux_owned_profile import MODE as LINUX_OWNED_MODE
         owned_fields = (args.linux_owned_owner, args.linux_owned_namespace,
                         args.linux_owned_binding_sha256, args.linux_owned_access)
+        module_selfhost_fields = (args.module_selfhost_profile,
+            args.module_selfhost_graph_manifest, args.module_selfhost_graph_manifest_sha256)
+        if any(value is not None for value in module_selfhost_fields):
+            selected_fields = (*module_selfhost_fields, args.selfhost_compiler_manifest,
+                               args.selfhost_compiler_sha256)
+            if not all(type(value) is str and value for value in selected_fields):
+                raise ValueError("module selfhost requires all five explicit operator fields")
+            other = (args.execution_mode, args.macos_clang, args.macos_sdk,
+                args.scalar_call_execution_profile, args.native_helpers_manifest,
+                args.expected_native_helpers_sha256, args.selfhost_module_profile,
+                args.selfhost_delivery_profile, args.selfhost_execution_profile,
+                args.hosted_scalar_object_profile, args.hosted_scalar_object_proof_profile
+            ) + owned_fields + encoding + owner_fields + core_fields + json_fields + packet_fields + typed_fields + pipeline_fields
+            if any(value is not None for value in other):
+                raise ValueError("module selfhost is exclusive with all other producers and helpers")
+            with module_selfhost_producer_scope(args.module_selfhost_profile,
+                    graph_manifest=args.module_selfhost_graph_manifest,
+                    graph_manifest_sha256=args.module_selfhost_graph_manifest_sha256,
+                    compiler_manifest=args.selfhost_compiler_manifest,
+                    compiler_manifest_sha256=args.selfhost_compiler_sha256):
+                return _reference_run(parser, args)
         if args.execution_mode == LINUX_OWNED_MODE or any(value is not None for value in owned_fields):
             if args.execution_mode != LINUX_OWNED_MODE or not args.state_root or not all(
                     type(value) is str and value for value in owned_fields):

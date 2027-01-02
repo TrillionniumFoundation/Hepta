@@ -320,9 +320,20 @@ def verify_guarded_optimization(base, proposal, policy=None):
               "claims": {"deployment_authority": False, "backend_refinement_proved": False,
                          "whole_language_soundness_proved": False, "performance_qualified": False}}
 
+    unqualified_claims = dict(report["claims"])
+
     def finish(status, reason):
         report.update(status=status, reason=reason, elapsed_ns=time.monotonic_ns() - started)
         report["verification_sha256"] = _digest(report)
+        # Retained SMT evidence must be fully sealed within this policy's
+        # deadline before either Core construction or native build may use it.
+        if status == "verified" and time.monotonic_ns() >= deadline:
+            del report["verification_sha256"]
+            report["claims"] = dict(unqualified_claims)
+            report["resource_delta"].update(peak_live_bytes_change_under_core_model=None,
+                                            allocation_failure_sequence_preserved=False,
+                                            resource_trace_equivalence_checked=False)
+            return finish("timeout", "verification deadline exhausted during evidence sealing")
         return report
 
     try:

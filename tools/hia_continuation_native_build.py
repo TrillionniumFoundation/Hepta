@@ -19,7 +19,7 @@ from tools.hia_source_envelope import form
 from tools.qualify_hia_selfhost_cli import inspect_executable
 
 PROGRAM = 'examples/hia_bootstrap/continuation_build.hepta'
-COMMAND = 'd5c1984b58516e32090b3a1694101e3a0385ec3016d4173c075804a70e93a311'
+COMMAND = '6f901c6ebba6f343c238e130e2a87ef8e4299b62e35edb519f7fd12757c7d089'
 STREAM = 'examples/hia_bootstrap/sha256_stream.hepta'
 STREAM_IMAGE = '8d5827ea98ef546f19df2cd4c2a24ebcdd9a106a41e4ff24d40aafcb1f685ad0'
 KERNELS = {
