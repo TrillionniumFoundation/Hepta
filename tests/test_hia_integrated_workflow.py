@@ -34,17 +34,27 @@ class CoreWorkflowContractTests(unittest.TestCase):
     def test_actual_source_generator_shell_refuses_mutation_and_first_failed_generator(self):
         command = script('Regenerate actual HIA sources')
         components = command.split('for component in ', 1)[1].split('; do', 1)[0].split()
-        for mode, expected in [('clean', 0), ('mutation', 1), ('failure', 7)]:
+        current_components = command.split('for current_source_component in ', 1)[1].split('; do', 1)[0].split()
+        all_components = components + current_components
+        self.assertEqual(len(current_components), 22)
+        self.assertEqual(len(all_components), len(set(all_components)))
+        for mode, expected in [('clean', 0), ('mutation', 1), ('failure', 7),
+                               ('current-mutation', 1), ('current-failure', 7)]:
             with self.subTest(mode=mode), tempfile.TemporaryDirectory(prefix='hia-ci-shell-') as d:
                 root = Path(d)
                 (root / 'tools').mkdir()
                 (root / 'marker').write_text('committed bytes')
-                for i, name in enumerate(components):
+                for i, name in enumerate(all_components):
                     code = ''
                     if i == 0 and mode == 'mutation':
                         code = "from pathlib import Path\nPath('marker').write_text('changed bytes')\n"
                     if i == 0 and mode == 'failure':
                         code = 'raise SystemExit(7)\n'
+                    if i == len(components) and mode == 'current-mutation':
+                        code = "from pathlib import Path\nPath('marker').write_text('changed bytes')\n"
+                    if i == len(components) and mode == 'current-failure':
+                        code = 'raise SystemExit(7)\n'
+                    code = 'print(' + repr('fixture-generator:' + name) + ', flush=True)\n' + code
                     (root / ('tools/generate_hia_' + name + '.py')).write_text(code)
                 def git(*args):
                     subprocess.run(['git', '-C', str(root), *args], check=True, capture_output=True, timeout=10)
@@ -58,6 +68,14 @@ class CoreWorkflowContractTests(unittest.TestCase):
                 result = subprocess.run(['bash', '--noprofile', '--norc', '-c', command], cwd=root,
                                         env=env, capture_output=True, timeout=20)
                 self.assertEqual(result.returncode, expected, result.stdout + result.stderr)
+                observed_components = [line.removeprefix('fixture-generator:')
+                                       for line in result.stdout.decode().splitlines()
+                                       if line.startswith('fixture-generator:')]
+                expected_components = (components[:1] if mode == 'failure'
+                                       else components + current_components[:1]
+                                       if mode == 'current-failure' else all_components)
+                self.assertEqual(observed_components, expected_components,
+                                 result.stdout + result.stderr)
 
     def test_actual_native_ci_requires_complete_nonempty_execution_and_zero_anomalies(self):
         self._assert_complete_native_ci(
