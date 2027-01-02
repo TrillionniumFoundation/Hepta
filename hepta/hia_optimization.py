@@ -1029,9 +1029,14 @@ def build_optimized_direct(base, candidate, output, *, policy=None, kind="object
             return False
         try:
             current = destination.lstat()
+            fields = ("st_dev", "st_ino", "st_mode", "st_uid", "st_gid", "st_nlink",
+                      "st_size", "st_mtime_ns", "st_ctime_ns")
+            # A closed inode number can be reused. Match the complete final
+            # descriptor identity under the existing point-in-time publication
+            # contract; this does not promise atomic compare-and-unlink.
             if (stat.S_ISREG(current.st_mode)
-                    and (current.st_dev, current.st_ino)
-                        == (publication_identity.st_dev, publication_identity.st_ino)):
+                    and all(getattr(current, key) == getattr(publication_identity, key)
+                            for key in fields)):
                 destination.unlink()
                 return True
         except OSError:

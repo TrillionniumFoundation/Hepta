@@ -1075,6 +1075,102 @@ class OptimizedDirectBuildTests(unittest.TestCase):
                         self.assertFalse(output.exists())
                         self.assertEqual(list(Path(directory).iterdir()), [])
 
+    def test_actual_post_close_publication_changes_keep_their_full_identity(self):
+        import errno
+        import os
+        import stat
+        import time
+        import types
+        from hepta import hia_optimization
+
+        real_close = os.close
+        real_cleanup = tempfile.TemporaryDirectory.cleanup
+        source = affine(9)
+        candidate, _ = fold_constants(source)
+        fields = ("st_dev", "st_ino", "st_mode", "st_uid", "st_gid", "st_nlink",
+                  "st_size", "st_mtime_ns", "st_ctime_ns")
+        for kind in ("object", "shared"):
+            for change in ("inplace", "mode", "regular", "symlink"):
+                for boundary in (10.0, 10.001):
+                    with self.subTest(kind=kind, change=change, boundary=boundary), \
+                            tempfile.TemporaryDirectory() as directory:
+                        output = Path(directory) / "result"
+                        foreign = Path(directory) / "foreign"
+                        state = {"clock": 0.0}
+                        cleaned, replaced = [], []
+
+                        def cleanup(temporary):
+                            result = real_cleanup(temporary)
+                            if Path(temporary.name).name.startswith(".hia-optimized-direct-"):
+                                self.assertFalse(Path(temporary.name).exists())
+                                cleaned.append(True)
+                            return result
+
+                        def close(descriptor):
+                            held = os.fstat(descriptor)
+                            current = output.lstat() if cleaned and output.exists() else None
+                            selected = (current is not None and stat.S_ISREG(held.st_mode)
+                                        and (held.st_dev, held.st_ino) == (current.st_dev, current.st_ino))
+                            result = real_close(descriptor)
+                            if selected:
+                                with self.assertRaises(OSError) as failure:
+                                    os.fstat(descriptor)
+                                self.assertEqual(failure.exception.errno, errno.EBADF)
+                                payload = output.read_bytes()
+                                self.assertTrue(payload.startswith(b"\x7fELF"))
+                                attempts = 1
+                                if change == "inplace":
+                                    payload += b"\nforeign post-close modification\n"
+                                    output.write_bytes(payload)
+                                elif change == "mode":
+                                    os.chmod(output, stat.S_IMODE(held.st_mode) ^ stat.S_IRGRP)
+                                else:
+                                    output.unlink()
+                                    if change == "symlink":
+                                        foreign.write_bytes(payload)
+                                        output.symlink_to(foreign)
+                                    else:
+                                        # Real allocation only: record reuse without
+                                        # assuming it or fabricating any stat field.
+                                        for attempts in range(1, 65):
+                                            output.write_bytes(payload)
+                                            os.chmod(output, stat.S_IMODE(held.st_mode))
+                                            os.utime(output, ns=(held.st_mtime_ns, held.st_mtime_ns))
+                                            info = output.lstat()
+                                            if ((info.st_dev, info.st_ino) == (held.st_dev, held.st_ino)
+                                                    or attempts == 64):
+                                                break
+                                            output.unlink()
+                                replacement = output.lstat()
+                                self.assertNotEqual(
+                                    tuple(getattr(replacement, field) for field in fields),
+                                    tuple(getattr(held, field) for field in fields))
+                                replaced.append((held, replacement, attempts, payload))
+                                state["clock"] = boundary
+                            return result
+
+                        with patch.object(hia_optimization, "time", types.SimpleNamespace(
+                                monotonic=lambda: state["clock"], monotonic_ns=time.monotonic_ns)), \
+                                patch.object(os, "close", close), \
+                                patch.object(tempfile.TemporaryDirectory, "cleanup", cleanup):
+                            with self.assertRaisesRegex(
+                                    OptimizationRejected, "E_HIA_OPT_DIRECT_BUDGET: total build deadline exhausted"):
+                                build_optimized_direct(
+                                    source, candidate, output, timeout_seconds=10.0, kind=kind)
+                        self.assertEqual(cleaned, [True])
+                        self.assertEqual(len(replaced), 1)
+                        held, replacement, attempts, payload = replaced[0]
+                        reused = (held.st_dev, held.st_ino) == (replacement.st_dev, replacement.st_ino)
+                        with self.subTest(inode_reused=reused, attempts=attempts):
+                            current = output.lstat()
+                            self.assertEqual(tuple(getattr(current, field) for field in fields),
+                                             tuple(getattr(replacement, field) for field in fields))
+                            self.assertEqual(output.is_symlink(), change == "symlink")
+                            self.assertEqual(output.read_bytes(), payload)
+                            if change == "symlink":
+                                self.assertEqual(foreign.read_bytes(), payload)
+
+
 
 @unittest.skipUnless(_NATIVE, "Linux x86-64, GNU ld and pinned Z3 are required")
 class OptimizedDirectScalarCallBuildTests(unittest.TestCase):
