@@ -1,0 +1,34 @@
+{
+  "schema": "hepta.r51.metadata-reader-diagnostics.v1",
+  "source_artifacts_changed": false,
+  "project_reexecution": 0,
+  "readers": {
+    "core_proof": {
+      "r1": "Original publisher JSON wire uses ensure_ascii=false; the first reader used the wrong serialization.",
+      "r2": "Interleaved negative-control logs require parsing each complete test record through its final ok.",
+      "r3": "Complete source, tool, owner, original stream and archive checks passed."
+    },
+    "runtime": {
+      "r1": "The Runtime owner has its own original OWNED_FORMAL_STEP_COMPLETED status.",
+      "r2": "The original exact-checkout helper includes one read-only merge-base --is-ancestor command.",
+      "r3": "All original commands, streams, bookends, owner closure, archive members and generated outputs passed."
+    }
+  },
+  "source_map_transport": {
+    "expected_bytes": 1344084,
+    "received_bytes": 1048606,
+    "expected_sha256": "0877df0387c8378f417b6208d32a91767642cb8eed3c4df4ac30a222e7e6fd0f",
+    "complete": false,
+    "source_file_unchanged": true,
+    "project_execution": 0,
+    "action": "read original in bounded transport pieces"
+  },
+  "source_map_pin_reader": {
+    "status": "FAILED_METADATA_CHECK",
+    "reason": "Check prior packet pin schema before deciding whether candidate bytes changed",
+    "project_execution": 0,
+    "source_changed": false,
+    "resolved": true,
+    "correction": "The prior candidate's original pin field is after_pin; all five full before/after sources match."
+  }
+}
