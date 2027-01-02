@@ -153,6 +153,34 @@ def cross_call_control(proof, manifest):
 
 
 
+def complete_cross_call_refusal_plan(raw, model_sources, positive_prefix):
+    """Retain the full positive DAG, then one dependent original refusal unit."""
+    from tools import hia_lean_module_replay as replay
+    from tools.qualify_hia_observed_heap import _counted_resource_dag
+
+    prefix = positive_prefix.encode("utf-8")
+    boundary = len(prefix) + 1
+    require(raw.startswith(prefix + b"\nnamespace HiaActualCallEntries.EntryRefusal\n"),
+            "cross-call refusal changed its complete positive prefix or boundary")
+    # The intervening original blank line belongs to the positive prefix unit.
+    # No source byte, model, declaration, or original axiom query is removed.
+    positive = raw[:boundary]
+    with replay._case_planning():
+        boundaries, dependencies = _counted_resource_dag(positive, model_sources)
+        boundaries, dependencies = replay.refine_declaration_dag(
+            positive, model_sources, boundaries, dependencies)
+        original = replay.plan_case(positive, model_sources, boundaries=boundaries)
+        boundaries = [*boundaries, len(raw)]
+        dependencies = [*dependencies, [len(dependencies) - 1]]
+        complete = replay.plan_case(raw, model_sources, boundaries=boundaries)
+    require(complete["models"] == original["models"]
+            and complete["queries"] == original["queries"]
+            and len(complete["units"]) == len(original["units"]) + 1
+            and b"".join(raw[a:b] for a, b in zip(boundaries, boundaries[1:])) == raw,
+            "cross-call refusal changed the complete proof inventory")
+    return boundaries, dependencies
+
+
 def qualify_negatives(lean, directory, source, observations, complete_manifest, retained,
                       *, cross_call_basis, retain_bytes, retain_json, dependencies, overall_deadline, kernel_modules):
     require(kernel_modules.overall_deadline == overall_deadline, "refusal replay whole-gate deadline differs")
@@ -174,8 +202,24 @@ def qualify_negatives(lean, directory, source, observations, complete_manifest, 
         require(len(control["source"].encode()) <= 2 << 20, "call-entry refusal exceeds original proof byte budget")
         path = directory / (control["label"] + ".lean")
         fact = retain_bytes(path, control["source"].encode(), retained)
-        process = kernel_modules.check_case(path, required_models=REPLAY_MODELS, append_audit=True)
-        errors, locations = original_module_refusal_lines(process, path.read_bytes())
+        if control["label"] == "other-call-entry-with-same-reachable-state":
+            process = kernel_modules.check_dag_case(path,
+                declaration_plan=lambda raw, models: complete_cross_call_refusal_plan(
+                    raw, models, cross_call_basis[0]), final_refusal=True)
+        else:
+            process = kernel_modules.check_case(path, required_models=REPLAY_MODELS, append_audit=True)
+        try:
+            errors, locations = original_module_refusal_lines(process, path.read_bytes())
+        except BaseException as error:
+            error.add_note("call-entry refusal control: " + control["label"])
+            process_path = directory / (control["label"] + "-process.json")
+            try:
+                retain_json(process_path, process, retained)
+            except BaseException as retention_error:
+                error.add_note("call-entry process evidence retention failed: " + repr(retention_error))
+            else:
+                error.add_note("call-entry process evidence saved: " + str(process_path))
+            raise
         process_fact = retain_json(directory / (control["label"] + "-process.json"), process, retained)
         rejection_log = (process["stdout"] + process["stderr"]).lower()
         semantic_refusal = ("type mismatch" in rejection_log or

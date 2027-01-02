@@ -4,8 +4,8 @@ on:
   push:
     branches:
       - 'audit/hia-runtime-pair-*'
-    paths:
-      - '.github/workflows/hia-runtime-exact-pair.yml'
+    # Dedicated audit branches explicitly request the complete qualification.
+    # Product pins, stage gates and budgets remain fixed below.
   workflow_dispatch:
 
 permissions:
@@ -16,8 +16,8 @@ env:
   # and their evidence retain their original source pins and status.
   # Template: hepta-runtime@70ff5927b1605cef632ea5c15c2bd6847a2d4886
   # .github/workflows/hia-audited-candidate-integration.yml
-  HEPTA_SOURCE_SHA: 'f9d700967b7e2fdfe20e27c9a84b4d13892f623d'
-  RUNTIME_SOURCE_SHA: '70ff5927b1605cef632ea5c15c2bd6847a2d4886'
+  HEPTA_SOURCE_SHA: '21328c9acefd6edc105cf92106026b15758ca11c'
+  RUNTIME_SOURCE_SHA: 'e54bbd34e8f5dadc21ef8487146355a28fb0398a'
   QUALIFICATION_ORCHESTRATOR_SHA: ${{ github.sha }}
   CARGO_INCREMENTAL: '0'
   CARGO_PROFILE_DEV_DEBUG: '0'
@@ -49,6 +49,14 @@ jobs:
           path: hia-source
           persist-credentials: false
 
+      - name: Checkout the exact independent orchestration client
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: TrillionniumFoundation/Hepta
+          ref: ${{ env.QUALIFICATION_ORCHESTRATOR_SHA }}
+          path: hia-orchestration
+          persist-credentials: false
+
       - name: Restore original reviewed catalog checker source
         run: |
           set -euo pipefail
@@ -60,6 +68,8 @@ jobs:
           mkdir -p "$RUNNER_TEMP/hia-common-stage"
           test "$(git rev-parse HEAD)" = "$RUNTIME_SOURCE_SHA"
           test "$(git -C hia-source rev-parse HEAD)" = "$HEPTA_SOURCE_SHA"
+          test "$(git -C hia-orchestration rev-parse HEAD)" = "$QUALIFICATION_ORCHESTRATOR_SHA"
+          test -z "$(git -C hia-orchestration status --porcelain --untracked-files=no)"
           test -z "$(git status --porcelain --untracked-files=no)"
           test -z "$(git -C hia-source status --porcelain --untracked-files=no)"
           git rev-parse HEAD > "$RUNNER_TEMP/hia-common-stage/runtime-commit.txt"
@@ -97,6 +107,13 @@ jobs:
         run: |
           set -euo pipefail
           python -I -B tests/test_hia_native_helper_mcp_integration.py -v 2>&1 | tee "$RUNNER_TEMP/hia-common-stage/source-admission-tests.log"
+          python -I -B tests/test_hia_slot_status_mcp_integration.py -v 2>&1 | tee "$RUNNER_TEMP/hia-common-stage/slot-status-source-admission-tests.log"
+          # Existing generation and catalog-preservation controls must pass
+          # before building the long-running native pair. No runtime guard changes.
+          (
+            cd hia-source
+            python -I -S -B -c 'import pathlib,sys,unittest; sys.path.insert(0,str(pathlib.Path.cwd())); suite=unittest.TestLoader().loadTestsFromNames(["tests.test_hia_agent_journal_native.JournalSourceTests","tests.test_hia_agent_slot_status.SlotStatusSourceTests"]); result=unittest.TextTestRunner(verbosity=2).run(suite); sys.exit(0 if result.wasSuccessful() and not result.skipped and result.testsRun == 27 else 1)'
+          ) 2>&1 | tee "$RUNNER_TEMP/hia-common-stage/journal-generation-source-controls.log"
 
       - name: Install pinned Runtime toolchain
         run: |
@@ -112,6 +129,23 @@ jobs:
           set -euo pipefail
           cargo build --locked --all-features --bin hepta-runtime 2>&1 | tee "$RUNNER_TEMP/hia-common-stage/runtime-build.log"
           sha256sum target/debug/hepta-runtime > "$RUNNER_TEMP/hia-common-stage/runtime-binary.sha256"
+
+      - name: Additional explicit scalar-call proof through actual MCP and SSH
+        id: scalar_calls
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.dependencies.outcome == 'success' && steps.source_controls.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -I -B hia-orchestration/experiments/hia_scalar_calls_mcp_smoke/run.py \
+            --runtime "$GITHUB_WORKSPACE/target/debug/hepta-runtime" \
+            --runtime-source "$GITHUB_WORKSPACE" \
+            --hepta "$GITHUB_WORKSPACE/hia-source" \
+            --expected-runtime-source "$RUNTIME_SOURCE_SHA" \
+            --expected-hepta-source "$HEPTA_SOURCE_SHA" \
+            --expected-worker-sha256 7020b8c443996355229ea1ff8401cce48a0042c4ed6f9ce53c7a28044f0cc1bf \
+            --expected-backend-sha256 fa3a1064a78f0a3c292e42cee36453e6627366c23e39793dc3db17e9308334f9 \
+            --expected-catalog-sha256 96718468897a64b9518bb886ce846f23319c9f446d4f87f97e67d57607abe771 \
+            --output "$RUNNER_TEMP/hia-scalar-calls-mcp" \
+            --allow-disposable-sshd 2>&1 | tee "$RUNNER_TEMP/hia-common-stage/scalar-calls-mcp.log"
 
       - name: Original source-only cold replay with unchanged 180-second budget
         id: cold
@@ -246,6 +280,7 @@ jobs:
             --expected-hepta-source "$HEPTA_SOURCE_SHA" \
             --cold-report "$RUNNER_TEMP/hia-common-cold.json" \
             --output "$RUNNER_TEMP/hia-common-native" \
+            --native-slot-status \
             --selfhost-object-producer \
             --selfhost-scalar-shared-producer \
             --selfhost-scalar-shared-execution \
@@ -261,6 +296,7 @@ jobs:
       - name: Preserve original stage outcomes
         if: always()
         env:
+          SCALAR_CALLS_OUTCOME: ${{ steps.scalar_calls.outcome }}
           BUILD_OUTCOME: ${{ steps.build.outcome }}
           COLD_OUTCOME: ${{ steps.cold.outcome }}
           LANGUAGE_OUTCOME: ${{ steps.language.outcome }}
@@ -280,7 +316,7 @@ jobs:
           typed_outcomes = {name.lower(): os.environ[name + "_OUTCOME"] for name in
                             ("TYPED_INSTALLED", "TYPED_AGENT", "TYPED_SELECTION")}
           report = {"schema": "hepta.runtime.common-candidate-stages.v1",
-                    "status": "PASS" if all(value == "success" for value in (*outcomes.values(), *typed_outcomes.values())) else "HOLD",
+                    "status": "PASS" if all(value == "success" for value in (*outcomes.values(), *typed_outcomes.values(), os.environ["SCALAR_CALLS_OUTCOME"])) else "HOLD",
                     "runtime_source": os.environ["RUNTIME_SOURCE_SHA"],
                     "hepta_source": os.environ["HEPTA_SOURCE_SHA"],
                     "orchestrator_source": os.environ["QUALIFICATION_ORCHESTRATOR_SHA"],
@@ -290,9 +326,12 @@ jobs:
                     "qualification_run_id": os.environ["GITHUB_RUN_ID"],
                     "qualification_run_attempt": os.environ["GITHUB_RUN_ATTEMPT"],
                     "original_stage_outcomes": outcomes,
+                    "additional_scalar_calls_mcp_outcome": os.environ["SCALAR_CALLS_OUTCOME"],
+                    "scalar_calls_smoke_replaces_original_checks": False,
                     "typed_stage_outcomes": typed_outcomes,
                     "typed_profile": "hepta.hia.agent.typed-scalar-workspace-elf.v1",
                     "typed_target_execution_requested": False,
+                    "native_slot_status_requested": True,
                     "typed_failure_does_not_suppress_original_provider_diagnostics": True,
                     "cold_wall_seconds": 180, "cold_cleanup_seconds": 3,
                     "production_activated": False, "whole_worker_native": False,
@@ -313,8 +352,10 @@ jobs:
             ${{ runner.temp }}/hia-common-language.assertions.json
             ${{ runner.temp }}/hia-common-language.evidence/
             ${{ runner.temp }}/hia-common-native/
+            ${{ runner.temp }}/hia-scalar-calls-mcp/
             ${{ runner.temp }}/hia-typed-workspace-installed/
             ${{ runner.temp }}/hia-typed-workspace-agent/
           if-no-files-found: error
           include-hidden-files: true
           retention-days: 14
+
