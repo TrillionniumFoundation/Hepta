@@ -1,4 +1,9 @@
-"""Author the installed MCP-compatible Worker argument admission and ELF packer."""
+"""Author the installed MCP-compatible Worker argument admission and ELF packer.
+
+This source component does not construct a complete Worker installation. Its
+bound launcher, capsule and installation identities must be supplied by the
+separate cold-qualified Worker producer.
+"""
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from hepta.hia_agent_assembly import render_assembly
@@ -281,12 +286,41 @@ def packer_document():
         adapter, loc, _ = adapter_layout(Path(directory), ADAPTER, raw, {'entry':'worker_entry_call_hole','anchor':'worker_entry_anchor_hole','metadata':'worker_entry_anchor_metadata_hole'})
     prefix = elf_header()
     holes = tuple(loc[key] for key in ('entry','anchor','metadata'))
-    policy = packer_source(magic=MAGIC, image_template=(prefix+adapter, tuple(len(prefix)+hole for hole in holes)),
-                           pack_limit=1 << 20)
-    for extra in holes[1:]:
-        write = f'    write(o, {len(prefix)+extra}, {len(adapter)-extra-4}, 4)\n'
-        policy = policy.replace('    copy_bytes(s, o,', write+'    copy_bytes(s, o,', 1)
+    policy = entry_packer_source(prefix + adapter, tuple(len(prefix) + hole for hole in holes))
     return bind_adapter(document(policy, 'installed_worker_entry_packer'), raw, adapter, holes)
+
+def entry_packer_source(prefix, holes):
+    """Author only this entry's three calls to one policy image.
+
+    The native program writes the ELF envelope, all three relocations and the
+    payload. The host author supplies the assembled, separately bound adapter;
+    it never copies an application body into the produced executable.
+    """
+    if (type(prefix) is not bytes or not prefix.startswith(elf_header())
+            or len(holes) != 3 or len(set(holes)) != 3
+            or any(type(hole) is not int or not len(elf_header()) < hole <= len(prefix) - 4
+                   or prefix[hole - 1:hole + 4] != b'\xe8\0\0\0\0' for hole in holes)):
+        raise ValueError('installed Worker packer requires its three admitted policy calls')
+    text = f'''def pack(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
+    if length(s) < 19 or length(s) > 1048576:
+        return 4294967295
+    if uint(s, 0, 8) != {MAGIC}:
+        return 4294967295
+    image = uint(s, 8, 8)
+    if image != length(s) - 16:
+        return 4294967295
+    size = {len(prefix)} + image
+    if size > 1048576 or length(o) < size:
+        return 4294967294
+'''
+    for at in range(0, len(prefix), 8):
+        chunk = prefix[at:at + 8]
+        text += f'    write(o, {at}, {int.from_bytes(chunk, "little")}, {len(chunk)})\n'
+    text += '    write(o, 96, size, 8)\n    write(o, 104, size, 8)\n'
+    for hole in holes:
+        text += f'    write(o, {hole}, {len(prefix) - hole - 4}, 4)\n'
+    text += f'    copy_bytes(s, o, 16, {len(prefix)}, image)\n    return size\n'
+    return text + LINK_SOURCE[LINK_SOURCE.index('\ndef uint('):]
 
 if __name__ == '__main__':
     Path(SOURCE).write_text(render_assembly(source_document()))

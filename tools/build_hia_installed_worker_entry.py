@@ -1,4 +1,8 @@
-"""Install the authenticated HIA Worker as the existing MCP process executable."""
+"""Build the native fixed-argument entry for a separately admitted Worker.
+
+The caller must supply the real profile, capsule and cold-built launcher. This
+component does not produce a complete installation or installation receipt.
+"""
 from hashlib import sha256
 from pathlib import Path
 import os
@@ -128,5 +132,11 @@ def build(target, scratch, compiler, cold_report, *, profile, release, capsule, 
         out.write(executable)
         out.flush()
         os.fchmod(out.fileno(),0o500)
+        os.fsync(out.fileno())
         os.link(out.name,target)
+    directory=os.open(target.parent,os.O_RDONLY|os.O_DIRECTORY|os.O_CLOEXEC)
+    try:
+        os.fsync(directory)
+    finally:
+        os.close(directory)
     return target
