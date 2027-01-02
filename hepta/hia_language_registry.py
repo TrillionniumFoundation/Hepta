@@ -264,6 +264,7 @@ def language_registry():
     from .hia_optimization import optimization_profiles, optimized_direct_build_profile, optimization_entrypoints
     from .hia_schema import schema_registry
     from .hia_core_upgrade import migration_declaration
+    from .hia_cli_installation import native_cli_installation_profile
     from .hia_safe_core_discovery import (scalar_call_validation_description,
         borrowed_word64_validation_description, borrowed_word64_call_validation_description)
     from .hia_module_package import module_package_profile
@@ -280,6 +281,7 @@ def language_registry():
         "grammar": grammar, "versions": versions,
         "opcode_catalogs": _opcode_catalog_index(versions),
         "migrations": migration_declaration(),
+        "cli_installation": native_cli_installation_profile(),
         "build_profiles": backends, "module_interfaces": modules,
         "ordinary_execution_modes": ordinary_execution_modes(),
         "ordinary_execution_catalogs": {mode["execution_mode"]: mcp_schema_projection(
@@ -333,7 +335,14 @@ def render_language_reference():
         "compiler ownership, target emission and proof domains. The Agent manifest's "
         "selected_capabilities binds those layers to its actual issued profiles. "
         "Read their immutable profile manifests before proposing a build or execution.", "",
-        "## Assembly", "", "| Property | Implemented contract |", "| --- | --- |"]
+        "## Ordinary CLI installation", "",
+        "This declaration describes selection and retained owners. It does not inspect "
+        "the current installation or activate a CLI, Worker or target.", "",
+        "| Property | Ordinary CLI installation declaration |", "| --- | --- |"]
+    for key, value in data["cli_installation"].items():
+        encoded = json.dumps(value, ensure_ascii=False, sort_keys=True).replace("|", "\\|")
+        lines.append("| " + key + " | " + encoded + " |")
+    lines += ["", "## Assembly", "", "| Property | Implemented contract |", "| --- | --- |"]
     for key, value in data["grammar"].items():
         encoded = json.dumps(value, ensure_ascii=False, sort_keys=True).replace("|", "\\|")
         lines.append("| " + key + " | " + encoded + " |")

@@ -234,6 +234,30 @@ class NativeCli:
             raise RuntimeError("invalid native CLI E_DRIVER output")
         return _text(text)
 
+    def _require_recorded_build_selection(self, backend):
+        """A recorded installation selects this CLI without changing os.environ."""
+        if not getattr(self, "_recorded_installation", False):
+            return
+        # These original hosted owners refuse an explicitly selected native
+        # CLI. Preserve that boundary for the same owner selected by an
+        # installation record, after the original argument checks and before
+        # any program input or output effect.
+        message = "this hosted profile does not accept native helper selections: " + SELECTOR
+        if backend == "aarch64-direct":
+            from .hia_program_aarch64_direct import _reject
+            _reject(message)
+        elif backend == "macos-arm64-scalar-object-hosted":
+            from .hia_arm64_scalar import _reject
+            _reject(message)
+        elif backend == "android-arm64-scalar-object-hosted":
+            from .hia_android_arm64_scalar import _reject
+            _reject(message)
+        elif backend == "complete-pipeline-source-object":
+            from .hia_program_selfhost import SelfhostBuildRejected
+            raise SelfhostBuildRejected(
+                "E_HIA_SELFHOST_PROFILE",
+                "complete source pipeline cannot inherit another producer")
+
     def run(self, argv, cli):
         session = self.prepare(argv, cli)
         if session.kind:
@@ -549,6 +573,7 @@ class CliSession:
                     manifest_sha256=arguments.selfhost_manifest_sha256,
                     encoding_manifest=arguments.encoding_manifest,
                     encoding_manifest_sha256=arguments.encoding_manifest_sha256)
+                self.owner._require_recorded_build_selection(arguments.backend)
             from .hia_program_tools import (
                 read_bounded, decode_json, inspect_program, apply_program_patch, publish_program,
             )

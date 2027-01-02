@@ -210,8 +210,11 @@ def validate_related_controls(common, config, root, retained, maintained):
     require(selectors == ['tests.test_hia_derived_refresh', 'tests.test_hia_construction_refresh',
                           'tests.test_hia_current_native_source_authority', 'tests.test_hia_integrated_workflow'],
             'four complete original selectors differ')
-    require(maintained['full_refresh_passed'] is True and maintained['related_controls_passed'] is True,
-            'original maintenance completion flags are not true')
+    require(maintained['full_refresh_passed'] is True and maintained['related_controls_passed'] is True
+            and maintained['cli_source_controls_passed'] is True
+            and maintained['cli_module_discovery_complete'] is True
+            and maintained['cli_native_execution_qualified'] is False,
+            'original maintenance or CLI source completion flags are not true')
     gate = common.pin(common.SOURCE / 'tools/run_hia_unittest_gate.py')
     require({k: gate[k] for k in ('bytes', 'sha256', 'git_blob')} == common.INPUT['related_gate_source'],
             'complete nonempty anomaly-free original gate source differs')
@@ -225,7 +228,13 @@ def validate_related_controls(common, config, root, retained, maintained):
         ('refresh', [config['python'], '-B', 'tools/refresh_hia_derived.py', '--write',
                      '--report', str(root / 'maintenance/REFRESH_REPORT.json')], 1800),
         ('related-discovery', [config['python'], '-B', '-c', discovery_literals[0], json.dumps(selectors)], 180),
-        ('related-full', [config['python'], '-B', 'tools/run_hia_unittest_gate.py', *selectors], 180)]
+        ('related-full', [config['python'], '-B', 'tools/run_hia_unittest_gate.py', *selectors], 180),
+        ('cli-source-discovery', [config['python'], '-B', '-c', discovery_literals[0],
+                                  json.dumps(common.INPUT['cli_source_selectors'])], 180),
+        ('cli-source-full', [config['python'], '-B', 'tools/run_hia_unittest_gate.py',
+                             *common.INPUT['cli_source_selectors']], 180),
+        ('cli-module-discovery', [config['python'], '-B', '-c', discovery_literals[0],
+                                  json.dumps(common.INPUT['cli_module_selectors'])], 180)]
     require(len(maintained['commands']) == len(expected), 'maintenance command result count differs')
     for record, (label, argv, maximum) in zip(maintained['commands'], expected):
         require(record['label'] == label and record['argv'] == argv
@@ -253,8 +262,58 @@ def validate_related_controls(common, config, root, retained, maintained):
     require(started == ids and summaries == [str(len(ids))]
             and re.search(r'\nOK\s*\Z', stderr) is not None,
             'complete original natural test order or final clean summary differs')
-    return {'selectors': selectors, 'count': len(ids), 'ids': ids,
+    cli = validate_cli_controls(common.INPUT, retained, maintained)
+    return {'selectors': selectors, 'count': len(ids), 'ids': ids, 'cli': cli,
             'actual_gate_source': {k: gate[k] for k in ('bytes', 'sha256', 'git_blob')}}
+
+
+def validate_cli_controls(inputs, retained, maintained):
+    source = inputs['cli_source_selectors']
+    module = inputs['cli_module_selectors']
+    require(source == ['tests.test_hia_cli_native.CliSourceTests']
+            and module == ['tests.test_hia_cli_native']
+            and inputs['cli_controls_seconds'] == 180
+            and inputs['cli_native_execution_qualified'] is False,
+            'explicit CLI source/discovery scope differs')
+    expected_source = inputs['cli_expected_source_ids']
+    expected_native = inputs['cli_expected_native_ids']
+    expected_module = inputs['cli_expected_module_ids']
+    require(type(expected_source) is list and type(expected_native) is list
+            and type(expected_module) is list
+            and len(expected_source) == len(set(expected_source)) == 28
+            and len(expected_native) == len(set(expected_native)) == 41
+            and len(expected_module) == len(set(expected_module)) == 69
+            and all(type(name) is str and name.startswith(source[0] + '.')
+                    and '_FailedTest' not in name for name in expected_source)
+            and all(type(name) is str and name.startswith(module[0] + '.CliNativeTests.')
+                    and '_FailedTest' not in name for name in expected_native)
+            and [name for name in expected_module if name.startswith(source[0] + '.')] == expected_source
+            and [name for name in expected_module if name.startswith(module[0] + '.CliNativeTests.')] == expected_native
+            and set(expected_module) == set(expected_source) | set(expected_native),
+            'CLI expected natural domains or partition differ')
+    source_discovery = json.loads(retained['maintenance/cli-source-discovery.stdout'][0])
+    module_discovery = json.loads(retained['maintenance/cli-module-discovery.stdout'][0])
+    require(source_discovery == {'selectors': source, 'count': 28, 'ids': expected_source}
+            and type(source_discovery['count']) is int
+            and module_discovery == {'selectors': module, 'count': 69, 'ids': expected_module}
+            and type(module_discovery['count']) is int,
+            'actual complete CLI natural discovery differs')
+    require(maintained['cli_source_natural_count'] == 28
+            and maintained['cli_module_natural_count'] == 69
+            and maintained['cli_native_discovered_count'] == 41
+            and maintained['cli_source_natural_ids'] == retained['maintenance/cli-source-discovery.stdout'][1]
+            and maintained['cli_module_natural_ids'] == retained['maintenance/cli-module-discovery.stdout'][1],
+            'CLI report and complete discovery bindings differ')
+    stderr = retained['maintenance/cli-source-full.stderr'][0].decode('utf-8')
+    started = re.findall(r'(?m)^[^\r\n()]+ \(([^()\r\n]+)\)(?: \.\.\.|[ \t]*\r?$)', stderr)
+    summaries = re.findall(r'(?m)^Ran (\d+) tests? in [0-9.]+s\r?$', stderr)
+    require(started == expected_source and summaries == ['28']
+            and re.search(r'\nOK\s*\Z', stderr) is not None,
+            'complete CLI source order or original strict-gate result differs')
+    return {'source_selectors': source, 'source_count': 28, 'source_ids': expected_source,
+            'module_selectors': module, 'module_discovered_count': 69,
+            'module_discovered_ids': expected_module, 'native_discovered_count': 41,
+            'native_discovered_ids': expected_native, 'native_execution_qualified': False}
 
 
 def main(argv=None):

@@ -503,6 +503,7 @@ SOURCE_FILES = (
     'tools/generate_hia_json_wire.py',
     'tools/qualify_hia_json_wire_native_callers.py',
     'tools/build_hia_cli_native.py',
+    'tools/install_hia_cli_native.py',
     'tools/generate_hia_cli_control.py',
     'tools/generate_hia_cli_format.py',
     'tools/hia_cli_control_phases.py',

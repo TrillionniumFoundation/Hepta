@@ -16,7 +16,7 @@ HIA_BUILD_BACKENDS = BUILD_BACKENDS
 HIA_BUILD_TARGETS = BUILD_TARGETS
 
 def agent_capabilities():
-    """Describe the Core-only hosted entry, not whole native closure."""
+    """Describe Core routes and installation selection without activating either."""
     from hashlib import sha256
     from .hia_json_preflight_native import _source_resource_path
     from .hia_schema import LATEST_CORE_SCHEMA
@@ -27,6 +27,7 @@ def agent_capabilities():
     from .hia_complete_source_map import complete_source_map_profile
     source_maps = complete_source_map_profile()
     optimization = optimization_entrypoints()
+    registry = language_registry()
     documents = {}
     for name, resource in (("assembly_grammar", "docs/HIA_AGENT_ASSEMBLY.md"),
                            ("core_language", "docs/HIA_PROGRAM.md")):
@@ -47,7 +48,8 @@ def agent_capabilities():
         "high_level_hepta": "removed",
         "high_level_source_required": False,
         "inputs": ["standalone-hia-json", "explicit-hia-assembly"],
-        "language_registry": language_registry(),
+        "language_registry": registry,
+        "cli_installation": registry["cli_installation"],
         "authoring": {"core_schema": LATEST_CORE_SCHEMA,
                       "catalog_command": ["hia", "catalog", "--schema", LATEST_CORE_SCHEMA],
                       "documents": documents},
@@ -497,6 +499,10 @@ def hia_main(argv=None):
     if selected is not None:
         from .hia_cli_native import installed_cli
         return installed_cli(selected).run(argv, sys.modules[__name__])
+    from .hia_cli_installation import installed_default_cli
+    installed = installed_default_cli()
+    if installed is not None:
+        return installed.run(argv, sys.modules[__name__])
     arguments = sys.argv[1:] if argv is None else list(argv)
     from .hia_complete_source_map import complete_source_map_profile
     source_maps = complete_source_map_profile()

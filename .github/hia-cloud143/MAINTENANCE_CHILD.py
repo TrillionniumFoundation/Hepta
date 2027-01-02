@@ -11,7 +11,9 @@ REPORT = {'schema': 'hepta.audit.cloud143-source-maintenance.v1',
           'native_execution_qualified': False, 'formal_qualified': False,
           'release_qualified': False, 'source_ref_moved': False,
           'historical_h4021_status': 'UNKNOWN', 'full_refresh_passed': False,
-          'related_controls_passed': False, 'commands': [], 'closure_failures': []}
+          'related_controls_passed': False, 'cli_source_controls_passed': False,
+          'cli_module_discovery_complete': False, 'cli_native_execution_qualified': False,
+          'commands': [], 'closure_failures': []}
 BEFORE = {}
 HELD = {}
 MAPPED = None
@@ -103,6 +105,41 @@ try:
     REPORT['related_natural_count'] = discovery['count']
     REPORT['related_natural_ids'] = pin(OUT / 'related-discovery.stdout')
     REPORT['related_controls_passed'] = True
+    cli_source = INPUT['cli_source_selectors']
+    cli_module = INPUT['cli_module_selectors']
+    require(cli_source == ['tests.test_hia_cli_native.CliSourceTests']
+            and cli_module == ['tests.test_hia_cli_native']
+            and INPUT['cli_controls_seconds'] == 180
+            and INPUT['cli_native_execution_qualified'] is False,
+            'explicit CLI source/discovery scope differs')
+    for label, args in (
+        ('cli-source-discovery', [str(PYTHON), '-B', '-c', DISCOVERY_CODE, json.dumps(cli_source)]),
+        ('cli-source-full', [str(PYTHON), '-B', 'tools/run_hia_unittest_gate.py', *cli_source]),
+        ('cli-module-discovery', [str(PYTHON), '-B', '-c', DISCOVERY_CODE, json.dumps(cli_module)])):
+        run_recorded(args, output=OUT, label=label, remaining=remaining,
+                     maximum=180, records=REPORT['commands'])
+    cli_discovery = json.loads((OUT / 'cli-source-discovery.stdout').read_bytes())
+    module_discovery = json.loads((OUT / 'cli-module-discovery.stdout').read_bytes())
+    expected_source = INPUT['cli_expected_source_ids']
+    expected_native = INPUT['cli_expected_native_ids']
+    expected_module = INPUT['cli_expected_module_ids']
+    require(cli_discovery == {'selectors': cli_source, 'count': 28, 'ids': expected_source}
+            and len(expected_source) == len(set(expected_source)) == 28
+            and all(name.startswith(cli_source[0] + '.') for name in expected_source),
+            'complete CLI source natural discovery differs')
+    require(module_discovery == {'selectors': cli_module, 'count': 69, 'ids': expected_module}
+            and len(expected_module) == len(set(expected_module)) == 69
+            and len(expected_native) == len(set(expected_native)) == 41
+            and all(name.startswith(cli_module[0] + '.CliNativeTests.') for name in expected_native)
+            and [name for name in expected_module if name.startswith(cli_source[0] + '.')] == expected_source
+            and [name for name in expected_module if name.startswith(cli_module[0] + '.CliNativeTests.')] == expected_native
+            and set(expected_module) == set(expected_source) | set(expected_native),
+            'complete CLI module discovery or source/native partition differs')
+    REPORT.update(cli_source_controls_passed=True, cli_module_discovery_complete=True,
+                  cli_source_natural_count=28, cli_module_natural_count=69,
+                  cli_native_discovered_count=41,
+                  cli_source_natural_ids=pin(OUT / 'cli-source-discovery.stdout'),
+                  cli_module_natural_ids=pin(OUT / 'cli-module-discovery.stdout'))
     REPORT['status'] = 'PASS'
 except BaseException as error:
     REPORT.update(error=repr(error), traceback=traceback.format_exc())

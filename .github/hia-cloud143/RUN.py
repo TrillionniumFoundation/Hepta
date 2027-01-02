@@ -17,7 +17,7 @@ OWNER_PINS = {
     'ORIGINAL_OWNER.py': '415fc329ce3feae64dc6d3dc10aa1863a992d7b6ac1e83bc0df6a4fbaf72ceea',
     'MAINTENANCE_OWNER.py': '45d8226e159a328eeba8daa541b1e1135f282a27cdb9dca395fd9290dd7b256c',
 }
-BRANCH = 'codex/hia-f937-cloud143-generation-a79e-r1'
+BRANCH = 'codex/hia-cli-r5-cloud143-generation-a79e-r1'
 
 
 def require(value, message):
@@ -142,11 +142,19 @@ def main(argv=None):
             report[phase] = COMMON.pin(output / phase / 'REPORT.json')
             tick()
         completed = json.loads((output / 'maintenance/REPORT.json').read_bytes())
-        require(completed['full_refresh_passed'] and completed['related_controls_passed']
-                and completed['completed_stages'] == 143, 'incomplete original source maintenance')
+        require(completed['full_refresh_passed'] is True and completed['related_controls_passed'] is True
+                and completed['completed_stages'] == 143
+                and completed['cli_source_controls_passed'] is True
+                and completed['cli_module_discovery_complete'] is True
+                and completed['cli_native_execution_qualified'] is False,
+                'incomplete original source maintenance or explicit CLI source controls')
         report.update(status='PASS', github=github, candidate_tree=completed['candidate_tree'],
                       source_files=completed['source_files'], source_bytes=completed['source_bytes'],
                       related_natural_count=completed['related_natural_count'],
+                      cli_source_natural_count=completed['cli_source_natural_count'],
+                      cli_module_natural_count=completed['cli_module_natural_count'],
+                      cli_native_discovered_count=completed['cli_native_discovered_count'],
+                      cli_native_execution_qualified=False,
                       changed_outputs=completed['changed_outputs'])
     except BaseException as error:
         report.update(error=repr(error), traceback=traceback.format_exc())

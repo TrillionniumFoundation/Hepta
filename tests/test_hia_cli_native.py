@@ -116,6 +116,389 @@ def entry_outcome(argv, manifest=None, *, owner=None):
 
 
 class CliSourceTests(unittest.TestCase):
+
+    def test_recorded_default_preserves_hosted_build_refusals_before_input(self):
+        from hepta import hia_cli_installation as installation
+        from importlib import import_module
+        targets = [
+            (import_module(module), attribute)
+            for module, attribute in (
+                ("hepta.hia_program_tools", "read_bounded"),
+                ("hepta.hia_core_api", "build_core"),
+                ("hepta.hia_program_aarch64_direct", "build_program_aarch64_direct"),
+                ("hepta.hia_arm64_scalar", "build_macos_arm64_scalar_object"),
+                ("hepta.hia_android_arm64_scalar", "build_android_arm64_scalar_object"),
+            )
+        ]
+        cases = (
+            ("aarch64-direct", "aarch64-unknown-linux-gnu"),
+            ("macos-arm64-scalar-object-hosted", "arm64-apple-macos13"),
+            ("android-arm64-scalar-object-hosted", "aarch64-linux-android"),
+            ("complete-pipeline-source-object", "x86_64-unknown-linux-gnu"),
+        )
+        with tempfile.TemporaryDirectory(prefix="hia-cli-recorded-owner-") as temporary:
+            root = Path(temporary).resolve()
+            package, _, _, _, _ = self._installation_metadata_fixture(root)
+            source, destination = root / "unread.hia", root / "unpublished.o"
+            source.write_bytes(b"input must remain unread")
+            owner = NativeCli(None, None, selection_binding=())
+            with patch.dict(os.environ, environment(), clear=True), \
+                 patch.object(installation, "__file__", str(package / "hia_cli_installation.py")), \
+                 patch("hepta.hia_cli_native.installed_cli", return_value=owner):
+                selected = installation.installed_default_cli()
+            manifest = str(package / installation.SUBDIRECTORY / "bundle/manifest.json")
+
+            def phase(candidate, backend, target, *, incomplete=False):
+                session = CliSession.__new__(CliSession)
+                session.owner, session.common = candidate, {}
+                session.cli = cli
+                session.namespace = SimpleNamespace(
+                    hia_action="build", input=str(source), output=str(destination),
+                    backend=backend, target=target, kind="object", machine_plan=None,
+                    encoding_manifest=None, encoding_manifest_sha256=None,
+                    selfhost_manifest=("unread-compiler.json" if backend == cases[-1][0] and not incomplete else None),
+                    selfhost_manifest_sha256=("d" * 64 if backend == cases[-1][0] and not incomplete else None))
+                return session._effect(35, 0, 0, 0, 0)
+
+            def refusal(candidate, backend, target, *, incomplete=False):
+                try:
+                    phase(candidate, backend, target, incomplete=incomplete)
+                except ValueError as error:
+                    return type(error), str(error)
+                self.fail("recorded native selection admitted a hosted-only build owner")
+
+            with ExitStack() as stack:
+                sentinels = [stack.enter_context(patch.object(module, attribute,
+                    side_effect=AssertionError("selection refusal performed input or build")))
+                    for module, attribute in targets]
+                for backend, target in cases:
+                    for invalid in (False, True):
+                        with self.subTest(backend=backend, invalid_target=invalid):
+                            selected_target = "unsupported-target" if invalid else target
+                            with patch.dict(os.environ, environment({SELECTOR: manifest}), clear=True):
+                                explicit = refusal(NativeCli(None, None), backend, selected_target)
+                            with patch.dict(os.environ, environment(), clear=True):
+                                before = dict(os.environ)
+                                recorded = refusal(selected, backend, selected_target)
+                                self.assertEqual(dict(os.environ), before)
+                            self.assertEqual(recorded, explicit)
+                    # The original unselected continuation remains a separate
+                    # hosted positive. This checks admission, never emission.
+                    with patch.dict(os.environ, environment(), clear=True):
+                        self.assertEqual(phase(NativeCli(None, None), backend, target), (0, 0, 0))
+                with patch.dict(os.environ, environment({SELECTOR: manifest}), clear=True):
+                    explicit = refusal(NativeCli(None, None), cases[-1][0], cases[-1][1], incomplete=True)
+                with patch.dict(os.environ, environment(), clear=True):
+                    self.assertEqual(refusal(selected, cases[-1][0], cases[-1][1], incomplete=True), explicit)
+                for sentinel in sentinels:
+                    sentinel.assert_not_called()
+            self.assertEqual(source.read_bytes(), b"input must remain unread")
+            self.assertFalse(destination.exists())
+
+
+    def test_recorded_cli_discovery_projects_one_declaration_without_selection(self):
+        from hepta.hia_cli_installation import native_cli_installation_profile, FOREIGN_OWNERS
+        from hepta.hia_language_registry import language_registry, render_language_reference
+        from hepta.hia_optimization import native_optimization_cli_profile
+        with patch("subprocess.Popen", side_effect=AssertionError("discovery launched a process")), \
+             patch("hepta.hia_cli_installation._admit_installation",
+                   side_effect=AssertionError("discovery inspected an installation")), \
+             patch("hepta.hia_cli_installation.installed_default_cli",
+                   side_effect=AssertionError("discovery selected the default owner")), \
+             patch("hepta.hia_cli_native.installed_cli",
+                   side_effect=AssertionError("discovery selected a native owner")), \
+             patch("hepta.hia_cli_native._load_manifest",
+                   side_effect=AssertionError("discovery loaded a native image")):
+            expected = native_cli_installation_profile()
+            registry = language_registry()
+            capabilities = cli.agent_capabilities()
+            reference = render_language_reference()
+        self.assertEqual(registry["cli_installation"], expected)
+        self.assertEqual(capabilities["cli_installation"], expected)
+        self.assertEqual(capabilities["language_registry"], registry)
+        self.assertEqual(expected["native_owner_profile"], native_optimization_cli_profile())
+        self.assertEqual(expected["retained_foreign_owners"], list(FOREIGN_OWNERS))
+        self.assertEqual(expected["selection_order"], [
+            "explicit HEPTA_HIA_CLI_MANIFEST",
+            "recorded native CLI in this installed package",
+            "original hosted development entry when no installation is present",
+        ])
+        self.assertEqual(expected["installation_record"], "_data/hia-native-cli/installation.json")
+        self.assertEqual(expected["selected_owner"], "native-cli-control-format")
+        self.assertEqual(expected["invalid_or_unreadable_installation"], "reject")
+        self.assertEqual(expected["unsupported_native_action_or_owner"], "original native refusal")
+        self.assertTrue(expected["requires_matching_source_cold_build"])
+        self.assertTrue(expected["ordinary_entry_without_manifest_environment"])
+        for name in ("hosted_fallback_after_selected_refusal",
+                     "discovery_observes_or_activates_installation",
+                     "qualification_granted", "whole_cli_native", "whole_core_native", "worker_native"):
+            self.assertIs(expected[name], False, name)
+        self.assertIn("## Ordinary CLI installation", reference)
+        self.assertIn(expected["installation_record"], reference)
+        self.assertIn(expected["selected_owner"], reference)
+        for owner in FOREIGN_OWNERS:
+            self.assertIn(owner, reference)
+
+    def test_recorded_cli_discovery_is_detached_and_ignores_active_environment(self):
+        from hepta.hia_cli_installation import native_cli_installation_profile
+        from hepta.hia_language_registry import language_registry
+        expected = native_cli_installation_profile()
+        registry = language_registry()
+        with patch.dict(os.environ, {SELECTOR: "/not-read-by-discovery/manifest.json"}), \
+             patch("hepta.hia_cli_installation._admit_installation",
+                   side_effect=AssertionError("discovery admitted a local installation")), \
+             patch("hepta.hia_cli_native.installed_cli",
+                   side_effect=AssertionError("discovery followed the ambient selector")), \
+             patch("subprocess.Popen", side_effect=AssertionError("discovery launched a process")):
+            declaration = native_cli_installation_profile()
+            selected_registry = language_registry()
+            self.assertEqual(declaration, expected)
+            self.assertEqual(selected_registry, registry)
+            self.assertEqual(cli.agent_capabilities()["cli_installation"], expected)
+            declaration["retained_foreign_owners"].clear()
+            declaration["selection_order"].reverse()
+            declaration["native_owner_profile"]["route_source_files"].clear()
+            selected_registry["cli_installation"]["native_owner_profile"]["profiles"].clear()
+            selected_registry["cli_installation"]["whole_core_native"] = True
+            self.assertEqual(native_cli_installation_profile(), expected)
+            self.assertEqual(language_registry(), registry)
+            self.assertEqual(cli.agent_capabilities()["cli_installation"], expected)
+
+    @staticmethod
+    def _installation_metadata_fixture(root):
+        # Inert byte fixtures exercise admission only; they are never mapped or
+        # reported as a cold compiler or native execution qualification.
+        from hepta import hia_cli_installation as installation
+        from hepta.hia_cli_native import CLI_PROFILE, SCHEMA, FORMAT_SCHEMA
+        encode = lambda value: (json.dumps(value, sort_keys=True, indent=2) + "\n").encode()
+        names = {"cli.py", "hia_cli_native.py", "hia_core_api.py", "hia_native_helpers.py",
+                 "hia_optimization.py", "hia_json_preflight_native.py", "hia_cli_installation.py"}
+        owners = {name: ("inert owner " + name).encode() for name in names}
+        sources = {name: ("inert " + name + " source").encode() for name in ("control", "format")}
+        compiler = sha256(b"inert compiler").hexdigest()
+        cold = sha256(b"inert cold identity").hexdigest()
+        payload, children = {}, {}
+        for name, schema in (("control", CONTROL_SCHEMA), ("format", FORMAT_SCHEMA)):
+            image = "cli-" + name + ".image.bin"
+            payload[name + "/" + image] = ("not executable: " + name).encode()
+            child = {"schema": schema, "source_sha256": sha256(sources[name]).hexdigest(),
+                     "image_path": image, "image_sha256": sha256(payload[name + "/" + image]).hexdigest(),
+                     "compiler_sha256": compiler}
+            payload[name + "/manifest.json"] = encode(child)
+            children[name] = {"manifest": child}
+        bundle = {"schema": SCHEMA, "profile": CLI_PROFILE,
+                  "route_sources": {name: sha256(owners[name]).hexdigest() for name in CLI_PROFILE["route_source_files"]}}
+        for name in ("control", "format"):
+            bundle[name + "_manifest"] = name + "/manifest.json"
+            bundle[name + "_manifest_sha256"] = sha256(payload[name + "/manifest.json"]).hexdigest()
+        source_manifest = {"hepta/" + name: sha256(raw).hexdigest() for name, raw in owners.items()}
+        source_manifest.update({"examples/hia_bootstrap/cli_" + name + ".hepta": sha256(raw).hexdigest()
+                                for name, raw in sources.items()})
+        source_manifest["tools/install_hia_cli_native.py"] = sha256(b"inert installer").hexdigest()
+        build = {"schema": "hepta.hia.cli-native-build.v1", "scope": "MATCHING_SOURCE_COLD_BUILD",
+                 "bundle": bundle, "optimization_control_profile": CLI_PROFILE,
+                 "source_manifest": source_manifest, "owner_sources_before": dict(source_manifest),
+                 "owner_sources_after": dict(source_manifest), "children": children,
+                 "compiler_sha256": compiler, "cold_report_sha256": cold,
+                 "retained_foreign_owners": list(installation.FOREIGN_OWNERS),
+                 "optimization_semantic_checker_owned_by_HIA": False, "native_compiler_profile_expanded": False,
+                 "whole_cli_native": False, "whole_native_delivery_qualified": False, "production_activated": False}
+        payload["manifest.json"], payload["build.json"] = encode(bundle), encode(build)
+        package = root / "hepta"
+        package.mkdir()
+        for name, raw in owners.items():
+            (package / name).write_bytes(raw)
+        for name, raw in sources.items():
+            target = package / "_data/examples/hia_bootstrap" / ("cli_" + name + ".hepta")
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(raw)
+        record = {"schema": installation.SCHEMA,
+                  "members": {name: sha256(raw).hexdigest() for name, raw in payload.items()},
+                  "owner_sources": {name: sha256(raw).hexdigest() for name, raw in owners.items()},
+                  "compiler_sha256": compiler, "cold_report_sha256": cold,
+                  "selected_owner": "native-cli-control-format",
+                  "retained_foreign_owners": list(installation.FOREIGN_OWNERS), "whole_cli_native": False,
+                  "whole_core_native": False, "worker_native": False}
+        destination = package / installation.SUBDIRECTORY
+        for name, raw in payload.items():
+            path = destination / "bundle" / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(raw)
+        (destination / "installation.json").write_bytes(encode(record))
+        return package, payload, owners, sources, build
+
+    def test_default_installation_admits_complete_record_without_executing_an_image(self):
+        from hepta import hia_cli_installation as installation
+        with tempfile.TemporaryDirectory(prefix="hia-cli-record-") as temporary:
+            package, payload, owners, sources, build = self._installation_metadata_fixture(Path(temporary).resolve())
+            with patch("hepta.hia_cli_native.installed_cli", side_effect=AssertionError("image selection entered")):
+                self.assertEqual(installation._admit_payload(payload, owners, sources), build)
+                manifest, held = installation._admit_installation(package)
+            self.assertEqual(manifest, package / installation.SUBDIRECTORY / "bundle/manifest.json")
+            self.assertIn(package / "hia_cli_installation.py", held)
+            self.assertEqual(held[manifest][0], payload["manifest.json"])
+            self.assertIs(build["whole_cli_native"], False)
+            self.assertEqual(build["retained_foreign_owners"], installation.FOREIGN_OWNERS)
+
+    def test_default_installation_refuses_development_scope_and_rehashed_source_substitutions(self):
+        from hepta import hia_cli_installation as installation
+        with tempfile.TemporaryDirectory(prefix="hia-cli-record-") as temporary:
+            _, payload, owners, sources, original = self._installation_metadata_fixture(Path(temporary).resolve())
+            mutations = [lambda b: b.update(scope="DEVELOPMENT_ONLY_NOT_MATCHING_SOURCE_COLD"),
+                         lambda b: b.update(cold_report_sha256=None),
+                         lambda b: b.update(compiler_sha256="0" * 64),
+                         lambda b: b.update(owner_sources_before={}, owner_sources_after={}),
+                         lambda b: b["source_manifest"].pop("tools/install_hia_cli_native.py"),
+                         lambda b: b["source_manifest"].update({"hepta/hia_cli_installation.py": "0" * 64}),
+                         lambda b: b["owner_sources_after"].update({"hepta/cli.py": "0" * 64}),
+                         lambda b: b["children"]["control"]["manifest"].update(image_sha256="0" * 64),
+                         lambda b: b.update(retained_foreign_owners=[])]
+            for flag in ("whole_cli_native", "whole_native_delivery_qualified", "production_activated",
+                         "optimization_semantic_checker_owned_by_HIA", "native_compiler_profile_expanded"):
+                mutations.append(lambda b, flag=flag: b.update({flag: True}))
+            for index, mutate in enumerate(mutations):
+                changed = json.loads(json.dumps(original))
+                mutate(changed)
+                candidate = {**payload, "build.json": json.dumps(changed).encode()}
+                with self.subTest(mutation=index), self.assertRaises(ValueError):
+                    installation._admit_payload(candidate, owners, sources)
+            for name in payload:
+                with self.subTest(missing=name), self.assertRaises(ValueError):
+                    installation._admit_payload({k: v for k, v in payload.items() if k != name}, owners, sources)
+
+    def test_default_installation_absence_and_incomplete_records_are_distinct(self):
+        from hepta import hia_cli_installation as installation
+        with tempfile.TemporaryDirectory(prefix="hia-cli-record-") as temporary:
+            root = Path(temporary).resolve()
+            package = root / "hepta"
+            package.mkdir()
+            self.assertIsNone(installation._admit_installation(package))
+            destination = package / installation.SUBDIRECTORY
+            destination.mkdir(parents=True)
+            with self.assertRaises(FileNotFoundError):
+                installation._admit_installation(package)
+            marker = destination / "installation.json"
+            for raw in (b"{}", b'{"schema":1,"schema":2}', b'{"schema":NaN}'):
+                marker.write_bytes(raw)
+                with self.subTest(record=raw), self.assertRaises(ValueError):
+                    installation._admit_installation(package)
+
+    def test_default_installation_checks_each_package_source_image_and_record(self):
+        from hepta import hia_cli_installation as installation
+        with tempfile.TemporaryDirectory(prefix="hia-cli-record-") as temporary:
+            package, payload, owners, _, _ = self._installation_metadata_fixture(Path(temporary).resolve())
+            destination = package / installation.SUBDIRECTORY
+            paths = [package / name for name in owners]
+            paths += [destination / "bundle" / name for name in payload]
+            for path in paths:
+                original = path.read_bytes()
+                try:
+                    path.write_bytes(original + b" ")
+                    with self.subTest(changed=str(path)), self.assertRaises(ValueError):
+                        installation._admit_installation(package)
+                finally:
+                    path.write_bytes(original)
+            marker = destination / "installation.json"
+            original = marker.read_bytes()
+            try:
+                record = json.loads(original)
+                record["whole_core_native"] = True
+                marker.write_text(json.dumps(record))
+                with self.assertRaises(ValueError):
+                    installation._admit_installation(package)
+            finally:
+                marker.write_bytes(original)
+            self.assertIsNotNone(installation._admit_installation(package))
+
+    def test_default_installation_rejects_linked_and_oversized_input_files(self):
+        from hepta import hia_cli_installation as installation
+        with tempfile.TemporaryDirectory(prefix="hia-cli-path-") as temporary:
+            root = Path(temporary).resolve()
+            ordinary = root / "ordinary"
+            ordinary.write_bytes(b"bytes")
+            self.assertEqual(installation._read(ordinary, 5)[0], b"bytes")
+            with self.assertRaises(ValueError):
+                installation._read(ordinary, 4)
+            link = root / "symbolic"
+            link.symlink_to(ordinary)
+            with self.assertRaises(ValueError):
+                installation._read(link, 5)
+            os.link(ordinary, root / "hard")
+            with self.assertRaises(ValueError):
+                installation._read(ordinary, 5)
+
+    def test_explicit_native_cli_selection_precedes_any_default_installation(self):
+        with patch.dict(os.environ, {SELECTOR: "explicit-original-manifest"}), \
+             patch("hepta.hia_cli_installation.installed_default_cli", side_effect=AssertionError("default entered")), \
+             patch("hepta.hia_cli_native.installed_cli") as select:
+            select.return_value.run.return_value = 31
+            self.assertEqual(cli.hia_main(["--version"]), 31)
+            select.assert_called_once_with("explicit-original-manifest")
+            select.return_value.run.assert_called_once_with(["--version"], cli)
+            select.side_effect = ValueError("original explicit refusal")
+            with self.assertRaisesRegex(ValueError, "original explicit refusal"):
+                cli.hia_main(["--version"])
+
+    def test_recorded_default_uses_existing_owner_without_environment_or_hosted_fallback(self):
+        from hepta import hia_cli_installation as installation
+        with tempfile.TemporaryDirectory(prefix="hia-cli-default-") as temporary:
+            package, _, _, _, _ = self._installation_metadata_fixture(Path(temporary).resolve())
+            owner = SimpleNamespace(_selection_binding=(), run=lambda argv, module: 23)
+            with patch.dict(os.environ, environment(), clear=True), \
+                 patch.object(installation, "__file__", str(package / "hia_cli_installation.py")), \
+                 patch("hepta.hia_cli_native.installed_cli", return_value=owner) as select, \
+                 patch.object(cli, "_reference_hia_main", side_effect=AssertionError("hosted fallback")), \
+                 patch("hepta.hia_program_tools.read_bounded", side_effect=AssertionError("input was read")):
+                before = dict(os.environ)
+                self.assertEqual(cli.hia_main(["--version"]), 23)
+                select.assert_called_once_with(str(package / installation.SUBDIRECTORY / "bundle/manifest.json"))
+                self.assertEqual(dict(os.environ), before)
+                self.assertTrue(owner._selection_binding)
+                def refuse(argv, module):
+                    raise ValueError("existing owner refused unsupported action")
+                owner.run = refuse
+                with self.assertRaisesRegex(ValueError, "existing owner refused"):
+                    cli.hia_main(["module-source-map", "unread-input.json"])
+                self.assertEqual(dict(os.environ), before)
+
+    def test_absent_default_preserves_the_original_development_entry(self):
+        with patch.dict(os.environ, environment(), clear=True), \
+             patch("hepta.hia_cli_installation.installed_default_cli", return_value=None), \
+             patch("hepta.hia_cli_native.installed_cli", side_effect=AssertionError("image selection entered")), \
+             patch.object(cli, "_reference_hia_main", return_value=17) as reference:
+            self.assertEqual(cli.hia_main(["verify", "unread-input.json"]), 17)
+            reference.assert_called_once_with(["verify", "unread-input.json"])
+
+    def test_default_selection_detects_source_change_during_original_owner_loading(self):
+        from hepta import hia_cli_installation as installation
+        with tempfile.TemporaryDirectory(prefix="hia-cli-default-") as temporary:
+            package, _, _, _, _ = self._installation_metadata_fixture(Path(temporary).resolve())
+            target = package / "hia_core_api.py"
+            def load(manifest):
+                target.write_bytes(target.read_bytes() + b"changed")
+                return SimpleNamespace(_selection_binding=())
+            with patch.object(installation, "__file__", str(package / "hia_cli_installation.py")), \
+                 patch("hepta.hia_cli_native.installed_cli", side_effect=load), self.assertRaises(ValueError):
+                installation.installed_default_cli()
+
+    def test_default_install_author_rejects_unqualified_cold_before_creating_selection(self):
+        from tools.install_hia_cli_native import install
+        from hepta.hia_cli_installation import SUBDIRECTORY
+        with tempfile.TemporaryDirectory(prefix="hia-cli-install-") as temporary:
+            root = Path(temporary).resolve()
+            package = root / "hepta"
+            package.mkdir()
+            manifest, compiler, report = root / "manifest.json", root / "compiler", root / "cold.json"
+            manifest.write_bytes(b"{}")
+            compiler.write_bytes(b"not-qualified")
+            report.write_bytes(b"{}")
+            with self.assertRaises(ValueError):
+                install(manifest, package, compiler=compiler, cold_report=report)
+            self.assertFalse((package / SUBDIRECTORY).exists())
+
+
+
+
     def test_complete_regeneration_and_unchanged_native_profile(self):
         from hepta.hia_agent_assembly import render_assembly
         from tools import generate_hia_cli_control, generate_hia_cli_format
@@ -457,7 +840,500 @@ print(json.dumps({'control_calls':control.calls,'formatter_calls':formatter.call
         self.assertIs(report["input_or_backend_entered"], False)
 
 
+    def test_default_installation_access_errors_never_select_hosted_cli(self):
+        from hepta import hia_cli_installation as installation
+        with tempfile.TemporaryDirectory(prefix="hia-cli-unreadable-") as temporary:
+            package = Path(temporary).resolve() / "hepta"
+            package.mkdir()
+            fake_module = package / "hia_cli_installation.py"
+            fake_module.write_text("# inert module-location fixture\n")
+            data = package / "_data"
+            data.mkdir()
+            original_lstat = Path.lstat
+            for inaccessible in (data, package / installation.SUBDIRECTORY):
+                for error in (PermissionError(13, "inaccessible installation"),
+                              OSError(5, "installation metadata I/O failed"),
+                              NotADirectoryError(20, "installation parent is not a directory")):
+                    def reject(path, *args, **kwargs):
+                        if path == inaccessible:
+                            raise error
+                        return original_lstat(path, *args, **kwargs)
+                    with self.subTest(path=str(inaccessible), error=type(error).__name__), \
+                         patch.dict(os.environ, environment(), clear=True), \
+                         patch.object(installation, "__file__", str(fake_module)), \
+                         patch.object(Path, "lstat", new=reject), \
+                         patch.object(cli, "_reference_hia_main",
+                                      side_effect=AssertionError("hosted fallback entered")) as hosted, \
+                         patch("hepta.hia_cli_native.installed_cli",
+                               side_effect=AssertionError("native image selected before admission")) as selected:
+                        with self.assertRaises(type(error)) as caught:
+                            cli.hia_main(["--version"])
+                        self.assertIs(caught.exception, error)
+                        hosted.assert_not_called()
+                        selected.assert_not_called()
+
+    def test_default_installation_dangling_parent_and_selection_are_refusals(self):
+        from hepta import hia_cli_installation as installation
+        with tempfile.TemporaryDirectory(prefix="hia-cli-dangling-") as temporary:
+            root = Path(temporary).resolve()
+            package = root / "hepta"
+            package.mkdir()
+            data = package / "_data"
+            data.symlink_to(root / "missing-data", target_is_directory=True)
+            with self.assertRaises(ValueError):
+                installation._admit_installation(package)
+            data.unlink()
+            data.mkdir()
+            selected = package / installation.SUBDIRECTORY
+            selected.symlink_to(root / "missing-installation", target_is_directory=True)
+            with self.assertRaises(ValueError):
+                installation._admit_installation(package)
+            selected.unlink()
+            self.assertIsNone(installation._admit_installation(package))
+
+    def test_install_publisher_requires_capabilities_and_closed_create_only_members(self):
+        from tools import install_hia_cli_native as author
+        with patch.object(os, "supports_dir_fd", set()):
+            with self.assertRaisesRegex(ValueError, "directory-relative"):
+                author._publication_support()
+        author._publication_support()
+        with tempfile.TemporaryDirectory(prefix="hia-cli-dirfd-") as temporary:
+            root = Path(temporary).resolve()
+            destination = root / "installation"
+            destination.mkdir()
+            member = "bundle/control/manifest.json"
+            with author._directory(destination) as descriptor:
+                author._write_new(descriptor, member, b"complete inert record\n")
+                with self.assertRaises(FileExistsError):
+                    author._write_new(descriptor, member, b"replacement forbidden\n")
+                for foreign in ("../outside", "/absolute", "bundle/../outside",
+                                "bundle/control/unlisted", "installation.json/child"):
+                    with self.subTest(path=foreign), self.assertRaises(ValueError):
+                        author._write_new(descriptor, foreign, b"must not be written")
+            target = destination / member
+            self.assertEqual(target.read_bytes(), b"complete inert record\n")
+            self.assertEqual(stat.S_IMODE(target.lstat().st_mode), 0o400)
+            self.assertEqual(target.lstat().st_nlink, 1)
+            self.assertEqual(sorted(p.relative_to(root).as_posix()
+                                    for p in root.rglob("*") if p.is_file()),
+                             ["installation/bundle/control/manifest.json"])
+
+    def test_install_publisher_refuses_parent_symlink_replacement_before_write(self):
+        from tools import install_hia_cli_native as author
+        with tempfile.TemporaryDirectory(prefix="hia-cli-parent-race-") as temporary:
+            root = Path(temporary).resolve()
+            destination, outside = root / "installation", root / "outside"
+            destination.mkdir()
+            outside.mkdir()
+            original_open = os.open
+            replaced = []
+            def swap(path, flags, *args, **kwargs):
+                if path == "control" and kwargs.get("dir_fd") is not None and not replaced:
+                    parent = destination / "bundle/control"
+                    parent.rename(destination / "bundle/retained-control")
+                    parent.symlink_to(outside, target_is_directory=True)
+                    replaced.append(True)
+                return original_open(path, flags, *args, **kwargs)
+            with author._directory(destination) as descriptor:
+                with patch.object(os, "open", side_effect=swap):
+                    with self.assertRaises(OSError):
+                        author._write_new(descriptor, "bundle/control/manifest.json",
+                                          b"must not escape through the substituted parent")
+            self.assertEqual(replaced, [True])
+            self.assertEqual(list(outside.iterdir()), [])
+            self.assertEqual(list((destination / "bundle/retained-control").iterdir()), [])
+
+    def test_install_publisher_refuses_package_ancestor_symlink_replacement(self):
+        from tools import install_hia_cli_native as author
+        with tempfile.TemporaryDirectory(prefix="hia-cli-root-race-") as temporary:
+            root = Path(temporary).resolve()
+            package, outside = root / "hepta", root / "outside"
+            package.mkdir()
+            outside.mkdir()
+            original_open = os.open
+            replaced = []
+            def swap(path, flags, *args, **kwargs):
+                if path == "hepta" and kwargs.get("dir_fd") is not None and not replaced:
+                    package.rename(root / "retained-hepta")
+                    package.symlink_to(outside, target_is_directory=True)
+                    replaced.append(True)
+                return original_open(path, flags, *args, **kwargs)
+            with patch.object(os, "open", side_effect=swap):
+                with self.assertRaises(OSError):
+                    with author._directory(package) as descriptor:
+                        author._write_new(descriptor, "installation.json", b"must not escape")
+            self.assertEqual(replaced, [True])
+            self.assertEqual(list(outside.iterdir()), [])
+            self.assertEqual(list((root / "retained-hepta").iterdir()), [])
+
+
 class CliNativeTests(unittest.TestCase):
+
+    def test_actual_recorded_default_refuses_hosted_build_owners_before_input(self):
+        cold = os.environ.get(COLD)
+        if cold is None:
+            self.skipTest("recorded selection requires the original matching-source cold report")
+        from hepta.hia_agent_contract import DISCOVERY_FILES, NATIVE_SOURCE_FILES, SOURCE_BUILD_FILES, COMPILER_BUILD_FILES, SCALAR_LEAF_BUILD_FILES, PUBLICATION_BUILD_FILES, BACKEND_BUILD_FILES, EMITTER_BUILD_FILES, BYTE_WRAPPER_BUILD_FILES, MACHINE_OBJECT_BUILD_FILES, EXECUTION_OBSERVATION_BUILD_FILES, CONTINUATION_BUILD_FILES, OBJECT_VALIDATION_FILES
+        from tools.install_hia_cli_native import install
+        case = (self.folder / "installed-default-owner-refusals").resolve()
+        case.mkdir(mode=0o700)
+        source, wheels, installed = case / "source", case / "wheels", case / "installed"
+        source.mkdir(mode=0o700)
+        resources = ((tuple("docs/" + name for name in DISCOVERY_FILES) + NATIVE_SOURCE_FILES
+                      + SOURCE_BUILD_FILES + COMPILER_BUILD_FILES + SCALAR_LEAF_BUILD_FILES + PUBLICATION_BUILD_FILES)
+                     + BACKEND_BUILD_FILES + EMITTER_BUILD_FILES + BYTE_WRAPPER_BUILD_FILES + MACHINE_OBJECT_BUILD_FILES
+                     + EXECUTION_OBSERVATION_BUILD_FILES + CONTINUATION_BUILD_FILES + OBJECT_VALIDATION_FILES)
+        shutil.copytree(ROOT / "hepta", source / "hepta", ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+        for name in (*resources, "setup.py", "pyproject.toml", "MANIFEST.in"):
+            target = source / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ROOT / name, target)
+        input_path = case / "unread.hia"
+        input_path.write_bytes(b"refusal must precede program input")
+        packaging_python = os.environ.get("HEPTA_HIA_TEST_PACKAGING_PYTHON", sys.executable)
+        records = []
+        report = {"schema": "hepta.hia.recorded-cli-owner-refusals.v1", "status": "HOLD",
+                  "source_scope": self.scope, "processes": records,
+                  "whole_cli_native": False, "whole_core_native": False, "worker_native": False}
+
+        def command(arguments, label, *, env=None):
+            result = subprocess.run(arguments, cwd=case, env=env, capture_output=True, timeout=120)
+            (case / (label + ".stdout")).write_bytes(result.stdout)
+            (case / (label + ".stderr")).write_bytes(result.stderr)
+            records.append({"label": label, "argv": arguments, "returncode": result.returncode,
+                            "stdout_sha256": sha256(result.stdout).hexdigest(),
+                            "stderr_sha256": sha256(result.stderr).hexdigest()})
+            (case / "processes.json").write_text(json.dumps(records, sort_keys=True, indent=2) + "\n")
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            return result
+
+        child = r'''
+import argparse,importlib.abc,importlib.metadata,io,json,os,sys
+from contextlib import ExitStack,redirect_stdout,redirect_stderr
+from hashlib import sha256
+from importlib import import_module
+from pathlib import Path
+from unittest.mock import patch
+installed=Path(sys.argv[1]).resolve(strict=True)
+input_path=Path(sys.argv[2]).resolve(strict=True)
+sys.path.insert(0,str(installed))
+assert not any(key.startswith("HEPTA_HIA_") for key in os.environ)
+class NoTools(importlib.abc.MetaPathFinder):
+ def find_spec(self,fullname,path=None,target=None):
+  if fullname=="tools" or fullname.startswith("tools."):
+   raise AssertionError("recorded selection imported authoring tools")
+sys.meta_path.insert(0,NoTools())
+from hepta import cli
+from hepta.hia_cli_native import installed_cli,SELECTOR
+from hepta.hia_cli_installation import SUBDIRECTORY
+entries=[e for e in importlib.metadata.distribution("hia-core").entry_points
+         if e.group=="console_scripts" and e.name=="hia"]
+assert len(entries)==1 and entries[0].value=="hepta.cli:hia_main"
+entry=entries[0].load()
+manifest=installed/"hepta"/SUBDIRECTORY/"bundle/manifest.json"
+owner=installed_cli(str(manifest))
+native_returns={"control":[],"format":[]}
+for name,image in (("control",owner.control),("format",owner.formatter)):
+ original=image._entry
+ def observed(*args,_name=name,_original=original):
+  value=_original(*args)
+  native_returns[_name].append(int(value))
+  return value
+ image._entry=observed
+def forbidden(*args,**kwargs):
+ raise AssertionError("refused recorded owner performed a hosted, input or build effect")
+cli._reference_hia_main=forbidden
+argparse.ArgumentParser=forbidden
+names=(
+ ("hepta.hia_program_tools","read_bounded"),
+ ("hepta.hia_core_api","build_core"),
+ ("hepta.hia_program_aarch64_direct","build_program_aarch64_direct"),
+ ("hepta.hia_program_aarch64_direct","emit_program_aarch64_direct"),
+ ("hepta.hia_arm64_scalar","build_macos_arm64_scalar_object"),
+ ("hepta.hia_arm64_scalar","emit_macos_arm64_scalar_object"),
+ ("hepta.hia_android_arm64_scalar","build_android_arm64_scalar_object"),
+ ("hepta.hia_android_arm64_scalar","emit_android_arm64_scalar_object"),
+ ("hepta.hia_complete_pipeline_source","_build_core_pipeline_object"),
+)
+# Resolve real modules before applying sentinels, so no imported alias can
+# retain a sentinel after this isolated observation.
+targets=[(import_module(module),attribute) for module,attribute in names]
+cases=(
+ ("aarch64-direct","aarch64-unknown-linux-gnu","E_HIA_PROGRAM_AARCH64_DIRECT",[]),
+ ("macos-arm64-scalar-object-hosted","arm64-apple-macos13","E_HIA_MACOS_ARM64_SCALAR",[]),
+ ("android-arm64-scalar-object-hosted","aarch64-linux-android","E_HIA_ANDROID_ARM64_SCALAR",[]),
+ ("complete-pipeline-source-object","x86_64-unknown-linux-gnu","E_HIA_SELFHOST_PROFILE",
+  ["--selfhost-manifest","unread-compiler.json","--selfhost-manifest-sha256","d"*64]),
+)
+def call(argv):
+ output,errors=io.StringIO(),io.StringIO()
+ with redirect_stdout(output),redirect_stderr(errors):
+  try:kind,code="return",entry(argv)
+  except SystemExit as error:kind,code="exit",error.code
+ return {"kind":kind,"code":code,"stdout":output.getvalue(),"stderr":errors.getvalue()}
+rows=[]
+input_before=input_path.read_bytes()
+with ExitStack() as stack:
+ sentinels=[stack.enter_context(patch.object(module,attribute,side_effect=forbidden))
+            for module,attribute in targets]
+ for backend,target,error_code,tail in cases:
+  for invalid in (False,True):
+   destination=Path.cwd()/(backend+("-wrong-target" if invalid else "")+".o")
+   argv=["build",str(input_path),"-o",str(destination),"--backend",backend,
+         "--target",("x86_64-unknown-linux-gnu" if target!="x86_64-unknown-linux-gnu"
+                     else "aarch64-unknown-linux-gnu") if invalid else target]+tail
+   before=dict(os.environ)
+   ordinary=call(argv)
+   assert dict(os.environ)==before and SELECTOR not in os.environ
+   os.environ[SELECTOR]=str(manifest)
+   try:explicit=call(argv)
+   finally:del os.environ[SELECTOR]
+   assert ordinary==explicit,(backend,invalid,ordinary,explicit)
+   assert ordinary["kind"]=="return" and ordinary["code"]==2 and ordinary["stderr"]=="",ordinary
+   document=json.loads(ordinary["stdout"])
+   assert document["ok"] is False and document["status"]=="error"
+   if not invalid:
+    diagnostic,=document["diagnostics"]
+    assert diagnostic["code"]=="E_DRIVER" and error_code+": " in diagnostic["message"],diagnostic
+   assert not destination.exists()
+   rows.append({"backend":backend,"target":target,"invalid_target":invalid,
+                "argv":argv,"ordinary":ordinary,"explicit":explicit,
+                "input_read":False,"output_created":False})
+ for sentinel in sentinels:sentinel.assert_not_called()
+assert input_path.read_bytes()==input_before and all(native_returns.values())
+assert SELECTOR not in os.environ and sys.flags.isolated and sys.flags.no_site and os.environ["PATH"]==""
+assert not any(name=="tools" or name.startswith("tools.") for name in sys.modules)
+print(json.dumps({"schema":"hepta.hia.recorded-cli-owner-refusals-observation.v1",
+ "status":"PASS_RECORDED_OWNER_REFUSALS","console_entry_point":entries[0].value,
+ "manifest_environment_present":False,"cases":rows,"native_returns":native_returns,
+ "input_sha256":sha256(input_before).hexdigest(),"input_reads":0,"output_creations":0,
+ "whole_cli_native":False,"whole_core_native":False,"worker_native":False},sort_keys=True))
+'''
+        try:
+            command([packaging_python, "-B", "-m", "pip", "wheel", "--no-cache-dir", "--no-deps",
+                     "--no-index", "--no-build-isolation", "--wheel-dir", str(wheels), str(source)], "wheel-build")
+            wheel, = wheels.glob("*.whl")
+            command([packaging_python, "-B", "-m", "pip", "install", "--no-cache-dir", "--no-deps",
+                     "--no-index", "--target", str(installed), str(wheel)], "wheel-install")
+            install(self.manifest.resolve(strict=True), (installed / "hepta").resolve(strict=True),
+                    compiler=self.compiler.resolve(strict=True), cold_report=Path(cold).resolve(strict=True))
+            script = case / "installed-owner-refusals.py"
+            script.write_text(child)
+            result = command([sys.executable, "-I", "-S", "-B", str(script), str(installed), str(input_path)],
+                             "installed-owner-refusals", env=environment({"PATH": "", "PYTHONPATH": ""}))
+            observed = json.loads(result.stdout)
+            self.assertEqual(observed["status"], "PASS_RECORDED_OWNER_REFUSALS")
+            self.assertEqual(len(observed["cases"]), 8)
+            self.assertTrue(all(observed["native_returns"].values()))
+            self.assertEqual((observed["input_reads"], observed["output_creations"]), (0, 0))
+            report.update(status=observed["status"], observation=observed,
+                          wheel_sha256=sha256(wheel.read_bytes()).hexdigest())
+            self.observations.append({"test": self.id(), "report": str(case / "report.json"),
+                                      "cases": 8, "manifest_environment_present": False})
+        except BaseException as error:
+            report.update(error_type=type(error).__name__, error=str(error))
+            raise
+        finally:
+            (case / "report.json").write_text(json.dumps(report, sort_keys=True, indent=2) + "\n")
+
+    def test_actual_installed_default_native_cli_without_manifest_environment(self):
+        cold = os.environ.get(COLD)
+        if cold is None:
+            self.skipTest("ordinary default installation requires the original matching-source cold report")
+        from hepta.hia_agent_contract import DISCOVERY_FILES, NATIVE_SOURCE_FILES, SOURCE_BUILD_FILES, COMPILER_BUILD_FILES, SCALAR_LEAF_BUILD_FILES, PUBLICATION_BUILD_FILES, BACKEND_BUILD_FILES, EMITTER_BUILD_FILES, BYTE_WRAPPER_BUILD_FILES, MACHINE_OBJECT_BUILD_FILES, EXECUTION_OBSERVATION_BUILD_FILES, CONTINUATION_BUILD_FILES, OBJECT_VALIDATION_FILES
+        from tests.test_hia_agent_entry import fixture
+        from tools.install_hia_cli_native import install
+        from hepta.hia_cli_installation import SUBDIRECTORY
+        case = (self.folder / "installed-default-native").resolve()
+        case.mkdir(mode=0o700)
+        source, wheels, installed = case / "source", case / "wheels", case / "installed"
+        source.mkdir(mode=0o700)
+        resources = ((tuple("docs/" + name for name in DISCOVERY_FILES) + NATIVE_SOURCE_FILES
+                      + SOURCE_BUILD_FILES + COMPILER_BUILD_FILES + SCALAR_LEAF_BUILD_FILES + PUBLICATION_BUILD_FILES)
+                     + BACKEND_BUILD_FILES + EMITTER_BUILD_FILES + BYTE_WRAPPER_BUILD_FILES + MACHINE_OBJECT_BUILD_FILES
+                     + EXECUTION_OBSERVATION_BUILD_FILES + CONTINUATION_BUILD_FILES + OBJECT_VALIDATION_FILES)
+        shutil.copytree(ROOT / "hepta", source / "hepta", ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+        for name in (*resources, "setup.py", "pyproject.toml", "MANIFEST.in"):
+            target = source / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ROOT / name, target)
+        inputs = case / "input.hia"
+        inputs.write_text(json.dumps(fixture()))
+        packaging_python = os.environ.get("HEPTA_HIA_TEST_PACKAGING_PYTHON", sys.executable)
+        records = []
+        report = {"schema": "hepta.hia.installed-default-cli-observation.v1", "status": "HOLD",
+                  "source_scope": self.scope, "processes": records, "whole_cli_native": False,
+                  "whole_core_native": False, "worker_native": False}
+
+        def command(arguments, label, *, env=None):
+            result = subprocess.run(arguments, cwd=case, env=env, capture_output=True, timeout=120)
+            (case / (label + ".stdout")).write_bytes(result.stdout)
+            (case / (label + ".stderr")).write_bytes(result.stderr)
+            records.append({"label": label, "argv": arguments, "returncode": result.returncode,
+                            "stdout_sha256": sha256(result.stdout).hexdigest(),
+                            "stderr_sha256": sha256(result.stderr).hexdigest()})
+            (case / "processes.json").write_text(json.dumps(records, sort_keys=True, indent=2) + "\n")
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            return result
+
+        child = r'''
+import argparse,importlib.abc,importlib.metadata,io,json,os,sys
+from contextlib import redirect_stdout,redirect_stderr
+from hashlib import sha256
+from pathlib import Path
+installed=Path(sys.argv[1]).resolve(strict=True)
+input_path=Path(sys.argv[2]).resolve(strict=True)
+sys.path.insert(0,str(installed))
+assert not any(key.startswith("HEPTA_HIA_") for key in os.environ)
+forbidden_entries={"tools":[],"hosted_cli":[],"retained_parser":[]}
+class NoTools(importlib.abc.MetaPathFinder):
+ def find_spec(self,fullname,path=None,target=None):
+  if fullname=="tools" or fullname.startswith("tools."):
+   forbidden_entries["tools"].append(fullname)
+   raise AssertionError("installed default imported authoring tools")
+sys.meta_path.insert(0,NoTools())
+from hepta import cli
+from hepta.hia_cli_native import installed_cli,SELECTOR
+from hepta.hia_cli_installation import SUBDIRECTORY,FOREIGN_OWNERS
+from hepta import hia_program_tools
+def no_hosted(*args,**kwargs):
+ forbidden_entries["hosted_cli"].append(True)
+ raise AssertionError("default installation fell back to hosted CLI")
+def no_parser(*args,**kwargs):
+ forbidden_entries["retained_parser"].append(True)
+ raise AssertionError("retained parser entered")
+cli._reference_hia_main=no_hosted
+argparse.ArgumentParser=no_parser
+entries=[e for e in importlib.metadata.distribution("hia-core").entry_points
+         if e.group=="console_scripts" and e.name=="hia"]
+assert len(entries)==1 and entries[0].value=="hepta.cli:hia_main"
+entry=entries[0].load()
+root=installed/"hepta"/SUBDIRECTORY
+marker=root/"installation.json"
+manifest=root/"bundle/manifest.json"
+marker_raw=marker.read_bytes()
+record=json.loads(marker_raw)
+assert record["selected_owner"]=="native-cli-control-format"
+assert record["retained_foreign_owners"]==FOREIGN_OWNERS
+assert not any(record[k] for k in ("whole_cli_native","whole_core_native","worker_native"))
+owner=installed_cli(str(manifest))
+native_returns={"control":[],"format":[]}
+for name,image in (("control",owner.control),("format",owner.formatter)):
+ original=image._entry
+ def observed(*args,_name=name,_original=original):
+  result=_original(*args)
+  native_returns[_name].append(int(result))
+  return result
+ image._entry=observed
+reads=[]
+original_read=hia_program_tools.read_bounded
+def read(*args,**kwargs):
+ reads.append(str(args[0]))
+ return original_read(*args,**kwargs)
+hia_program_tools.read_bounded=read
+calls=[]
+def call(argv):
+ output,errors=io.StringIO(),io.StringIO()
+ with redirect_stdout(output),redirect_stderr(errors):
+  try:kind,code="return",entry(argv)
+  except SystemExit as error:kind,code="exit",error.code
+ result={"argv":argv,"kind":kind,"code":code,"stdout":output.getvalue(),"stderr":errors.getvalue()}
+ calls.append(result)
+ return result
+for argv in (["--version"],["--help"],["verify",str(input_path)],["capabilities"],["verify"]):
+ before=dict(os.environ)
+ ordinary=call(argv)
+ assert dict(os.environ)==before and SELECTOR not in os.environ
+ os.environ[SELECTOR]=str(manifest)
+ try:explicit=call(argv)
+ finally:del os.environ[SELECTOR]
+ assert ordinary==explicit,(ordinary,explicit)
+assert calls[0]["code"]==0 and calls[0]["stdout"]=="hia "+cli.__version__+"\n"
+assert calls[4]["code"]==0 and json.loads(calls[4]["stdout"])["status"]=="standalone_core_checked"
+assert calls[6]["code"]==0 and json.loads(calls[6]["stdout"])["schema"]=="hepta.hia.agent-entry.v1"
+assert calls[8]["code"]==2 and "required: input" in calls[8]["stderr"]
+before_reads=list(reads)
+for argv in (["source-map","unread.json"],["module-source-map","unread.json"],
+             ["migrate","unread.json"],["build","unread.json","-o","unwritten.o","--backend","current-module"]):
+ result=call(argv)
+ assert result["kind"]=="exit" and result["code"]==2 and result["stdout"]=="",result
+assert reads==before_reads and not Path("unwritten.o").exists()
+refusals=[]
+def refuse(label,expected):
+ counts={name:len(values) for name,values in native_returns.items()}
+ output,errors=io.StringIO(),io.StringIO()
+ with redirect_stdout(output),redirect_stderr(errors):
+  try:entry(["verify",str(input_path)])
+  except expected as error:refusals.append({"case":label,"type":type(error).__name__})
+  else:raise AssertionError("bad default installation accepted: "+label)
+ assert output.getvalue()==errors.getvalue()==""
+ assert counts=={name:len(values) for name,values in native_returns.items()}
+ assert reads==before_reads
+marker.chmod(0o600)
+try:
+ marker.write_bytes(b"{}")
+ refuse("bad-record",ValueError)
+ os.environ[SELECTOR]=str(manifest)
+ try:assert call(["--version"])["code"]==0
+ finally:del os.environ[SELECTOR]
+finally:marker.write_bytes(marker_raw);marker.chmod(0o400)
+held=marker.with_name("installation.held")
+marker.rename(held)
+try:refuse("missing-record",FileNotFoundError)
+finally:held.rename(marker)
+for path in (installed/"hepta/hia_cli_installation.py",root/"bundle/control/cli-control.image.bin"):
+ raw=path.read_bytes();mode=path.stat().st_mode&0o777
+ path.chmod(0o600)
+ try:path.write_bytes(raw+b"changed");refuse("changed-"+path.name,ValueError)
+ finally:path.write_bytes(raw);path.chmod(mode)
+assert call(["--version"])["code"]==0
+assert all(native_returns.values()) and not any(forbidden_entries.values())
+assert not any(name=="tools" or name.startswith("tools.") for name in sys.modules)
+assert SELECTOR not in os.environ and sys.flags.isolated and sys.flags.no_site and os.environ["PATH"]==""
+print(json.dumps({"schema":"hepta.hia.installed-default-cli-execution.v1","status":"PASS_DEFAULT_NATIVE_CONTROL_FORMAT",
+ "console_entry_point":entries[0].value,"manifest_environment_present":False,"native_returns":native_returns,
+ "installed_reader_sha256":sha256((installed/"hepta/hia_cli_installation.py").read_bytes()).hexdigest(),
+ "record_sha256":sha256(marker_raw).hexdigest(),"calls":calls,"refusals":refusals,
+ "program_reads":reads,"forbidden_entries":forbidden_entries,"retained_foreign_owners":FOREIGN_OWNERS,
+ "whole_cli_native":False,"whole_core_native":False,"worker_native":False},sort_keys=True))
+'''
+        try:
+            command([packaging_python, "-B", "-m", "pip", "wheel", "--no-cache-dir", "--no-deps",
+                     "--no-index", "--no-build-isolation", "--wheel-dir", str(wheels), str(source)], "wheel-build")
+            wheel, = wheels.glob("*.whl")
+            with zipfile.ZipFile(wheel) as archive:
+                self.assertEqual(archive.read("hepta/hia_cli_installation.py"),
+                                 (ROOT / "hepta/hia_cli_installation.py").read_bytes())
+                self.assertFalse(any(name.startswith(("tools/", "examples/")) for name in archive.namelist()))
+            command([packaging_python, "-B", "-m", "pip", "install", "--no-cache-dir", "--no-deps",
+                     "--no-index", "--target", str(installed), str(wheel)], "wheel-install")
+            marker = install(self.manifest.resolve(strict=True), (installed / "hepta").resolve(strict=True),
+                             compiler=self.compiler.resolve(strict=True), cold_report=Path(cold).resolve(strict=True))
+            self.assertEqual(marker, installed / "hepta" / SUBDIRECTORY / "installation.json")
+            self.assertEqual(json.loads(marker.read_bytes())["selected_owner"], "native-cli-control-format")
+            script = case / "installed-default.py"
+            script.write_text(child)
+            result = command([sys.executable, "-I", "-S", "-B", str(script), str(installed), str(inputs)],
+                             "installed-execution", env=environment({"PATH": "", "PYTHONPATH": ""}))
+            observed = json.loads(result.stdout)
+            (case / "installed-execution.json").write_text(json.dumps(observed, sort_keys=True, indent=2) + "\n")
+            self.assertEqual(observed["status"], "PASS_DEFAULT_NATIVE_CONTROL_FORMAT")
+            self.assertFalse(observed["manifest_environment_present"])
+            self.assertTrue(all(observed["native_returns"].values()))
+            self.assertEqual(len(observed["refusals"]), 4)
+            self.assertFalse(any(observed["forbidden_entries"].values()))
+            self.assertEqual(observed["installed_reader_sha256"], sha256((ROOT / "hepta/hia_cli_installation.py").read_bytes()).hexdigest())
+            self.assertFalse(observed["whole_cli_native"] or observed["whole_core_native"] or observed["worker_native"])
+            report.update(status=observed["status"], observation=observed,
+                          wheel_sha256=sha256(wheel.read_bytes()).hexdigest())
+            self.observations.append({"test": self.id(), "report": str(case / "report.json"),
+                                      "native_returns": observed["native_returns"], "manifest_environment_present": False})
+        except BaseException as error:
+            report.update(error_type=type(error).__name__, error=str(error))
+            raise
+        finally:
+            (case / "report.json").write_text(json.dumps(report, sort_keys=True, indent=2) + "\n")
+
     @classmethod
     def setUpClass(cls):
         cold, development = os.environ.get(COLD), os.environ.get(DEVELOPMENT)
