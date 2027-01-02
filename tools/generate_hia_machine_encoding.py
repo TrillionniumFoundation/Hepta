@@ -25,6 +25,7 @@ COMMANDS = (
     'set_byte', 'cmov', 'push', 'pop', 'ret', 'leave', 'ud2',
     'jmp_prefix', 'jcc_prefix', 'call_prefix', 'zero_rel32', 'rel32',
 )
+SIMD_COMMANDS = ('simd_rr', 'simd_shift')
 MAGIC = int.from_bytes(b'HIAX6402', 'little')
 ABI = 0xfffffffd
 SOURCE = r'''
@@ -47,15 +48,21 @@ def machine_encoding(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         encode_data(o, w, command, r, m, value, auxiliary, mode, offset)
     elif command <= 27:
         encode_arithmetic(o, w, command, r, m, value, auxiliary, mode, offset)
-    else:
+    elif command <= 37:
         encode_control(o, w, command, r, value, auxiliary)
+    else:
+        encode_simd(o, w, command, r, m, value, auxiliary)
     n = get(w, 0) - 8
     out_word(o, 0, n)
     return 0
 
 def valid(command:u64, r:u64, m:u64, value:u64, auxiliary:u64, mode:u64, offset:u64) -> u64:
-    if command == 0 or command > 37 or r > 15 or m > 15 or mode > 1:
+    if command == 0 or command > 39 or r > 15 or m > 15 or mode > 1:
         return 0
+    if command == 38:
+        return choose(value == 0 and auxiliary <= 9 and mode == 0 and offset == 0 and (auxiliary != 9 or r == m), 1, 0)
+    if command == 39:
+        return choose(m == 0 and auxiliary <= 2 and mode == 0 and offset == 0 and value < 64 and (auxiliary != 2 or value == 8), 1, 0)
     if command == 1:
         return choose(auxiliary == 1 or auxiliary == 16 or auxiliary == 32 or auxiliary == 64, 1, 0)
     if command >= 4 and command <= 8:
@@ -200,6 +207,50 @@ def rr(o:mutbuf, w:mutbuf, opcode:u64, second:u64, r:u64, m:u64) -> u64:
     emit(o, w, opcode)
     if second != 0:
         emit(o, w, second)
+    emit(o, w, 192 | ((r & 7) << 3) | (m & 7))
+    return 0
+
+def encode_simd(o:mutbuf, w:mutbuf, command:u64, r:u64, m:u64, value:u64, auxiliary:u64) -> u64:
+    emit(o, w, 102)
+    if command == 39:
+        if r >= 8:
+            emit(o, w, 65)
+        group = 6
+        if auxiliary == 1:
+            group = 2
+        if auxiliary == 2:
+            group = 3
+        emit(o, w, 15)
+        emit(o, w, 115)
+        emit(o, w, 192 | (group << 3) | (r & 7))
+        emit(o, w, value)
+        return 0
+    rex = 64 | ((r >> 3) << 2) | (m >> 3)
+    if auxiliary <= 1:
+        rex = rex | 8
+    if rex != 64:
+        emit(o, w, rex)
+    opcode = 110
+    if auxiliary == 1:
+        opcode = 126
+    if auxiliary == 2:
+        opcode = 111
+    if auxiliary == 3:
+        opcode = 108
+    if auxiliary == 4:
+        opcode = 212
+    if auxiliary == 5:
+        opcode = 251
+    if auxiliary == 6:
+        opcode = 219
+    if auxiliary == 7:
+        opcode = 235
+    if auxiliary == 8:
+        opcode = 239
+    if auxiliary == 9:
+        opcode = 118
+    emit(o, w, 15)
+    emit(o, w, opcode)
     emit(o, w, 192 | ((r & 7) << 3) | (m & 7))
     return 0
 

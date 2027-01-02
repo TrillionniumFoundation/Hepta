@@ -86,7 +86,7 @@ def _implementation_hash():
     for name in (
         "hia_schema.py", "hia_program.py", "hia_capability_flow.py", "hia_opcodes.py",
         "hia_json_preflight.py", "hia_program_composite.py", "hia_program_native.py",
-        "hia_machine_x64.py", "hia_machine_encoding_native.py",
+        "hia_machine_x64.py", "hia_simd_x64.py", "hia_u64_slp.py", "hia_machine_encoding_native.py",
         "hia_machine_state_native.py", "hia_machine_instructions_native.py", "hia_machine_plan_native.py",
         "hia_core_lowering_native.py", "hia_core_lowering_selection.py",
         "hia_core_emitter_native.py", "hia_core_emitter_selection.py",
@@ -215,6 +215,9 @@ class _Function:
             owner = selected_core_lowering(globals())
             if owner is not None:
                 selected_class = owner.function_class(cls)
+            elif getattr(parent, "_u64_slp", None) == "sse2":
+                from .hia_u64_slp import function_class
+                selected_class = function_class(cls, parent, fn)
             capture = getattr(parent, "_source_map_capture", None)
             if capture is not None:
                 selected_class = capture.function_class(selected_class)
@@ -790,18 +793,27 @@ def validate_block_layout_plan(program, machine_plan):
 
 
 def emit_program_machine(program, *, target=TARGET, machine_plan=None, foreign_buffer_exports=(),
-                         scan_simd=None, binary64_sse2=None):
-    """Pin the selected HIA machine byte/state/instruction owners for one emit."""
+                         scan_simd=None, binary64_sse2=None, u64_slp=None):
+    """Emit scalar defaults, or explicitly select bounded u64 SLP with ``sse2``.
+
+    SLP is a producer option, not a Safe Core proof profile. Its complete
+    object still has to satisfy every independently selected consumer.
+    """
     return _emit_program_machine_scoped(program, target=target, machine_plan=machine_plan,
                                         foreign_buffer_exports=foreign_buffer_exports, scan_simd=scan_simd,
-                                        binary64_sse2=binary64_sse2)
+                                        binary64_sse2=binary64_sse2, u64_slp=u64_slp)
 
 
 def _emit_program_machine_scoped(program, *, target=TARGET, machine_plan=None,
                                  foreign_buffer_exports=(), source_capture=None, scan_simd=None,
-                                 binary64_sse2=None):
+                                 binary64_sse2=None, u64_slp=None):
     if target != TARGET:
         _reject("direct machine backend supports only x86_64 Linux", "E_HIA_PROGRAM_TARGET")
+    if u64_slp is not None:
+        if type(u64_slp) is not str or u64_slp != "sse2":
+            _reject("u64 SLP requires the explicit sse2 selection", "E_HIA_U64_SLP")
+        if machine_plan is not None or scan_simd is not None or binary64_sse2 is not None:
+            _reject("u64 SLP cannot combine with another machine plan or SIMD profile", "E_HIA_U64_SLP")
     from .hia_owned_scalar_wrapper_selection import require_selected_profile
     require_selected_profile(machine_plan=machine_plan, foreign_buffer_exports=foreign_buffer_exports,
                              scan_simd=scan_simd, binary64_sse2=binary64_sse2)
@@ -813,6 +825,14 @@ def _emit_program_machine_scoped(program, *, target=TARGET, machine_plan=None,
     from . import hia_machine_elf as elf
     from .hia_machine_object_selection import native_machine_object_scope
     with native_encoding_scope(), native_core_lowering_scope(globals()), native_core_emitter_scope(globals()), native_byte_wrapper_scope(vars(byte_abi)), native_machine_object_scope(vars(elf)):
+        if u64_slp is not None:
+            from .hia_core_emitter_selection import active_core_emitter
+            from .hia_core_lowering_selection import active_core_lowering
+            from .hia_owned_scalar_wrapper_selection import implementation_identity as wrapper_identity
+            if (active_core_emitter() is not None or active_core_lowering() is not None
+                    or wrapper_identity() is not None):
+                _reject("u64 SLP requires the ordinary Core lowering, emitter and scalar wrapper",
+                        "E_HIA_U64_SLP")
         if binary64_sse2 is not None:
             from .hia_binary64_profile_dispatch import emit_checked
             return emit_checked(program, foreign_buffer_exports, binary64_sse2, machine_plan, scan_simd)
@@ -821,10 +841,12 @@ def _emit_program_machine_scoped(program, *, target=TARGET, machine_plan=None,
             return emit_checked(program, foreign_buffer_exports, scan_simd, machine_plan)
         return _emit_program_machine_with_encoding(
             program, target=target, machine_plan=machine_plan,
-            foreign_buffer_exports=foreign_buffer_exports, _source_capture=source_capture)
+            foreign_buffer_exports=foreign_buffer_exports, _source_capture=source_capture,
+            u64_slp=u64_slp)
 
 
-def emit_assembly_machine_with_map(source, *, source_name="<memory>", target=TARGET, machine_plan=None):
+def emit_assembly_machine_with_map(source, *, source_name="<memory>", target=TARGET,
+                                   machine_plan=None, u64_slp=None):
     """Emit primitive assembly and observe instruction ranges in that exact object.
 
     The separate map grants no admission. It names ET_REL section/file offsets,
@@ -839,36 +861,44 @@ def emit_assembly_machine_with_map(source, *, source_name="<memory>", target=TAR
     capture = _MachineSourceCapture(checked, normalized["normalization_provenance"])
     try:
         image = _emit_program_machine_scoped(checked, target=target,
-                                            machine_plan=machine_plan, source_capture=capture)
+                                            machine_plan=machine_plan, source_capture=capture,
+                                            u64_slp=u64_slp)
         return image, capture.document(image)
     finally:
         capture.close()
 
 
 def locate_assembly_object_instruction(source, object_bytes, core_path, *,
-                                       source_name="<memory>", target=TARGET, machine_plan=None):
+                                       source_name="<memory>", target=TARGET, machine_plan=None,
+                                       u64_slp=None):
     """Re-emit and compare actual bytes before returning one observed location."""
     from copy import deepcopy
     from .hia_source_map import MachineSourceMapRejected
     if type(object_bytes) is not bytes or type(core_path) is not str:
         raise MachineSourceMapRejected("immutable object bytes and a structural Core path are required")
     image, mapping = emit_assembly_machine_with_map(
-        source, source_name=source_name, target=target, machine_plan=machine_plan)
+        source, source_name=source_name, target=target, machine_plan=machine_plan,
+        u64_slp=u64_slp)
     if object_bytes != image.object_bytes:
         raise MachineSourceMapRejected("object bytes differ from this source and machine plan")
     rows = [row for row in mapping["nodes"] if row["path"] == core_path]
-    if len(rows) != 1 or rows[0]["status"] != "mapped":
+    if len(rows) != 1 or rows[0]["status"] != "mapped" and 'shared_emission' not in rows[0]:
         raise MachineSourceMapRejected("source path has no observed instruction bytes in this profile")
+    shared = {}
+    if rows[0]['status'] != 'mapped':
+        owner = rows[0]['shared_emission']['range_owner']
+        shared = {'shared_range_owner': deepcopy(next(row for row in mapping['nodes'] if row['path'] == owner))}
     return {"schema": "hepta.hia.assembly-object-source-location.v1",
             "source_sha256": mapping["source_sha256"],
             "canonical_source_sha256": mapping["canonical_source_sha256"],
             "core_sha256": image.core_sha256, "object_sha256": image.sha256,
             "machine_plan_sha256": image.machine_plan_sha256,
-            "node": deepcopy(rows[0]), "mapping_grants_admission": False}
+            **({"u64_slp": u64_slp} if u64_slp is not None else {}),
+            "node": deepcopy(rows[0]), "mapping_grants_admission": False, **shared}
 
 
 def _emit_program_machine_with_encoding(program, *, target=TARGET, machine_plan=None,
-                                         foreign_buffer_exports=(), _source_capture=None):
+                                         foreign_buffer_exports=(), _source_capture=None, u64_slp=None):
     """Recheck immutable Core and emit deterministic native object bytes."""
     from .hia_program import VerifiedProgram, verify_program
     before = _implementation_hash()
@@ -885,6 +915,11 @@ def _emit_program_machine_with_encoding(program, *, target=TARGET, machine_plan=
         plan, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")).hexdigest()
     emitter = _Emitter(checked.as_dict(), checked.scalar_entrypoints,
                        None if plan is None else plan["block_order"], byte_exports, plan)
+    if u64_slp is not None:
+        from .hia_simd_x64 import supported_code
+        if type(emitter) is not _Emitter or not supported_code(emitter.c):
+            _reject("u64 SLP requires its admitted ordinary emitter and byte owner", "E_HIA_U64_SLP")
+        emitter._u64_slp = u64_slp
     from .hia_owned_scalar_wrapper_selection import bind_selected_wrappers
     with bind_selected_wrappers(emitter, checked, machine_plan=plan,
                                 foreign_buffer_exports=byte_exports, source_capture=_source_capture):
@@ -909,8 +944,11 @@ def _emit_program_machine_with_encoding(program, *, target=TARGET, machine_plan=
     _inspect_object(obj, exports)
     if _implementation_hash() != before:
         _reject("verifier/emitter changed during generation", "E_HIA_PROGRAM_STALE")
+    profile = BYTE_PROFILE if byte_exports else PROFILE
+    if u64_slp is not None:
+        profile += ".u64-slp-sse2.v1"
     return HIAProgramMachine(obj, text, sha256(obj).hexdigest(), checked.sha256,
-                             before, exports, BYTE_PROFILE if byte_exports else PROFILE, target, checked.input_sha256,
+                             before, exports, profile, target, checked.input_sha256,
                              tuple(emitter.frames), plan_hash, byte_exports)
 
 
@@ -991,8 +1029,8 @@ def _host():
 
 def compile_program_machine(image, *, program, output, kind="shared", linker="cc", command_log=None,
                             machine_plan=None, parent_death_guard=False, timeout_seconds=None, scan_simd=None,
-                            binary64_sse2=None):
-    """Publish a rederived object, or link and inspect a native shared library."""
+                            binary64_sse2=None, u64_slp=None):
+    """Publish an image rederived with the same explicit producer selections."""
     if command_log is not None and type(command_log) is not list:
         _reject("command log must be a plain list", "E_HIA_COMMAND_LOG")
     if (timeout_seconds is not None and (type(timeout_seconds) not in (int, float)
@@ -1010,12 +1048,12 @@ def compile_program_machine(image, *, program, output, kind="shared", linker="cc
         # inspection and publication must honor the same caller deadline.
         if deadline is not None:
             remaining(3600)
-    if (scan_simd is not None or binary64_sse2 is not None) and type(image) is not HIAProgramMachine:
+    if (scan_simd is not None or binary64_sse2 is not None or u64_slp is not None) and type(image) is not HIAProgramMachine:
         _reject("exact machine image required", "E_HIA_PROGRAM_ORIGIN")
     if not isinstance(image, HIAProgramMachine) or image != emit_program_machine(
             program, target=image.target, machine_plan=machine_plan,
             foreign_buffer_exports=image.foreign_buffer_exports, scan_simd=scan_simd,
-            binary64_sse2=binary64_sse2):
+            binary64_sse2=binary64_sse2, u64_slp=u64_slp):
         _reject("machine image differs from independently reverified Core", "E_HIA_PROGRAM_ORIGIN")
     check_deadline()
     if kind not in {"object", "shared"}:
@@ -1105,6 +1143,7 @@ def compile_program_machine(image, *, program, output, kind="shared", linker="cc
             withdraw_own_link(artifact, destination)
             raise
     return {"schema": "hepta.hia.program.direct-native.v1", "ok": True, **scan_fields,
+            **({"u64_slp": u64_slp} if u64_slp is not None else {}),
             "status": "native_emitted_not_executed", "profile": image.profile,
             "target": image.target, "kind": kind, "output": str(destination),
             "supported_core_schemas": ([program.as_dict()["schema"]] if binary64_sse2 is not None else
@@ -1147,8 +1186,8 @@ def compile_program_machine(image, *, program, output, kind="shared", linker="cc
 
 def build_program_machine(document, output, *, kind="shared", linker="cc", target=TARGET,
                           command_log=None, bounded_resource_limits=None, foreign_buffer_exports=(),
-                          machine_plan=None, scan_simd=None, binary64_sse2=None):
-    """Build direct bytes with the same explicit checked plan at publication."""
+                          machine_plan=None, scan_simd=None, binary64_sse2=None, u64_slp=None):
+    """Build direct bytes with the same explicit selections at publication."""
     from .hia_program import verify_program
     program = verify_program(document)
     budget = None
@@ -1157,10 +1196,11 @@ def build_program_machine(document, output, *, kind="shared", linker="cc", targe
         budget = qualify_bounded_resources(program, limits=bounded_resource_limits)
     image = emit_program_machine(program, target=target, machine_plan=machine_plan,
                                  foreign_buffer_exports=foreign_buffer_exports, scan_simd=scan_simd,
-                                 binary64_sse2=binary64_sse2)
+                                 binary64_sse2=binary64_sse2, u64_slp=u64_slp)
     result = compile_program_machine(image, program=program, output=output, kind=kind,
                                      linker=linker, command_log=command_log, machine_plan=machine_plan,
-                                     scan_simd=scan_simd, binary64_sse2=binary64_sse2)
+                                     scan_simd=scan_simd, binary64_sse2=binary64_sse2,
+                                     u64_slp=u64_slp)
     if budget is not None:
         result["bounded_resources"] = budget
     return result
