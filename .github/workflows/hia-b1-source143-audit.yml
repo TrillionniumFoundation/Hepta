@@ -20,16 +20,17 @@ jobs:
     env:
       PYTHONDONTWRITEBYTECODE: '1'
       GIT_OPTIONAL_LOCKS: '0'
-      HIA_SOURCE_AUDIT_ROOT: ${{ runner.temp }}/hia-b1-source143-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - name: Prepare private run evidence
         shell: bash
         run: |
           set -euo pipefail
           umask 077
+          HIA_SOURCE_AUDIT_ROOT="${RUNNER_TEMP:?}/hia-b1-source143-${GITHUB_RUN_ID:?}-${GITHUB_RUN_ATTEMPT:?}"
           test ! -e "$HIA_SOURCE_AUDIT_ROOT"
           mkdir -m 700 "$HIA_SOURCE_AUDIT_ROOT"
           mkdir -m 700 "$HIA_SOURCE_AUDIT_ROOT/run-logs"
+          printf 'HIA_SOURCE_AUDIT_ROOT=%s\n' "$HIA_SOURCE_AUDIT_ROOT" >> "$GITHUB_ENV"
       - name: Check out the exact audit carrier
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
