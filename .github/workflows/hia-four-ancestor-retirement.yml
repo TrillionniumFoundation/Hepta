@@ -1,0 +1,83 @@
+name: Fixed four merged Core branch retirement
+
+on:
+  push:
+    branches:
+      - 'audit/hia-core-four-ancestor-retirement-5ff1fe7-h55-v1'
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: hia-core-four-ancestor-retirement-5ff1fe7-h55-v1
+  cancel-in-progress: false
+
+jobs:
+  retire:
+    name: Preserve and retire exactly four proven ancestor refs
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Admit the first run and derive its private evidence path
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = "1"
+          case "$GITHUB_RUN_ID" in ''|*[!0-9]*) exit 1 ;; esac
+          test "$GITHUB_REF" = "refs/heads/audit/hia-core-four-ancestor-retirement-5ff1fe7-h55-v1"
+          test "$GITHUB_REPOSITORY" = "TrillionniumFoundation/Hepta"
+          test "$GITHUB_EVENT_NAME" = "push"
+          printf 'HIA_RETIRE_STATE=%s/hia-four-retirement-%s-%s\n' "$RUNNER_TEMP" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" >> "$GITHUB_ENV"
+
+      - name: Check out this carrier with ordinary complete commit history
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          filter: tree:0
+          sparse-checkout: |
+            .github/hia-four-ancestor-retirement
+            .github/workflows
+          persist-credentials: true
+
+      - name: Verify the four exact ancestors and preserve their original Git objects
+        shell: bash
+        run: python3 -I -B .github/hia-four-ancestor-retirement/retire.py prepare
+
+      - name: Upload the complete pre-deletion preservation
+        id: preservation
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: hia-core-four-ref-preservation-${{ github.run_id }}-1
+          path: ${{ env.HIA_RETIRE_STATE }}/preservation.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 90
+
+      - name: Verify the uploaded bytes and perform one exact atomic lease transaction
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          HIA_UPLOADED_ARTIFACT_ID: ${{ steps.preservation.outputs.artifact-id }}
+          HIA_UPLOADED_ARTIFACT_DIGEST: ${{ steps.preservation.outputs.artifact-digest }}
+        run: |
+          set -euo pipefail
+          python3 -I -B .github/hia-four-ancestor-retirement/retire.py delete \
+            --artifact-id "$HIA_UPLOADED_ARTIFACT_ID" \
+            --artifact-digest "$HIA_UPLOADED_ARTIFACT_DIGEST"
+
+      - name: Seal the explicit original evidence after success or refusal
+        if: always()
+        shell: bash
+        run: python3 -I -B .github/hia-four-ancestor-retirement/retire.py seal
+
+      - name: Retain all maintenance outputs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: hia-core-four-ref-maintenance-${{ github.run_id }}-1
+          path: ${{ env.HIA_RETIRE_STATE }}/final-evidence.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 90
