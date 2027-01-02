@@ -1,0 +1,40 @@
+{
+  "concrete_static_blocker": null,
+  "files": [
+    {
+      "after": {
+        "bytes": 25606,
+        "git_blob": "f420d7eee716f26a0de680c17216aea070132cf6",
+        "sha256": "844a00fe6c7e4d15d1270b7ce1c60f69789fb810dcf39dce5bd5d588fdaf90aa"
+      },
+      "before": {
+        "bytes": 24063,
+        "git_blob": "49642a05606d0ba9c92d692bdad2d579ef45c8c5",
+        "sha256": "23fe43d95cdaab2492f9d3b38b2139776086754260eb015fd1d5095fed00b767"
+      },
+      "path": "jobs_inventory_cache_tests.rs"
+    },
+    {
+      "after": {
+        "bytes": 23558,
+        "git_blob": "619434549f778f622cec04e8e6ec0b8dbbfc4a25",
+        "sha256": "f1ca163153a9fc7ead478ca9fa3a88462fff7cfaddcaae72f5366eb6ace6b20a"
+      },
+      "before": {
+        "bytes": 23537,
+        "git_blob": "b2cbd1f96fc68968b35ee8119004684144eb1189",
+        "sha256": "1236f695fb482ebf8bbc7be46c6c99d98af30ee2159892502d9ce59c3b848011"
+      },
+      "path": "jobs_inventory_pending_tests.rs"
+    }
+  ],
+  "findings": [
+    "Only the existing failing test body and cfg(test) Gate.step_limits visibility change.",
+    "Gate is keyed by independent canonical fixture root; it releases and is dropped before the next page.",
+    "Existing 5 second wait and production step limits are unchanged; first page retains 1000 pending polls, identical cursor and one worker.",
+    "All 9 one-row pages, terminal cursor, complete inventory and empty pending map remain required."
+  ],
+  "project_execution": 0,
+  "schema": "hepta.audit.inventory-poll-control-peer.v1",
+  "scope": "Static only; no product execution or claim of retrospective failure cause."
+}
