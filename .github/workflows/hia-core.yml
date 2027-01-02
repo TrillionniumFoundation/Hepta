@@ -25,6 +25,18 @@ jobs:
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_proof_checker_download
       - name: Current discovery observation identity controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_discovery_observation tests.test_hia_installed_source_inventory
+      - name: Current installed scan provenance and preserved measurement protocol
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_scan_release_current tests.test_hia_source_scan_plan_current
+      - name: Current stateful workload provenance and retained process failures
+        run: >-
+          python -I -B tools/run_hia_unittest_gate.py
+          experiments.hia_state_workloads.test_cases
+          experiments.hia_state_workloads.test_current
+      - name: Installed entry and retained-read capsule source components
+        run: >-
+          python -I -B tools/run_hia_unittest_gate.py
+          tests.test_hia_installed_worker_entry.EntrySourceControls
+          tests.test_hia_read_capsule.CapsuleSourceControls
       - name: Public current release and installation controls
         run: >-
           python -B tools/run_hia_unittest_gate.py
@@ -587,6 +599,12 @@ jobs:
           python -B tools/run_hia_unittest_gate.py
           tests.test_hia_agent_journal_native.JournalSourceTests.test_source_reproduces_and_original_owner_is_unchanged
           tests.test_hia_slot_result_native.SlotResultSourceTests.test_complete_original_author_regenerates_checked_in_source
+      - name: Explicit SIMD scan correctness and installed publication controls
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_scan_simd
+      - name: Explicit stateful plans and all original native ABI controls
+        run: >-
+          python -I -B tools/run_hia_unittest_gate.py
+          experiments.hia_state_workloads.test_current_planned
       - name: V2 twelve-tool cycle and bounded checked release acceptance
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_assembly_v2_cycle tests.test_hia_agent_checked_release
       - name: Scalar and borrowed-call proof consumption and final publication deadline
@@ -651,6 +669,129 @@ jobs:
       - name: Owned process preparation, original deadlines and complete cleanup
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_selfhost_process_owner
       - run: python -B tools/replay_hia_selfhost_cold.py --output "$RUNNER_TEMP/hia-cold.json"
+      - name: Current-cold entry and read-capsule components with bounded ownership
+        run: |
+          python -I -S -B - <<'PYENTRYCOMPONENTS'
+          import json
+          import os
+          from hashlib import sha256
+          from pathlib import Path
+          import sys
+          
+          root = Path.cwd().resolve()
+          sys.path.insert(0, str(root))
+          from tools.build_hia_json_preflight import admit_cold_build, current_sources
+          from tools.hia_selfhost_process_owner import create, run_owned, wire
+          
+          # This is a new bounded CI connection of the unchanged component qualifiers.
+          # It is not a Worker installation, a release qualification, or a historical
+          # whole-owner result from either incoming branch.
+          if any(name.startswith("HEPTA_HIA_") for name in os.environ):
+              raise ValueError("component CI cannot inherit an HIA manifest or fixture selector")
+          temporary = Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
+          cold = temporary / "hia-cold.json"
+          compiler = temporary / "hia-cold.cold" / "qualification.evidence" / "B3.image.bin"
+          cold_raw, compiler_raw = cold.read_bytes(), compiler.read_bytes()
+          sources = admit_cold_build(compiler_raw, cold_raw)
+          owner_path = root / "tools/hia_selfhost_process_owner.py"
+          owner_raw = owner_path.read_bytes()
+          cases = (
+              ("hia-installed-entry-components", "tools/qualify_hia_installed_worker_entry.py",
+               8, "NATIVE_WORKER_ENTRY_COMPONENT_PASS"),
+              ("hia-read-capsule-components", "tools/qualify_hia_read_capsule_launcher.py",
+               9, "NATIVE_READ_CAPSULE_LAUNCHER_COMPONENT_PASS"),
+          )
+          for name, script, count, expected_status in cases:
+              output = temporary / name
+              output.mkdir(mode=0o700)
+              home, scratch = output / "home", output / "tmp"
+              home.mkdir(mode=0o700)
+              scratch.mkdir(mode=0o700)
+              env = {"PATH": os.environ["PATH"], "HOME": str(home), "TMPDIR": str(scratch),
+                     "LANG": "C.UTF-8", "LC_ALL": "C.UTF-8", "PYTHONDONTWRITEBYTECODE": "1"}
+              for key in ("CLANG", "HEPTA_CLANG", "HEPTA_TEST_CLANG"):
+                  if key in os.environ:
+                      if os.environ[key] != "/usr/bin/clang-20":
+                          raise ValueError("component CI requires the current qualified Clang selection")
+                      env[key] = os.environ[key]
+              argv = [sys.executable, "-I", "-S", "-B", str(root / script),
+                      "--compiler", str(compiler), "--cold-report", str(cold),
+                      "--output", str(output / "qualification")]
+              receipt = output / "owner.json"
+              create(output / "INPUTS.json", wire({
+                  "schema": "hepta.hia.current-component-ci-inputs.v1",
+                  "command": argv, "cwd": str(root), "qualification_seconds": 180,
+                  "cleanup_seconds": 3, "expected_component_controls": count,
+                  "cold_report_sha256": sha256(cold_raw).hexdigest(),
+                  "compiler_sha256": sha256(compiler_raw).hexdigest(),
+                  "owner_sha256": sha256(owner_raw).hexdigest(),
+                  "source_sha256": sources,
+                  "full_worker_installed": False, "native_worker_install_receipt_produced": False,
+                  "selected_release_lifecycle_qualified": False, "production_activated": False,
+              }))
+              try:
+                  observed = run_owned(argv, cwd=root, env=env,
+                      stdout_path=output / "stdout", stderr_path=output / "stderr",
+                      receipt_path=receipt, qualification_seconds=180, cleanup_seconds=3)
+                  create(output / "OBSERVED_OWNER.json", wire(observed))
+                  cleanup = observed.get("cleanup", {})
+                  if (observed.get("status") != "OWNED_PROCESS_COMPLETED"
+                          or type(observed.get("returncode")) is not int or observed["returncode"] != 0
+                          or type(observed.get("supervisor_returncode")) is not int
+                          or observed["supervisor_returncode"] != 0
+                          or observed.get("qualification_seconds") != 180
+                          or observed.get("cleanup_seconds") != 3
+                          or observed.get("subreaper_enabled") is not True
+                          or observed.get("qualification_started") is not True
+                          or observed.get("exit_observed_before_deadline") is not True
+                          or observed.get("timed_out") is not False
+                          or observed.get("event_overflow") is not False
+                          or observed.get("interrupted_signals") != []
+                          or cleanup.get("complete") is not True
+                          or cleanup.get("observed_echild") is not True
+                          or cleanup.get("leader_reaped") is not True
+                          or cleanup.get("deadline_exceeded") is not False
+                          or cleanup.get("errors") != []
+                          or cleanup.get("remaining_direct_children") != []):
+                      raise ValueError("component owner did not complete under the unchanged 180 plus 3 limits")
+                  request_raw = Path(str(receipt) + ".request.json").read_bytes()
+                  request = json.loads(request_raw)
+                  if (request["command"] != argv or request["cwd"] != str(root) or request["env"] != env
+                          or request["qualification_seconds"] != 180 or request["cleanup_seconds"] != 3
+                          or request["implementation_sha256"] != sha256(owner_raw).hexdigest()
+                          or observed["request_sha256"] != sha256(request_raw).hexdigest()):
+                      raise ValueError("component owner request differs from the actual fixed command")
+                  report_raw = (output / "qualification" / "report.json").read_bytes()
+                  report = json.loads(report_raw)
+                  controls = report.get("controls", {})
+                  if (report.get("status") != expected_status
+                          or controls != {"run": count, "errors": 0, "failures": 0, "skipped": 0,
+                                          "sha256": sha256((output / "qualification" / "controls.txt").read_bytes()).hexdigest()}
+                          or report.get("protocol_controls_are_component_only") is not True
+                          or any(report.get(key) is not False for key in (
+                              "full_worker_installed", "native_worker_install_receipt_produced",
+                              "selected_release_lifecycle_qualified", "production_activated"))
+                          or report.get("compiler_sha256") != sha256(compiler_raw).hexdigest()
+                          or report.get("cold_report_sha256") != sha256(cold_raw).hexdigest()):
+                      raise ValueError("component receipt, complete controls or component-only scope differs")
+                  create(output / "COMPONENT_RESULT.json", wire({
+                      "status": expected_status, "controls": count,
+                      "report_sha256": sha256(report_raw).hexdigest(),
+                      "owner_receipt_sha256": observed["receipt_sha256"],
+                      "qualification_seconds": 180, "cleanup_seconds": 3,
+                      "full_worker_installed": False, "native_worker_install_receipt_produced": False,
+                      "selected_release_lifecycle_qualified": False, "production_activated": False,
+                  }))
+              finally:
+                  unchanged = (cold.read_bytes() == cold_raw and compiler.read_bytes() == compiler_raw
+                               and owner_path.read_bytes() == owner_raw and current_sources() == sources)
+                  create(output / "SOURCE_RECHECK.json", wire({"complete_current_source_unchanged": unchanged}))
+                  if not unchanged:
+                      raise ValueError("component cold, compiler, owner or complete source custody changed")
+              print(json.dumps({"component": name, "status": expected_status, "controls": count,
+                                "qualification_seconds": 180, "cleanup_seconds": 3,
+                                "full_worker_installed": False}, sort_keys=True))
+          PYENTRYCOMPONENTS
       - name: Current-cold native assembly v2 and exact eight-test gate
         run: |
           python -B - <<'PYASSEMBLYV2'
@@ -2065,6 +2206,8 @@ jobs:
             ${{ runner.temp }}/hia-cli-native/
             ${{ runner.temp }}/hia-cli-rejection-diagnostics/
             ${{ runner.temp }}/hia-cold.cold/
+            ${{ runner.temp }}/hia-installed-entry-components/
+            ${{ runner.temp }}/hia-read-capsule-components/
             ${{ runner.temp }}/hia-cold.json
             ${{ runner.temp }}/hia-complete-pipeline-source/
             ${{ runner.temp }}/hia-complete-pipeline-agent/
