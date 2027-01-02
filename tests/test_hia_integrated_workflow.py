@@ -628,11 +628,16 @@ class CoreWorkflowContractTests(unittest.TestCase):
         loader = unittest.TestLoader()
         loaded = list(flatten(loader.loadTestsFromNames(modules)))
         self.assertEqual(loader.errors, [])
-        self.assertEqual(len(loaded), 55)
-        self.assertEqual(len(set(loaded)), 55)
+        self.assertEqual(len(loaded), 60)
+        self.assertEqual(len(set(loaded)), 60)
         # The merged deadline and sealed-loader regressions are actual callers,
         # not replacement counts or permission to omit any earlier method.
         required_regressions = (
+            'tests.test_hia_program_native.DirectObjectTests.test_actual_cleanup_error_preserves_failure_and_closes_publication_fd',
+            'tests.test_hia_program_native.DirectObjectTests.test_actual_post_close_changes_are_not_withdrawn_as_our_output',
+            'tests.test_hia_program_native.DirectObjectTests.test_actual_receipt_and_cleanup_deadlines_cover_v8_v9_outputs',
+            'tests.test_hia_program_native.DirectObjectTests.test_actual_selected_native_tail_has_no_hosted_withdrawal_fallback',
+            'tests.test_hia_program_native.DirectObjectTests.test_actual_staged_withdrawal_refusal_is_not_retried_after_cleanup',
             'tests.test_hia_program_native.DirectObjectTests.test_object_build_within_caller_deadline_preserves_exact_bytes',
             'tests.test_hia_program_native.DirectObjectTests.test_object_deadline_expiry_after_publication_withdraws_own_output',
             'tests.test_hia_program_native.DirectObjectTests.test_object_deadline_expiry_during_inspection_prevents_publication',
@@ -642,7 +647,7 @@ class CoreWorkflowContractTests(unittest.TestCase):
         for identity in required_regressions:
             self.assertIn(identity, loaded)
         expected_group = ast.parse(
-            "('original-core', CORE_MODULES, 55, CORE_IDS, True)",
+            "('original-core', CORE_MODULES, 60, CORE_IDS, True)",
             mode='eval').body
         for family in ('machine_object', 'byte_wrapper', 'core_emitter', 'core_lowering'):
             with self.subTest(family=family):
@@ -664,7 +669,7 @@ class CoreWorkflowContractTests(unittest.TestCase):
                     if isinstance(key, ast.Constant)
                     and key.value == 'original_core_denominator'
                 ]
-                self.assertEqual(denominators, [55])
+                self.assertEqual(denominators, [60])
                 groups = [
                     node for node in ast.walk(tree)
                     if isinstance(node, ast.Tuple) and node.elts

@@ -114,6 +114,11 @@ CORE_IDS = [
     "tests.test_hia_program_native.DirectExecutionTests.test_scalar_c_abi_register_and_stack_arguments",
     "tests.test_hia_program_native.DirectExecutionTests.test_v8_chain_head_returned_loans_and_pop",
     "tests.test_hia_program_native.DirectExecutionTests.test_v8_parameter_loans_calls_cfg_recursion_and_aliases",
+    "tests.test_hia_program_native.DirectObjectTests.test_actual_cleanup_error_preserves_failure_and_closes_publication_fd",
+    "tests.test_hia_program_native.DirectObjectTests.test_actual_post_close_changes_are_not_withdrawn_as_our_output",
+    "tests.test_hia_program_native.DirectObjectTests.test_actual_receipt_and_cleanup_deadlines_cover_v8_v9_outputs",
+    "tests.test_hia_program_native.DirectObjectTests.test_actual_selected_native_tail_has_no_hosted_withdrawal_fallback",
+    "tests.test_hia_program_native.DirectObjectTests.test_actual_staged_withdrawal_refusal_is_not_retried_after_cleanup",
     "tests.test_hia_program_native.DirectObjectTests.test_all_versioned_agent_core_examples_are_emitted_without_llvm",
     "tests.test_hia_program_native.DirectObjectTests.test_artifact_mutation_rejected_even_with_recomputed_object_digest",
     "tests.test_hia_program_native.DirectObjectTests.test_cli_native_object_and_explicit_target_rejection",
@@ -244,7 +249,7 @@ def main():
         'private_fixture_modes': ['_native_globals'],
         'native_step_unit_index_basis': 'owner.images excludes literal pool; unit_index0 is core_lowering_000; bundle_image_index is unit_index+1; complete bundle index0 is core_lowering_pool.',
         'component_denominator': 14, 'original_machine_denominator': 56,
-        'original_core_denominator': 55, 'original_methods_modified': False,
+        'original_core_denominator': 60, 'original_methods_modified': False,
         'hosted_primitive_kinds': 18, 'Emitter_control_still_hosted': True,
         'default_activated': False, 'whole_native_claimed': False,
     }
@@ -374,7 +379,7 @@ def main():
             for label, modules, count, expected_ids, guard_reference in (
                 ('component', COMPONENT_MODULES, 14, COMPONENT_IDS, False),
                 ('original-machine', ORIGINAL_MODULES, 56, ORIGINAL_IDS, True),
-                ('original-core', CORE_MODULES, 55, CORE_IDS, True)):
+                ('original-core', CORE_MODULES, 60, CORE_IDS, True)):
                 if label not in expected_groups:
                     continue
                 current_group[0] = label

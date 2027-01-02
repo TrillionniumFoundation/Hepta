@@ -56,6 +56,20 @@ def depth_document(depth=4):
 
 
 class ScalarCallProfileTests(unittest.TestCase):
+    def test_discovery_exposes_the_actual_closed_machine_layout(self):
+        from hepta.hia_safe_core_discovery import scalar_call_validation_description
+
+        description = scalar_call_validation_description()
+        layout = description["scope"]["machine_layout"]
+        self.assertTrue(layout["function_extents_exactly_partition_text"])
+        self.assertFalse(layout["unowned_inter_function_or_trailing_padding_supported"])
+        self.assertFalse(layout["machine_plan_admission_implies_artifact_admission"])
+        self.assertFalse(layout["alignment_value_alone_decides_artifact_admission"])
+        self.assertFalse(description["execution_authority_granted"])
+        layout["function_extents_exactly_partition_text"] = False
+        self.assertTrue(scalar_call_validation_description()["scope"]["machine_layout"]
+                        ["function_extents_exactly_partition_text"])
+
     def test_loader_export_and_internal_function_inventories_cannot_collapse(self):
         for count in (None, 2, 3, 4):
             for index in range(1 if count is None else count):
@@ -326,6 +340,45 @@ class ScalarCallSuppliedArtifactTests(unittest.TestCase):
             with self.subTest(layout=version), self.assertRaises(SafeCoreRejected):
                 validate_safe_core_artifact(core, image.object_bytes, final, profile_version=version,
                                            artifact_layout=SCALAR_CALL_LAYOUT)
+
+    def test_accepted_alignment_plan_cannot_authorize_unowned_text_padding(self):
+        from hepta.hia_machine_plan import MACHINE_V2, validate_plan
+
+        core = verify_program(repeated_document("u8"))
+        for alignment in (1, 16, 32, 64):
+            with self.subTest(alignment=alignment):
+                plan = {"schema": MACHINE_V2, "core_sha256": core.sha256,
+                    "block_order": {}, "function_order": ["entry", "helper"],
+                    "scratch_registers": {"r10": "r10", "r11": "r11"},
+                    "instruction_selection": {"move_immediate": "movabs", "alu_immediate": "imm32"},
+                    "function_alignment": alignment}
+                self.assertEqual(validate_plan(core, plan), plan)
+                image = emit_program_machine(core, machine_plan=plan)
+                directory = self.root / ("alignment-" + str(alignment))
+                directory.mkdir()
+                output = directory / "candidate.so"
+                compile_program_machine(image, program=core, output=output, linker="ld",
+                                        machine_plan=plan)
+                final = output.read_bytes()
+                (directory / "core.json").write_bytes(core.canonical_bytes)
+                (directory / "candidate.o").write_bytes(image.object_bytes)
+                (directory / "plan.json").write_text(json.dumps(plan, indent=2) + "\n")
+                obj = _ELF(image.object_bytes, 1)
+                spans = sorted((row["value"], row["value"] + row["size"])
+                    for row in obj.symbols(".symtab") if row["info"] & 15 == 2)
+                text_size = obj.section(".text")["size"]
+                complete = (spans[0][0] == 0 and spans[-1][1] == text_size
+                            and all(left[1] == right[0] for left, right in zip(spans, spans[1:])))
+                if alignment == 1:
+                    self.assertTrue(complete)
+                    self.validate(core, image.object_bytes, final, "proof-alignment-1")
+                else:
+                    self.assertFalse(complete, "the production fixture must contain actual unowned padding")
+                    with patch("hepta.hia_safe_core._solver_identity",
+                               side_effect=AssertionError("layout refusal must precede solver work")), \
+                            self.assertRaisesRegex(SafeCoreELFRejected, "exactly partition text"):
+                        validate_safe_core_artifact(core, image.object_bytes, final, profile_version=2,
+                                                   artifact_layout=SCALAR_CALL_LAYOUT)
 
     def test_joint_callee_add_to_sub_mutation_is_semantically_refuted(self):
         core, image, final = self.artifact("mutate", repeated_document())

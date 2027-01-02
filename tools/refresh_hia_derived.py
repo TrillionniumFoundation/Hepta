@@ -178,6 +178,7 @@ DERIVED_INPUT_SECTIONS = {
 DERIVED_CODE = frozenset((
     'hepta/hia_composite_constructor_errors.py',
     'hepta/hia_composite_functions_errors.py',
+    'hepta/hia_selfhost_capacity.py',
     'tools/hia_mcp_request_audit_syscalls.S',
 ))
 AGENT_SCHEMA_OUTPUTS = frozenset((

@@ -162,7 +162,7 @@ def build_profiles():
             "kinds": ["object"], "self_hosted_compiler": True,
             "compiler_host": "Linux x86-64 LP64",
             "input_scope": "bounded primitive Core v8/v9 with scalar exports",
-            "support_contract": "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+            "support_contract": selfhost.SUPPORT_CONTRACT,
             "compiler_families": {
                 "classic-v1": {
                     "manifest_schema": selfhost.SCHEMA,
@@ -212,6 +212,7 @@ def build_profiles():
             },
         },
     }
+    profiles["selfhost"].update(selfhost.compiler_capacity_profile())
     for backend, producer in (
             ("macos-arm64-scalar-object-hosted", macos_arm64_scalar_object_profile),
             ("android-arm64-scalar-object-hosted", android_arm64_scalar_object_profile)):
