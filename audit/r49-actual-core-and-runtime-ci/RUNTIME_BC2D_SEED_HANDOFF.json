@@ -1,0 +1,542 @@
+{
+  "schema": "hepta.audit.runtime333-corebc2d-bound-seed-handoff.v1",
+  "status": "SOURCE_CANDIDATE_ONLY",
+  "ready": false,
+  "root_final_core_admission_pending": true,
+  "core": {
+    "commit": "bc2d5b987a10075e98cf156ad229f16d6574cf72",
+    "tree": "9892ac5594cc2bf3ba0399ba04506e0bcfe501f8",
+    "files": 7503,
+    "bytes": 303511555
+  },
+  "runtime": {
+    "base": "333180a933d27aff3261af1c8c10adb3c6786385",
+    "base_tree": "b2dcbb0d07a34849c3d34e293daeb41fde13a14c",
+    "seed_sole_parent": "333180a933d27aff3261af1c8c10adb3c6786385",
+    "expected_seed_tree": "d5754beb7fee9a1aa7487def9e1da9e8a2872923",
+    "branch": "codex/hia-runtime-core-main-d5d9-a79e-r1",
+    "final_runtime_commit": null
+  },
+  "unbound_packet": {
+    "repository": "TrillionniumFoundation/hepta-runtime",
+    "git_blob": "6f3aae40d92ab436b047f09ee7d0808aea428e6b",
+    "bytes": 79600,
+    "sha256": "e993ce1f4fcb71da0a163e5c2b8cef92cbc0803b35e3ded68d974b766b9b146a"
+  },
+  "binder": {
+    "repository": "TrillionniumFoundation/hepta-runtime",
+    "git_blob": "cc11c8a8f87c543c727937f42ea1524417426c25",
+    "bytes": 5529,
+    "sha256": "97f4803459134f37e83adafc407aaef6e1138bfeecaa5603ad04376c3bcdc2dc",
+    "original_content_text": "#!/usr/bin/env python3\n\"\"\"Render the two original generation recipe leaves after actual Core publication.\"\"\"\nimport argparse, ast, hashlib, json, re\nfrom pathlib import Path\n\nBASE = \"333180a933d27aff3261af1c8c10adb3c6786385\"\nOLD_CORE = \"bd9bf30047abc05bb349a21d9fe914924d36a95f\"\nBRANCH = \"codex/hia-runtime-core-main-d5d9-a79e-r1\"\nFACTORY = \".github/scripts/hia_cloud_source_pair.py\"\nWORKFLOW = \".github/workflows/hia-cloud-source-pair.yml\"\n\ndef pin(raw):\n    return {\"bytes\":len(raw),\"sha256\":hashlib.sha256(raw).hexdigest(),\n            \"git_blob\":hashlib.sha1(b\"blob \"+str(len(raw)).encode()+b\"\\0\"+raw).hexdigest()}\n\ndef render(packet, binding):\n    assert packet[\"ready\"] is False and packet[\"runtime_base\"] == BASE\n    assert packet[\"branch\"] == BRANCH\n    assert set(binding) == {\"published_core_commit\",\"published_core_tree\"}\n    commit, tree = binding[\"published_core_commit\"], binding[\"published_core_tree\"]\n    assert type(commit) is str and re.fullmatch(\"[0-9a-f]{40}\",commit) and commit != OLD_CORE\n    assert type(tree) is str and re.fullmatch(\"[0-9a-f]{40}\",tree)\n    before = {}\n    for name in (FACTORY,WORKFLOW):\n        record=packet[\"before\"][name]\n        raw=record[\"original_content_text\"].encode()\n        assert pin(raw)=={k:record[k] for k in (\"bytes\",\"sha256\",\"git_blob\")}\n        before[name]=raw\n    factory_spans=[\n        ('BRANCH = \"codex/hia-runtime-frozen-main-pair-a79e-r1\"\\n', 'BRANCH = \"'+BRANCH+'\"\\n'),\n        (\"BASE = '775fe613f04bc41fe3371b70491508762ef4993c'\\n\",\"BASE = \"+repr(BASE)+\"\\n\"),\n        (\"SEED_PARENT = '775fe613f04bc41fe3371b70491508762ef4993c'\\n\",\"SEED_PARENT = \"+repr(BASE)+\"\\n\"),\n        (\"CORE = 'bd9bf30047abc05bb349a21d9fe914924d36a95f'\\n\",\"CORE = \"+repr(commit)+\"\\n\"),\n        (\"CORE_TREE = 'ceb73f92ab08f97523ef63a63a79d983428d43f3'\\n\",\"CORE_TREE = \"+repr(tree)+\"\\n\"),\n        (\"OLD_CORE = '69ba20ce81f3145cccdcd785db3cbc18cae9a64c'\\n\",\"OLD_CORE = \"+repr(OLD_CORE)+\"\\n\"),\n        (\"ARM_QUALIFICATION_PIN = {'bytes': 84840, 'sha256': '0d33893245fa83a3545f229358a9fcababdc9896b53821746c9b07ccd4ba8d36'}\\n\",\n         \"ARM_QUALIFICATION_PIN = {'bytes': 84840, 'sha256': '20a3c9adc2487154520234b2e56812bae953e1e785784661971f7c305969b36a'}\\n\"),\n        (\"ARM_EXPORTER_PIN = {'bytes': 116760, 'sha256': 'e930659fd2b76c7bd1384a0aa17c619f223c620bebc191ecbee3b17202e82ffd'}\\n\",\n         \"ARM_EXPORTER_PIN = {'bytes': 116808, 'sha256': '73614509bfebd531e8926511f335398820f442e3f33c1e3d0ef60650c83a714a'}\\n\")]\n    workflow_spans=[\n        (\"    branches: ['integration/hia-runtime-core648-source-pair-a79e-r1', 'integration/hia-runtime-unified-core-source-pair-a79e-r1', 'codex/hia-runtime-frozen-main-pair-a79e-r1']\\n\", \"    branches: ['integration/hia-runtime-core648-source-pair-a79e-r1', 'integration/hia-runtime-unified-core-source-pair-a79e-r1', 'codex/hia-runtime-frozen-main-pair-a79e-r1', 'codex/hia-runtime-core-main-d5d9-a79e-r1']\\n\"),\n        (\"          ref: \"+OLD_CORE+\"\\n\",\"          ref: \"+commit+\"\\n\"),\n        ('          expected=\"'+OLD_CORE+'\"\\n','          expected=\"'+commit+'\"\\n'),\n        ('          assert release[\"core\"][\"tree\"]==\"ceb73f92ab08f97523ef63a63a79d983428d43f3\"\\n',\n         '          assert release[\"core\"][\"tree\"]==\"'+tree+'\"\\n')]\n    results={}\n    for name,spans in ((FACTORY,factory_spans),(WORKFLOW,workflow_spans)):\n        current=before[name];records=[]\n        for old,new in spans:\n            a,b=old.encode(),new.encode()\n            assert current.count(a)==1 and a!=b\n            old_pin=pin(current); current=current.replace(a,b,1)\n            records.append({\"before\":old,\"after\":new,\"before_full\":old_pin,\"after_full\":pin(current)})\n        inverse=current\n        for old,new in reversed(spans):\n            a,b=old.encode(),new.encode()\n            assert inverse.count(b)==1\n            inverse=inverse.replace(b,a,1)\n        assert inverse==before[name]\n        if name==FACTORY:\n            kinds=(ast.FunctionDef,ast.AsyncFunctionDef,ast.ClassDef)\n            a=[ast.dump(x,include_attributes=False) for x in ast.parse(before[name]).body if isinstance(x,kinds)]\n            b=[ast.dump(x,include_attributes=False) for x in ast.parse(current).body if isinstance(x,kinds)]\n            assert len(a)==27 and a==b\n        results[name]={\"before\":pin(before[name]),\"after\":pin(current),\"spans\":records,\"after_content_text\":current.decode()}\n    return {\"schema\":\"hepta.audit.runtime333-next-pair-bound-seed-review.v2\",\n            \"status\":\"SOURCE_CANDIDATE_ONLY\",\"runtime_base\":BASE,\"seed_sole_parent\":BASE,\n            \"core_commit\":commit,\"core_tree\":tree,\"old_core\":OLD_CORE,\"branch\":BRANCH,\n            \"generation_seconds\":[180,180,180],\"cleanup_seconds\":3,\"whole_seconds\":570,\n            \"actual_product_executions\":0,\"generation_executions\":0,\"ref_writes\":0,\n            \"expected_output_domain_count\":36,\"final_runtime_commit\":None,\"leaves\":results}\n\ndef main():\n    parser=argparse.ArgumentParser()\n    parser.add_argument(\"--packet\",required=True)\n    parser.add_argument(\"--binding\",required=True)\n    parser.add_argument(\"--output\",required=True)\n    args=parser.parse_args()\n    result=render(json.loads(Path(args.packet).read_bytes()),json.loads(Path(args.binding).read_bytes()))\n    destination=Path(args.output)\n    raw=(json.dumps(result,sort_keys=True,indent=2,allow_nan=False)+\"\\n\").encode()\n    with destination.open(\"xb\") as out: out.write(raw)\n    assert destination.read_bytes()==raw\n    print(json.dumps({\"output\":str(destination),**pin(raw)},sort_keys=True))\nif __name__==\"__main__\":\n    main()\n"
+  },
+  "originals": [
+    {
+      "name": "factory",
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "git_blob": "8d3d6093b42afc02c490e61e398fe2ec5b45334e",
+      "bytes": 55360,
+      "sha256": "c5a4b24e33743cf797d135895bdf9fbc6e6152a785dbf002e3b59cc7e0489707"
+    },
+    {
+      "name": "workflow",
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "git_blob": "41d41a2de9771be568caaf2b83c259e36812cf58",
+      "bytes": 7298,
+      "sha256": "f703ee6f27c4d0dce11e04f1a8658161facc7336cb307e0cd39c061ce2deae78"
+    },
+    {
+      "name": "render",
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "git_blob": "0e2650b4c19436bbe883f01f6e58a4cc5b71850c",
+      "bytes": 75662,
+      "sha256": "392e2310248a47ae3072d75af982a739851db45d6913e6feceaa6ae6990a5f09"
+    },
+    {
+      "name": "preimage_originals",
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "git_blob": "21b5e125a61ad80db4b464b61cb91c91e133db41",
+      "bytes": 471334,
+      "sha256": "0809e340e445ebb53478672de296bd4899c8acf92f7c95b3c84e60723bdceed5"
+    },
+    {
+      "name": "source_recheck",
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "git_blob": "d14a0ad2a67e589910f9fc1022572aeb22889fab",
+      "bytes": 15709,
+      "sha256": "90ae556b59c60797e24b2c25fd9216ca0a846aa3316c3570db861b3b724f3d1f"
+    }
+  ],
+  "tree_proposal": {
+    "repository": "TrillionniumFoundation/hepta-runtime",
+    "git_blob": "b413dc24510907a0544ceaa93ca4a7569520e029",
+    "bytes": 27868,
+    "sha256": "0b636b28c7cd766d2459124965b6024066991836259e9807bb6225fa29c25021",
+    "full_git_readback": true
+  },
+  "create_tree_request": {
+    "repository_full_name": "TrillionniumFoundation/hepta-runtime",
+    "base_tree": "b2dcbb0d07a34849c3d34e293daeb41fde13a14c",
+    "tree": [
+      {
+        "path": ".github/scripts/hia_cloud_source_pair.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "8d3d6093b42afc02c490e61e398fe2ec5b45334e"
+      },
+      {
+        "path": ".github/workflows/hia-cloud-source-pair.yml",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "41d41a2de9771be568caaf2b83c259e36812cf58"
+      }
+    ]
+  },
+  "source_review": {
+    "schema": "hepta.audit.runtime333-bc2d-source-pair-recheck.v1",
+    "status": "SOURCE_CANDIDATE_ONLY",
+    "ready": false,
+    "core": {
+      "commit": "bc2d5b987a10075e98cf156ad229f16d6574cf72",
+      "tree": "9892ac5594cc2bf3ba0399ba04506e0bcfe501f8",
+      "parents": [
+        "815f9f80ba1040978ec2c653a67690d04a739d96"
+      ],
+      "files": 7503,
+      "bytes": 303511555,
+      "source_kind": "actual published Git commit/tree and exact-revision full file reads",
+      "root_final_admission_pending": true
+    },
+    "runtime": {
+      "base": "333180a933d27aff3261af1c8c10adb3c6786385",
+      "tree": "b2dcbb0d07a34849c3d34e293daeb41fde13a14c",
+      "seed_sole_parent": "333180a933d27aff3261af1c8c10adb3c6786385",
+      "branch": "codex/hia-runtime-core-main-d5d9-a79e-r1",
+      "final_runtime_commit": null
+    },
+    "core_seed_tree_relation": {
+      "before_tree": "13b2c9b4e06260ec874cc095f6f521834ea552b5",
+      "after_tree": "9892ac5594cc2bf3ba0399ba04506e0bcfe501f8",
+      "before_files": 7503,
+      "after_files": 7503,
+      "added": [],
+      "removed": [],
+      "changed": [
+        {
+          "path": "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+          "before": {
+            "path": "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+            "mode": "100644",
+            "git_blob": "159ec72b593dd1e618aa9e86e9ab1468c262f368",
+            "bytes": 484581
+          },
+          "after": {
+            "path": "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+            "mode": "100644",
+            "git_blob": "73830c5c28f62e947c92d15a996439877d594418",
+            "bytes": 484581
+          }
+        }
+      ]
+    },
+    "core_original_fixed_six": [
+      {
+        "path": "examples/hia_bootstrap/selfhost.hepta",
+        "bytes": 468872,
+        "sha256": "30381e13a4a993d78d118169f4d5b91e6a6ac1dee4dc3adacc1d59b43a69da35",
+        "git_blob": "506e7ebb9f80f8afe5e740dbb4fa8da68d9c797c",
+        "matches_original_fixed_pin": true
+      },
+      {
+        "path": "tools/qualify_hia_macos_arm64_scalar.py",
+        "bytes": 33130,
+        "sha256": "db5c01cd822c98888bdc080baed6fd287026a1b2e2a3aa3e372896f2a422a3de",
+        "git_blob": "f90537dd765996e4e528ce3b97dd99e531f6afd8",
+        "matches_original_fixed_pin": true
+      },
+      {
+        "path": "tools/hia_arm64_scalar_subjects.py",
+        "bytes": 36271,
+        "sha256": "c0ead5c6533389aa500800f06e547def0f2c6ddfc9a6237525bf1c7eb9d4c05d",
+        "git_blob": "8c0a8bfdbe53d0bf3a7935b4ea07ca138bcbd2ad",
+        "matches_original_fixed_pin": true
+      },
+      {
+        "path": "tools/replay_hia_selfhost_cold.py",
+        "bytes": 10205,
+        "sha256": "323ee376deda0661723baadf7cf6c9bf40dedcab81efb098ec8f7900df287aa5",
+        "git_blob": "db02d40c803cbb51e4e5134898646dbfaedd407e",
+        "matches_original_fixed_pin": true
+      },
+      {
+        "path": "tools/hia_selfhost_process_owner.py",
+        "bytes": 21476,
+        "sha256": "415fc329ce3feae64dc6d3dc10aa1863a992d7b6ac1e83bc0df6a4fbaf72ceea",
+        "git_blob": "2e5329f9dc46665d4481cdbe6eb1cf5408d8dffd",
+        "matches_original_fixed_pin": true
+      },
+      {
+        "path": "hepta/clang_capture.py",
+        "bytes": 20223,
+        "sha256": "9e57d955ec8456ebee4b78148c8542faaf3142f9521b17e171749ca7349733a7",
+        "git_blob": "6b6c431c6dd5c34ccef6180906c9a4b945d5e188",
+        "matches_original_fixed_pin": true
+      }
+    ],
+    "core_complete_observed_source_pins": {
+      "docs/HIA_LANGUAGE_REGISTRY.json": {
+        "bytes": 1034625,
+        "sha256": "0fa6e739047d1bcb365e2463abea32f2510d93b2937fa703791a4b85b8bf7f86",
+        "git_blob": "21dd657e2581bdb62de9094efa798775c276d288"
+      },
+      "docs/HIA_SELFHOST_CORE_SUPPORT.json": {
+        "bytes": 484581,
+        "sha256": "95b2cb2be1ee707be209f48bee540f9b4cc5fb3c5c499924a3fa54a7848e6d3b",
+        "git_blob": "73830c5c28f62e947c92d15a996439877d594418"
+      },
+      "docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json": {
+        "bytes": 565719,
+        "sha256": "54fb97b30be7eec5c31762178f4aa8c8fd7a14591882def388f7be22db57f573",
+        "git_blob": "a9e5379dde6a324ffa10c910c7e07e83332b3ef8"
+      },
+      ".github/workflows/hia-formal.yml": {
+        "bytes": 22856,
+        "sha256": "20c6509f0aec6b29aea66f039a57470f4a785d0a997459f3bdb99d363e7d569f",
+        "git_blob": "ecaf160519fcf915bf45b65108a88abff339f675"
+      },
+      "examples/hia_bootstrap/selfhost.hepta": {
+        "bytes": 468872,
+        "sha256": "30381e13a4a993d78d118169f4d5b91e6a6ac1dee4dc3adacc1d59b43a69da35",
+        "git_blob": "506e7ebb9f80f8afe5e740dbb4fa8da68d9c797c"
+      },
+      "tools/qualify_hia_macos_arm64_scalar.py": {
+        "bytes": 33130,
+        "sha256": "db5c01cd822c98888bdc080baed6fd287026a1b2e2a3aa3e372896f2a422a3de",
+        "git_blob": "f90537dd765996e4e528ce3b97dd99e531f6afd8"
+      },
+      "tools/hia_arm64_scalar_subjects.py": {
+        "bytes": 36271,
+        "sha256": "c0ead5c6533389aa500800f06e547def0f2c6ddfc9a6237525bf1c7eb9d4c05d",
+        "git_blob": "8c0a8bfdbe53d0bf3a7935b4ea07ca138bcbd2ad"
+      },
+      "tools/replay_hia_selfhost_cold.py": {
+        "bytes": 10205,
+        "sha256": "323ee376deda0661723baadf7cf6c9bf40dedcab81efb098ec8f7900df287aa5",
+        "git_blob": "db02d40c803cbb51e4e5134898646dbfaedd407e"
+      },
+      "tools/hia_selfhost_process_owner.py": {
+        "bytes": 21476,
+        "sha256": "415fc329ce3feae64dc6d3dc10aa1863a992d7b6ac1e83bc0df6a4fbaf72ceea",
+        "git_blob": "2e5329f9dc46665d4481cdbe6eb1cf5408d8dffd"
+      },
+      "hepta/clang_capture.py": {
+        "bytes": 20223,
+        "sha256": "9e57d955ec8456ebee4b78148c8542faaf3142f9521b17e171749ca7349733a7",
+        "git_blob": "6b6c431c6dd5c34ccef6180906c9a4b945d5e188"
+      }
+    },
+    "runtime_complete_observed_source_pins": {
+      ".github/scripts/hia_cloud_source_pair.py": {
+        "bytes": 55362,
+        "sha256": "df67ab02761e64bf326704737b11047e49b765ffa0c5ad44db085e149cf41673",
+        "git_blob": "a6168c42e519d114e4c15ba232abece7a39a8fa7"
+      },
+      ".github/workflows/hia-cloud-source-pair.yml": {
+        "bytes": 7254,
+        "sha256": "2ee6dea401315eb29474deb0c0ca5b47913c9f7705c6523522fc3840c545a6d0",
+        "git_blob": "f1a215d216756c9b33e9f50fc96e713165a356ba"
+      },
+      "config/hia-source-pair.json": {
+        "bytes": 1233,
+        "sha256": "4214a371037c3897d265f1a6c60edfdfe8d4f3925b435ace36c7d73ae661a722",
+        "git_blob": "1c8af647e4c4330ad99f9f988d68aba86ca1914f"
+      },
+      "deploy/contracts/hia-release-pair.json": {
+        "bytes": 1013,
+        "sha256": "728a45e06c7bd344d4a282f405faed89911959d268c79095780ac145d04432d1",
+        "git_blob": "f47115e5c0473792ad8040a795ef645e19737473"
+      },
+      "deploy/contracts/hia-release-formal.json": {
+        "bytes": 1078,
+        "sha256": "04ded2cf3a47f39e7a3aa2e06959568ea7a3b12e8c8b230729efb54d7b613045",
+        "git_blob": "9156dc426a8950f5fc84c345df3567efd78f6c69"
+      },
+      "scripts/sync_hia_catalog.py": {
+        "bytes": 17074,
+        "sha256": "d967c27f31559921072c6e5fddf31b5756e1dc7e5d5e73db90c6a390342d2321",
+        "git_blob": "62cf204454ebc3b336164124cb9ef26cfb34e99d"
+      },
+      "hia/authoring/worker_terminal_failure_v1/source_profiles.py": {
+        "bytes": 3411,
+        "sha256": "86600d575c8539b7ae7c5ada422fc93e2cfb462e9f5cf18be45a35d7bf8c9d7b",
+        "git_blob": "f0a30b8de5c670f7120446c8c4213281ea2b911d"
+      },
+      ".github/workflows/hia-arm64-retained-subjects.yml": {
+        "bytes": 13241,
+        "sha256": "18ba525c560cd382d50e50e38675da53e9cb449d5141c9af7e066a534f92f0ce",
+        "git_blob": "05502d6685c7fc1cfa0af85d2df59aff2ba1a3be"
+      },
+      ".github/workflows/hia-ubuntu2204-source-pair.yml": {
+        "bytes": 2933,
+        "sha256": "db562fac23885db462b5353e00638c0ace3dfe04ffb5f6a424136d28c743de17",
+        "git_blob": "097ee88406f76a7e54046b0a47c04be9ff747663"
+      },
+      ".github/workflows/hia-worker-terminal-native.yml": {
+        "bytes": 8791,
+        "sha256": "9481dc40f23617e28e8d66f3a5365d1ed20095c2ba57694b584dfcdab99b7328",
+        "git_blob": "08e2f61090be85a1c6089d3e525814b5c2023b53"
+      },
+      ".github/workflows/hia-worker-installed-manager.yml": {
+        "bytes": 4296,
+        "sha256": "6530b4ee8c6a0ae19ab4279e1156a24ff9fed464e1403115e97189a81c615949",
+        "git_blob": "81c8c5737c06098872251a9e7853995f2d59018e"
+      },
+      ".github/workflows/hia-worker-connected-v2.yml": {
+        "bytes": 5758,
+        "sha256": "d7d29cd7c8d1c759f12467c1a31e164958f29e9f2bc6f732a982b230253eeb5e",
+        "git_blob": "c4fb8bb2dac1db66fc22eea6fc19776763cebe2a"
+      },
+      "tests/hia_arm64_subject_export.py": {
+        "bytes": 116808,
+        "sha256": "73614509bfebd531e8926511f335398820f442e3f33c1e3d0ef60650c83a714a",
+        "git_blob": "39737d0a066aff78218a4092dfc1ce99a2c7d8fc"
+      },
+      "tests/hia_arm64_github_qualification.py": {
+        "bytes": 84840,
+        "sha256": "20a3c9adc2487154520234b2e56812bae953e1e785784661971f7c305969b36a",
+        "git_blob": "01fc41b69efd49737fb722eb2066c2bc9d5bd2bc"
+      },
+      "hia/authoring/current_registry_source_v2/INPUTS.json": {
+        "bytes": 144554,
+        "sha256": "8a03418d68e78d4696b4005f368baaacb2f6e4767be89dff194fb717b6b8220a",
+        "git_blob": "fd547191fb5442434da5dcb98b9917afef2976e5"
+      },
+      "hia/authoring/current_registry_source_v2/integrate_source.py": {
+        "bytes": 54838,
+        "sha256": "afea6d89f4ffa8cee63899c8ac27acfb7530c58f42c752e25ba489e8a7c5062b",
+        "git_blob": "9fe7e999430cbdde11e564b701ec7fc8b6204ce8"
+      },
+      "config/hia-product-ancestry.json": {
+        "bytes": 222898,
+        "sha256": "caac20e2aa0ab3dd6dd114b302800aa8e952fdae28c6f05233e273e0c278e75d",
+        "git_blob": "67c60c8f99e48bc54a694d4ea0599a49337eb9ce"
+      },
+      ".github/scripts/test_hia_cloud_source_pair_env.py": {
+        "bytes": 24789,
+        "sha256": "53f5e03119b0a002e3caafb91d9e79c242b07668ffba04b30b4ac0f3c44939f8",
+        "git_blob": "3e6a304b20cbf18132a4e5904ca16b820823f593"
+      },
+      ".github/scripts/test_hia_cloud_source_pair_ancestry.py": {
+        "bytes": 6950,
+        "sha256": "9361edf93b8ba6259f7b906d88bcf8c8f902d96e1a5fed89d0d9346e59658b1d",
+        "git_blob": "c3cee076162356c35f4a9b9c1810d010e64739de"
+      },
+      "scripts/sync_hia_module_sources.py": {
+        "bytes": 16731,
+        "sha256": "de64584f454aa648953a12ccb927530b05232300757d930ef137f78dfdcad01f",
+        "git_blob": "e727e4b1e87207435c13511dc19a3fdcddba7b28"
+      }
+    },
+    "production_preimages": {
+      "count": 13,
+      "paths": [
+        "config/hia-source-pair.json",
+        "deploy/contracts/hia-release-pair.json",
+        "deploy/contracts/hia-release-formal.json",
+        "hia/authoring/worker_terminal_failure_v1/source_profiles.py",
+        ".github/workflows/hia-arm64-retained-subjects.yml",
+        ".github/workflows/hia-ubuntu2204-source-pair.yml",
+        ".github/workflows/hia-worker-terminal-native.yml",
+        ".github/workflows/hia-worker-installed-manager.yml",
+        ".github/workflows/hia-worker-connected-v2.yml",
+        "tests/hia_arm64_subject_export.py",
+        "tests/hia_arm64_github_qualification.py",
+        "hia/authoring/current_registry_source_v2/INPUTS.json",
+        "hia/authoring/current_registry_source_v2/integrate_source.py"
+      ],
+      "each_full_bytes_matches_actual_git_blob": true,
+      "old_core_tuple": "bd9bf30047abc05bb349a21d9fe914924d36a95f",
+      "old_scope_false_preserved": true,
+      "literal_counts": [
+        {
+          "path": "hia/authoring/worker_terminal_failure_v1/source_profiles.py",
+          "old_core_occurrences": 1,
+          "expected_occurrences": 1,
+          "new_core_occurrences": 0
+        },
+        {
+          "path": ".github/workflows/hia-arm64-retained-subjects.yml",
+          "old_core_occurrences": 1,
+          "expected_occurrences": 1,
+          "new_core_occurrences": 0
+        },
+        {
+          "path": ".github/workflows/hia-ubuntu2204-source-pair.yml",
+          "old_core_occurrences": 1,
+          "expected_occurrences": 1,
+          "new_core_occurrences": 0
+        },
+        {
+          "path": ".github/workflows/hia-worker-terminal-native.yml",
+          "old_core_occurrences": 2,
+          "expected_occurrences": 2,
+          "new_core_occurrences": 0
+        },
+        {
+          "path": ".github/workflows/hia-worker-installed-manager.yml",
+          "old_core_occurrences": 2,
+          "expected_occurrences": 2,
+          "new_core_occurrences": 0
+        },
+        {
+          "path": ".github/workflows/hia-worker-connected-v2.yml",
+          "old_core_occurrences": 1,
+          "expected_occurrences": 1,
+          "new_core_occurrences": 0
+        }
+      ],
+      "registry_inputs_canonical_full_bytes": true,
+      "registry_profile_full_bytes_and_mode_match": true,
+      "registry_author_exact_complete_input_pin": true,
+      "registry_inputs_historical_authority_preserved": {
+        "commit": "03b2e88c5c4b512d72331cc9870909ef59ea5556",
+        "tree": "fba47fd1fb257411a68c8f3f0ae3f29716151ae4"
+      }
+    },
+    "author_required_outputs": {
+      "registry_sha256": "0fa6e739047d1bcb365e2463abea32f2510d93b2937fa703791a4b85b8bf7f86",
+      "selfhost_support_sha256": "95b2cb2be1ee707be209f48bee540f9b4cc5fb3c5c499924a3fa54a7848e6d3b",
+      "catalog": {
+        "bytes": 565719,
+        "sha256": "54fb97b30be7eec5c31762178f4aa8c8fd7a14591882def388f7be22db57f573",
+        "git_blob": "a9e5379dde6a324ffa10c910c7e07e83332b3ef8"
+      },
+      "formal_source": {
+        "bytes": 22856,
+        "sha256": "20c6509f0aec6b29aea66f039a57470f4a785d0a997459f3bdb99d363e7d569f",
+        "git_blob": "ecaf160519fcf915bf45b65108a88abff339f675"
+      },
+      "default_worker_installation": "Not inferred or copied. The unchanged original generator must observe the selected Core Worker and author all derived fields.",
+      "source_pair_docs_written": false
+    },
+    "retained_controls": {
+      "environment": {
+        "bytes": 24789,
+        "sha256": "53f5e03119b0a002e3caafb91d9e79c242b07668ffba04b30b4ac0f3c44939f8",
+        "git_blob": "3e6a304b20cbf18132a4e5904ca16b820823f593",
+        "original_count": 21
+      },
+      "ancestry": {
+        "bytes": 6950,
+        "sha256": "9361edf93b8ba6259f7b906d88bcf8c8f902d96e1a5fed89d0d9346e59658b1d",
+        "git_blob": "c3cee076162356c35f4a9b9c1810d010e64739de",
+        "original_count": 3
+      },
+      "source_controls_counts": {
+        "source_pair": 8,
+        "catalog": 29,
+        "module_registry": 28,
+        "explicit_product": 53,
+        "formal_pair": 1,
+        "source_import": 141,
+        "current_registration": 20,
+        "source_refusal": 18,
+        "arm_qualification": 105,
+        "arm_exporter": 117,
+        "nested_historical": 16
+      }
+    },
+    "original_call": {
+      "argv": [
+        "python",
+        "-I",
+        "-B",
+        "runtime/.github/scripts/hia_cloud_source_pair.py",
+        "--runtime",
+        "$GITHUB_WORKSPACE/runtime",
+        "--core",
+        "$GITHUB_WORKSPACE/Core",
+        "--output-parent",
+        "$RUNNER_TEMP/hia-cloud-pair",
+        "--expected-runtime",
+        "$EXPECTED_RUNTIME"
+      ],
+      "owners": [
+        "generate",
+        "controls",
+        "source-controls"
+      ],
+      "owner_seconds": 180,
+      "cleanup_seconds": 3,
+      "whole_seconds": 570,
+      "workflow_timeout_minutes": 15,
+      "historical_commit": "8dadd4d2a2beb46cbe730bfeca941320ffdcf712",
+      "source_output_domain": 36
+    },
+    "metadata_renderer": {
+      "binder": "cc11c8a8f87c543c727937f42ea1524417426c25",
+      "binder_bytes": 5529,
+      "binder_sha256": "97f4803459134f37e83adafc407aaef6e1138bfeecaa5603ad04376c3bcdc2dc",
+      "platform_python": "3.12.16",
+      "scope": "AST, data, hashes and two recipe text renders only; not a CPython3.14 project qualification",
+      "exit_code": 0,
+      "factory_spans": 8,
+      "workflow_spans": 4,
+      "unchanged_factory_function_and_class_ast_count": 27,
+      "complete_two_leaf_forward_and_inverse": true
+    },
+    "frozen_branch_preserved": {
+      "branch": "codex/hia-runtime-frozen-main-pair-a79e-r1",
+      "head": "4d19b5f48cf70aa8626cc667460483282a00094b",
+      "ref_writes": 0
+    },
+    "scope": {
+      "generation_executions": 0,
+      "project_executions": 0,
+      "new_qualification_claims": false,
+      "normal_physical_source_admission": false,
+      "ref_writes": 0,
+      "final_runtime_commit": null
+    }
+  },
+  "render_call": {
+    "argv": [
+      "python",
+      "-I",
+      "-B",
+      "BIND_NEXT_PAIR_R2.py",
+      "--packet",
+      "UNBOUND_SEED_PACKET_R2.json",
+      "--binding",
+      "ACTUAL_CORE_BINDING.json",
+      "--output",
+      "BOUND_SEED_REVIEW.json"
+    ],
+    "actual_create": {
+      "chunk_id": "fc7250",
+      "wall_time_seconds": 0.299285986,
+      "exit_code": 0,
+      "original_token_count": 134,
+      "output": "{\"path\": \"/tmp/hia-runtime333-corebc2d-bound-seed-a79e-r1/BIND_NEXT_PAIR_R2.py\", \"bytes\": 5529, \"sha256\": \"97f4803459134f37e83adafc407aaef6e1138bfeecaa5603ad04376c3bcdc2dc\"}\n{\"path\": \"/tmp/hia-runtime333-corebc2d-bound-seed-a79e-r1/UNBOUND_SEED_PACKET_R2.json\", \"bytes\": 79600, \"sha256\": \"e993ce1f4fcb71da0a163e5c2b8cef92cbc0803b35e3ded68d974b766b9b146a\"}\n{\"path\": \"/tmp/hia-runtime333-corebc2d-bound-seed-a79e-r1/ACTUAL_CORE_BINDING.json\", \"bytes\": 143, \"sha256\": \"62d9bd6b8366dc1533a67c673a9e6f03fcf7dd53a6411b4b3eda725c66edcbb8\"}\n"
+    },
+    "actual_render": {
+      "chunk_id": "ae90a4",
+      "wall_time_seconds": 0.961187244,
+      "exit_code": 0,
+      "original_token_count": 59,
+      "output": "{\"bytes\": 75662, \"git_blob\": \"0e2650b4c19436bbe883f01f6e58a4cc5b71850c\", \"output\": \"/tmp/hia-runtime333-corebc2d-bound-seed-a79e-r1/BOUND_SEED_REVIEW.json\", \"sha256\": \"392e2310248a47ae3072d75af982a739851db45d6913e6feceaa6ae6990a5f09\"}\n"
+    }
+  },
+  "local_root": "/tmp/hia-runtime333-corebc2d-bound-seed-a79e-r1",
+  "scope": {
+    "new_git_tree_or_commit_created": false,
+    "new_immutable_git_blobs_only": true,
+    "ref_writes": 0,
+    "generation_executions": 0,
+    "project_executions": 0,
+    "current_core_worker_observation_executed": false,
+    "derived_source_pair_docs_written": false,
+    "new_product_or_release_qualification": false
+  },
+  "next": "Root independently admits actual Core143 output, reviews the exact two recipe leaves/tree, and may publish the sole-parent333 seed on the new development branch. Only its original generation run may author the next final Runtime child. No frozen ref moves or duplicate dispatch."
+}
