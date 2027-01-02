@@ -70,6 +70,7 @@ class HIAProgramAArch64Machine:
     source_identity_scope: str = "main-declared-source-bytes.v1"
     machine_plan_bytes: bytes | None = None
     machine_layout_bytes: bytes | None = None
+    machine_register_allocation_bytes: bytes | None = None
 
 def _words(typ):
     return 2 if typ in BYTE_RESOURCES else 1
@@ -107,7 +108,8 @@ class _Function:
         self.c = parent.c
         self.cursor = 8  # saved output-array pointer at rbp-8
         self.slots, self.types = {}, {}
-        self.value_registers = {}
+        self.value_registers = (dict(parent.machine_plan["value_registers"].get(fn["name"], {}))
+                                if parent.register_plan else {})
         self.scalar_select = "branch"
         self.blocks = {b["id"]: b for b in fn["blocks"]}
         for block in fn["blocks"]:
@@ -124,11 +126,47 @@ class _Function:
         self.call_slot = self.allocate(max(1, self.call_words))
         self.result_slot = self.allocate(max(1, self.result_words))
         self.temporary = self.allocate(4)
-        self.saved_registers = {}  # This explicit profile has no register-allocation plan.
+        from .hia_machine_plan_aarch64 import VALUE_REGISTERS
+        self.saved_registers = ({register: self.allocate(1) for register in VALUE_REGISTERS
+                                 if register in self.value_registers.values()}
+                                if parent.register_plan else {})
+        self.planned_edges = self.prepare_register_edges() if parent.register_plan else []
         self.frame = (self.cursor + 15) & -16
         if self.frame > MAX_FRAME_BYTES:
             _reject("function stack frame exceeds 64 KiB: " + fn["name"], "E_HIA_PROGRAM_LIMIT")
         self.trap = self.label("trap")
+
+    def register_contract(self):
+        regions = [[-8, 8]]
+        regions.extend([slot, _words(self.types[name]) * 8] for name, slot in self.slots.items())
+        regions.extend([[self.edge_slot, max(1, self.edge_words) * 8],
+                        [self.call_slot, max(1, self.call_words) * 8],
+                        [self.result_slot, max(1, self.result_words) * 8],
+                        [self.temporary, 32]])
+        return {"assignments": dict(self.value_registers), "save_slots": dict(self.saved_registers),
+                "stack_regions": regions, "frame_bytes": self.frame,
+                "edge_slot": self.edge_slot, "edge_words": self.edge_words,
+                "edges": self.planned_edges}
+
+    def prepare_register_edges(self):
+        rows = []
+        for block in self.fn["blocks"]:
+            term = block["term"]
+            if term["op"] == "jump":
+                selected = [("jump", term)]
+            elif term["op"] == "branch":
+                selected = [("then", term["then"]), ("else", term["else"])]
+            else:
+                selected = []
+            for arm, edge in selected:
+                sources = [[arg, word] for arg in edge["args"]
+                           for word in range(_words(self.types[arg]))]
+                targets = [[param["name"], word] for param in self.blocks[edge["target"]]["params"]
+                           for word in range(_words(param["type"]))]
+                rows.append({"block": block["id"], "arm": arm, "target": edge["target"],
+                             "sources": sources, "targets": targets})
+        return rows
+
 
     def allocate(self, words):
         self.cursor += 8 * words
@@ -194,6 +232,21 @@ class _Function:
         self.c.setcc(condition, "x9")
 
     def edge(self, target, arguments):
+        if self.parent.register_plan:
+            from .hia_machine_plan_aarch64 import require
+            sources = [[arg, word] for arg in arguments for word in range(_words(self.types[arg]))]
+            matches = [row for row in self.planned_edges if row["block"] == self.current_block
+                       and row["target"] == target and row["sources"] == sources]
+            require(bool(matches) and all(row["targets"] == matches[0]["targets"] for row in matches),
+                    "encoded edge differs from its checked staging contract")
+            for index, (arg, word) in enumerate(matches[0]["sources"]):
+                self.load(arg, word=word)
+                self.c.store("x29", self.edge_slot + index * 8, "x9")
+            for index, (name, word) in enumerate(matches[0]["targets"]):
+                self.c.load("x9", "x29", self.edge_slot + index * 8)
+                self.store(name, word=word)
+            self.c.jmp(self.block_label(target))
+            return
         # All sources are staged first. Backedges may permute their own slots.
         n = 0
         for arg in arguments:
@@ -498,6 +551,7 @@ class _Function:
                 c.load("x9", "x0", n * 8); self.store(param["name"], word=word); n += 1
         c.jmp(self.block_label(self.fn["entry"]))
         for block in self.parent.ordered_blocks(self.fn):
+            self.current_block = block["id"]
             block_begin = len(c.data)
             c.label(self.block_label(block["id"]))
             for ins in block["ops"]:
@@ -537,8 +591,15 @@ class _Emitter:
     def __init__(self, document, allowed_exports, foreign_buffer_exports=(), machine_plan=None):
         self.document, self.allowed_exports = document, allowed_exports
         self.foreign_buffer_exports = dict(foreign_buffer_exports)
-        self.c, self.symbols, self.exports, self.frames = A64Code(), [], [], []
+        from .hia_machine_plan_aarch64 import REGISTER_SCHEMA, VALUE_REGISTERS
         self.machine_plan = machine_plan
+        self.register_plan = machine_plan is not None and machine_plan["schema"] == REGISTER_SCHEMA
+        used = ({register for mapping in machine_plan["value_registers"].values()
+                 for register in mapping.values()} if self.register_plan else set())
+        registers = tuple(register for register in VALUE_REGISTERS if register in used)
+        self.c = A64Code(value_registers=registers) if self.register_plan else A64Code()
+        self.symbols, self.exports, self.frames = [], [], []
+        self.register_evidence = None
         self.block_extents, self.padding = [], []
         self.indices = {fn["name"]: i for i, fn in enumerate(document["functions"])}
         self.serial = 0
@@ -625,9 +686,21 @@ class _Emitter:
                     types.extend(p["type"] for p in instruction["out"])
             if any(typ not in _TYPES for typ in types):
                 _reject("type lacks a reviewed lowering", "E_HIA_PROGRAM_PROFILE")
+        prepared = None
+        if self.register_plan:
+            from .hia_machine_plan_aarch64 import validate_lowering_contract
+            prepared = {fn["name"]: _Function(self, fn, self.indices[fn["name"]])
+                        for fn in self.ordered_functions()}
+            self.register_evidence = validate_lowering_contract(
+                self.document, self.machine_plan["value_registers"],
+                {name: function.register_contract() for name, function in prepared.items()},
+                self.c.value_registers, self.c.lowering_clobbers)
         for fn in self.ordered_functions():
             self.align_function()
-            _Function(self, fn, self.indices[fn["name"]]).render()
+            if prepared is None:
+                _Function(self, fn, self.indices[fn["name"]]).render()
+            else:
+                prepared[fn["name"]].render()
         for fn in self.ordered_functions():
             self.align_function()
             self.wrapper(fn)
@@ -791,13 +864,22 @@ def emit_program_aarch64_direct(program, *, target=TARGET, machine_plan=None,
             or not inventory.get("undefined", frozenset()) <= IMPORTS):
         _reject("AArch64 object import/export inventory differs from the closed ABI")
     layout_bytes = None if plan is None else emitter.layout(text, obj, checked.sha256, plan_sha256)
+    allocation_bytes = None
+    if emitter.register_evidence is not None:
+        from .hia_machine_plan_aarch64 import canonical, require, MAX_ALLOCATION_BYTES
+        emitter.register_evidence.update(core_sha256=checked.sha256,
+            machine_plan_sha256=plan_sha256, object_sha256=sha256(obj).hexdigest(),
+            text_sha256=sha256(text).hexdigest())
+        allocation_bytes = canonical(emitter.register_evidence)
+        require(len(allocation_bytes) <= MAX_ALLOCATION_BYTES, "bound allocation evidence exceeds its byte limit")
     if _declared_source_identity() != source_identity:
         _reject("declared verifier/emitter source changed during emission", "E_HIA_PROGRAM_STALE")
     return HIAProgramAArch64Machine(obj, text, sha256(obj).hexdigest(), checked.sha256,
         before, exports, BYTE_PROFILE if byte_exports else PROFILE, target,
         checked.input_sha256, tuple(emitter.frames), machine_plan_sha256=plan_sha256,
         foreign_buffer_exports=byte_exports, source_identity=source_identity,
-        machine_plan_bytes=plan_bytes, machine_layout_bytes=layout_bytes)
+        machine_plan_bytes=plan_bytes, machine_layout_bytes=layout_bytes,
+        machine_register_allocation_bytes=allocation_bytes)
 
 
 def compile_program_aarch64_direct(image, *, program, output, kind="object", target=TARGET,
@@ -807,9 +889,11 @@ def compile_program_aarch64_direct(image, *, program, output, kind="object", tar
     This profile does not link or execute an image. Local publication retains
     the package's existing exact-byte, no-replace publication owner.
     """
+    from contextlib import ExitStack
     import math
     import os
     from pathlib import Path
+    import stat
     import tempfile
     import time
     from .artifact_publication import publish_verified, verify_published, withdraw_own_link
@@ -827,6 +911,9 @@ def compile_program_aarch64_direct(image, *, program, output, kind="object", tar
     check_deadline()
     if type(image) is not HIAProgramAArch64Machine or image.target != target:
         _reject("an exact AArch64 machine image is required", "E_HIA_PROGRAM_ORIGIN")
+    if (image.machine_register_allocation_bytes is not None
+            and type(image.machine_register_allocation_bytes) is not bytes):
+        _reject("allocation evidence requires immutable bytes", "E_HIA_PROGRAM_ORIGIN")
     plan = None
     if image.machine_plan_bytes is not None:
         from .hia_machine_plan_aarch64 import captured_plan
@@ -848,68 +935,151 @@ def compile_program_aarch64_direct(image, *, program, output, kind="object", tar
         if _implementation_identity() != image.implementation_sha256:
             _reject("declared verifier/emitter source changed during publication", "E_HIA_PROGRAM_STALE")
 
-    with tempfile.TemporaryDirectory(prefix=".hia-aarch64-", dir=destination.parent) as temporary:
-        stage = Path(temporary) / "program.o"
-        with stage.open("xb") as stream:
-            stream.write(image.object_bytes)
-            stream.flush()
-            os.fsync(stream.fileno())
-        recheck()
-        publication = publish_verified(stage, destination, image.object_bytes)
+    publication_fd = None
+    publication_identity = None
+    publication_committed = False
+    publication_native_selected = False
+    withdrawal_attempted = False
+
+    def close_publication_pin():
+        nonlocal publication_fd, publication_identity
+        if publication_fd is not None:
+            descriptor = publication_fd
+            try:
+                publication_identity = os.fstat(descriptor)
+            finally:
+                publication_fd = None
+                os.close(descriptor)
+
+    def withdraw_retained_publication():
+        nonlocal withdrawal_attempted
+        if (publication_identity is None or not publication_committed
+                or withdrawal_attempted):
+            return False
+        withdrawal_attempted = True
+        # The selected native owner has no retained-inode withdrawal protocol.
+        # A late refusal must not silently switch to hosted deletion.
+        if (publication_native_selected
+                or os.environ.get("HEPTA_HIA_ARTIFACT_PUBLICATION_MANIFEST")):
+            return False
         try:
-            recheck()
-            verify_published(stage, destination, image.object_bytes)
+            current = destination.lstat()
+            fields = ("st_dev", "st_ino", "st_mode", "st_uid", "st_gid", "st_nlink",
+                      "st_size", "st_mtime_ns", "st_ctime_ns")
+            # After close, an inode number may be reused. Match the complete
+            # final descriptor identity, within the original point-in-time
+            # publication contract; this is not atomic compare-and-unlink.
+            if (stat.S_ISREG(current.st_mode)
+                    and all(getattr(current, key) == getattr(publication_identity, key)
+                            for key in fields)):
+                destination.unlink()
+                return True
+        except OSError:
+            pass
+        return False
+
+    def delivery_boundary(exc_type, _exception, _traceback):
+        # Actual temporary cleanup, complete receipt construction and release
+        # of the retained descriptor all precede this delivery decision.
+        if exc_type is not None:
+            withdraw_retained_publication()
+            return False
+        try:
             check_deadline()
         except BaseException:
-            withdraw_own_link(stage, destination)
+            withdraw_retained_publication()
             raise
-    receipt = {
-        "schema": "hepta.hia.program.direct-native.v1",
-        "ok": True, "status": "native_emitted_not_executed",
-        "profile": image.profile, "target": image.target, "kind": "object",
-        "output": str(destination), "artifact_bytes": publication["bytes"],
-        "artifact_sha256": publication["sha256"], "object_sha256": image.sha256,
-        "machine_text_sha256": sha256(image.text_bytes).hexdigest(),
-        "machine_text_bytes": len(image.text_bytes), "core_sha256": image.core_sha256,
-        "input_sha256": image.input_sha256, "implementation_sha256": image.implementation_sha256,
-        "source_identity": dict(image.source_identity),
-        "source_identity_scope": image.source_identity_scope,
-        "exports": list(image.exports), "function_frames": dict(image.function_frames),
-        "foreign_buffer_exports": [[name, extent] for name, extent in image.foreign_buffer_exports],
-        "binary_inventory": {key: sorted(value) for key, value in inventory.items()},
-        "supported_core_schemas": sorted(CORE_SCHEMAS),
-        "supported_opcodes": sorted(SUPPORTED_OPCODES),
-        "external_abi": ("AAPCS64 scalar C functions and explicit synchronous borrowed-byte functions; "
-                         "borrowed calls return (ABI status << 32) | Core u32 status"
-                         if image.foreign_buffer_exports else
-                         "AAPCS64 scalar C functions; resources and multiple results are internal"),
-        "toolchain": None, "flags": [],
-        "runtime_assumptions": [
-            "Linux AArch64 LP64 and the scalar AAPCS64 C ABI",
-            "allocator, memory and abort imports obey their declared C semantics",
-            "linker, loader, libc and physical hardware remain separate execution owners",
-            "local exact-byte publication is a point-in-time check, not a later execution receipt",
-        ] + ([
-            "borrowed pointers name live correctly sized caller allocations for the entire synchronous call",
-            "mutable ranges are exclusive and readonly ranges are not concurrently mutated",
-            "numeric pointer guards do not establish provenance, liveness, termination or a native quota",
-        ] if image.foreign_buffer_exports else []),
-        "claims": {
-            "standalone_core_reverified": True, "direct_machine_code": True,
-            "llvm_ir_used": False, "llvm_codegen_used": False, "assembler_used": False,
-            "source_ast_required": False, "rust_reference_required": False,
-            "rust_codegen_used": False, "c_codegen_used": False, "fallback_used": False,
-            "external_linker_used": False, "native_execution_qualified": False,
-            "backend_refinement_proved": False, "whole_language_soundness_proved": False,
-            "self_hosted": False, "final_loaded_image_validated": False,
-            "foreign_buffer_entrypoints_exposed": bool(image.foreign_buffer_exports),
-        },
-    }
-    if image.machine_plan_bytes is not None:
-        from .hia_machine_plan_aarch64 import preservation_checks
-        receipt.update(machine_plan=plan, machine_plan_sha256=image.machine_plan_sha256,
-                       machine_plan_preservation_checks=preservation_checks(),
-                       machine_layout=json.loads(image.machine_layout_bytes))
+        return False
+
+    with ExitStack() as lifetime:
+        lifetime.push(delivery_boundary)
+        lifetime.callback(close_publication_pin)
+        with tempfile.TemporaryDirectory(prefix=".hia-aarch64-", dir=destination.parent) as temporary:
+            stage = Path(temporary) / "program.o"
+            with stage.open("xb") as stream:
+                stream.write(image.object_bytes)
+                stream.flush()
+                os.fsync(stream.fileno())
+            recheck()
+            publication_fd = os.open(stage, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
+            publication_identity = os.fstat(publication_fd)
+            observed_stage = stage.lstat()
+            if (not stat.S_ISREG(publication_identity.st_mode)
+                    or (observed_stage.st_dev, observed_stage.st_ino)
+                    != (publication_identity.st_dev, publication_identity.st_ino)):
+                _reject("retained AArch64 staging inode differs", "E_HIA_PROGRAM_ORIGIN")
+            check_deadline()
+            publication_native_selected = bool(os.environ.get("HEPTA_HIA_ARTIFACT_PUBLICATION_MANIFEST"))
+            publication = publish_verified(stage, destination, image.object_bytes)
+            publication_committed = True
+            try:
+                recheck()
+                publication_native_selected = (publication_native_selected or bool(
+                    os.environ.get("HEPTA_HIA_ARTIFACT_PUBLICATION_MANIFEST")))
+                verify_published(stage, destination, image.object_bytes)
+                publication_native_selected = (publication_native_selected or bool(
+                    os.environ.get("HEPTA_HIA_ARTIFACT_PUBLICATION_MANIFEST")))
+                observed_destination = destination.lstat()
+                if (not stat.S_ISREG(observed_destination.st_mode)
+                        or (observed_destination.st_dev, observed_destination.st_ino)
+                        != (publication_identity.st_dev, publication_identity.st_ino)):
+                    _reject("retained AArch64 output inode differs", "E_HIA_PROGRAM_ORIGIN")
+                check_deadline()
+            except BaseException:
+                # A refusal or exception from the original owner is final: the
+                # later boundary must not retry it through a different owner.
+                withdrawal_attempted = True
+                withdraw_own_link(stage, destination)
+                raise
+        receipt = {
+            "schema": "hepta.hia.program.direct-native.v1",
+            "ok": True, "status": "native_emitted_not_executed",
+            "profile": image.profile, "target": image.target, "kind": "object",
+            "output": str(destination), "artifact_bytes": publication["bytes"],
+            "artifact_sha256": publication["sha256"], "object_sha256": image.sha256,
+            "machine_text_sha256": sha256(image.text_bytes).hexdigest(),
+            "machine_text_bytes": len(image.text_bytes), "core_sha256": image.core_sha256,
+            "input_sha256": image.input_sha256, "implementation_sha256": image.implementation_sha256,
+            "source_identity": dict(image.source_identity),
+            "source_identity_scope": image.source_identity_scope,
+            "exports": list(image.exports), "function_frames": dict(image.function_frames),
+            "foreign_buffer_exports": [[name, extent] for name, extent in image.foreign_buffer_exports],
+            "binary_inventory": {key: sorted(value) for key, value in inventory.items()},
+            "supported_core_schemas": sorted(CORE_SCHEMAS),
+            "supported_opcodes": sorted(SUPPORTED_OPCODES),
+            "external_abi": ("AAPCS64 scalar C functions and explicit synchronous borrowed-byte functions; "
+                             "borrowed calls return (ABI status << 32) | Core u32 status"
+                             if image.foreign_buffer_exports else
+                             "AAPCS64 scalar C functions; resources and multiple results are internal"),
+            "toolchain": None, "flags": [],
+            "runtime_assumptions": [
+                "Linux AArch64 LP64 and the scalar AAPCS64 C ABI",
+                "allocator, memory and abort imports obey their declared C semantics",
+                "linker, loader, libc and physical hardware remain separate execution owners",
+                "local exact-byte publication is a point-in-time check, not a later execution receipt",
+            ] + ([
+                "borrowed pointers name live correctly sized caller allocations for the entire synchronous call",
+                "mutable ranges are exclusive and readonly ranges are not concurrently mutated",
+                "numeric pointer guards do not establish provenance, liveness, termination or a native quota",
+            ] if image.foreign_buffer_exports else []),
+            "claims": {
+                "standalone_core_reverified": True, "direct_machine_code": True,
+                "llvm_ir_used": False, "llvm_codegen_used": False, "assembler_used": False,
+                "source_ast_required": False, "rust_reference_required": False,
+                "rust_codegen_used": False, "c_codegen_used": False, "fallback_used": False,
+                "external_linker_used": False, "native_execution_qualified": False,
+                "backend_refinement_proved": False, "whole_language_soundness_proved": False,
+                "self_hosted": False, "final_loaded_image_validated": False,
+                "foreign_buffer_entrypoints_exposed": bool(image.foreign_buffer_exports),
+            },
+        }
+        if image.machine_plan_bytes is not None:
+            from .hia_machine_plan_aarch64 import preservation_checks
+            receipt.update(machine_plan=plan, machine_plan_sha256=image.machine_plan_sha256,
+                           machine_plan_preservation_checks=preservation_checks(),
+                           machine_layout=json.loads(image.machine_layout_bytes))
+        if image.machine_register_allocation_bytes is not None:
+            receipt["machine_register_allocation"] = json.loads(image.machine_register_allocation_bytes)
     return receipt
 
 

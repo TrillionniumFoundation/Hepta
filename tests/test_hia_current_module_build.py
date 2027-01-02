@@ -301,3 +301,264 @@ class PublicModulePublicationTests(unittest.TestCase):
         budgets = [x[1] for x in self.events if x[0] == "build"]
         if budgets:
             self.assertLess(budgets[0], 0.01)
+
+    def _reset_delivery_case(self):
+        if self.output.exists() or self.output.is_symlink():
+            self.output.unlink()
+        self.clock = 100.0
+        self.failure = None
+        self.stage = None
+        self.events.clear()
+
+    def test_complete_result_hashing_obeys_the_original_delivery_deadline(self):
+        original = public.sha256
+        payload = b"publication-order fixture; not a native ELF"
+        for boundary in (109.999, 110.0, 110.001):
+            with self.subTest(boundary=boundary):
+                self._reset_delivery_case()
+                calls = []
+                case = self
+                class CompletedDigest:
+                    def __init__(self, digest):
+                        self.digest = digest
+                    def hexdigest(self):
+                        value = self.digest.hexdigest()
+                        calls.append(value)
+                        if len(calls) == 2:
+                            case.clock = boundary
+                        return value
+                def digest(data):
+                    self.assertEqual(data, payload)
+                    return CompletedDigest(original(data))
+                with patch.object(public, "sha256", side_effect=digest):
+                    if boundary < 110.0:
+                        result = self.build(timeout=10)
+                        self.assertTrue(result["ok"])
+                        self.assertEqual(result["object_sha256"], original(payload).hexdigest())
+                    else:
+                        with self.assertRaisesRegex(ValueError, "original build deadline") as failure:
+                            self.build(timeout=10)
+                        self.assertEqual(failure.exception.code, "E_HIA_SELFHOST_TIMEOUT")
+                self.assertEqual(calls, [original(payload).hexdigest()] * 2)
+                self.assertEqual(self.output.exists(), boundary < 110.0)
+                self.assertFalse(self.stage.exists())
+
+    def test_actual_post_close_replacement_keeps_its_full_identity(self):
+        import errno
+        import stat
+        original_close = os.close
+        original_cleanup = tempfile.TemporaryDirectory.cleanup
+        payload = b"publication-order fixture; not a native ELF"
+        for kind in ("regular", "symlink"):
+            for boundary in (110.0, 110.001):
+                with self.subTest(kind=kind, boundary=boundary):
+                    self._reset_delivery_case()
+                    foreign = self.root / "post-close-foreign"
+                    foreign.write_bytes(payload)
+                    cleaned, replaced = [], []
+                    def cleanup(temporary):
+                        result = original_cleanup(temporary)
+                        if Path(temporary.name).name.startswith(".hia-current-module-"):
+                            self.assertFalse(Path(temporary.name).exists())
+                            cleaned.append(True)
+                        return result
+                    def close(descriptor):
+                        held = os.fstat(descriptor)
+                        current = self.output.lstat() if cleaned and self.output.exists() else None
+                        selected = (current is not None and stat.S_ISREG(held.st_mode)
+                                    and (held.st_dev, held.st_ino) == (current.st_dev, current.st_ino))
+                        result = original_close(descriptor)
+                        if selected:
+                            with self.assertRaises(OSError) as failure:
+                                os.fstat(descriptor)
+                            self.assertEqual(failure.exception.errno, errno.EBADF)
+                            self.output.unlink()
+                            if kind == "symlink":
+                                self.output.symlink_to(foreign)
+                                attempts = 1
+                            else:
+                                # Observe real allocation; the test never forges
+                                # stat data or assumes inode reuse is guaranteed.
+                                for attempts in range(1, 65):
+                                    self.output.write_bytes(payload)
+                                    os.chmod(self.output, stat.S_IMODE(held.st_mode))
+                                    os.utime(self.output, ns=(held.st_mtime_ns, held.st_mtime_ns))
+                                    info = self.output.lstat()
+                                    if ((info.st_dev, info.st_ino) == (held.st_dev, held.st_ino)
+                                            or attempts == 64):
+                                        break
+                                    self.output.unlink()
+                            info = self.output.lstat()
+                            self.assertNotEqual(info.st_ctime_ns, held.st_ctime_ns)
+                            replaced.append((held, info, attempts))
+                            self.clock = boundary
+                        return result
+                    with patch.object(os, "close", close), \
+                            patch.object(tempfile.TemporaryDirectory, "cleanup", cleanup):
+                        with self.assertRaisesRegex(ValueError, "original build deadline") as failure:
+                            self.build(timeout=10)
+                    self.assertEqual(failure.exception.code, "E_HIA_SELFHOST_TIMEOUT")
+                    self.assertEqual(cleaned, [True])
+                    self.assertEqual(len(replaced), 1)
+                    held, replacement, attempts = replaced[0]
+                    reused = (held.st_dev, held.st_ino) == (replacement.st_dev, replacement.st_ino)
+                    with self.subTest(inode_reused=reused, attempts=attempts):
+                        self.assertEqual(self.output.lstat(), replacement)
+                        self.assertEqual(self.output.is_symlink(), kind == "symlink")
+                        self.assertEqual(self.output.read_bytes(), payload)
+                        self.assertEqual(foreign.read_bytes(), payload)
+                    self.assertFalse(self.stage.exists())
+
+    def test_actual_temporary_cleanup_obeys_the_original_delivery_deadline(self):
+        original = tempfile.TemporaryDirectory.cleanup
+        for boundary in (109.999, 110.0, 110.001):
+            with self.subTest(boundary=boundary):
+                self._reset_delivery_case()
+                cleaned = []
+                def cleanup(temporary):
+                    original(temporary)
+                    if Path(temporary.name).name.startswith(".hia-current-module-"):
+                        self.assertFalse(Path(temporary.name).exists())
+                        cleaned.append(temporary.name)
+                        self.clock = boundary
+                with patch.object(tempfile.TemporaryDirectory, "cleanup", cleanup):
+                    if boundary < 110.0:
+                        self.assertTrue(self.build(timeout=10)["ok"])
+                    else:
+                        with self.assertRaisesRegex(ValueError, "original build deadline") as failure:
+                            self.build(timeout=10)
+                        self.assertEqual(failure.exception.code, "E_HIA_SELFHOST_TIMEOUT")
+                self.assertEqual(len(cleaned), 1)
+                self.assertEqual(self.output.exists(), boundary < 110.0)
+                self.assertFalse(self.stage.exists())
+
+    def test_actual_directory_close_and_retained_file_close_precede_delivery(self):
+        from hepta.hia_program_selfhost import _OutputDirectory
+        import errno
+        original_close = _OutputDirectory.close
+        original_open = os.open
+        for boundary in (109.999, 110.0, 110.001):
+            with self.subTest(boundary=boundary):
+                self._reset_delivery_case()
+                descriptors = []
+                closed_directories = []
+                def observe_open(path, flags, *args, **kwargs):
+                    descriptor = original_open(path, flags, *args, **kwargs)
+                    if self.stage is not None and path == self.stage:
+                        descriptors.append(descriptor)
+                    return descriptor
+                def close(directory):
+                    descriptor = directory.fd
+                    original_close(directory)
+                    with self.assertRaises(OSError) as absent:
+                        os.fstat(descriptor)
+                    self.assertEqual(absent.exception.errno, errno.EBADF)
+                    closed_directories.append(descriptor)
+                    self.clock = boundary
+                with patch.object(os, "open", side_effect=observe_open), \
+                        patch.object(_OutputDirectory, "close", close):
+                    if boundary < 110.0:
+                        self.assertTrue(self.build(timeout=10)["ok"])
+                    else:
+                        with self.assertRaisesRegex(ValueError, "original build deadline") as failure:
+                            self.build(timeout=10)
+                        self.assertEqual(failure.exception.code, "E_HIA_SELFHOST_TIMEOUT")
+                self.assertEqual(len(closed_directories), 1)
+                self.assertTrue(descriptors, "the publication inode must remain pinned through cleanup")
+                for descriptor in descriptors:
+                    with self.assertRaises(OSError) as absent:
+                        os.fstat(descriptor)
+                    self.assertEqual(absent.exception.errno, errno.EBADF)
+                self.assertEqual(self.output.exists(), boundary < 110.0)
+                self.assertFalse(self.stage.exists())
+
+    def test_cleanup_failure_preserves_the_original_error_and_foreign_output(self):
+        from hepta.hia_program_selfhost import _OutputDirectory
+        original_cleanup = tempfile.TemporaryDirectory.cleanup
+        original_close = _OutputDirectory.close
+        for phase in ("temporary", "directory"):
+            for foreign in (False, True):
+                with self.subTest(phase=phase, foreign=foreign):
+                    self._reset_delivery_case()
+                    observed = []
+                    expected = OSError("original cleanup observation after actual " + phase)
+                    def fail():
+                        observed.append(phase)
+                        self.clock = 110.001
+                        if foreign:
+                            self.output.unlink()
+                            self.output.write_bytes(b"independent replacement")
+                        raise expected
+                    def cleanup(temporary):
+                        original_cleanup(temporary)
+                        if (phase == "temporary"
+                                and Path(temporary.name).name.startswith(".hia-current-module-")):
+                            self.assertFalse(Path(temporary.name).exists())
+                            fail()
+                    def close(directory):
+                        original_close(directory)
+                        if phase == "directory":
+                            fail()
+                    with patch.object(tempfile.TemporaryDirectory, "cleanup", cleanup), \
+                            patch.object(_OutputDirectory, "close", close):
+                        with self.assertRaises(OSError) as failure:
+                            self.build(timeout=10)
+                    self.assertIs(failure.exception, expected)
+                    self.assertEqual(observed, [phase])
+                    self.assertEqual(self.output.exists(), foreign)
+                    if foreign:
+                        self.assertEqual(self.output.read_bytes(), b"independent replacement")
+                    self.assertFalse(self.stage.exists())
+
+    def test_late_cleanup_preserves_a_newly_selected_native_publication_owner(self):
+        original_cleanup = tempfile.TemporaryDirectory.cleanup
+        for boundary in (110.0, 110.001):
+            with self.subTest(boundary=boundary):
+                self._reset_delivery_case()
+                cleaned = []
+                def cleanup(temporary):
+                    original_cleanup(temporary)
+                    if Path(temporary.name).name.startswith(".hia-current-module-"):
+                        self.assertFalse(Path(temporary.name).exists())
+                        cleaned.append(temporary.name)
+                        os.environ["HEPTA_HIA_ARTIFACT_PUBLICATION_MANIFEST"] = "/not-invoked/selected.json"
+                        self.clock = boundary
+                with patch.object(tempfile.TemporaryDirectory, "cleanup", cleanup), \
+                        patch("hepta.artifact_publication_native.invoke_native",
+                              side_effect=AssertionError("no post-cleanup native invocation")):
+                    with self.assertRaisesRegex(ValueError, "original build deadline") as failure:
+                        self.build(timeout=10)
+                self.assertEqual(failure.exception.code, "E_HIA_SELFHOST_TIMEOUT")
+                self.assertEqual(len(cleaned), 1)
+                self.assertEqual(self.output.read_bytes(), b"publication-order fixture; not a native ELF")
+                self.assertFalse(self.stage.exists())
+
+    def test_original_withdrawal_false_or_error_is_not_retried_after_cleanup(self):
+        from hepta import artifact_publication
+        original = artifact_publication.withdraw_own_link
+        for outcome in ("removed", "refused", "error"):
+            with self.subTest(outcome=outcome):
+                self._reset_delivery_case()
+                self.failure = "selection"
+                calls = []
+                expected = OSError("original withdrawal failed")
+                def withdraw(stage, destination):
+                    calls.append((stage, destination))
+                    if outcome == "refused":
+                        return False
+                    if outcome == "error":
+                        raise expected
+                    return original(stage, destination)
+                with patch.object(artifact_publication, "withdraw_own_link", side_effect=withdraw):
+                    if outcome == "error":
+                        with self.assertRaises(OSError) as failure:
+                            self.build(timeout=10)
+                        self.assertIs(failure.exception, expected)
+                    else:
+                        with self.assertRaisesRegex(ValueError, "selection changed"):
+                            self.build(timeout=10)
+                self.assertEqual(len(calls), 1)
+                self.assertEqual(self.output.exists(), outcome != "removed")
+                if self.output.exists():
+                    self.assertEqual(self.output.read_bytes(), b"publication-order fixture; not a native ELF")
+                self.assertFalse(self.stage.exists())

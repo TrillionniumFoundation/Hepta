@@ -116,6 +116,65 @@ def build_current_module(program, output, *, module_profile, manifest, manifest_
                 "current-module exhausted its original build deadline")
         return value
 
+    from contextlib import ExitStack
+    import os
+    import stat
+
+    publication_fd = None
+    publication_identity = None
+    publication_committed = False
+    publication_native_selected = False
+    withdrawal_attempted = False
+
+    def close_publication_pin():
+        nonlocal publication_fd, publication_identity
+        if publication_fd is not None:
+            descriptor = publication_fd
+            try:
+                publication_identity = os.fstat(descriptor)
+            finally:
+                publication_fd = None
+                os.close(descriptor)
+
+    def withdraw_retained_publication():
+        nonlocal withdrawal_attempted
+        if publication_identity is None or not publication_committed or withdrawal_attempted:
+            return False
+        withdrawal_attempted = True
+        # A native publication owner has no retained-inode withdrawal protocol.
+        # Keep that selection and the original failure instead of deleting via
+        # a different owner after the staging path has been removed.
+        if publication_native_selected or os.environ.get("HEPTA_HIA_ARTIFACT_PUBLICATION_MANIFEST"):
+            return False
+        try:
+            current = destination.lstat()
+            fields = ("st_dev", "st_ino", "st_mode", "st_uid", "st_gid", "st_nlink",
+                      "st_size", "st_mtime_ns", "st_ctime_ns")
+            # A closed inode number can be reused. Match the complete final
+            # descriptor identity under the existing point-in-time publication
+            # contract; this does not promise atomic compare-and-unlink.
+            if (stat.S_ISREG(current.st_mode)
+                    and all(getattr(current, key) == getattr(publication_identity, key)
+                            for key in fields)):
+                destination.unlink()
+                return True
+        except OSError:
+            pass
+        return False
+
+    def delivery_boundary(exc_type, _exception, _traceback):
+        # The real temporary-directory cleanup, directory close and retained
+        # descriptor close run first. The complete result is already built.
+        if exc_type is not None:
+            withdraw_retained_publication()
+            return False
+        try:
+            remaining()
+        except BaseException:
+            withdraw_retained_publication()
+            raise
+        return False
+
     _unselected()
     _require_host()
     declaration = current_module_profile(module_profile)
@@ -125,57 +184,78 @@ def build_current_module(program, output, *, module_profile, manifest, manifest_
     if destination.exists() or destination.is_symlink() or not destination.parent.is_dir():
         raise ValueError("current-module output must be a new path in an existing directory")
     remaining()
-    directory = _OutputDirectory(destination.parent)
-    try:
-        with tempfile.TemporaryDirectory(prefix=".hia-current-module-", dir=destination.parent) as temporary:
-            stage = Path(temporary) / "program.o"
-            captured_destination = directory.anchor / destination.name
-            published = False
-            try:
-                with _selected(module_profile, manifest, manifest_sha256) as (producer, selected):
-                    remaining()
-                    checked, observation, reference = _admit(program, producer, selected)
-                    remaining()
-                    receipt = producer.build(checked, stage, kind="object", machine_plan=None,
-                        foreign_buffer_exports=(), timeout_seconds=remaining())
-                    data = _read(stage, MAX_OBJECT_BYTES).raw
-                    producer.check_receipt(receipt, checked, data)
-                    if observation is not None:
-                        producer.check_raw_core_intake(observation, program, checked, reference)
-                    identity = producer.description()
-                    directory.check()
-                    remaining()
-                    publication = publish_verified(stage, captured_destination, data)
-                    published = True
-                    # The original complete producer check is repeated on the
-                    # far side of publication; no inner classic manifest escape.
-                    producer.check_receipt(receipt, checked, data)
-                    producer.description()
-                    directory.check()
-                    verify_published(stage, destination, data)
-                    remaining()
-                # Scope exit can itself reject changed owner state. Only then
-                # may this public call return a completed object observation.
-                _unselected()
+    with ExitStack() as lifetime:
+        lifetime.push(delivery_boundary)
+        lifetime.callback(close_publication_pin)
+        directory = _OutputDirectory(destination.parent)
+        lifetime.callback(directory.close)
+        temporary = lifetime.enter_context(tempfile.TemporaryDirectory(
+            prefix=".hia-current-module-", dir=destination.parent))
+        stage = Path(temporary) / "program.o"
+        captured_destination = directory.anchor / destination.name
+        try:
+            with _selected(module_profile, manifest, manifest_sha256) as (producer, selected):
+                remaining()
+                checked, observation, reference = _admit(program, producer, selected)
+                remaining()
+                receipt = producer.build(checked, stage, kind="object", machine_plan=None,
+                    foreign_buffer_exports=(), timeout_seconds=remaining())
+                data = _read(stage, MAX_OBJECT_BYTES).raw
+                producer.check_receipt(receipt, checked, data)
+                if observation is not None:
+                    producer.check_raw_core_intake(observation, program, checked, reference)
+                identity = producer.description()
+                directory.check()
+                remaining()
+                publication_fd = os.open(stage,
+                    os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
+                publication_identity = os.fstat(publication_fd)
+                observed_stage = stage.lstat()
+                if (not stat.S_ISREG(publication_identity.st_mode)
+                        or (publication_identity.st_dev, publication_identity.st_ino)
+                            != (observed_stage.st_dev, observed_stage.st_ino)):
+                    raise ValueError("current-module retained staging inode differs")
+                remaining()
+                publication_native_selected = bool(os.environ.get("HEPTA_HIA_ARTIFACT_PUBLICATION_MANIFEST"))
+                publication = publish_verified(stage, captured_destination, data)
+                publication_committed = True
+                # The original complete producer check is repeated on the
+                # far side of publication; no inner classic manifest escape.
+                producer.check_receipt(receipt, checked, data)
+                producer.description()
                 directory.check()
                 verify_published(stage, destination, data)
                 remaining()
-            except BaseException:
-                if published:
-                    withdraw_own_link(stage, captured_destination)
-                raise
-    finally:
-        directory.close()
-    return {
-        "schema": "hepta.hia.current-module-build.v1", "ok": True,
-        "status": "native_emitted_not_executed", "backend": CURRENT_MODULE_BUILD_BACKEND,
-        "module_profile": module_profile, "target": MODULE_TARGET, "kind": "object",
-        "output": str(destination), "core_sha256": checked.sha256,
-        "input_sha256": checked.input_sha256, "object_sha256": sha256(data).hexdigest(),
-        "artifact_sha256": sha256(data).hexdigest(), "artifact_bytes": len(data),
-        "producer": identity, "producer_receipt": receipt, "publication": publication,
-        "raw_core_intake": observation, "call_local_input_reference": reference,
-        "generated_program_executed": False, "backend_refinement_proved": False,
-        "whole_worker_self_hosted": False, "installed_worker_qualified": False,
-        "whole_native_delivery_qualified": False,
-    }
+            # Scope exit can itself reject changed owner state. Only then
+            # may this public call return a completed object observation.
+            _unselected()
+            directory.check()
+            publication_native_selected = (publication_native_selected
+                or bool(os.environ.get("HEPTA_HIA_ARTIFACT_PUBLICATION_MANIFEST")))
+            verify_published(stage, destination, data)
+            observed_publication = destination.lstat()
+            if ((observed_publication.st_dev, observed_publication.st_ino)
+                    != (publication_identity.st_dev, publication_identity.st_ino)):
+                raise ValueError("current-module retained publication inode differs")
+            remaining()
+            result = {
+            "schema": "hepta.hia.current-module-build.v1", "ok": True,
+            "status": "native_emitted_not_executed", "backend": CURRENT_MODULE_BUILD_BACKEND,
+            "module_profile": module_profile, "target": MODULE_TARGET, "kind": "object",
+            "output": str(destination), "core_sha256": checked.sha256,
+            "input_sha256": checked.input_sha256, "object_sha256": sha256(data).hexdigest(),
+            "artifact_sha256": sha256(data).hexdigest(), "artifact_bytes": len(data),
+            "producer": identity, "producer_receipt": receipt, "publication": publication,
+            "raw_core_intake": observation, "call_local_input_reference": reference,
+            "generated_program_executed": False, "backend_refinement_proved": False,
+            "whole_worker_self_hosted": False, "installed_worker_qualified": False,
+            "whole_native_delivery_qualified": False,
+        }
+        except BaseException:
+            if publication_committed:
+                # Preserve a refused or uncertain original withdrawal; do not
+                # retry it after cleanup under another publication owner.
+                withdrawal_attempted = True
+                withdraw_own_link(stage, captured_destination)
+            raise
+    return result

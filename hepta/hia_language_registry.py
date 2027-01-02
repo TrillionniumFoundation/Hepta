@@ -298,7 +298,9 @@ def language_registry():
         "machine_plans": {"separate_from_portable_core": True, "core_changes_implied": False,
             "target": "x86_64-unknown-linux-gnu",
             "schemas": [LAYOUT_V1, MACHINE_V2, MACHINE_V3, MACHINE_V4, MACHINE_V5],
-            "selector": "explicit machine_plan build option", "arm_register_plans_supported": False,
+            "selector": "explicit machine_plan build option",
+            "arm_register_plans_supported": backends["aarch64-direct"]["machine_plan"]["register_assignment"],
+            "arm_register_plan_scope": "explicit hosted Linux AArch64 v2 only; no native owner or MCP emit fallback",
             "backend_profiles": {name: {"target": row["target"], "declaration": row["machine_plan"]}
                 for name, row in backends.items() if "machine_plan" in row}},
         "mcp": {"catalog_schema": tools["catalog_schema"], "catalog_sha256": tools["catalog_sha256"],
@@ -546,6 +548,15 @@ def render_language_reference():
         "redundant stack slots for already validated scalar register assignments; "
         "it does not infer assignments or add an automatic optimizer. Earlier plan "
         "schemas retain their existing stack layout.", "",
+        "Hosted aarch64-direct additionally accepts an explicit AArch64 plan v2 for "
+        "integer/boolean values in x19-x23. Its validator checks inclusive live ranges, "
+        "all stack regions, staged edges and the encoder/callee-save contract before "
+        "encoding. Retained Core/plan/object/text hashes are checked allocation evidence, "
+        "not a backend proof. The default and v1 code paths remain unchanged. SDK build "
+        "and the hosted CLI expose this selector. MCP hia_describe exposes the same "
+        "declaration as a language resource; MCP hia_emit and selected native owners "
+        "do not gain this plan path or a fallback. Finite emulation results do not grant "
+        "native execution, installation or refinement qualification.", "",
         "The following target-specific layout declarations are projected from the "
         "existing build profiles. Their schema, ownership and register limits remain explicit.", "",
         "| Backend | Target | Existing machine-plan declaration |",

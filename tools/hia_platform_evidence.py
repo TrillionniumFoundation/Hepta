@@ -86,12 +86,16 @@ def main(argv=None):
     parser.add_argument("--linker", default="ld.lld")
     parser.add_argument("--word-memory", action="store_true",
                         help="add Core v9 word-memory probes to the complete native AArch64 corpus")
+    parser.add_argument("--register-plan", action="store_true",
+                        help="check explicit v2 allocations with the original native AArch64 ABI corpus")
     args = parser.parse_args(argv)
     output = args.output.resolve()
     if output.is_relative_to(ROOT) or (args.mode != MODES[2]) != bool(args.fixtures):
         raise ValueError("fresh external evidence directory and exact scalar fixture selection required")
     if args.word_memory and args.mode != MODES[2]:
         raise ValueError("word-memory qualification requires the native Linux AArch64 profile")
+    if args.register_plan and (args.mode != MODES[2] or args.word_memory):
+        raise ValueError("register-plan qualification requires its distinct native Linux AArch64 profile")
     output.mkdir(parents=True, exist_ok=False)
     uname = platform.uname()
     # The lazy processor field can run an unbounded, unrecorded subprocess.
@@ -103,6 +107,7 @@ def main(argv=None):
         "python_executable": sys.executable, "python_sha256": sha256(Path(sys.executable).read_bytes()).hexdigest(),
         "runner_arch": os.environ.get("RUNNER_ARCH"), "runner_image": os.environ.get("ImageVersion"),
         "commands": [], "word_memory_requested": args.word_memory,
+        "register_plan_requested": args.register_plan,
         "emulator_fallback": False, "lan_installation_recovery_qualified": False,
         "physical_device_release_qualified": False, "formal_refinement_proved": False}
     def save():
@@ -142,7 +147,8 @@ def main(argv=None):
         capture("cpu", (["sysctl", "-n", "machdep.cpu.brand_string"]
                          if sys.platform == "darwin" else ["lscpu", "--json"]), 10)
         if args.mode == MODES[2]:
-            qualifier = ("qualify_hia_aarch64_word_memory.py" if args.word_memory
+            qualifier = ("qualify_hia_aarch64_register_plan.py" if args.register_plan else
+                         "qualify_hia_aarch64_word_memory.py" if args.word_memory
                          else "qualify_hia_aarch64_main.py")
             command = [sys.executable, "-B", str(ROOT / "tools" / qualifier),
                 "--execution", "native", "--clang", args.clang, "--linker", args.linker,
@@ -165,6 +171,15 @@ def main(argv=None):
             if args.word_memory and (result.get("word_memory_passed") is not True
                     or result.get("base_original_corpus_passed") is not True):
                 raise ValueError("native AArch64 qualifier did not finish both original and word-memory domains")
+            if args.register_plan and (result.get("schema") != "hepta.hia.aarch64-register-plan-finite.v1"
+                    or result.get("machine_register_plan") != "hepta.hia.agent.aarch64-machine-plan.v2"
+                    or result.get("original_corpus_preserved") is not True
+                    or result.get("backend_refinement_proved") is not False
+                    or len(result.get("encoding_cases", [])) != 39
+                    or len(result.get("scenarios", [])) != 12
+                    or result.get("case_count") != 3715
+                    or sum(row["original_core_calls"] for row in result.get("abi_probe_results", [])) != 232):
+                raise ValueError("native AArch64 register qualifier did not finish its exact original and allocation domains")
         elif result.get("status") != "PASS":
             raise ValueError("scalar qualifier did not finish its original native domain")
         report["source_after"], after = source_snapshot(ROOT, args.expected_commit)

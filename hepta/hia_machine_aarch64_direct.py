@@ -11,6 +11,8 @@ import struct
 
 MAX_TEXT_BYTES = 16 * 1024 * 1024
 _REGISTERS = {f"x{i}": i for i in range(14)} | {"x29": 29, "x30": 30}
+VALUE_REGISTERS = ("x19", "x20", "x21", "x22", "x23")
+LOWERING_CLOBBERS = tuple("x" + str(index) for index in range(18))
 _CONDITIONS = {"e": 0, "ne": 1, "b": 3, "ae": 2, "a": 8,
                "be": 9, "l": 11, "ge": 10, "g": 12, "le": 13,
                "o": 6, "no": 7}
@@ -30,11 +32,20 @@ class A64Code:
     """AAPCS64 caller registers, private x14-x17 scratch, no x18 use.
 
     Core argument/result arrays use x0/x1 internally. Calls return their scalar
-    C result through x0; the Core lowering's accumulator is x9. Registers x19
-    through x28 are never touched, and each frame saves/restores x29 and x30.
+    C result through x0; the Core lowering's accumulator is x9. The default
+    never touches x19-x28. Explicit value registers enable only x19-x23;
+    the checked lowering saves/restores them. Every frame preserves x29/x30.
     """
 
-    def __init__(self):
+    def __init__(self, *, value_registers=()):
+        if (type(value_registers) is not tuple
+                or not all(type(register) is str and register in VALUE_REGISTERS
+                           for register in value_registers)
+                or value_registers != tuple(register for register in VALUE_REGISTERS
+                                            if register in value_registers)):
+            raise A64EncodingRejected("explicit value register permissions differ")
+        self.value_registers = value_registers
+        self.lowering_clobbers = LOWERING_CLOBBERS
         self.data = bytearray()
         self.labels = {}
         self.fixups = []
@@ -44,6 +55,8 @@ class A64Code:
     def _reg(self, register, *, stack=False):
         if stack and register == "sp":
             return 31
+        if type(register) is str and register in self.value_registers:
+            return int(register[1:])
         if type(register) is not str or register not in _REGISTERS:
             raise A64EncodingRejected("unsupported or reserved A64 register")
         return _REGISTERS[register]

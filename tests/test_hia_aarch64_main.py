@@ -746,7 +746,7 @@ class AArch64MachinePlanTests(unittest.TestCase):
         profiles = _historical_build_profiles(build_profiles())
         descriptor = profiles["aarch64-direct"].pop("machine_plan")
         self.assertEqual(profiles, self.baseline["build_profiles"])
-        self.assertEqual(descriptor["schemas"], [SCHEMA])
+        self.assertEqual(descriptor["schemas"], [SCHEMA, "hepta.hia.agent.aarch64-machine-plan.v2"])
         self.assertEqual(descriptor["function_alignment"], sorted(ALIGNMENTS))
         self.assertEqual(descriptor["api_option"], "machine_plan")
         self.assertEqual(descriptor["cli_option"], "--machine-plan")
@@ -754,9 +754,13 @@ class AArch64MachinePlanTests(unittest.TestCase):
         self.assertFalse(descriptor["native_cli_supported"])
         self.assertFalse(descriptor["native_cli_fallback"])
         self.assertIsNone(descriptor["default"])
-        self.assertFalse(descriptor["register_assignment"])
+        self.assertTrue(descriptor["register_assignment"])
+        self.assertEqual(descriptor["register_allocation"]["value_registers"],
+                         ["x19", "x20", "x21", "x22", "x23"])
+        self.assertFalse(descriptor["register_allocation"]["backend_refinement_proved"])
         descriptor["schemas"].clear()
-        self.assertEqual(build_profiles()["aarch64-direct"]["machine_plan"]["schemas"], [SCHEMA])
+        self.assertEqual(build_profiles()["aarch64-direct"]["machine_plan"]["schemas"],
+                         [SCHEMA, "hepta.hia.agent.aarch64-machine-plan.v2"])
 
 
 
@@ -1116,6 +1120,403 @@ class AArch64HostedOwnerSelectionTests(unittest.TestCase):
                     binding.check.assert_called_once_with()
                     binding.admit_core.assert_not_called()
                 self.assertEqual(list(Path(directory).iterdir()), [])
+
+
+class AArch64DirectPublicationDeadlineTests(unittest.TestCase):
+    """Real Core revalidation, ELF bytes and publication; no native execution."""
+
+    def setUp(self):
+        import os
+        clean = {key: value for key, value in os.environ.items()
+                 if not key.startswith("HEPTA_HIA_")}
+        environment = patch.dict(os.environ, clean, clear=True)
+        environment.start()
+        self.addCleanup(environment.stop)
+        temporary = tempfile.TemporaryDirectory(prefix="a64-delivery-controls-")
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name).resolve()
+        self.counter = 0
+
+    def _case(self, kind="v2"):
+        from tools.hia_aarch64_register_plan_fixtures import boundary_program, boundary_plan
+        checked = verify_program(boundary_program())
+        plan = (None if kind == "none" else plan_for(checked) if kind == "v1"
+                else boundary_plan(checked.as_dict(), checked.sha256))
+        image = emit_program_aarch64_direct(checked, machine_plan=plan)
+        self.counter += 1
+        return checked, image, self.root / (str(self.counter) + ".o")
+
+    def _delivery(self, call, image, output, boundary, *, retained=False):
+        if boundary < 110.0:
+            receipt = call()
+            self.assertEqual(output.read_bytes(), image.object_bytes)
+            self.assertEqual(receipt["artifact_sha256"], image.sha256)
+            self.assertFalse(receipt["claims"]["native_execution_qualified"])
+            self.assertFalse(receipt["claims"]["backend_refinement_proved"])
+            return receipt
+        with self.assertRaisesRegex(HIAProgramAArch64DirectRejected,
+                                    "publication deadline exhausted"):
+            call()
+        self.assertEqual(output.exists(), retained)
+        if retained:
+            self.assertEqual(output.read_bytes(), image.object_bytes)
+        self.assertFalse(any(path.name.startswith(".hia-aarch64-")
+                             for path in self.root.iterdir()))
+        return None
+
+    def test_complete_receipt_text_hash_obeys_the_original_absolute_deadline(self):
+        from hepta import artifact_publication as publication
+        from hepta import hia_program_aarch64_direct as direct
+        original_hash, original_verify = direct.sha256, publication.verify_published
+        for kind in ("none", "v1", "v2"):
+            for boundary in (109.999, 110.0, 110.001):
+                with self.subTest(plan=kind, boundary=boundary):
+                    checked, image, output = self._case(kind)
+                    clock, verified, hashes = [100.0], [], []
+                    def verify(stage, destination, data):
+                        result = original_verify(stage, destination, data)
+                        self.assertEqual(Path(destination), output)
+                        verified.append(True)
+                        return result
+                    def digest(raw):
+                        result = original_hash(raw)
+                        if verified and raw is image.text_bytes:
+                            hashes.append(result.hexdigest())
+                            clock[0] = boundary
+                        return result
+                    with patch("time.monotonic", side_effect=lambda: clock[0]), \
+                         patch.object(publication, "verify_published", verify), \
+                         patch.object(direct, "sha256", digest):
+                        self._delivery(lambda: compile_program_aarch64_direct(
+                            image, program=checked, output=output, deadline=110.0),
+                            image, output, boundary)
+                    self.assertEqual(verified, [True])
+                    self.assertEqual(hashes, [original_hash(image.text_bytes).hexdigest()])
+
+    def test_complete_layout_and_allocation_json_obey_the_original_absolute_deadline(self):
+        from hepta import artifact_publication as publication
+        from hepta import hia_program_aarch64_direct as direct
+        original_loads, original_verify = json.loads, publication.verify_published
+        for kind, field in (("v1", "machine_layout_bytes"),
+                            ("v2", "machine_layout_bytes"),
+                            ("v2", "machine_register_allocation_bytes")):
+            for boundary in (109.999, 110.0, 110.001):
+                with self.subTest(plan=kind, field=field, boundary=boundary):
+                    checked, image, output = self._case(kind)
+                    target = getattr(image, field)
+                    self.assertIs(type(target), bytes)
+                    clock, verified, decoded = [100.0], [], []
+                    def verify(stage, destination, data):
+                        result = original_verify(stage, destination, data)
+                        self.assertEqual(Path(destination), output)
+                        verified.append(True)
+                        return result
+                    def loads(raw, *args, **kwargs):
+                        result = original_loads(raw, *args, **kwargs)
+                        if verified and raw is target:
+                            decoded.append(result)
+                            clock[0] = boundary
+                        return result
+                    with patch("time.monotonic", side_effect=lambda: clock[0]), \
+                         patch.object(publication, "verify_published", verify), \
+                         patch.object(direct.json, "loads", loads):
+                        self._delivery(lambda: compile_program_aarch64_direct(
+                            image, program=checked, output=output, deadline=110.0),
+                            image, output, boundary)
+                    self.assertEqual(verified, [True])
+                    self.assertEqual(decoded, [original_loads(target)])
+
+    def test_real_temporary_cleanup_precedes_the_original_delivery_deadline(self):
+        original_cleanup = tempfile.TemporaryDirectory.cleanup
+        for kind in ("none", "v1", "v2"):
+            for boundary in (109.999, 110.0, 110.001):
+                with self.subTest(plan=kind, boundary=boundary):
+                    checked, image, output = self._case(kind)
+                    clock, completed = [100.0], []
+                    def cleanup(temporary):
+                        result = original_cleanup(temporary)
+                        if Path(temporary.name).name.startswith(".hia-aarch64-"):
+                            self.assertFalse(Path(temporary.name).exists())
+                            completed.append(temporary.name)
+                            clock[0] = boundary
+                        return result
+                    with patch("time.monotonic", side_effect=lambda: clock[0]), \
+                         patch.object(tempfile.TemporaryDirectory, "cleanup", cleanup):
+                        self._delivery(lambda: compile_program_aarch64_direct(
+                            image, program=checked, output=output, deadline=110.0),
+                            image, output, boundary)
+                    self.assertEqual(len(completed), 1)
+
+    def test_retained_stage_descriptor_is_released_before_final_delivery(self):
+        import errno
+        import os
+        original_open, original_close = os.open, os.close
+        original_cleanup = tempfile.TemporaryDirectory.cleanup
+        for boundary in (109.999, 110.0, 110.001):
+            with self.subTest(boundary=boundary):
+                checked, image, output = self._case()
+                clock, opened, live, closed, cleanup_done = [100.0], {}, set(), [], []
+                def capture_open(path, flags, *args, **kwargs):
+                    descriptor = original_open(path, flags, *args, **kwargs)
+                    if (isinstance(path, (str, bytes, Path))
+                            and Path(path).name == "program.o"
+                            and Path(path).parent.name.startswith(".hia-aarch64-")):
+                        current = os.fstat(descriptor)
+                        opened[descriptor] = (current.st_dev, current.st_ino)
+                    return descriptor
+                def cleanup(temporary):
+                    result = original_cleanup(temporary)
+                    if Path(temporary.name).name.startswith(".hia-aarch64-"):
+                        cleanup_done.append(True)
+                        for descriptor, identity in opened.items():
+                            try:
+                                current = os.fstat(descriptor)
+                            except OSError as error:
+                                self.assertEqual(error.errno, errno.EBADF)
+                            else:
+                                if (current.st_dev, current.st_ino) == identity:
+                                    live.add(descriptor)
+                    return result
+                def close(descriptor):
+                    result = original_close(descriptor)
+                    if cleanup_done and descriptor in live:
+                        with self.assertRaises(OSError) as failure:
+                            os.fstat(descriptor)
+                        self.assertEqual(failure.exception.errno, errno.EBADF)
+                        closed.append(descriptor)
+                        clock[0] = boundary
+                    return result
+                with patch("time.monotonic", side_effect=lambda: clock[0]), \
+                     patch.object(os, "open", capture_open), patch.object(os, "close", close), \
+                     patch.object(tempfile.TemporaryDirectory, "cleanup", cleanup):
+                    self._delivery(lambda: compile_program_aarch64_direct(
+                        image, program=checked, output=output, deadline=110.0),
+                        image, output, boundary)
+                self.assertEqual(cleanup_done, [True])
+                self.assertEqual(len(live), 1)
+                self.assertEqual(set(closed), live)
+
+    def test_cleanup_error_keeps_the_original_error_and_other_owners_output(self):
+        original_cleanup = tempfile.TemporaryDirectory.cleanup
+        for foreign in (False, True):
+            with self.subTest(foreign=foreign):
+                checked, image, output = self._case()
+                failure = RuntimeError("actual temporary cleanup completed before this error")
+                clock, completed = [100.0], []
+                foreign_bytes = b"another publisher owns this replacement\n"
+                def cleanup(temporary):
+                    result = original_cleanup(temporary)
+                    if Path(temporary.name).name.startswith(".hia-aarch64-"):
+                        self.assertFalse(Path(temporary.name).exists())
+                        if foreign:
+                            output.unlink()
+                            output.write_bytes(foreign_bytes)
+                        completed.append(True)
+                        clock[0] = 110.001
+                        raise failure
+                    return result
+                with patch("time.monotonic", side_effect=lambda: clock[0]), \
+                     patch.object(tempfile.TemporaryDirectory, "cleanup", cleanup):
+                    try:
+                        compile_program_aarch64_direct(image, program=checked,
+                                                       output=output, deadline=110.0)
+                    except BaseException as actual:
+                        self.assertIs(actual, failure)
+                    else:
+                        self.fail("the actual cleanup error was suppressed")
+                self.assertEqual(completed, [True])
+                self.assertEqual(output.exists(), foreign)
+                if foreign:
+                    self.assertEqual(output.read_bytes(), foreign_bytes)
+
+    def test_late_cleanup_does_not_fall_back_from_a_selected_native_owner(self):
+        import os
+        from hepta import artifact_publication as publication
+        key = "HEPTA_HIA_ARTIFACT_PUBLICATION_MANIFEST"
+        original_publish, original_verify = publication.publish_verified, publication.verify_published
+        original_cleanup = tempfile.TemporaryDirectory.cleanup
+        for selected_when in ("verification", "cleanup"):
+            for boundary in (109.999, 110.0, 110.001):
+                with self.subTest(selected_when=selected_when, boundary=boundary):
+                    checked, image, output = self._case()
+                    clock, delegated = [100.0], []
+                    def publish(stage, destination, data):
+                        # A source-level selection control: the real hosted
+                        # byte/link owner runs; no native executor is qualified.
+                        with patch.dict(os.environ, {key: ""}):
+                            result = original_publish(stage, destination, data)
+                        delegated.append("publish")
+                        return result
+                    def verify(stage, destination, data):
+                        with patch.dict(os.environ, {key: ""}):
+                            result = original_verify(stage, destination, data)
+                        delegated.append("verify")
+                        if selected_when == "verification":
+                            os.environ[key] = "selected-after-real-verification"
+                        return result
+                    def cleanup(temporary):
+                        result = original_cleanup(temporary)
+                        if Path(temporary.name).name.startswith(".hia-aarch64-"):
+                            if selected_when == "verification":
+                                os.environ.pop(key, None)
+                            else:
+                                os.environ[key] = "selected-after-real-cleanup"
+                            clock[0] = boundary
+                        return result
+                    with patch.dict(os.environ, {}), \
+                         patch("time.monotonic", side_effect=lambda: clock[0]), \
+                         patch.object(publication, "publish_verified", publish), \
+                         patch.object(publication, "verify_published", verify), \
+                         patch.object(tempfile.TemporaryDirectory, "cleanup", cleanup), \
+                         patch("hepta.artifact_publication_native.invoke_native",
+                               side_effect=AssertionError("unqualified native executor")) as native, \
+                         patch.object(publication, "withdraw_own_link",
+                               side_effect=AssertionError("post-cleanup owner fallback")) as withdraw:
+                        self._delivery(lambda: compile_program_aarch64_direct(
+                            image, program=checked, output=output, deadline=110.0),
+                            image, output, boundary, retained=True)
+                    self.assertEqual(delegated, ["publish", "verify"])
+                    native.assert_not_called()
+                    withdraw.assert_not_called()
+
+    def test_original_withdrawal_refusal_or_exception_is_not_retried(self):
+        from hepta import artifact_publication as publication
+        original_verify, original_withdraw = publication.verify_published, publication.withdraw_own_link
+        for outcome in ("false", "error", "delegated"):
+            with self.subTest(outcome=outcome):
+                checked, image, output = self._case()
+                clock, calls = [100.0], []
+                failure = publication.PublicationRejected("original owner withdrawal refusal")
+                def verify(stage, destination, data):
+                    result = original_verify(stage, destination, data)
+                    clock[0] = 110.0
+                    return result
+                def withdraw(stage, destination):
+                    calls.append((str(stage), str(destination)))
+                    if outcome == "error":
+                        raise failure
+                    if outcome == "delegated":
+                        return original_withdraw(stage, destination)
+                    return False
+                with patch("time.monotonic", side_effect=lambda: clock[0]), \
+                     patch.object(publication, "verify_published", verify), \
+                     patch.object(publication, "withdraw_own_link", withdraw):
+                    try:
+                        compile_program_aarch64_direct(image, program=checked,
+                                                       output=output, deadline=110.0)
+                    except BaseException as actual:
+                        if outcome == "error":
+                            self.assertIs(actual, failure)
+                        else:
+                            self.assertIsInstance(actual, HIAProgramAArch64DirectRejected)
+                            self.assertIn("publication deadline exhausted", str(actual))
+                    else:
+                        self.fail("original withdrawal must not produce a successful receipt")
+                self.assertEqual(len(calls), 1)
+                self.assertEqual(output.exists(), outcome != "delegated")
+
+    def test_late_cleanup_preserves_foreign_regular_and_symlink_replacements(self):
+        original_cleanup = tempfile.TemporaryDirectory.cleanup
+        for kind in ("regular", "symlink"):
+            for boundary in (110.0, 110.001):
+                with self.subTest(kind=kind, boundary=boundary):
+                    checked, image, output = self._case()
+                    clock, completed = [100.0], []
+                    foreign = self.root / (output.stem + ".foreign")
+                    foreign_bytes = b"a different caller's final bytes\n"
+                    foreign.write_bytes(foreign_bytes)
+                    def cleanup(temporary):
+                        result = original_cleanup(temporary)
+                        if Path(temporary.name).name.startswith(".hia-aarch64-"):
+                            output.unlink()
+                            if kind == "symlink":
+                                output.symlink_to(foreign)
+                            else:
+                                output.write_bytes(foreign_bytes)
+                            completed.append(output.lstat())
+                            clock[0] = boundary
+                        return result
+                    with patch("time.monotonic", side_effect=lambda: clock[0]), \
+                         patch.object(tempfile.TemporaryDirectory, "cleanup", cleanup):
+                        with self.assertRaisesRegex(HIAProgramAArch64DirectRejected,
+                                                    "publication deadline exhausted"):
+                            compile_program_aarch64_direct(image, program=checked,
+                                                           output=output, deadline=110.0)
+                    self.assertEqual(len(completed), 1)
+                    current = output.lstat()
+                    self.assertEqual((current.st_dev, current.st_ino),
+                                     (completed[0].st_dev, completed[0].st_ino))
+                    self.assertEqual(output.is_symlink(), kind == "symlink")
+                    self.assertEqual(output.read_bytes(), foreign_bytes)
+                    self.assertEqual(foreign.read_bytes(), foreign_bytes)
+
+    def test_actual_post_close_replacement_is_retained_even_when_inode_number_is_reused(self):
+        import errno
+        import os
+        import stat
+        original_close = os.close
+        original_cleanup = tempfile.TemporaryDirectory.cleanup
+        for kind in ("regular", "symlink"):
+            for boundary in (110.0, 110.001):
+                with self.subTest(kind=kind, boundary=boundary):
+                    checked, image, output = self._case()
+                    foreign = self.root / (output.stem + ".post-close-foreign")
+                    foreign.write_bytes(image.object_bytes)
+                    clock, cleaned, replaced = [100.0], [], []
+                    def cleanup(temporary):
+                        result = original_cleanup(temporary)
+                        if Path(temporary.name).name.startswith(".hia-aarch64-"):
+                            self.assertFalse(Path(temporary.name).exists())
+                            cleaned.append(True)
+                        return result
+                    def close(descriptor):
+                        held = os.fstat(descriptor)
+                        current = output.lstat() if cleaned and output.exists() else None
+                        selected = (current is not None and stat.S_ISREG(held.st_mode)
+                                    and (held.st_dev, held.st_ino) == (current.st_dev, current.st_ino))
+                        result = original_close(descriptor)
+                        if selected:
+                            with self.assertRaises(OSError) as failure:
+                                os.fstat(descriptor)
+                            self.assertEqual(failure.exception.errno, errno.EBADF)
+                            output.unlink()
+                            if kind == "symlink":
+                                output.symlink_to(foreign)
+                                attempts = 1
+                            else:
+                                # Real inode reuse depends on the filesystem. Never
+                                # fabricate stat results or assume an allocator policy.
+                                for attempts in range(1, 65):
+                                    output.write_bytes(image.object_bytes)
+                                    os.chmod(output, stat.S_IMODE(held.st_mode))
+                                    os.utime(output, ns=(held.st_mtime_ns, held.st_mtime_ns))
+                                    info = output.lstat()
+                                    if ((info.st_dev, info.st_ino) == (held.st_dev, held.st_ino)
+                                            or attempts == 64):
+                                        break
+                                    output.unlink()
+                            info = output.lstat()
+                            self.assertNotEqual(info.st_ctime_ns, held.st_ctime_ns)
+                            replaced.append((held, info, attempts))
+                            clock[0] = boundary
+                        return result
+                    with patch("time.monotonic", side_effect=lambda: clock[0]), \
+                         patch.object(os, "close", close), \
+                         patch.object(tempfile.TemporaryDirectory, "cleanup", cleanup):
+                        with self.assertRaisesRegex(HIAProgramAArch64DirectRejected,
+                                                    "publication deadline exhausted"):
+                            compile_program_aarch64_direct(image, program=checked,
+                                                           output=output, deadline=110.0)
+                    self.assertEqual(cleaned, [True])
+                    self.assertEqual(len(replaced), 1)
+                    held, replacement, attempts = replaced[0]
+                    reused = (held.st_dev, held.st_ino) == (replacement.st_dev, replacement.st_ino)
+                    with self.subTest(inode_reused=reused, attempts=attempts):
+                        self.assertEqual(output.lstat(), replacement)
+                        self.assertEqual(output.is_symlink(), kind == "symlink")
+                        self.assertEqual(output.read_bytes(), image.object_bytes)
+                        self.assertEqual(foreign.read_bytes(), image.object_bytes)
+
 
 
 if __name__ == "__main__":
