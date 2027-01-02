@@ -859,7 +859,21 @@
         "--selfhost-manifest-sha256"
       ],
       "self_hosted_compiler": true,
+      "structural_limits": {
+        "blocks_per_function": 256,
+        "blocks_total": 1536,
+        "core_structural_nodes": 262144,
+        "explicit_scalar_exports": 128,
+        "functions_total": 128,
+        "instruction_results": 3,
+        "instructions_total_excluding_terminators": 8192,
+        "internal_function_results": 3,
+        "parameters_or_arguments": 16,
+        "relative_relocations": 12000,
+        "ssa_names_per_function": 2048
+      },
       "support_contract": "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+      "support_profile": "selfhost-core-linux-x86_64-v95-core-json-v9-word-memory64-owned-buffer-exec",
       "target": "x86_64-unknown-linux-gnu",
       "target_selects_backend": false,
       "whole_language_self_hosted": false,
@@ -2152,7 +2166,7 @@
           "hia_json_preflight_native.py": "d5c3cefcaf95d90369bb77f1b96bf0cfde2579831ee9c1224e0d695768e50dff",
           "hia_json_source_positions.py": "8f2b15846da6a81efa3d5a4d4eeec4668f5702c82f2f0933b037d4aef377f767",
           "hia_json_source_positions_native.py": "9fcd1f6e68cf14b4c6ea25ec06292807d7663f6a35958cce2d73ef74cc6e767d",
-          "hia_loaded_source.py": "5a87d223045d7d1f0042b0ccccbd1e38bb5f5619c5fa15115246a01406cc6781",
+          "hia_loaded_source.py": "a8613d59dfc613c354b8c17a3e2953fb88eb6b9381b95fb91d05109a98685dbb",
           "hia_module_core_json_intake.py": "fbf5b6865047763c6b235856b94168008b9103526bc29f228e5ff1c5d59f146a",
           "hia_native_admission_io.py": "0fd10458b236c0732a5ff797bf1d1696b81ff5e45900c7006a38c244192d7f67",
           "hia_native_helpers.py": "80c3ab9a0a32ee1159bdebcd45bb637d55af8964cb9f4b92e02cc1b341415eef",
@@ -2262,6 +2276,14 @@
           "hepta.hia.program.v9"
         ],
         "explicit_exported_entries": 1,
+        "machine_layout": {
+          "alignment_rule": "A valid explicit alignment plan can emit padding outside function symbols; that artifact is unsupported by this profile. Alignment 1 avoids alignment padding but does not establish the other ELF or semantic obligations.",
+          "alignment_value_alone_decides_artifact_admission": false,
+          "checked_input": "actual supplied object/final function extents and complete text bytes",
+          "function_extents_exactly_partition_text": true,
+          "machine_plan_admission_implies_artifact_admission": false,
+          "unowned_inter_function_or_trailing_padding_supported": false
+        },
         "minimum_functions": 2,
         "operations": [
           "bit.and",
@@ -2420,7 +2442,7 @@
           "hia_json_preflight_native.py": "d5c3cefcaf95d90369bb77f1b96bf0cfde2579831ee9c1224e0d695768e50dff",
           "hia_json_source_positions.py": "8f2b15846da6a81efa3d5a4d4eeec4668f5702c82f2f0933b037d4aef377f767",
           "hia_json_source_positions_native.py": "9fcd1f6e68cf14b4c6ea25ec06292807d7663f6a35958cce2d73ef74cc6e767d",
-          "hia_loaded_source.py": "5a87d223045d7d1f0042b0ccccbd1e38bb5f5619c5fa15115246a01406cc6781",
+          "hia_loaded_source.py": "a8613d59dfc613c354b8c17a3e2953fb88eb6b9381b95fb91d05109a98685dbb",
           "hia_module_core_json_intake.py": "fbf5b6865047763c6b235856b94168008b9103526bc29f228e5ff1c5d59f146a",
           "hia_native_admission_io.py": "0fd10458b236c0732a5ff797bf1d1696b81ff5e45900c7006a38c244192d7f67",
           "hia_native_helpers.py": "80c3ab9a0a32ee1159bdebcd45bb637d55af8964cb9f4b92e02cc1b341415eef",
@@ -2716,7 +2738,7 @@
           "hia_json_preflight_native.py": "d5c3cefcaf95d90369bb77f1b96bf0cfde2579831ee9c1224e0d695768e50dff",
           "hia_json_source_positions.py": "8f2b15846da6a81efa3d5a4d4eeec4668f5702c82f2f0933b037d4aef377f767",
           "hia_json_source_positions_native.py": "9fcd1f6e68cf14b4c6ea25ec06292807d7663f6a35958cce2d73ef74cc6e767d",
-          "hia_loaded_source.py": "5a87d223045d7d1f0042b0ccccbd1e38bb5f5619c5fa15115246a01406cc6781",
+          "hia_loaded_source.py": "a8613d59dfc613c354b8c17a3e2953fb88eb6b9381b95fb91d05109a98685dbb",
           "hia_module_core_json_intake.py": "fbf5b6865047763c6b235856b94168008b9103526bc29f228e5ff1c5d59f146a",
           "hia_native_admission_io.py": "0fd10458b236c0732a5ff797bf1d1696b81ff5e45900c7006a38c244192d7f67",
           "hia_native_helpers.py": "80c3ab9a0a32ee1159bdebcd45bb637d55af8964cb9f4b92e02cc1b341415eef",
@@ -4835,7 +4857,7 @@
               "hia_json_preflight_native.py": "d5c3cefcaf95d90369bb77f1b96bf0cfde2579831ee9c1224e0d695768e50dff",
               "hia_json_source_positions.py": "8f2b15846da6a81efa3d5a4d4eeec4668f5702c82f2f0933b037d4aef377f767",
               "hia_json_source_positions_native.py": "9fcd1f6e68cf14b4c6ea25ec06292807d7663f6a35958cce2d73ef74cc6e767d",
-              "hia_loaded_source.py": "5a87d223045d7d1f0042b0ccccbd1e38bb5f5619c5fa15115246a01406cc6781",
+              "hia_loaded_source.py": "a8613d59dfc613c354b8c17a3e2953fb88eb6b9381b95fb91d05109a98685dbb",
               "hia_module_core_json_intake.py": "fbf5b6865047763c6b235856b94168008b9103526bc29f228e5ff1c5d59f146a",
               "hia_native_admission_io.py": "0fd10458b236c0732a5ff797bf1d1696b81ff5e45900c7006a38c244192d7f67",
               "hia_native_helpers.py": "80c3ab9a0a32ee1159bdebcd45bb637d55af8964cb9f4b92e02cc1b341415eef",
@@ -4945,6 +4967,14 @@
               "hepta.hia.program.v9"
             ],
             "explicit_exported_entries": 1,
+            "machine_layout": {
+              "alignment_rule": "A valid explicit alignment plan can emit padding outside function symbols; that artifact is unsupported by this profile. Alignment 1 avoids alignment padding but does not establish the other ELF or semantic obligations.",
+              "alignment_value_alone_decides_artifact_admission": false,
+              "checked_input": "actual supplied object/final function extents and complete text bytes",
+              "function_extents_exactly_partition_text": true,
+              "machine_plan_admission_implies_artifact_admission": false,
+              "unowned_inter_function_or_trailing_padding_supported": false
+            },
             "minimum_functions": 2,
             "operations": [
               "bit.and",
@@ -5113,7 +5143,7 @@
               "hia_json_preflight_native.py": "d5c3cefcaf95d90369bb77f1b96bf0cfde2579831ee9c1224e0d695768e50dff",
               "hia_json_source_positions.py": "8f2b15846da6a81efa3d5a4d4eeec4668f5702c82f2f0933b037d4aef377f767",
               "hia_json_source_positions_native.py": "9fcd1f6e68cf14b4c6ea25ec06292807d7663f6a35958cce2d73ef74cc6e767d",
-              "hia_loaded_source.py": "5a87d223045d7d1f0042b0ccccbd1e38bb5f5619c5fa15115246a01406cc6781",
+              "hia_loaded_source.py": "a8613d59dfc613c354b8c17a3e2953fb88eb6b9381b95fb91d05109a98685dbb",
               "hia_module_core_json_intake.py": "fbf5b6865047763c6b235856b94168008b9103526bc29f228e5ff1c5d59f146a",
               "hia_native_admission_io.py": "0fd10458b236c0732a5ff797bf1d1696b81ff5e45900c7006a38c244192d7f67",
               "hia_native_helpers.py": "80c3ab9a0a32ee1159bdebcd45bb637d55af8964cb9f4b92e02cc1b341415eef",
@@ -5445,7 +5475,7 @@
               "hia_json_preflight_native.py": "d5c3cefcaf95d90369bb77f1b96bf0cfde2579831ee9c1224e0d695768e50dff",
               "hia_json_source_positions.py": "8f2b15846da6a81efa3d5a4d4eeec4668f5702c82f2f0933b037d4aef377f767",
               "hia_json_source_positions_native.py": "9fcd1f6e68cf14b4c6ea25ec06292807d7663f6a35958cce2d73ef74cc6e767d",
-              "hia_loaded_source.py": "5a87d223045d7d1f0042b0ccccbd1e38bb5f5619c5fa15115246a01406cc6781",
+              "hia_loaded_source.py": "a8613d59dfc613c354b8c17a3e2953fb88eb6b9381b95fb91d05109a98685dbb",
               "hia_module_core_json_intake.py": "fbf5b6865047763c6b235856b94168008b9103526bc29f228e5ff1c5d59f146a",
               "hia_native_admission_io.py": "0fd10458b236c0732a5ff797bf1d1696b81ff5e45900c7006a38c244192d7f67",
               "hia_native_helpers.py": "80c3ab9a0a32ee1159bdebcd45bb637d55af8964cb9f4b92e02cc1b341415eef",
@@ -21172,7 +21202,7 @@
       ]
     }
   ],
-  "registry_sha256": "204e4e0d18128e81b1dfefc90486350ea6ddf6e21954b484e462ad8f67779da8",
+  "registry_sha256": "998d3531e3ea86bf09420aff99e7f5d133d12669bc8f8fecb15a07ff02e2ad85",
   "schema": "hepta.hia.language-registry.v1",
   "versions": {
     "canonical_core_schema": "hepta.hia.program.v6",

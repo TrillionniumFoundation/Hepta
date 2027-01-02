@@ -454,6 +454,32 @@ class SelfhostContractTests(unittest.TestCase):
             self.assertEqual(contract["limits"][key], 1 << 20)
         self.assertFalse(contract["capacity_derivation"]["capacity_growth_changes_source_output_workspace_bytes"])
 
+    def test_compiler_source_counts_distinguish_instructions_from_terminators(self):
+        from hepta.hia_agent_assembly import assemble_program
+        from tools.hia_selfhost_contract import support_contract
+        contract = support_contract()
+
+        def counts(name):
+            program = assemble_program((ROOT / "examples/hia_bootstrap" / name).read_bytes()).as_dict()
+            functions = program["functions"]
+            blocks = [block for function in functions for block in function["blocks"]]
+            instructions = sum(len(block["ops"]) for block in blocks)
+            return {"functions": len(functions), "blocks": len(blocks),
+                    "instructions_excluding_terminators": instructions,
+                    "operations_including_terminators": instructions + len(blocks)}
+
+        compiler = counts("selfhost.hepta")
+        self.assertEqual(contract["fixed_compiler_object_service"]["complete_compiler"], compiler)
+        self.assertLessEqual(compiler["instructions_excluding_terminators"],
+                             contract["limits"]["instructions"])
+        self.assertGreater(compiler["operations_including_terminators"],
+                           contract["limits"]["instructions"])
+        # This other owner already counts its 744 terminators. Its correct
+        # 3,998-operation declaration must not receive the compiler's correction.
+        wrapper = counts("owned_scalar_wrappers.hepta")
+        del wrapper["instructions_excluding_terminators"]
+        self.assertEqual(contract["owned_scalar_wrapper_application"]["machine_source"], wrapper)
+
     def test_upgrade_refuses_an_unpinned_historical_image_before_execution(self):
         from tools.replay_hia_selfhost_upgrade import upgrade_replay
         with tempfile.TemporaryDirectory(prefix="hia-upgrade-refusal-") as temporary:

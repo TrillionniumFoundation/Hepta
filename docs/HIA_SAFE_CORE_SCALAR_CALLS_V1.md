@@ -20,6 +20,7 @@ their original admission boundaries.
 | Source budget | At most 64 operations, including at most 32 call sites |
 | Expanded reference | At most 256 scalar operations and 128 call expansions |
 | Machine image | Closed x86-64 ELF shared library, exact function and relocation inventory, one exported wrapper and the reviewed nonreturning abort import |
+| Text layout | Internal function and entry-wrapper symbol extents exactly cover `.text`; unowned gaps or trailing padding are unsupported |
 
 The verifier constructs an independent call-by-value source meaning. Each
 invocation receives a fresh lexical environment. All arguments are resolved
@@ -36,6 +37,17 @@ text exactly, object relocations must be resolved to the same final bytes, and
 all calls must target reviewed internal symbols or the same immediate-bound
 abort slot. Existing loader, dynamic lookup, memory permission and RELRO checks
 still apply.
+
+Machine-plan admission checks a different contract. The direct producer can
+accept an explicit function-alignment choice that inserts NOP padding between
+function symbols or after the last symbol. Such a plan remains legal for
+emission, but its actual padded artifact is outside this scalar-call proof
+profile. `scalar_call_validation.scope.machine_layout` publishes this boundary
+before an Agent selects a candidate. Alignment `1` avoids alignment padding;
+it does not prove the remaining ELF, ABI or semantic obligations. Conversely,
+the alignment number alone is not a rejection rule: the binder checks the
+actual supplied symbol extents and text bytes. An unsupported padded image
+must not be relabelled as proved or silently replaced by a different image.
 
 The independent machine model tracks the stack of actual call sites. A repeated
 helper call is distinguished by its active call context. A return must restore

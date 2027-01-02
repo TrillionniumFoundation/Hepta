@@ -2,12 +2,15 @@
 from __future__ import annotations
 
 from contextlib import redirect_stderr, redirect_stdout
+from copy import deepcopy
 from hashlib import sha256
 import io
 import json
 import os
 from pathlib import Path
 import struct
+import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -302,6 +305,166 @@ class BuildProfileTests(unittest.TestCase):
                       *row["cli_arguments"], "--output", str(target)])
         self.assertEqual(failure.exception.code, 2)
         self.assertFalse(target.exists())
+
+    def test_selfhost_capacity_is_available_in_api_and_cli_without_compilation(self):
+        from tools.hia_selfhost_limits import (
+            MAX_FUNCTIONS, MAX_BLOCKS, MAX_INSTRUCTIONS, MAX_CORE_NODES, MAX_RELOCATIONS,
+        )
+        expected = {
+            "functions_total": MAX_FUNCTIONS,
+            "blocks_total": MAX_BLOCKS,
+            "blocks_per_function": 256,
+            "instructions_total_excluding_terminators": MAX_INSTRUCTIONS,
+            "ssa_names_per_function": 2048,
+            "parameters_or_arguments": 16,
+            "internal_function_results": 3,
+            "instruction_results": 3,
+            "explicit_scalar_exports": 128,
+            "core_structural_nodes": MAX_CORE_NODES,
+            "relative_relocations": MAX_RELOCATIONS,
+        }
+        with patch("hepta.hia_program_selfhost.build_program_selfhost",
+                   side_effect=AssertionError("capacity discovery compiled")), \
+             patch("subprocess.Popen", side_effect=AssertionError("capacity discovery launched a process")):
+            row = build_profiles()["selfhost"]
+            output, errors = io.StringIO(), io.StringIO()
+            with redirect_stdout(output), redirect_stderr(errors):
+                self.assertEqual(hia_main(["capabilities"]), 0, errors.getvalue())
+            described = json.loads(output.getvalue())["build"]["profiles"]["selfhost"]
+        self.assertEqual(row["structural_limits"], expected)
+        self.assertEqual(described["structural_limits"], expected)
+        support = json.loads((ROOT / row["support_contract"]).read_bytes())
+        self.assertEqual(row["support_profile"], support["profile"])
+        self.assertFalse(described["whole_language_self_hosted"])
+        row["structural_limits"]["functions_total"] = 0
+        self.assertEqual(build_profiles()["selfhost"]["structural_limits"], expected)
+
+    def test_selfhost_discovery_is_source_free_in_a_fresh_process(self):
+        script = '''
+from pathlib import Path
+from unittest.mock import patch
+with (patch.object(Path, "read_bytes", side_effect=AssertionError("discovery read source")),
+      patch.object(Path, "read_text", side_effect=AssertionError("discovery read source")),
+      patch("subprocess.Popen", side_effect=AssertionError("discovery started a process"))):
+    from hepta.hia_core_api import build_profiles
+    from hepta.hia_program_selfhost import compiler_capacity_profile
+    first = build_profiles()["selfhost"]
+    expected = compiler_capacity_profile()
+    assert first["structural_limits"] == expected["structural_limits"]
+    first["structural_limits"].clear()
+    expected["structural_limits"].clear()
+    assert compiler_capacity_profile()["structural_limits"]
+    assert build_profiles()["selfhost"]["structural_limits"]
+'''
+        result = subprocess.run([sys.executable, "-B", "-c", script], cwd=ROOT,
+                                capture_output=True, text=True, timeout=30)
+        self.assertEqual(result.returncode, 0, (result.stdout, result.stderr))
+
+    def test_selfhost_capacity_metadata_matches_original_author_and_complete_identity(self):
+        from tools.generate_hia_selfhost_contract import (
+            CAPACITY_FIELDS, CAPACITY_MODULE_PATH, capacity_module_source,
+        )
+        from tools.hia_selfhost_contract import CONTRACT_PATH, file_digests
+        support = json.loads((ROOT / CONTRACT_PATH).read_bytes())
+        module = (ROOT / CAPACITY_MODULE_PATH).read_bytes()
+        self.assertEqual(module, capacity_module_source(support))
+        self.assertEqual(build_profiles()["selfhost"]["structural_limits"],
+                         {name: support["limits"][source] for name, source in CAPACITY_FIELDS})
+        self.assertEqual(support["source_identity"]["files"][CAPACITY_MODULE_PATH],
+                         sha256(module).hexdigest())
+        self.assertEqual(file_digests(ROOT)[CAPACITY_MODULE_PATH], sha256(module).hexdigest())
+        for invalid in (True, 0, -1, "8192", None):
+            with self.subTest(invalid=invalid):
+                changed = deepcopy(support)
+                changed["limits"]["instructions"] = invalid
+                with self.assertRaisesRegex(ValueError, "invalid selfhost compiler capacity"):
+                    capacity_module_source(changed)
+
+    def test_installed_capacity_is_admitted_before_executable_selection(self):
+        from hepta import hia_program_selfhost as native
+        from hepta import hia_json_preflight_native as resources
+        from tests.test_hia_program_selfhost import _test_executable
+        installed = self.root / "installed"
+        data = installed / "hepta/_data"
+        sources = {}
+        for name in native.SOURCE_FILES:
+            path = data / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes((ROOT / name).read_bytes())
+            sources[name] = sha256(path.read_bytes()).hexdigest()
+        executable = self.root / "inert-compiler-descriptor"
+        executable.write_bytes(_test_executable(b"inert selection bytes; never executed"))
+        value = native.manifest_value(executable, compiler_sha256="1" * 64,
+            frontend_sha256="2" * 64, packer_sha256="3" * 64,
+            source_sha256=sources, cold_report_sha256=None)
+        manifest = self.root / "inert-manifest.json"
+        support = data / native.SUPPORT_CONTRACT
+        original = support.read_bytes()
+        contract = json.loads(original)
+
+        def write_manifest(selected):
+            raw = (json.dumps(selected, sort_keys=True) + "\n").encode()
+            manifest.write_bytes(raw)
+            return sha256(raw).hexdigest()
+
+        original_read = native._read
+
+        def before_executable(path, maximum):
+            self.assertNotEqual(Path(path), executable, "invalid support reached executable selection")
+            return original_read(path, maximum)
+
+        invalids = [("missing", None), ("malformed", b"{")]
+        for label, change in (
+                ("boolean", lambda row: row["limits"].update(instructions=True)),
+                ("negative", lambda row: row["limits"].update(instructions=-1)),
+                ("capacity-mismatch", lambda row: row["limits"].update(
+                    instructions=row["limits"]["instructions"] + 1)),
+                ("missing-bound", lambda row: row["limits"].pop("instructions")),
+                ("profile-mismatch", lambda row: row.update(profile="another-compiler")),
+                ("target-mismatch", lambda row: row["target"].update(triple="aarch64-linux-gnu")),
+                ("schema-mismatch", lambda row: row.update(schema="another-contract"))):
+            changed = deepcopy(contract)
+            change(changed)
+            invalids.append((label, json.dumps(changed).encode()))
+        with (patch.object(resources, "__file__", str(installed / "hepta/hia_json_preflight_native.py")),
+              patch("subprocess.Popen", side_effect=AssertionError("admission executed compiler"))):
+            # Valid captured sources still select their original inert descriptor.
+            selected = native._Selection(manifest, write_manifest(value))
+            self.assertEqual(selected.value["source_sha256"], sources)
+            for label, raw in invalids:
+                with self.subTest(label=label):
+                    altered = deepcopy(value)
+                    if raw is None:
+                        support.unlink()
+                    else:
+                        support.write_bytes(raw)
+                        # Re-pin the changed source so this exercises semantic
+                        # admission, not only the existing digest mismatch gate.
+                        altered["source_sha256"][native.SUPPORT_CONTRACT] = sha256(raw).hexdigest()
+                    pin = write_manifest(altered)
+                    with patch.object(native, "_read", side_effect=before_executable):
+                        if raw is None:
+                            with self.assertRaises(FileNotFoundError):
+                                native._Selection(manifest, pin)
+                        else:
+                            with self.assertRaises(native.SelfhostBuildRejected) as caught:
+                                native._Selection(manifest, pin)
+                            self.assertEqual(caught.exception.code, "E_HIA_SELFHOST_SOURCE")
+                            self.assertIn("invalid compiler capacity contract", str(caught.exception))
+                    support.write_bytes(original)
+
+    def test_selfhost_instruction_limit_counts_all_functions_but_not_terminators(self):
+        from tools.hia_selfhost_capacity import instruction_capacity_source
+        limit = build_profiles()["selfhost"]["structural_limits"][
+            "instructions_total_excluding_terminators"]
+        source, _ = instruction_capacity_source(limit)
+        functions = assemble_program(source).as_dict()["functions"]
+        blocks = [block for function in functions for block in function["blocks"]]
+        self.assertGreater(len(functions), 1)
+        self.assertEqual(sum(len(block["ops"]) for block in blocks), limit)
+        self.assertGreater(sum(len(block["ops"]) + 1 for block in blocks), limit)
+        self.assertTrue(all(sum(len(block["ops"]) for block in function["blocks"]) < limit
+                            for function in functions))
 
 
     def test_complete_pipeline_descriptor_requires_source_export_and_new_output_directory(self):

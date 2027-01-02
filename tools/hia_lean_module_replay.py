@@ -317,7 +317,16 @@ def original_module_error_lines(process, raw):
                 "entry refusal failed in the appended axiom audit")
         start, stop = unit["start"], unit["stop"]
         require(digest(raw[start:stop]) == unit["original_sha256"], "entry refusal unit region changed")
-        header_lines = len(process["model_regions"]) + int(index > 0)
+        # A DAG unit can import several prior declarations, whereas a serial
+        # replay imports only its immediate predecessor. Count the actual
+        # checked dependency inventory before mapping an original error.
+        if process.get("declaration_dependency_organization"):
+            dependencies = process["dependency_inventory"][unit["index"]]
+            require(unit["dependencies"] == dependencies,
+                    "entry refusal declaration dependencies changed")
+            header_lines = len(process["model_regions"]) + len(dependencies)
+        else:
+            header_lines = len(process["model_regions"]) + int(index > 0)
         header_lines += _preamble(unit["before"]).count("\n")
         body_lines = raw[start:stop].count(b"\n")
         first_original = raw[:start].count(b"\n")

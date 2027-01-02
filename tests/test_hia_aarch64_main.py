@@ -29,6 +29,26 @@ BASELINE = ROOT/"tests/fixtures/hia_aarch64_plan_baseline.json"
 # oracle by calling the implementation being checked.
 _CURRENT_MODULE_PROFILE_SHA256 = "2dc5f83fe2eba18a856baf88108b96acdbf2980c0d3939f70dda2a2bfde1e0a3"
 
+# Frozen v95 capacity additions are separate from the older AArch64 baseline.
+# Check their exact wire values before removing only these two known fields;
+# deriving this oracle from build_profiles() would hide discovery drift.
+_SELFHOST_CAPACITY_ADDITION = {
+    "support_profile": "selfhost-core-linux-x86_64-v95-core-json-v9-word-memory64-owned-buffer-exec",
+    "structural_limits": {
+        "functions_total": 128,
+        "blocks_total": 1536,
+        "blocks_per_function": 256,
+        "instructions_total_excluding_terminators": 8192,
+        "ssa_names_per_function": 2048,
+        "parameters_or_arguments": 16,
+        "internal_function_results": 3,
+        "instruction_results": 3,
+        "explicit_scalar_exports": 128,
+        "core_structural_nodes": 262144,
+        "relative_relocations": 12000,
+    },
+}
+
 
 def _historical_build_profiles(profiles):
     if type(profiles) is not dict or "current-module" not in profiles:
@@ -37,8 +57,19 @@ def _historical_build_profiles(profiles):
                       separators=(",", ":"), allow_nan=False).encode("utf-8")
     if sha256(wire).hexdigest() != _CURRENT_MODULE_PROFILE_SHA256:
         raise ValueError("current-module profile differs from its complete frozen declaration")
+    selfhost = profiles.get("selfhost")
+    if type(selfhost) is not dict or not _SELFHOST_CAPACITY_ADDITION.keys() <= selfhost.keys():
+        raise ValueError("the exact selfhost capacity additions are required")
+    capacity = {name: selfhost[name] for name in _SELFHOST_CAPACITY_ADDITION}
+    capacity_wire = json.dumps(capacity, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    expected_wire = json.dumps(_SELFHOST_CAPACITY_ADDITION, sort_keys=True,
+                               separators=(",", ":"), allow_nan=False)
+    if capacity_wire != expected_wire:
+        raise ValueError("selfhost capacity differs from its complete frozen declaration")
     historical = deepcopy(profiles)
     del historical["current-module"]
+    for name in _SELFHOST_CAPACITY_ADDITION:
+        del historical["selfhost"][name]
     return historical
 
 class AArch64MainProfileTests(unittest.TestCase):
@@ -768,6 +799,7 @@ class AArch64MachinePlanTests(unittest.TestCase):
         historical = _historical_build_profiles(actual)
         self.assertEqual(actual, snapshot)
         self.assertEqual(set(historical), set(self.baseline["build_profiles"]))
+        self.assertEqual(historical["selfhost"], self.baseline["build_profiles"]["selfhost"])
         historical["native"]["core_schemas"].clear()
         self.assertEqual(actual, snapshot)
         mutations = (
@@ -789,6 +821,15 @@ class AArch64MachinePlanTests(unittest.TestCase):
             ("timeout", lambda p: p["current-module"].update(max_timeout_seconds=3601)),
             ("schema", lambda p: p["current-module"]["core_schemas"].append("hepta.hia.program.v7")),
             ("assembly", lambda p: p["current-module"]["assembly_core_schemas"].append("hepta.hia.program.v9")),
+            ("capacity_profile_missing", lambda p: p["selfhost"].pop("support_profile")),
+            ("capacity_profile_changed", lambda p: p["selfhost"].update(support_profile="unreviewed")),
+            ("capacity_limits_missing", lambda p: p["selfhost"].pop("structural_limits")),
+            ("capacity_limit_missing", lambda p: p["selfhost"]["structural_limits"].pop("blocks_per_function")),
+            ("capacity_limit_changed", lambda p: p["selfhost"]["structural_limits"].update(instructions_total_excluding_terminators=8193)),
+            ("capacity_limit_float", lambda p: p["selfhost"]["structural_limits"].update(functions_total=128.0)),
+            ("capacity_limit_bool", lambda p: p["selfhost"]["structural_limits"].update(instruction_results=True)),
+            ("capacity_limit_unknown", lambda p: p["selfhost"]["structural_limits"].update(unreviewed=1)),
+            ("selfhost_unknown_field", lambda p: p["selfhost"].update(unreviewed=True)),
             ("old_target", lambda p: p["native"].update(target=TARGET)),
             ("old_contract", lambda p: p["selfhost"].update(support_contract="another.json")),
         )

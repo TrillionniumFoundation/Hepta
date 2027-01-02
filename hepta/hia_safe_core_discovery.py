@@ -103,6 +103,16 @@ def scalar_call_validation_description(*, agent_profile=None):
             "operations": sorted(SCALAR_CALL_OPERATIONS | {"call"}),
             "terminators": ["ret", "trap"],
             "proved_subject": "complete exported invocation; no reusable external callee contract",
+            "machine_layout": {
+                "function_extents_exactly_partition_text": True,
+                "unowned_inter_function_or_trailing_padding_supported": False,
+                "machine_plan_admission_implies_artifact_admission": False,
+                "alignment_value_alone_decides_artifact_admission": False,
+                "checked_input": "actual supplied object/final function extents and complete text bytes",
+                "alignment_rule": "A valid explicit alignment plan can emit padding outside function symbols; "
+                    "that artifact is unsupported by this profile. Alignment 1 avoids alignment padding "
+                    "but does not establish the other ELF or semantic obligations.",
+            },
         },
         "limits": dict(SCALAR_CALL_LIMITS),
         "property": ARTIFACT_PROPERTY,

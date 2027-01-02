@@ -154,6 +154,45 @@ class AgentScalarCallProofTests(AgentToolCase):
                 build_receipt=built["build_receipt"],
                 verification_receipts=[admitted["verification_receipt"], old["verification_receipt"]]))
 
+    def test_discovered_layout_refuses_a_valid_but_padded_plan_before_execution(self):
+        description = self.session.read_json(self.service.resources["scalar_call_validation"])
+        self.assertTrue(description["available_via_hia_verify"])
+        layout = description["scope"]["machine_layout"]
+        self.assertTrue(layout["function_extents_exactly_partition_text"])
+        self.assertFalse(layout["unowned_inter_function_or_trailing_padding_supported"])
+        self.assertFalse(layout["machine_plan_admission_implies_artifact_admission"])
+
+        candidate, admitted, baseline = self.prepare(document=repeated_document("u8"))
+        plan = {"schema": "hepta.hia.agent.machine-plan.v2", "core_sha256": candidate["sha256"],
+            "block_order": {}, "function_order": ["entry", "helper"],
+            "scratch_registers": {"r10": "r10", "r11": "r11"},
+            "instruction_selection": {"move_immediate": "movabs", "alu_immediate": "imm32"},
+            "function_alignment": 16}
+        plan_ref = self.session.artifact(plan)
+        planned = self.session.verify(candidate, claims=["lowering_refinement"], subject={
+            "kind": "agent_machine_plan", "backend_profile": self.session.backend,
+            "plan_profile": self.session.profiles["plan"], "plan": plan_ref})
+        self.assertEqual(planned["checks"][0]["status"], "proved")
+        built = self.session.emit(candidate, receipts=[admitted["verification_receipt"]], codegen={
+            "kind": "agent_plan", "plan_profile": self.session.profiles["plan"], "plan": plan_ref,
+            "verification_receipt": planned["verification_receipt"]})
+        with patch("hepta.hia_safe_core._solver_identity",
+                   side_effect=AssertionError("layout refusal must precede solver work")):
+            rejected = self.proof(candidate, built)
+        self.assertEqual(rejected["checks"][0]["status"], "unsupported")
+        _, evidence = self.retained(rejected)
+        self.assertIn("exactly partition text", evidence["reason"])
+        self.assertIsNone(evidence["validation"])
+        self.assertEqual(evidence["queries"], [])
+        # Ordinary service may separately consume its conditional plan proof.
+        # An unsupported native-artifact result cannot stand in for that proof.
+        with patch("hepta.hia_agent_runner.run_native_batch",
+                   side_effect=AssertionError("unsupported padded artifact executed")):
+            self.reject("hia_evaluate", self.session.arguments(
+                baseline_artifact=baseline["native_artifact"], candidate_artifact=built["native_artifact"],
+                build_receipt=built["build_receipt"], verification_receipts=[
+                    admitted["verification_receipt"], rejected["verification_receipt"]]))
+
     def test_new_profile_refuses_other_subjects_claims_and_base_programs(self):
         candidate, _admitted, built = self.prepare()
         for field, value in (("subject", {"kind": "core"}), ("claims", ["core_admission"]),
