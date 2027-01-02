@@ -1,0 +1,20 @@
+{
+  "schema": "hia.r50.root-reader-diagnostics.v1",
+  "project_execution": 0,
+  "cli_outer_test_parser": {
+    "scope": "Reader-only parsing diagnostic; original test run unchanged",
+    "parser": "one-line unittest status only",
+    "related_discovered": 144,
+    "one_line_ok": 139,
+    "missing_inline_cases": 5,
+    "reason": "five tests emit original nested author output before their final status",
+    "project_rerun": false
+  },
+  "five_archive_capsule": {
+    "scope": "metadata reader only",
+    "initial": "line-oriented base64 helper rejected the JSON string without its wire framing LF",
+    "correction": "verify JSON base64 is unwrapped; add the helper's input delimiter, leaving original JSON and decoded bytes unchanged",
+    "project_execution": 0
+  },
+  "original_product_results_changed": false
+}

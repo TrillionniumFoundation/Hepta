@@ -1,0 +1,78 @@
+{
+  "schema": "hia.aa7-arm-original-archives-checkpoint.v1",
+  "scope": {
+    "archive_transfer_and_byte_review_only": true,
+    "project_execution": false,
+    "product_rerun": false,
+    "full_semantic_reader_completed": false
+  },
+  "source": {
+    "core": "bc2d5b987a10075e98cf156ad229f16d6574cf72",
+    "runtime": "aa7c519d3c6e2b74710ce871e026a0b2047abda1",
+    "run_id": 53257847013,
+    "attempt": 1,
+    "producer_job_id": 164930273374
+  },
+  "original_artifacts": [
+    {
+      "artifact_id": 18450741174,
+      "file_name": "HIA_Core_bc2d_Runtime_aa7_ARM_Subjects_53257847013.zip",
+      "bytes": 24640652,
+      "sha256": "fde088739ef9e230e138e233f980bde8f43732eccc8a867d68fff8c1eab527ff"
+    },
+    {
+      "artifact_id": 18450652306,
+      "file_name": "HIA_Core_bc2d_Runtime_aa7_ARM_Producer_Originals_53257847013.zip",
+      "bytes": 3199393,
+      "sha256": "9722355c4286493f26eab288deb5c3036e9b41c53003c03ca93aa2456842588e"
+    }
+  ],
+  "original_first_materialization": {
+    "status": "FAILED",
+    "returncode": 1,
+    "stderr": "library file transfer failed: download failed with HTTP status 403\n",
+    "first_uri_expiry_utc": "2027-01-02T06:41:58Z",
+    "terminal_written_utc": "2027-01-02T06:42:05.925564+00:00",
+    "second_uri_not_attempted": true,
+    "final_file_created": false
+  },
+  "official_same_file_refresh": {
+    "interface": "library.prepare_materialize",
+    "same_two_original_file_ids": true,
+    "unavailable_items": 0,
+    "warnings": 0,
+    "credentials_or_host_changed": false,
+    "private_transfer_objects_excluded": true
+  },
+  "archive_reader": {
+    "source": "#!/usr/bin/env python3\n\"\"\"Read two original provider ZIPs in full, without extracting or executing their contents.\"\"\"\nimport hashlib, json, os, stat, subprocess, sys, time, zipfile, zlib\nfrom pathlib import Path, PurePosixPath\nROOT = Path(\"/tmp/hia-runtime-aa7-arm-originals-a79e-r2\")\nHELPER = Path(\"/home/agent/.codex/plugins/cache/openai-curated-remote/openai-library/0.1.94/skills/library/scripts/library_file_transfer.py\")\nEXPECTED = {\n 18450741174: (\"HIA_Core_bc2d_Runtime_aa7_ARM_Subjects_53257847013.zip\", 24640652, \"fde088739ef9e230e138e233f980bde8f43732eccc8a867d68fff8c1eab527ff\"),\n 18450652306: (\"HIA_Core_bc2d_Runtime_aa7_ARM_Producer_Originals_53257847013.zip\", 3199393, \"9722355c4286493f26eab288deb5c3036e9b41c53003c03ca93aa2456842588e\")\n}\ndef encoded(x):\n return (json.dumps(x, ensure_ascii=False, indent=2, sort_keys=True)+\"\\n\").encode()\ndef write_new(path, data):\n fd=os.open(path,os.O_CREAT|os.O_EXCL|os.O_WRONLY|os.O_NOFOLLOW,0o600)\n with os.fdopen(fd,\"wb\") as f:\n  f.write(data); f.flush(); os.fsync(f.fileno())\ndef native(path):\n s=path.lstat()\n if not stat.S_ISREG(s.st_mode) or s.st_nlink!=1: raise RuntimeError(\"non-regular or multi-link original\")\n return {k:getattr(s,\"st_\"+k) for k in (\"dev\",\"ino\",\"mode\",\"nlink\",\"uid\",\"gid\",\"size\",\"mtime_ns\",\"ctime_ns\")}\ndef digest(path):\n n=0; h=hashlib.sha256()\n with path.open(\"rb\") as f:\n  for b in iter(lambda:f.read(1<<20),b\"\"): n+=len(b); h.update(b)\n return {\"bytes\":n,\"sha256\":h.hexdigest()}\ndef inspect(path, expected):\n before=native(path); whole=digest(path)\n if whole!={\"bytes\":expected[1],\"sha256\":expected[2]}: raise RuntimeError(\"archive pin mismatch\")\n rows=[]; names=set()\n with zipfile.ZipFile(path) as z:\n  for info in z.infolist():\n   p=PurePosixPath(info.filename)\n   if info.filename in names or p.is_absolute() or \"..\" in p.parts or \"\\\\\" in info.filename or info.flag_bits&1: raise RuntimeError(\"unsafe, duplicate, or encrypted ZIP member\")\n   names.add(info.filename); h=hashlib.sha256(); g=hashlib.sha1((\"blob \"+str(info.file_size)+\"\\0\").encode()); n=0; crc=0\n   with z.open(info) as f:\n    for b in iter(lambda:f.read(1<<20),b\"\"): n+=len(b); h.update(b); g.update(b); crc=zlib.crc32(b,crc)\n   if n!=info.file_size or (crc&0xffffffff)!=info.CRC: raise RuntimeError(\"member size/CRC mismatch\")\n   rows.append({\"path\":info.filename,\"bytes\":n,\"compressed_bytes\":info.compress_size,\"sha256\":h.hexdigest(),\"git_blob\":g.hexdigest(),\"crc32\":f\"{info.CRC:08x}\",\"mode\":info.external_attr>>16,\"directory\":info.is_dir()})\n after=native(path)\n if before!=after or digest(path)!=whole: raise RuntimeError(\"archive changed during read\")\n return {\"path\":str(path),\"archive\":whole,\"native_before\":before,\"native_after\":after,\"member_count\":len(rows),\"member_bytes\":sum(x[\"bytes\"] for x in rows),\"members\":rows}\ndef main():\n start=time.monotonic(); private=ROOT/\"private\"/\"DOWNLOAD_REFERENCES.json\"; os.chmod(private,0o600); data=json.loads(private.read_bytes())\n if (data[\"source_run\"],data[\"source_head\"],data[\"source_core\"])!=(53257847013,\"aa7c519d3c6e2b74710ce871e026a0b2047abda1\",\"bc2d5b987a10075e98cf156ad229f16d6574cf72\"): raise RuntimeError(\"pair mismatch\")\n if [x[\"artifact_id\"] for x in data[\"items\"]]!=list(EXPECTED): raise RuntimeError(\"artifact set mismatch\")\n helper=digest(HELPER); reports=[]\n for item in data[\"items\"]:\n  aid=item[\"artifact_id\"]; ex=EXPECTED[aid]; dest=ROOT/ex[0]\n  if (item[\"file_name\"],item[\"expected_bytes\"],item[\"expected_sha256\"])!=ex: raise RuntimeError(\"artifact pin mismatch\")\n  if os.path.lexists(dest): raise RuntimeError(\"create-only target exists\")\n  transfer=item[\"transfer\"]\n  if transfer[\"file_name\"]!=ex[0]: raise RuntimeError(\"transfer filename mismatch\")\n  inp=ROOT/\"private\"/(str(aid)+\".TRANSFER.json\"); write_new(inp,encoded(transfer)); argv=[sys.executable,str(HELPER),\"materialize\",str(dest),\"--expected-sha256\",ex[2]]; begun=time.monotonic()\n  with inp.open(\"rb\") as stdin, (ROOT/\"private\"/(str(aid)+\".stdout\")).open(\"xb\") as stdout, (ROOT/\"private\"/(str(aid)+\".stderr\")).open(\"xb\") as stderr:\n   result=subprocess.run(argv,stdin=stdin,stdout=stdout,stderr=stderr,timeout=180,check=False)\n  terminal={\"artifact_id\":aid,\"argv\":argv,\"returncode\":result.returncode,\"elapsed_seconds\":time.monotonic()-begun,\"timeout_seconds\":180}\n  write_new(ROOT/\"metadata\"/(str(aid)+\".TRANSFER_RESULT.json\"),encoded(terminal))\n  if result.returncode: raise RuntimeError(\"official transfer helper failed; private original streams retained\")\n  r=inspect(dest,ex); r.update({\"artifact_id\":aid,\"transfer_result\":terminal}); reports.append(r); write_new(ROOT/\"metadata\"/(str(aid)+\".MEMBERS.json\"),encoded(r))\n  print(json.dumps({\"artifact_id\":aid,\"status\":\"ALL_BYTES_CRC_SHA_PASS\",\"archive\":r[\"archive\"],\"members\":r[\"member_count\"],\"member_bytes\":r[\"member_bytes\"]},sort_keys=True),flush=True)\n if digest(HELPER)!=helper: raise RuntimeError(\"helper source changed\")\n report={\"schema\":\"original-github-artifacts-byte-review.v1\",\"status\":\"PASS\",\"source_run\":data[\"source_run\"],\"source_head\":data[\"source_head\"],\"source_core\":data[\"source_core\"],\"helper\":{\"path\":str(HELPER),**helper},\"archives\":[{\"artifact_id\":r[\"artifact_id\"],\"path\":r[\"path\"],\"archive\":r[\"archive\"],\"members\":r[\"member_count\"],\"member_bytes\":r[\"member_bytes\"]} for r in reports],\"elapsed_seconds\":time.monotonic()-start,\"project_execution\":False,\"qualification_semantics_reviewed\":False,\"library_first_save\":\"not_yet_attempted\"}\n write_new(ROOT/\"metadata\"/\"BYTE_REVIEW.json\",encoded(report)); print(json.dumps(report,sort_keys=True),flush=True)\nif __name__==\"__main__\": main()\n",
+    "original_terminal": {
+      "chunk_id": "62271d",
+      "wall_time_seconds": 0.000023165,
+      "exit_code": 0,
+      "original_token_count": 413,
+      "output": "{\"archive\": {\"bytes\": 24640652, \"sha256\": \"fde088739ef9e230e138e233f980bde8f43732eccc8a867d68fff8c1eab527ff\"}, \"artifact_id\": 18450741174, \"member_bytes\": 24510816, \"members\": 558, \"status\": \"ALL_BYTES_CRC_SHA_PASS\"}\n{\"archive\": {\"bytes\": 3199393, \"sha256\": \"9722355c4286493f26eab288deb5c3036e9b41c53003c03ca93aa2456842588e\"}, \"artifact_id\": 18450652306, \"member_bytes\": 22633950, \"members\": 391, \"status\": \"ALL_BYTES_CRC_SHA_PASS\"}\n{\"archives\": [{\"archive\": {\"bytes\": 24640652, \"sha256\": \"fde088739ef9e230e138e233f980bde8f43732eccc8a867d68fff8c1eab527ff\"}, \"artifact_id\": 18450741174, \"member_bytes\": 24510816, \"members\": 558, \"path\": \"/tmp/hia-runtime-aa7-arm-originals-a79e-r2/HIA_Core_bc2d_Runtime_aa7_ARM_Subjects_53257847013.zip\"}, {\"archive\": {\"bytes\": 3199393, \"sha256\": \"9722355c4286493f26eab288deb5c3036e9b41c53003c03ca93aa2456842588e\"}, \"artifact_id\": 18450652306, \"member_bytes\": 22633950, \"members\": 391, \"path\": \"/tmp/hia-runtime-aa7-arm-originals-a79e-r2/HIA_Core_bc2d_Runtime_aa7_ARM_Producer_Originals_53257847013.zip\"}], \"elapsed_seconds\": 7.820710510000936, \"helper\": {\"bytes\": 24043, \"path\": \"/home/agent/.codex/plugins/cache/openai-curated-remote/openai-library/0.1.94/skills/library/scripts/library_file_transfer.py\", \"sha256\": \"3442adec7c5aca50c6517509ad8e0a044cf569bb2bb26e2015c1f9e9dc7bc2d9\"}, \"library_first_save\": \"not_yet_attempted\", \"project_execution\": false, \"qualification_semantics_reviewed\": false, \"schema\": \"original-github-artifacts-byte-review.v1\", \"source_core\": \"bc2d5b987a10075e98cf156ad229f16d6574cf72\", \"source_head\": \"aa7c519d3c6e2b74710ce871e026a0b2047abda1\", \"source_run\": 53257847013, \"status\": \"PASS\"}\n"
+    }
+  },
+  "library": {
+    "first_save_calls": 1,
+    "files_succeeded": 2,
+    "versions": [
+      0,
+      0
+    ],
+    "original_byte_pins_verified_before_save": true,
+    "private_ids_and_receipt_excluded": true,
+    "local_attribute_verification_complete": false,
+    "attribute_helper_error": "workspace_path must be a non-empty string",
+    "corrected_OS_verifier_source": "import hashlib,json,os,pathlib\nroot=pathlib.Path(\"/tmp/hia-runtime-aa7-arm-originals-a79e-r2\")\nreceipt=json.loads((root/\"private/LIBRARY_FIRST_SAVE_RECEIPT.json\").read_bytes())\nexpected=[(18450741174,\"HIA_Core_bc2d_Runtime_aa7_ARM_Subjects_53257847013.zip\"),(18450652306,\"HIA_Core_bc2d_Runtime_aa7_ARM_Producer_Originals_53257847013.zip\")]\nassert len(receipt[\"results\"])==2 and receipt[\"warnings\"]==[]\nreports=[]\nfor item,(artifact_id,name) in zip(receipt[\"results\"],expected):\n assert item[\"status\"]==\"succeeded\" and item[\"file_name\"]==name and item[\"current_version_number\"]==0\n path=root/name\n attributes={row[\"name\"]:row[\"value\"] for row in item[\"xattrs\"]}\n assert len(attributes)==len(item[\"xattrs\"])\n attributes[\"user.library-file-id\"]=item[\"library_file_id\"]\n for key,value in attributes.items():\n  assert isinstance(key,str) and key.startswith(\"user.\") and isinstance(value,str)\n  if key in os.listxattr(path):\n   assert os.getxattr(path,key)==value.encode(),\"refuse existing different identity\"\n  os.setxattr(path,key,value.encode())\n  assert os.getxattr(path,key)==value.encode()\n pin=json.loads((root/\"metadata\"/(str(artifact_id)+\".MEMBERS.json\")).read_bytes())[\"archive\"]\n h=hashlib.sha256()\n with path.open(\"rb\") as f:\n  for part in iter(lambda:f.read(1<<20),b\"\"): h.update(part)\n assert path.stat().st_size==pin[\"bytes\"]==item[\"file_size_bytes\"] and h.hexdigest()==pin[\"sha256\"]\n reports.append({\"artifact_id\":artifact_id,\"file_name\":name,\"bytes\":pin[\"bytes\"],\"sha256\":h.hexdigest(),\"version\":0,\"all_returned_xattrs_verified\":True,\"library_file_id_verified\":True})\nreport={\"status\":\"PASS\",\"files\":reports,\"private_receipt_path\":str(root/\"private/LIBRARY_FIRST_SAVE_RECEIPT.json\"),\"library_first_save_calls\":1,\"prior_attribute_helper_error_retained\":True}\np=root/\"metadata/LIBRARY_LOCAL_VERIFICATION.json\"\nwith p.open(\"x\") as f:json.dump(report,f,indent=2,sort_keys=True);f.write(\"\\n\")\nprint(json.dumps(report,sort_keys=True))\n",
+    "corrected_verifier_launch_state": "not_dispatched: script file write failed during executor offline",
+    "repeat_save": false
+  },
+  "storage": {
+    "local_root": "/tmp/hia-runtime-aa7-arm-originals-a79e-r2",
+    "local_environment_status": "offline",
+    "member_indexes_not_yet_read_back_to_cloud": true,
+    "whole_original_archives_durably_saved": true
+  }
+}
