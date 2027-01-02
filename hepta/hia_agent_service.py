@@ -2614,20 +2614,66 @@ class HIAAgentService:
                 if self._remaining_ms(context_record) <= 0:
                     reject("E_HIA_BUDGET", "context expired while rebinding scalar Core equivalence", "verification")
             if (evidence.get("schema") == "hepta.hia.optimization-verification.v1"
-                    and evidence.get("status") == "verified"
-                    and evidence.get("profile") == "hia.optimization.scalar-resource-relations.v8-v9.v1"):
-                from .hia_optimization import _optimization_core_profile, _skeleton
+                    and evidence.get("status") == "verified"):
+                from .hia_optimization import (
+                    RESOURCE_V89_PROFILE, SCALAR_CFG_PROFILE,
+                    _optimization_core_profile, _resource_inventory, _segments, _skeleton, _term_names,
+                    _wire as optimization_wire,
+                )
+                selected_profile = evidence.get("profile")
                 try:
+                    left, right = original.as_dict(), program.as_dict()
                     selection = {"base": _optimization_core_profile(original),
                                  "candidate": _optimization_core_profile(program)}
-                    bound = (selection == evidence.get("core_profile_selection")
-                             and selection["base"]["resource_model"] == evidence.get("resource_model")
-                             and selection["candidate"]["resource_model"] == evidence.get("resource_model")
-                             and _skeleton(original.as_dict()) == _skeleton(program.as_dict()))
-                except (AttributeError, KeyError, ValueError):
+                    bound = (optimization_wire(selection) == optimization_wire(evidence.get("core_profile_selection"))
+                             and selection["base"]["profile"] == selected_profile
+                             and selection["candidate"]["profile"] == selected_profile
+                             and _skeleton(left) == _skeleton(right))
+                    if selected_profile == RESOURCE_V89_PROFILE:
+                        bound = (bound
+                                 and selection["base"]["resource_model"] == evidence.get("resource_model")
+                                 and selection["candidate"]["resource_model"] == evidence.get("resource_model"))
+                    delta = evidence.get("resource_delta")
+                    bound = (bound and type(delta) is dict
+                             and optimization_wire(delta.get("before"))
+                             == optimization_wire(_resource_inventory(left))
+                             and optimization_wire(delta.get("after"))
+                             == optimization_wire(_resource_inventory(right)))
+                    functions = left["functions"]
+                    if selected_profile == SCALAR_CFG_PROFILE:
+                        by_name = {fn["name"]: fn for fn in functions}
+                        functions = [by_name[name] for name in selection["base"]["callee_order"]]
+                    # Rebind every scalar query boundary to the actual Core.
+                    # Even an empty final segment has an original obligation.
+                    # This checks complete retained inventory, not SMT validity.
+                    expected_obligations = [
+                        {"function": fn["name"], "block": block["id"], "segment": index,
+                         "observed": barrier["args"] if barrier is not None else _term_names(block["term"])}
+                        for fn in functions for block in fn["blocks"]
+                        for index, (_operations, barrier) in enumerate(_segments(block))]
+                    retained = evidence.get("obligations")
+                    if (type(retained) is not list or not all(
+                            type(row) is dict and type(row.get("function")) is str
+                            and type(row.get("block")) is str and type(row.get("segment")) is int
+                            and type(row.get("observed")) is list
+                            and all(type(name) is str for name in row["observed"])
+                            for row in retained)):
+                        bound = False
+                    else:
+                        actual_obligations = [
+                            {key: row.get(key) for key in ("function", "block", "segment", "observed")}
+                            for row in retained]
+                        # Canonical wire comparison preserves bool/int and
+                        # ordered-list distinctions in retained coordinates.
+                        bound = (bound and optimization_wire(actual_obligations)
+                                 == optimization_wire(expected_obligations))
+                except (AttributeError, KeyError, TypeError, ValueError):
                     bound = False
                 if not bound:
-                    reject("E_HIA_PROOF_SCOPE", "retained modern resource relation differs from the exact admitted programs", "verification")
+                    message = ("retained modern resource relation differs from the exact admitted programs"
+                               if selected_profile == RESOURCE_V89_PROFILE else
+                               "retained structural relation or scalar obligation inventory differs from the exact admitted programs")
+                    reject("E_HIA_PROOF_SCOPE", message, "verification")
             assumptions, _ = self.store.get_json(check["assumptions_artifact"], kind="verification-assumptions")
             if evidence.get("method") in {SAFE_CORE_METHOD, SCALAR_CALL_METHOD, WORD64_METHOD, SELFHOST_SHARED_METHOD, SELFHOST_LEAF_METHOD,
                                          "arm64-scalar-supplied-object-smt-v1"}:

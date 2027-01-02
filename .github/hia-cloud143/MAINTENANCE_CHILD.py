@@ -13,6 +13,7 @@ REPORT = {'schema': 'hepta.audit.cloud143-source-maintenance.v1',
           'historical_h4021_status': 'UNKNOWN', 'full_refresh_passed': False,
           'related_controls_passed': False, 'cli_source_controls_passed': False,
           'cli_module_discovery_complete': False, 'cli_native_execution_qualified': False,
+          'proof_source_controls_passed': False,
           'commands': [], 'closure_failures': []}
 BEFORE = {}
 HELD = {}
@@ -140,6 +141,36 @@ try:
                   cli_native_discovered_count=41,
                   cli_source_natural_ids=pin(OUT / 'cli-source-discovery.stdout'),
                   cli_module_natural_ids=pin(OUT / 'cli-module-discovery.stdout'))
+    proof_selectors = INPUT['proof_source_selectors']
+    expected_proof = INPUT['proof_expected_source_ids']
+    require(proof_selectors == ['tests.test_hia_optimization_scalar_agent',
+                                'tests.test_hia_optimization_resource_agent']
+            and INPUT['proof_controls_seconds'] == 180
+            and type(INPUT['proof_expected_source_count']) is int
+            and INPUT['proof_expected_source_count'] == 24
+            and type(expected_proof) is list
+            and len(expected_proof) == len(set(expected_proof)) == 24
+            and all(type(name) is str and '_FailedTest' not in name
+                    and any(name.startswith(selector + '.') for selector in proof_selectors)
+                    for name in expected_proof)
+            and all(any(name.startswith(selector + '.') for name in expected_proof)
+                    for selector in proof_selectors),
+            'complete proof source selector/expected domain differs')
+    for label, args in (
+        ('proof-source-discovery', [str(PYTHON), '-B', '-c', DISCOVERY_CODE,
+                                    json.dumps(proof_selectors)]),
+        ('proof-source-full', [str(PYTHON), '-B', 'tools/run_hia_unittest_gate.py',
+                               *proof_selectors])):
+        run_recorded(args, output=OUT, label=label, remaining=remaining,
+                     maximum=180, records=REPORT['commands'])
+    proof_discovery = json.loads((OUT / 'proof-source-discovery.stdout').read_bytes())
+    require(proof_discovery == {'selectors': proof_selectors,
+                                'count': 24, 'ids': expected_proof}
+            and type(proof_discovery['count']) is int,
+            'complete proof source natural discovery differs')
+    REPORT.update(proof_source_controls_passed=True,
+                  proof_source_natural_count=24,
+                  proof_source_natural_ids=pin(OUT / 'proof-source-discovery.stdout'))
     REPORT['status'] = 'PASS'
 except BaseException as error:
     REPORT.update(error=repr(error), traceback=traceback.format_exc())

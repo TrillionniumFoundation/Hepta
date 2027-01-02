@@ -138,6 +138,41 @@ class ModernResourceAgentTests(AgentToolCase):
         self.reject_evidence(result, candidate, changed)
 
 
+    def test_retained_resource_obligations_cover_all_scalar_segments(self):
+        from hepta.hia_optimization import _digest
+        returned = loan_program("read", "recursive")
+        cases = [
+            (returned, returned["exports"][0], [3, 253]),
+            (owned_program(), "load_le", [17, 1, 42, 8]),
+        ]
+        for document, function, arguments in cases:
+            with self.subTest(schema=document["schema"], function=function):
+                result, candidate, evidence = self.prove(
+                    document, function=function, arguments=arguments)
+                self.assertGreater(len(evidence["obligations"]), 1)
+                changes = {}
+                changed = deepcopy(evidence)
+                changed["obligations"].pop()
+                changes["missing_segment"] = changed
+                changed = deepcopy(evidence)
+                changed["obligations"].reverse()
+                self.assertNotEqual(changed["obligations"], evidence["obligations"])
+                changes["reversed_order"] = changed
+                changed = deepcopy(evidence)
+                changed["obligations"][-1] = deepcopy(changed["obligations"][0])
+                changes["duplicate_segment"] = changed
+                changed = deepcopy(evidence)
+                changed["obligations"][0]["observed"] = ["unrelated_value"]
+                changes["wrong_observed_value"] = changed
+                for label, changed in changes.items():
+                    with self.subTest(corruption=label):
+                        self.assertEqual(changed["proof_binding"], evidence["proof_binding"])
+                        changed["verification_sha256"] = _digest({
+                            key: value for key, value in changed.items()
+                            if key not in {"verification_sha256", "proof_binding"}})
+                        self.reject_evidence(result, candidate, changed)
+
+
     def _deadline_cases(self):
         document = affine(8)
         yield ("canonical-v8", document, deepcopy(document), "calculate", [0],
@@ -581,6 +616,57 @@ class ModernResourceAgentTests(AgentToolCase):
                                      json.loads(payload))
                 self.assertEqual(rows(self.service), original)
 
+
+
+    def test_retained_resource_counts_bind_returned_loans_and_words(self):
+        from hepta.hia_optimization import _digest
+        returned = loan_program("read", "recursive")
+        cases = [
+            (returned, returned["exports"][0], [3, 253]),
+            (owned_program(), "load_le", [17, 1, 42, 8]),
+        ]
+        for document, function, arguments in cases:
+            with self.subTest(schema=document["schema"], function=function):
+                result, candidate, evidence = self.prove(
+                    document, function=function, arguments=arguments)
+                self.assertTrue(evidence["resource_delta"]["before"])
+                self.assertEqual(evidence["resource_delta"]["before"],
+                                 evidence["resource_delta"]["after"])
+                with patch("hepta.hia_optimization.verify_optimization",
+                           side_effect=AssertionError("retained consumption restarted SMT verification")):
+                    retained = self.service._verification(
+                        result["verification_receipt"], self.session.context, candidate)
+                    self.assertEqual(retained["checks"], result["checks"])
+                    for side in ("before", "after"):
+                        original_inventory = evidence["resource_delta"][side]
+                        operation, count = next(iter(original_inventory.items()))
+                        self.assertIs(type(count), int)
+                        changes = {}
+                        changed = deepcopy(evidence)
+                        del changed["resource_delta"][side]
+                        changes["missing_inventory"] = changed
+                        changed = deepcopy(evidence)
+                        del changed["resource_delta"][side][operation]
+                        changes["missing_opcode"] = changed
+                        changed = deepcopy(evidence)
+                        changed["resource_delta"][side]["unrelated.operation"] = 0
+                        changes["extra_opcode"] = changed
+                        for label, replacement in (("null_inventory", None), ("list_inventory", [])):
+                            changed = deepcopy(evidence)
+                            changed["resource_delta"][side] = replacement
+                            changes[label] = changed
+                        for label, value in (("wrong_count", count + 1), ("float_count", float(count)),
+                                             ("bool_count", True), ("string_count", str(count))):
+                            changed = deepcopy(evidence)
+                            changed["resource_delta"][side][operation] = value
+                            changes[label] = changed
+                        for label, changed in changes.items():
+                            with self.subTest(side=side, corruption=label):
+                                self.assertEqual(changed["proof_binding"], evidence["proof_binding"])
+                                changed["verification_sha256"] = _digest({
+                                    key: value for key, value in changed.items()
+                                    if key not in {"verification_sha256", "proof_binding"}})
+                                self.reject_evidence(result, candidate, changed)
 
 if __name__ == "__main__":
     unittest.main()

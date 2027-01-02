@@ -65,14 +65,14 @@ try:
     parents = [line[7:] for line in header if line.startswith('parent ')]
     tree_headers = [line[5:] for line in header if line.startswith('tree ')]
     require(parents == INPUT['expected_parents'] == [INPUT['source_parent']] and len(tree_headers) == 1,
-            'new CLI seed must have its exact sole generated-source parent')
+            'new proof-source seed must have its exact sole generated-source parent')
     actual_tree = git('05-tree', 'rev-parse', 'HEAD^{tree}').decode().strip()
     require(tree_headers == [actual_tree], 'raw commit tree differs')
     parent_tree = git('06-parent-tree', 'rev-parse', INPUT['source_parent'] + '^{tree}').decode().strip()
     require(parent_tree == INPUT['source_parent_tree'], 'generated-source parent tree differs')
     parent_originals = []
     for label, commit, expected_tree in (
-            ('06b-bc2d-raw', INPUT['source_parent'], INPUT['source_parent_tree']),):
+            ('06b-43f-raw', INPUT['source_parent'], INPUT['source_parent_tree']),):
         parent_raw = git(label, 'cat-file', 'commit', commit)
         require(hashlib.sha1(b'commit ' + str(len(parent_raw)).encode() + b'\0' + parent_raw).hexdigest() == commit,
                 'actual parent raw commit differs: ' + label)

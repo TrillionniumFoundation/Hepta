@@ -213,8 +213,9 @@ def validate_related_controls(common, config, root, retained, maintained):
     require(maintained['full_refresh_passed'] is True and maintained['related_controls_passed'] is True
             and maintained['cli_source_controls_passed'] is True
             and maintained['cli_module_discovery_complete'] is True
-            and maintained['cli_native_execution_qualified'] is False,
-            'original maintenance or CLI source completion flags are not true')
+            and maintained['cli_native_execution_qualified'] is False
+            and maintained['proof_source_controls_passed'] is True,
+            'original maintenance or CLI/proof source completion flags are not true')
     gate = common.pin(common.SOURCE / 'tools/run_hia_unittest_gate.py')
     require({k: gate[k] for k in ('bytes', 'sha256', 'git_blob')} == common.INPUT['related_gate_source'],
             'complete nonempty anomaly-free original gate source differs')
@@ -234,7 +235,11 @@ def validate_related_controls(common, config, root, retained, maintained):
         ('cli-source-full', [config['python'], '-B', 'tools/run_hia_unittest_gate.py',
                              *common.INPUT['cli_source_selectors']], 180),
         ('cli-module-discovery', [config['python'], '-B', '-c', discovery_literals[0],
-                                  json.dumps(common.INPUT['cli_module_selectors'])], 180)]
+                                  json.dumps(common.INPUT['cli_module_selectors'])], 180),
+        ('proof-source-discovery', [config['python'], '-B', '-c', discovery_literals[0],
+                                    json.dumps(common.INPUT['proof_source_selectors'])], 180),
+        ('proof-source-full', [config['python'], '-B', 'tools/run_hia_unittest_gate.py',
+                               *common.INPUT['proof_source_selectors']], 180)]
     require(len(maintained['commands']) == len(expected), 'maintenance command result count differs')
     for record, (label, argv, maximum) in zip(maintained['commands'], expected):
         require(record['label'] == label and record['argv'] == argv
@@ -263,7 +268,9 @@ def validate_related_controls(common, config, root, retained, maintained):
             and re.search(r'\nOK\s*\Z', stderr) is not None,
             'complete original natural test order or final clean summary differs')
     cli = validate_cli_controls(common.INPUT, retained, maintained)
+    proof = validate_proof_controls(common.INPUT, retained, maintained)
     return {'selectors': selectors, 'count': len(ids), 'ids': ids, 'cli': cli,
+            'proof_source': proof,
             'actual_gate_source': {k: gate[k] for k in ('bytes', 'sha256', 'git_blob')}}
 
 
@@ -314,6 +321,41 @@ def validate_cli_controls(inputs, retained, maintained):
             'module_selectors': module, 'module_discovered_count': 69,
             'module_discovered_ids': expected_module, 'native_discovered_count': 41,
             'native_discovered_ids': expected_native, 'native_execution_qualified': False}
+
+
+def validate_proof_controls(inputs, retained, maintained):
+    selectors = inputs['proof_source_selectors']
+    expected = inputs['proof_expected_source_ids']
+    require(selectors == ['tests.test_hia_optimization_scalar_agent',
+                          'tests.test_hia_optimization_resource_agent']
+            and inputs['proof_controls_seconds'] == 180
+            and type(inputs['proof_expected_source_count']) is int
+            and inputs['proof_expected_source_count'] == 24
+            and type(expected) is list
+            and len(expected) == len(set(expected)) == 24
+            and all(type(name) is str and '_FailedTest' not in name
+                    and any(name.startswith(selector + '.') for selector in selectors)
+                    for name in expected)
+            and all(any(name.startswith(selector + '.') for name in expected)
+                    for selector in selectors),
+            'complete proof source selectors or expected natural domain differ')
+    discovery = json.loads(retained['maintenance/proof-source-discovery.stdout'][0])
+    require(discovery == {'selectors': selectors, 'count': 24, 'ids': expected}
+            and type(discovery['count']) is int
+            and maintained['proof_source_controls_passed'] is True
+            and type(maintained['proof_source_natural_count']) is int
+            and maintained['proof_source_natural_count'] == 24
+            and maintained['proof_source_natural_ids']
+                == retained['maintenance/proof-source-discovery.stdout'][1],
+            'proof report and full natural discovery binding differ')
+    stderr = retained['maintenance/proof-source-full.stderr'][0].decode('utf-8')
+    started = re.findall(r'(?m)^[^\r\n()]+ \(([^()\r\n]+)\)(?: \.\.\.|[ \t]*\r?$)', stderr)
+    summaries = re.findall(r'(?m)^Ran (\d+) tests? in [0-9.]+s\r?$', stderr)
+    require(started == expected and summaries == ['24']
+            and re.search(r'\nOK\s*\Z', stderr) is not None,
+            'complete proof source natural order or original strict-gate result differs')
+    return {'selectors': selectors, 'count': 24, 'ids': expected,
+            'native_execution_qualified': False, 'formal_qualified': False}
 
 
 def main(argv=None):
@@ -409,6 +451,10 @@ def main(argv=None):
             require(record['stage'] == label and record['arguments'] == arguments
                     and record['returncode'] == 0, 'original author record differs')
         related = validate_related_controls(common, config, root, retained, maintained)
+        require(type(final['proof_source_natural_count']) is int
+                and final['proof_source_natural_count'] == maintained['proof_source_natural_count']
+                and final['proof_source_natural_ids'] == maintained['proof_source_natural_ids'],
+                'outer final proof discovery binding differs')
         before_domains = common.capture_domains()
         for name, value in before_domains.items():
             require(value == json.loads(retained['maintenance/' + name + '_AFTER.json'][0]),
