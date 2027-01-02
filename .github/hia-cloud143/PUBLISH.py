@@ -1,0 +1,487 @@
+"""Copy successful source-generation evidence into immutable Git objects only."""
+import time
+STARTED = time.monotonic()
+import argparse
+import ast
+import base64
+import hashlib
+import json
+import os
+from pathlib import Path, PurePosixPath
+import re
+import stat
+import sys
+import traceback
+import urllib.error
+import urllib.request
+
+MAX_PART_BYTES = 262144
+API = 'https://api.github.com/repos/TrillionniumFoundation/Hepta/'
+POST_PATHS = {'git/blobs', 'git/trees', 'git/commits'}
+NEXT_WRITE = 0.0
+CALLS = []
+CREATED = {}
+TOKEN = None
+DEADLINE = STARTED + 600
+OUTPUT = None
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise RuntimeError('immutable Git API redirects are not admitted')
+
+
+HTTP = urllib.request.build_opener(NoRedirect())
+
+
+def require(value, message):
+    if not value:
+        raise ValueError(message)
+
+
+def tick():
+    require(time.monotonic() < DEADLINE, 'new metadata-only 600 second object publication deadline')
+
+
+def digest(raw):
+    return {'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest(),
+            'git_blob': hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest()}
+
+
+def wire(value):
+    return (json.dumps(value, ensure_ascii=False, allow_nan=False,
+                       sort_keys=True, indent=2) + '\n').encode()
+
+
+def save(name, value):
+    raw = wire(value)
+    path = OUTPUT / name
+    with path.open('xb') as stream:
+        stream.write(raw)
+        stream.flush()
+        os.fsync(stream.fileno())
+    require(path.read_bytes() == raw, 'publication record differs')
+    return digest(raw)
+
+
+def request(method, path, payload=None):
+    global NEXT_WRITE
+    require((method == 'POST' and path in POST_PATHS)
+            or (method == 'GET' and re.fullmatch(
+                r'git/(blobs|trees|commits)/[0-9a-f]{40}(\?recursive=1)?', path)),
+            'only immutable Git object API paths are admitted')
+    tick()
+    if method == 'POST':
+        delay = NEXT_WRITE - time.monotonic()
+        if delay > 0:
+            require(delay < DEADLINE - time.monotonic(), 'write pacing exceeds publication deadline')
+            time.sleep(delay)
+        tick()
+        NEXT_WRITE = time.monotonic() + 1.0
+    body = None if payload is None else json.dumps(payload, separators=(',', ':')).encode()
+    entry = {'method': method, 'path': path, 'started_monotonic': time.monotonic(),
+             'request_body': None if body is None else digest(body)}
+    CALLS.append(entry)
+    headers = {'Accept': 'application/vnd.github+json',
+               'Authorization': 'Bearer ' + TOKEN,
+               'X-GitHub-Api-Version': '2022-11-28',
+               'User-Agent': 'hia-cloud143-reviewed-source-originals'}
+    if body is not None:
+        headers['Content-Type'] = 'application/json'
+    try:
+        req = urllib.request.Request(API + path, data=body, headers=headers, method=method)
+        with HTTP.open(req, timeout=min(15.0, DEADLINE - time.monotonic())) as response:
+            entry['status'] = response.status
+            chunks = []
+            response_bytes = 0
+            while True:
+                tick()
+                chunk = response.read(65536)
+                if not chunk:
+                    break
+                response_bytes += len(chunk)
+                require(response_bytes <= 32 * 1024 * 1024,
+                        'immutable Git API response exceeds the explicit 32 MiB bound')
+                chunks.append(chunk)
+            raw = b''.join(chunks)
+        tick()
+        entry['response'] = digest(raw)
+        value = json.loads(raw)
+        if type(value) is dict and type(value.get('sha')) is str:
+            entry['sha'] = value['sha']
+        return value
+    except BaseException as error:
+        # Headers, token and authenticated Request are never serialized.
+        entry['error_type'] = type(error).__name__
+        if isinstance(error, urllib.error.HTTPError):
+            entry['status'] = error.code
+        raise RuntimeError('immutable Git object API failed: ' + method + ' ' + path) from None
+    finally:
+        entry['elapsed_seconds'] = time.monotonic() - entry['started_monotonic']
+
+
+def blob(raw):
+    expected = digest(raw)
+    sha = expected['git_blob']
+    if sha in CREATED:
+        require(CREATED[sha] == expected, 'object digest collision in publication input')
+        return sha
+    result = request('POST', 'git/blobs', {
+        'content': base64.b64encode(raw).decode('ascii'), 'encoding': 'base64'})
+    require(result.get('sha') == sha, 'created blob SHA differs')
+    got = request('GET', 'git/blobs/' + sha)
+    require(got.get('sha') == sha and got.get('encoding') == 'base64',
+            'blob readback metadata differs')
+    original = base64.b64decode(''.join(got['content'].split()), validate=True)
+    require(original == raw and got.get('size') == len(raw), 'full blob bytes differ')
+    CREATED[sha] = expected
+    return sha
+
+
+def safe_name(name):
+    require(type(name) is str and bool(name), 'invalid artifact path type')
+    path = PurePosixPath(name)
+    require(bool(path.parts) and not path.is_absolute() and path.as_posix() == name
+            and all(part not in ('', '.', '..') for part in path.parts), 'invalid artifact path')
+    return name
+
+
+def complete_owner(value, seconds):
+    return (type(value.get('returncode')) is int
+            and type(value.get('supervisor_returncode')) is int
+            and value.get('status') == 'OWNED_PROCESS_COMPLETED'
+            and value.get('returncode') == value.get('supervisor_returncode') == 0
+            and value.get('qualification_seconds') == seconds
+            and value.get('cleanup_seconds') == 3
+            and value.get('exit_observed_before_deadline') is True
+            and value.get('timed_out') is False
+            and value.get('cleanup', {}).get('complete') is True
+            and value['cleanup'].get('observed_echild') is True
+            and value['cleanup'].get('remaining_direct_children') == [])
+
+
+def read_exact(common, root, name, expected=None):
+    safe_name(name)
+    path = root / name
+    require(path.resolve(strict=True) == path, 'evidence path uses a symbolic link')
+    before = common.pin(path)
+    if expected is not None:
+        require(before == {k: expected[k] for k in ('bytes', 'sha256', 'git_blob', 'native9')},
+                'indexed execution original changed: ' + name)
+    raw = path.read_bytes()
+    require(digest(raw) == {k: before[k] for k in ('bytes', 'sha256', 'git_blob')}
+            and common.pin(path) == before, 'complete original read changed: ' + name)
+    return raw, before
+
+
+def file_parts(name, raw, number, entries):
+    parts = []
+    for index, offset in enumerate(range(0, max(1, len(raw)), MAX_PART_BYTES)):
+        piece = raw[offset:offset + MAX_PART_BYTES]
+        encoded = base64.b64encode(piece) + b'\n'
+        sha = blob(encoded)
+        path = 'originals/%04d/%05d.base64' % (number, index)
+        entries.append({'path': path, 'mode': '100644', 'type': 'blob', 'sha': sha})
+        parts.append({'path': path, 'offset': offset, **digest(piece),
+                      'encoded': digest(encoded)})
+    return {'path': name, **digest(raw), 'parts': parts}
+
+
+def validate_tree(tree_sha, expected_rows):
+    value = request('GET', 'git/trees/' + tree_sha + '?recursive=1')
+    require(value.get('sha') == tree_sha and value.get('truncated') is False,
+            'complete Git tree readback required')
+    rows = []
+    for entry in value['tree']:
+        if entry['type'] == 'tree':
+            continue
+        require(entry['type'] == 'blob', 'unexpected Git leaf kind')
+        rows.append({'path': entry['path'], 'mode': entry['mode'],
+                     'git_blob': entry['sha'], 'bytes': entry['size']})
+    require(sorted(rows, key=lambda r: r['path'])
+            == [{k: r[k] for k in ('path', 'mode', 'git_blob', 'bytes')}
+                for r in sorted(expected_rows, key=lambda r: r['path'])],
+            'full created tree differs from actual source rows')
+    return value
+
+
+def validate_related_controls(common, config, root, retained, maintained):
+    selectors = common.INPUT['related_selectors']
+    require(selectors == ['tests.test_hia_derived_refresh', 'tests.test_hia_construction_refresh',
+                          'tests.test_hia_current_native_source_authority', 'tests.test_hia_integrated_workflow'],
+            'four complete original selectors differ')
+    require(maintained['full_refresh_passed'] is True and maintained['related_controls_passed'] is True,
+            'original maintenance completion flags are not true')
+    gate = common.pin(common.SOURCE / 'tools/run_hia_unittest_gate.py')
+    require({k: gate[k] for k in ('bytes', 'sha256', 'git_blob')} == common.INPUT['related_gate_source'],
+            'complete nonempty anomaly-free original gate source differs')
+    child = ast.parse((common.AUTOMATION / 'MAINTENANCE_CHILD.py').read_bytes())
+    discovery_literals = [ast.literal_eval(node.value) for node in child.body
+                          if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name)
+                          and t.id == 'DISCOVERY_CODE' for t in node.targets)]
+    require(len(discovery_literals) == 1 and type(discovery_literals[0]) is str,
+            'actual discovery source literal differs')
+    expected = [
+        ('refresh', [config['python'], '-B', 'tools/refresh_hia_derived.py', '--write',
+                     '--report', str(root / 'maintenance/REFRESH_REPORT.json')], 1800),
+        ('related-discovery', [config['python'], '-B', '-c', discovery_literals[0], json.dumps(selectors)], 180),
+        ('related-full', [config['python'], '-B', 'tools/run_hia_unittest_gate.py', *selectors], 180)]
+    require(len(maintained['commands']) == len(expected), 'maintenance command result count differs')
+    for record, (label, argv, maximum) in zip(maintained['commands'], expected):
+        require(record['label'] == label and record['argv'] == argv
+                and type(record.get('returncode')) is int and record['returncode'] == 0
+                and type(record['budget_seconds']) in (int, float)
+                and 0 < record['budget_seconds'] <= maximum
+                and 0 <= record['elapsed_seconds'] < record['budget_seconds'],
+                'actual original maintenance/control command differs: ' + label)
+        for stream in ('stdout', 'stderr'):
+            require(record[stream] == retained['maintenance/' + label + '.' + stream][1],
+                    'actual complete command stream pin differs: ' + label + '.' + stream)
+    discovery = json.loads(retained['maintenance/related-discovery.stdout'][0])
+    ids = discovery['ids']
+    require(discovery['selectors'] == selectors and type(discovery['count']) is int
+            and type(ids) is list and discovery['count'] == len(ids) > 0
+            and all(type(name) is str and '_FailedTest' not in name
+                    and any(name.startswith(selector + '.') for selector in selectors) for name in ids)
+            and len(ids) == len(set(ids))
+            and maintained['related_natural_count'] == len(ids)
+            and maintained['related_natural_ids'] == retained['maintenance/related-discovery.stdout'][1],
+            'complete natural discovery differs')
+    stderr = retained['maintenance/related-full.stderr'][0].decode('utf-8')
+    started = re.findall(r'(?m)^[^\r\n()]+ \(([^()\r\n]+)\)(?: \.\.\.|[ \t]*\r?$)', stderr)
+    summaries = re.findall(r'(?m)^Ran (\d+) tests? in [0-9.]+s\r?$', stderr)
+    require(started == ids and summaries == [str(len(ids))]
+            and re.search(r'\nOK\s*\Z', stderr) is not None,
+            'complete original natural test order or final clean summary differs')
+    return {'selectors': selectors, 'count': len(ids), 'ids': ids,
+            'actual_gate_source': {k: gate[k] for k in ('bytes', 'sha256', 'git_blob')}}
+
+
+def main(argv=None):
+    global TOKEN, OUTPUT
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--ready', choices=('false', 'true'), default='false')
+    parser.add_argument('--evidence', required=True)
+    args = parser.parse_args(argv)
+    if args.ready != 'true':
+        print(json.dumps({'status': 'INACTIVE', 'ready': False, 'git_objects_created': 0}), flush=True)
+        return 2
+    result = {'schema': 'hepta.audit.cloud143-git-object-publication.v1',
+              'status': 'FAIL', 'metadata_budget_seconds': 600,
+              'refs_updated': False, 'source_qualification_inherited': False,
+              'historical_h4021_status': 'UNKNOWN', 'objects_created': [],
+              'closure_failures': []}
+    retained = {}
+    common = None
+    before_domains = None
+    try:
+        tick()
+        require(os.environ.get('GITHUB_ACTIONS') == 'true', 'actual GitHub runner required')
+        root = Path(args.evidence).resolve(strict=True)
+        require(root.parent == Path(os.environ['RUNNER_TEMP']).resolve(strict=True),
+                'original evidence root differs')
+        source = Path(os.environ['GITHUB_WORKSPACE']).resolve(strict=True)
+        require(Path(__file__).resolve().parent == source / '.github/hia-cloud143',
+                'actual normal publication source differs')
+        config_raw = (root / 'CONFIG.json').read_bytes()
+        config = json.loads(config_raw)
+        require(config['source'] == str(source) and config['evidence_root'] == str(root)
+                and config['github']['sha'] == os.environ['GITHUB_SHA']
+                and config['github']['repository'] == 'TrillionniumFoundation/Hepta',
+                'actual generation environment differs')
+        require(not (root / 'LATE_DELIVERY.json').exists(), 'late original source generation')
+        os.environ['HIA_CLOUD143_CONFIG'] = str(root / 'CONFIG.json')
+        sys.path.insert(0, str(source / '.github/hia-cloud143'))
+        import COMMON as common
+        require(common.INPUT['git_object_publication_seconds'] == 600,
+                'new metadata publication budget differs')
+        final_raw, final_pin = read_exact(common, root, 'FINAL.json')
+        final = json.loads(final_raw)
+        require(final['status'] == 'PASS' and final['closure_failures'] == []
+                and final['whole_budget_seconds'] == 2040 and final['elapsed_seconds'] < 2040,
+                'original source gate did not finish within its unchanged budget')
+        index_raw, index_pin = read_exact(common, root, 'ARTIFACT_INDEX.json')
+        index = json.loads(index_raw)
+        require(index['excluded_self_and_final'] == ['ARTIFACT_INDEX.json', 'FINAL.json', 'LATE_DELIVERY.json'],
+                'original artifact index scope differs')
+        originals = index['files']
+        names = [safe_name(row['path']) for row in originals]
+        require(len(names) == len(set(names)) and not set(names).intersection(
+                ('ARTIFACT_INDEX.json', 'FINAL.json', 'LATE_DELIVERY.json')),
+                'duplicate or self-referential original index')
+        actual = set()
+        for path in root.rglob('*'):
+            mode = path.lstat().st_mode
+            require(stat.S_ISREG(mode) or stat.S_ISDIR(mode),
+                    'execution evidence contains a symbolic link or special file')
+            if stat.S_ISREG(mode):
+                actual.add(path.relative_to(root).as_posix())
+        require(actual == set(names) | {'ARTIFACT_INDEX.json', 'FINAL.json'},
+                'execution originals were added or omitted')
+        require(final['artifact_index'] == index_pin, 'final artifact index binding differs')
+        originals += [{'path': 'FINAL.json', **final_pin},
+                      {'path': 'ARTIFACT_INDEX.json', **index_pin}]
+        originals.sort(key=lambda r: r['path'])
+        for row in originals:
+            raw, observed = read_exact(common, root, row['path'], row)
+            retained[row['path']] = (raw, observed)
+        prep = json.loads(retained['prepare/REPORT.json'][0])
+        maintained = json.loads(retained['maintenance/REPORT.json'][0])
+        require(final['prepare'] == retained['prepare/REPORT.json'][1]
+                and final['maintenance'] == retained['maintenance/REPORT.json'][1],
+                'final original phase report bindings differ')
+        for phase, seconds in (('prepare', 180), ('maintenance', 1800)):
+            owner = json.loads(retained[phase + '/RETURNED.json'][0])
+            require(complete_owner(owner, seconds), 'original process owner incomplete: ' + phase)
+            receipt = retained[phase + '/owner.json'][0]
+            require(hashlib.sha256(receipt).hexdigest() == owner['receipt_sha256'],
+                    'actual owner receipt differs: ' + phase)
+        require(prep['status'] == maintained['status'] == 'PASS'
+                and prep['closure_failures'] == maintained['closure_failures'] == []
+                and prep['head'] == config['github']['sha']
+                and maintained['full_refresh_passed'] and maintained['related_controls_passed']
+                and maintained['completed_stages'] == 143, 'complete source-only gate relation differs')
+        commands = json.loads(retained['maintenance/ORIGINAL_COMMANDS.json'][0])
+        common.ensure_original_sequence(commands)
+        refresh = json.loads(retained['maintenance/REFRESH_REPORT.json'][0])
+        require(refresh['status'] == 'CURRENT' and len(refresh['author_records']) == 143,
+                'actual original author records incomplete')
+        for (label, arguments), record in zip(commands, refresh['author_records']):
+            require(record['stage'] == label and record['arguments'] == arguments
+                    and record['returncode'] == 0, 'original author record differs')
+        related = validate_related_controls(common, config, root, retained, maintained)
+        before_domains = common.capture_domains()
+        for name, value in before_domains.items():
+            require(value == json.loads(retained['maintenance/' + name + '_AFTER.json'][0]),
+                    'source/tool state changed after original gate: ' + name)
+        output = root / 'git-object-publication'
+        output.mkdir(mode=0o700)
+        OUTPUT = output
+        publication_before = save('SOURCE_TOOLS_BEFORE.json', before_domains)
+        TOKEN = os.environ.pop('GH_TOKEN')
+        require(bool(TOKEN), 'job-scoped contents-write token absent')
+        tick()
+        payload = json.loads(retained['maintenance/GENERATED_FILES.json'][0])
+        before_rows = json.loads(retained['prepare/NORMAL_SOURCE_ROWS.json'][0])
+        after_rows = json.loads(retained['maintenance/GENERATED_SOURCE_ROWS.json'][0])
+        before_by = {row['path']: row for row in before_rows}
+        after_by = {row['path']: row for row in after_rows}
+        require(len(before_by) == len(after_by) == common.INPUT['expected_full_source_files']
+                and set(before_by) == set(after_by), 'full source row domain differs')
+        changed = [safe_name(row['path']) for row in payload]
+        require(len(changed) == len(set(changed)) and changed == maintained['changed_outputs']
+                and changed == final['changed_outputs'], 'declared generated output set differs')
+        require(common.tree_for(before_rows)[0] == prep['tree']
+                and common.tree_for(after_rows)[0] == maintained['candidate_tree'] == final['candidate_tree'],
+                'complete source tree relation differs')
+        declared = set(changed)
+        for name in set(before_by) - declared:
+            require(before_by[name] == after_by[name], 'non-generated source change: ' + name)
+        edits = []
+        for row in payload:
+            name = row['path']
+            require(name != common.INPUT['retirement_reference']['path']
+                    and name not in common.INPUT['automation_paths'], 'immutable source cannot be published')
+            old = row['before_utf8'].encode('utf-8')
+            new = row['after_utf8'].encode('utf-8')
+            require(digest(old) == row['before']
+                    == {k: before_by[name][k] for k in ('bytes', 'sha256', 'git_blob')},
+                    'actual generated before bytes differ: ' + name)
+            require(digest(new) == row['after']
+                    == {k: after_by[name][k] for k in ('bytes', 'sha256', 'git_blob')}
+                    and row['mode'] == before_by[name]['mode'] == after_by[name]['mode'],
+                    'actual generated after bytes or mode differ: ' + name)
+            sha = blob(new)
+            edits.append({'path': name, 'mode': row['mode'], 'type': 'blob', 'sha': sha})
+        source_tree = request('POST', 'git/trees', {'base_tree': prep['tree'], 'tree': edits})['sha']
+        require(source_tree == maintained['candidate_tree'], 'created generated tree differs')
+        tree_readback = validate_tree(source_tree, after_rows)
+        save('FULL_GENERATED_GIT_TREE_READBACK.json', tree_readback)
+        entries = []
+        files = []
+        for number, row in enumerate(originals):
+            tick()
+            raw, physical = read_exact(common, root, row['path'], row)
+            require(raw == retained[row['path']][0], 'retained original bytes differ')
+            record = file_parts(row['path'], raw, number, entries)
+            record['native9'] = physical['native9']
+            files.append(record)
+        after_domains = common.capture_domains()
+        require(after_domains == before_domains, 'source/Python changed during immutable object copies')
+        publication_after = save('SOURCE_TOOLS_AFTER.json', after_domains)
+        for name, (raw, expected) in retained.items():
+            current, _ = read_exact(common, root, name, expected)
+            require(current == raw, 'execution original changed during immutable object copies')
+        manifest = {'schema': 'hepta.audit.cloud143-complete-git-originals.v1',
+                    'source_seed': prep['head'], 'source_seed_tree': prep['tree'],
+                    'generated_source_tree': source_tree,
+                    'related_controls': related,
+                    'files': files, 'original_file_count': len(files),
+                    'original_bytes': sum(row['bytes'] for row in files),
+                    'publication_bookends': {
+                        'before': publication_before, 'after': publication_after,
+                        'equal': publication_before == publication_after,
+                        'complete_payload_reconstruction': {
+                            name: 'maintenance/' + name + '_AFTER.json'
+                            for name in ('source', 'python_prefix', 'python_base')},
+                        'serialization': 'canonical publisher wire of the three complete original JSON values'},
+                    'part_encoding': 'base64 ASCII plus final LF, each decoded part at most 262144 bytes',
+                    'qualification': 'original source maintenance only; no native/formal/release qualification',
+                    'historical_h4021_status': 'UNKNOWN', 'refs_updated': False,
+                    'original_budgets': {'prepare': 180, 'maintenance': 1800,
+                                         'related': 180, 'cleanup': 3, 'whole': 2040}}
+        manifest_raw = wire(manifest)
+        manifest_sha = blob(manifest_raw)
+        entries.append({'path': 'MANIFEST.json', 'mode': '100644', 'type': 'blob', 'sha': manifest_sha})
+        evidence_tree = request('POST', 'git/trees', {'tree': entries})['sha']
+        evidence_readback = request('GET', 'git/trees/' + evidence_tree + '?recursive=1')
+        require(evidence_readback.get('truncated') is False,
+                'full originals tree readback is truncated')
+        observed = sorted((e['path'], e['mode'], e['type'], e['sha'])
+                          for e in evidence_readback['tree'] if e['type'] != 'tree')
+        require(observed == sorted((e['path'], e['mode'], e['type'], e['sha']) for e in entries),
+                'complete originals tree differs')
+        evidence_commit = request('POST', 'git/commits', {
+            'message': 'Cloud143 original source-generation evidence; no product ref publication',
+            'tree': evidence_tree, 'parents': []})['sha']
+        source_commit = request('POST', 'git/commits', {
+            'message': 'Cloud143 actual generated source candidate; root review required\n\n'
+                       'Seed: ' + prep['head'] + '\nEvidence: ' + evidence_commit + '\n',
+            'tree': source_tree, 'parents': [prep['head']]})['sha']
+        for commit, tree, parents in ((evidence_commit, evidence_tree, []),
+                                      (source_commit, source_tree, [prep['head']])):
+            got = request('GET', 'git/commits/' + commit)
+            require(got['sha'] == commit and got['tree']['sha'] == tree
+                    and [p['sha'] for p in got['parents']] == parents,
+                    'immutable commit readback differs')
+        tick()
+        result.update(status='PASS', seed=prep['head'], source_tree=source_tree,
+                      source_commit=source_commit, evidence_tree=evidence_tree,
+                      evidence_commit=evidence_commit, manifest_blob=manifest_sha,
+                      manifest=digest(manifest_raw), original_file_count=len(files),
+                      source_files=len(after_rows), source_bytes=sum(r['bytes'] for r in after_rows),
+                      generated_paths=changed)
+    except BaseException as error:
+        result.update(error=repr(error), traceback=traceback.format_exc())
+        traceback.print_exc()
+    finally:
+        TOKEN = None
+        result['objects_created'] = sorted(CREATED)
+        result['calls'] = CALLS
+        result['elapsed_seconds'] = time.monotonic() - STARTED
+        if result['elapsed_seconds'] >= 600:
+            result['status'] = 'FAIL'
+            result['closure_failures'].append('object publication metadata deadline')
+        if OUTPUT is not None:
+            save('RESULT.json', result)
+        print(json.dumps(result, sort_keys=True), flush=True)
+    if time.monotonic() >= DEADLINE:
+        if OUTPUT is not None:
+            save('LATE_DELIVERY.json', {'status': 'FAIL', 'budget_seconds': 600,
+                                      'elapsed_seconds': time.monotonic() - STARTED})
+        return 1
+    return 0 if result['status'] == 'PASS' else 1
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

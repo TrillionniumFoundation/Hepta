@@ -48,6 +48,8 @@ class CurrentConstructionSourceRefreshTests(unittest.TestCase):
         complete = tuple(refresh.maintenance_commands())
         expected = []
         for label, arguments in refresh.commands():
+            if label == 'mcp:64-roles-and-http':
+                expected.extend(refresh.current_source_commands())
             if label == 'selfhost:semantic-contract':
                 expected.extend(refresh.authority_commands())
             if label == 'selfhost:source-contract':

@@ -58,6 +58,66 @@ CORE_AUTHORS = (
     'fd_transfer', 'checked_shift_proof',
 )
 
+# These current, explicitly consumed sources retain their original authors.
+# Keep this domain separate so every previous Core/installation command and
+# its historical sequence remains intact. All original Core outputs exist
+# before these authors run, including the keyword module packer they consume.
+CURRENT_SOURCE_AUTHORS = (
+    'source_build_bootstrap',
+    'runtime_manifest',
+    'candidate_build',
+    'machine_build',
+    'filter_build',
+    'scalar_leaf_native',
+    'scalar_leaf_immediates_native',
+    'agent_stdio_build',
+    'agent_transaction_build',
+    'publication_build',
+    'installed_release_build',
+    'controller_tools_build',
+    'core_json_build',
+    'core_pair_build',
+    'core_loan_module_build',
+    'composite_build',
+    'worker_build',
+    'workspace_build',
+    'leaf_build',
+    'keyword_build',
+    'store_cost_build',
+    'source_envelope',
+)
+CURRENT_SOURCE_INPUTS = frozenset(
+    'tools/generate_hia_' + name + '.py' for name in CURRENT_SOURCE_AUTHORS)
+CURRENT_SOURCE_OUTPUTS = frozenset((
+    'examples/hia_bootstrap/source_build_bootstrap.hepta',
+    'examples/hia_bootstrap/runtime_digest.hepta',
+    'examples/hia_bootstrap/runtime_manifest.hepta',
+    'examples/hia_bootstrap/candidate_build.hepta',
+    'examples/hia_bootstrap/backend_build.hepta',
+    'examples/hia_bootstrap/machine_build.hepta',
+    'examples/hia_bootstrap/filter_build.hepta',
+    'examples/hia_bootstrap/scalar_leaf_native.hepta',
+    'examples/hia_bootstrap/scalar_leaf_immediates_native.hepta',
+    'examples/hia_bootstrap/agent_stdio_build.hepta',
+    'examples/hia_bootstrap/agent_transaction_build.hepta',
+    'examples/hia_bootstrap/publication_build.hepta',
+    'examples/hia_bootstrap/installed_release_build.hepta',
+    'examples/hia_bootstrap/controller_tools_build.hepta',
+    'examples/hia_bootstrap/core_json_build.hepta',
+    'examples/hia_bootstrap/core_pair_bridge.hepta',
+    'examples/hia_bootstrap/core_pair_build.hepta',
+    'examples/hia_bootstrap/core_loan_module_build.hepta',
+    'examples/hia_bootstrap/composite_build.hepta',
+    'examples/hia_bootstrap/worker_build.hepta',
+    'examples/hia_bootstrap/workspace_bridge.hepta',
+    'examples/hia_bootstrap/workspace_build.hepta',
+    'examples/hia_bootstrap/leaf_build.hepta',
+    'examples/hia_bootstrap/keyword_frame.hepta',
+    'examples/hia_bootstrap/keyword_packer_cli.hepta',
+    'examples/hia_bootstrap/store_cost_build.hepta',
+    'examples/hia_bootstrap/source_envelope.hepta',
+))
+
 # Keep the current source-CI commands intact. This independent current domain
 # supplies the three tracked inputs consumed by the installation author.
 INSTALLATION_AUTHORS = ('worker_install_sources',)
@@ -220,6 +280,8 @@ def input_paths(root):
              | set(INSTALLATION_OUTPUTS)
              | set(CONSTRUCTION_OUTPUTS) | {CONTRACT_PATH})
     paths.update(CURRENT_INVENTORY_OUTPUTS)
+    paths.update(CURRENT_SOURCE_INPUTS)
+    paths.update(CURRENT_SOURCE_OUTPUTS)
     paths.update(path.relative_to(root).as_posix() for path in (root / 'hepta').rglob('*.py'))
     for name in ('tools/__init__.py', 'tests/__init__.py'):
         if (root / name).exists():
@@ -292,6 +354,22 @@ def check_author_domain(root):
         r'(?m)^[ \t]*(?:run:[ \t]*)?python -B -m '
         r'tools\.generate_hia_current_release_inventory --core-root "\$PWD" --check[ \t]*$', workflow)
     require(len(inventory) == 1, 'current Core inventory CI check differs')
+    current_source = re.findall(
+        r'for current_source_component in ([a-z0-9_ ]+); do\s+'
+        r'python -B -m "tools\.generate_hia_\$current_source_component"\s+done', workflow)
+    require(len(current_source) == 1
+            and tuple(current_source[0].split()) == CURRENT_SOURCE_AUTHORS
+            and CURRENT_SOURCE_AUTHORS
+            and len(set(CURRENT_SOURCE_AUTHORS)) == len(CURRENT_SOURCE_AUTHORS)
+            and not set(CURRENT_SOURCE_AUTHORS).intersection(
+                CORE_AUTHORS + INSTALLATION_AUTHORS + CONSTRUCTION_AUTHORS),
+            'current source CI author domain differs')
+    order = re.findall(
+        r'for component in [a-z0-9_ ]+; do\s+'
+        r'python -B -m "tools\.generate_hia_\$component"\s+done\s+'
+        r'for current_source_component in ([a-z0-9_ ]+); do', workflow)
+    require(len(order) == 1 and tuple(order[0].split()) == CURRENT_SOURCE_AUTHORS,
+            'current source CI dependency order differs')
 
 
 def check_ci_dependencies(root):
@@ -397,6 +475,11 @@ def commands():
     yield 'selfhost:source-contract', ('tools/generate_hia_selfhost_contract.py',)
 
 
+def current_source_commands():
+    for component in CURRENT_SOURCE_AUTHORS:
+        yield 'current-source:' + component, ('-m', 'tools.generate_hia_' + component)
+
+
 def installation_commands():
     for component in INSTALLATION_AUTHORS:
         arguments = ('-m', 'tools.generate_hia_' + component)
@@ -423,6 +506,8 @@ def maintenance_commands():
     # The final support identity must see the actual new installation bytes.
     # Removing this explicit group recovers every original command in order.
     for label, arguments in commands():
+        if label == 'mcp:64-roles-and-http':
+            yield from current_source_commands()
         if label == 'selfhost:semantic-contract':
             yield from authority_commands()
         if label == 'selfhost:source-contract':
@@ -494,6 +579,10 @@ def expected_outputs(stage, rows, staged_stamps):
     require(required_inventory <= set(outputs)
             and all(outputs[name] for name in required_inventory),
             'current Core inventory author did not replay its complete declared source')
+    required_current = CURRENT_SOURCE_OUTPUTS.intersection(rows)
+    require(required_current <= set(outputs)
+            and all(outputs[name] for name in required_current),
+            'current source authors did not replay every complete declared source')
     return outputs
 
 
@@ -569,6 +658,8 @@ def refresh(root, *, check, records):
             'mode': 'check' if check else 'write', 'status': 'STALE' if check and changed else 'CURRENT',
             'core_authors': len(CORE_AUTHORS), 'mcp_roles': 64, 'mcp_unique_sources': 62, 'mcp_supplemental_sources': 1,
             'original_author_stages': len(tuple(commands())),
+            'current_source_author_stages': len(tuple(current_source_commands())),
+            'current_source_outputs': len(CURRENT_SOURCE_OUTPUTS),
             'installation_author_stages': len(tuple(installation_commands())),
             'installation_source_outputs': len(INSTALLATION_OUTPUTS),
             'construction_author_stages': len(tuple(construction_commands())),

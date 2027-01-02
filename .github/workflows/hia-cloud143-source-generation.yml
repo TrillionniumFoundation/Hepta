@@ -1,0 +1,80 @@
+name: HIA cloud 143 source generation
+
+on:
+  push:
+    branches:
+      - codex/hia-f937-cloud143-generation-a79e-r1
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hia-cloud143-source-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  source_generation:
+    if: contains(github.event.head_commit.message, '[hia-cloud-143-generate]')
+    runs-on: ubuntu-24.04
+    # CI provisioning and evidence copies are outside the unchanged RUN 2040 s.
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONNOUSERSITE: '1'
+      PYTHONHASHSEED: '0'
+      PIP_NO_CACHE_DIR: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+    steps:
+      - name: Check out this exact normal seed and both reviewed parents
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+          submodules: false
+          lfs: false
+      - name: Prepare exact Python 3.14.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+          architecture: x64
+      - name: Prepare independent private venv and five fixed distributions
+        timeout-minutes: 3
+        shell: bash
+        run: |
+          set -euo pipefail
+          cloud_python="$RUNNER_TEMP/hia-cloud143-python"
+          test ! -e "$cloud_python"
+          python -B -m venv --copies "$cloud_python"
+          "$cloud_python/bin/python" -B -m pip install --no-input \
+            jsonschema==4.26.0 z3-solver==4.15.4.0 PyYAML==6.0.3 \
+            setuptools==78.1.1 wheel==0.46.3
+      - name: Run the original 143 commands and four complete source gates
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/hia-cloud143-python/bin/python" -B \
+            .github/hia-cloud143/RUN.py --ready true \
+            --evidence "$RUNNER_TEMP/hia-cloud143-evidence"
+      - name: Copy successful generated sources and complete originals to immutable Git objects
+        if: success()
+        timeout-minutes: 11
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/hia-cloud143-python/bin/python" -B \
+            .github/hia-cloud143/PUBLISH.py --ready true \
+            --evidence "$RUNNER_TEMP/hia-cloud143-evidence"
+      - name: Preserve all source generation originals and the complete final tree
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hia-cloud143-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/hia-cloud143-evidence/
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 14

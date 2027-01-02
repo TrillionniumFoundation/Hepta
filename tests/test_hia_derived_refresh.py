@@ -248,6 +248,9 @@ class DerivedSourceMaintenanceTests(unittest.TestCase):
         workflow.write_text('\n'.join(commands) + '\nfor component in '
                             + ' '.join(refresh.CORE_AUTHORS) + '; do\n'
                             + '  python -B -m "tools.generate_hia_$component"\n'
+                            + 'done\nfor current_source_component in '
+                            + ' '.join(refresh.CURRENT_SOURCE_AUTHORS) + '; do\n'
+                            + '  python -B -m "tools.generate_hia_$current_source_component"\n'
                             + 'done\nfor construction_component in '
                             + ' '.join(refresh.CONSTRUCTION_AUTHORS) + '; do\n'
                             + '  python -B -m "tools.generate_hia_$construction_component"\n'
@@ -551,9 +554,15 @@ class CurrentDocumentMaintenanceTests(unittest.TestCase):
 
 
 
-def _pre_continuation_build_maintenance_commands():
-    """Project only the header author away for the unchanged b2abd9 sequence."""
+def _pre_current_source_maintenance_commands():
+    """Retain the exact bfab 121-command history, before the separate current domain."""
     return tuple(row for row in refresh.maintenance_commands()
+                 if not row[0].startswith('current-source:'))
+
+
+def _pre_continuation_build_maintenance_commands():
+    """Project the header author away after restoring the unchanged bfab history."""
+    return tuple(row for row in _pre_current_source_maintenance_commands()
                  if row[0] != 'core:continuation_build')
 
 
@@ -949,7 +958,7 @@ class CurrentContinuationBuildAuthorDomainTests(unittest.TestCase):
         import hashlib
         import json
         refresh.check_author_domain(ROOT)
-        complete = tuple(refresh.maintenance_commands())
+        complete = _pre_current_source_maintenance_commands()
         addition = ('core:continuation_build', ('-m', 'tools.generate_hia_continuation_build'))
         self.assertEqual(tuple(row for row in complete if row[0] == addition[0]), (addition,))
         self.assertEqual((len(refresh.CORE_AUTHORS), len(complete)), (102, 121))
@@ -1454,6 +1463,8 @@ class CurrentCoreInventoryRefreshTests(unittest.TestCase):
         original = tuple(refresh.commands())
         retained = []
         for label, arguments in original:
+            if label == 'mcp:64-roles-and-http':
+                retained.extend(refresh.current_source_commands())
             if label == 'selfhost:semantic-contract':
                 retained.extend(refresh.authority_commands())
             if label == 'selfhost:source-contract':
@@ -1629,6 +1640,297 @@ class CurrentCoreInventoryRefreshTests(unittest.TestCase):
         self.assertEqual(binding['count'], len(paths))
         self.assertEqual((ROOT / author.OUTPUT).read_bytes(), author.generate(paths))
         self.assertEqual(author.support_paths((ROOT / contract.CONTRACT_PATH).read_bytes()), paths)
+
+
+class CurrentConsumedSourceAuthorRefreshTests(unittest.TestCase):
+    AUTHORS = (
+        'source_build_bootstrap',
+        'runtime_manifest',
+        'candidate_build',
+        'machine_build',
+        'filter_build',
+        'scalar_leaf_native',
+        'scalar_leaf_immediates_native',
+        'agent_stdio_build',
+        'agent_transaction_build',
+        'publication_build',
+        'installed_release_build',
+        'controller_tools_build',
+        'core_json_build',
+        'core_pair_build',
+        'core_loan_module_build',
+        'composite_build',
+        'worker_build',
+        'workspace_build',
+        'leaf_build',
+        'keyword_build',
+        'store_cost_build',
+        'source_envelope',
+    )
+    OUTPUTS_BY_AUTHOR = {
+        'source_build_bootstrap': ('examples/hia_bootstrap/source_build_bootstrap.hepta',),
+        'runtime_manifest': ('examples/hia_bootstrap/runtime_digest.hepta', 'examples/hia_bootstrap/runtime_manifest.hepta'),
+        'candidate_build': ('examples/hia_bootstrap/candidate_build.hepta',),
+        'machine_build': ('examples/hia_bootstrap/backend_build.hepta', 'examples/hia_bootstrap/machine_build.hepta'),
+        'filter_build': ('examples/hia_bootstrap/filter_build.hepta',),
+        'scalar_leaf_native': ('examples/hia_bootstrap/scalar_leaf_native.hepta',),
+        'scalar_leaf_immediates_native': ('examples/hia_bootstrap/scalar_leaf_immediates_native.hepta',),
+        'agent_stdio_build': ('examples/hia_bootstrap/agent_stdio_build.hepta',),
+        'agent_transaction_build': ('examples/hia_bootstrap/agent_transaction_build.hepta',),
+        'publication_build': ('examples/hia_bootstrap/publication_build.hepta',),
+        'installed_release_build': ('examples/hia_bootstrap/installed_release_build.hepta',),
+        'controller_tools_build': ('examples/hia_bootstrap/controller_tools_build.hepta',),
+        'core_json_build': ('examples/hia_bootstrap/core_json_build.hepta',),
+        'core_pair_build': ('examples/hia_bootstrap/core_pair_bridge.hepta', 'examples/hia_bootstrap/core_pair_build.hepta'),
+        'core_loan_module_build': ('examples/hia_bootstrap/core_loan_module_build.hepta',),
+        'composite_build': ('examples/hia_bootstrap/composite_build.hepta',),
+        'worker_build': ('examples/hia_bootstrap/worker_build.hepta',),
+        'workspace_build': ('examples/hia_bootstrap/workspace_bridge.hepta', 'examples/hia_bootstrap/workspace_build.hepta'),
+        'leaf_build': ('examples/hia_bootstrap/leaf_build.hepta',),
+        'keyword_build': ('examples/hia_bootstrap/keyword_frame.hepta', 'examples/hia_bootstrap/keyword_packer_cli.hepta'),
+        'store_cost_build': ('examples/hia_bootstrap/store_cost_build.hepta',),
+        'source_envelope': ('examples/hia_bootstrap/source_envelope.hepta',),
+    }
+
+    def test_exact_new_domain_retains_all_121_original_commands(self):
+        import hashlib
+        import json
+        refresh.check_author_domain(ROOT)
+        self.assertEqual(refresh.CURRENT_SOURCE_AUTHORS, self.AUTHORS)
+        added = tuple(refresh.current_source_commands())
+        self.assertEqual(added, tuple(
+            ('current-source:' + name, ('-m', 'tools.generate_hia_' + name))
+            for name in self.AUTHORS))
+        complete = tuple(refresh.maintenance_commands())
+        retained = _pre_current_source_maintenance_commands()
+        self.assertEqual((len(refresh.CORE_AUTHORS), len(added), len(retained), len(complete)),
+                         (102, 22, 121, 143))
+        self.assertEqual(len({label for label, _ in complete}), 143)
+        for rows, expected in (
+            (retained, '46c4ce2d792b26ecd4a71966bba6f4165d5966ff8cb1f7dc4efe8ec3134bfaff'),
+            (added, '526e720569a203c5cd1ad08f027520d497564e88ecd4f0def1207e0412ab9f9e'),
+            (complete, '8b295f2b41410bbbdaa663da7667d890d1422930680c498a0342aea442b5480d'),
+        ):
+            with self.subTest(commands=len(rows)):
+                raw = (json.dumps(rows, sort_keys=True, separators=(',', ':')) + '\n').encode()
+                self.assertEqual(hashlib.sha256(raw).hexdigest(), expected)
+
+    def test_dependencies_and_all_multioutput_sources_are_explicit(self):
+        self.assertEqual(tuple(self.OUTPUTS_BY_AUTHOR), self.AUTHORS)
+        outputs = tuple(name for names in self.OUTPUTS_BY_AUTHOR.values() for name in names)
+        self.assertEqual((len(outputs), len(set(outputs))), (27, 27))
+        self.assertEqual(refresh.CURRENT_SOURCE_OUTPUTS, frozenset(outputs))
+        self.assertEqual(refresh.CURRENT_SOURCE_INPUTS, frozenset(
+            'tools/generate_hia_' + name + '.py' for name in self.AUTHORS))
+        self.assertFalse(set(self.AUTHORS).intersection(
+            refresh.CORE_AUTHORS + refresh.INSTALLATION_AUTHORS + refresh.CONSTRUCTION_AUTHORS))
+        labels = [label for label, _ in refresh.maintenance_commands()]
+        first = labels.index('current-source:' + self.AUTHORS[0])
+        after = labels.index('mcp:64-roles-and-http')
+        self.assertEqual(labels[first:after], ['current-source:' + name for name in self.AUTHORS])
+        self.assertTrue(all(labels.index('core:' + name) < first for name in refresh.CORE_AUTHORS))
+        for dependency, consumer in (
+            ('source_build_bootstrap', 'runtime_manifest'),
+            ('runtime_manifest', 'candidate_build'),
+            ('candidate_build', 'machine_build'),
+            ('machine_build', 'core_loan_module_build'),
+            ('machine_build', 'worker_build'),
+            ('filter_build', 'core_pair_build'),
+            ('filter_build', 'workspace_build'),
+            ('scalar_leaf_native', 'scalar_leaf_immediates_native'),
+        ):
+            with self.subTest(dependency=dependency, consumer=consumer):
+                self.assertLess(labels.index('current-source:' + dependency),
+                                labels.index('current-source:' + consumer))
+        self.assertLess(labels.index('core:selfhost_keyword_modules'),
+                        labels.index('current-source:keyword_build'))
+
+    def test_all_author_files_and_outputs_are_required_capture_inputs(self):
+        with tempfile.TemporaryDirectory(prefix='hia-current-source-capture-') as directory:
+            with patch('tools.hia_selfhost_contract.bootstrap_source_files', return_value=()):
+                paths = set(refresh.input_paths(Path(directory)))
+        self.assertTrue(refresh.CURRENT_SOURCE_INPUTS <= paths)
+        self.assertTrue(refresh.CURRENT_SOURCE_OUTPUTS <= paths)
+        self.assertEqual(len(refresh.CURRENT_SOURCE_INPUTS | refresh.CURRENT_SOURCE_OUTPUTS), 49)
+        self.assertTrue(all(not refresh.generated(name) for name in refresh.CURRENT_SOURCE_INPUTS))
+        self.assertTrue(all(refresh.generated(name) for name in refresh.CURRENT_SOURCE_OUTPUTS))
+
+    def test_missing_reordered_duplicate_or_redirected_ci_domain_refuses_before_capture(self):
+        original = (ROOT / '.github/workflows/hia-core.yml').read_text()
+        header = 'for current_source_component in ' + ' '.join(self.AUTHORS) + '; do'
+        loop = ('          ' + header + '\n'
+                '            python -B -m "tools.generate_hia_$current_source_component"\n'
+                '          done\n')
+        self.assertEqual(original.count(loop), 1)
+        changed = (
+            original.replace(loop, '', 1),
+            original.replace(header, 'for current_source_component in ' +
+                             ' '.join(self.AUTHORS[1:]) + '; do', 1),
+            original.replace(header, 'for current_source_component in ' +
+                             ' '.join((self.AUTHORS[1], self.AUTHORS[0], *self.AUTHORS[2:])) + '; do', 1),
+            original.replace(header, 'for current_source_component in ' +
+                             ' '.join((*self.AUTHORS, self.AUTHORS[0])) + '; do', 1),
+            original.replace(header, header.replace('source_build_bootstrap', 'other_source_build', 1), 1),
+            original.replace(loop, loop + loop, 1),
+            original.replace('"tools.generate_hia_$current_source_component"',
+                             '"tools.other_$current_source_component"', 1),
+            original.replace('"tools.generate_hia_$current_source_component"',
+                             '"tools.generate_hia_$current_source_component" --output /other/source', 1),
+            original.replace(loop, '', 1).replace('          for component in agent_schema',
+                                                 loop + '          for component in agent_schema', 1),
+        )
+        for index, text in enumerate(changed):
+            with self.subTest(mutation=index), tempfile.TemporaryDirectory(
+                    prefix='hia-current-source-domain-') as directory:
+                root = Path(directory)
+                workflow = root / '.github/workflows/hia-core.yml'
+                workflow.parent.mkdir(parents=True)
+                workflow.write_text(text)
+                workflow.chmod(0o644)
+                observed = (workflow.read_bytes(), refresh.stamp(workflow))
+                for check in (True, False):
+                    records = []
+                    with (patch.object(refresh, 'capture') as capture,
+                          patch.object(refresh.tempfile, 'TemporaryDirectory') as temporary,
+                          patch.object(refresh, 'run_stage') as replay):
+                        with self.assertRaisesRegex(ValueError, 'current source CI .* differs'):
+                            refresh.refresh(root, check=check, records=records)
+                        capture.assert_not_called()
+                        temporary.assert_not_called()
+                        replay.assert_not_called()
+                        self.assertEqual(records, [])
+                    self.assertEqual((workflow.read_bytes(), refresh.stamp(workflow)), observed)
+
+    def test_missing_author_is_not_a_regenerable_output(self):
+        with tempfile.TemporaryDirectory(prefix='hia-current-author-missing-') as directory:
+            root = Path(directory)
+            missing = 'tools/generate_hia_source_envelope.py'
+            with (patch.object(refresh, 'check_author_domain'),
+                  patch.object(refresh, 'check_ci_dependencies'),
+                  patch.object(refresh, 'input_paths', return_value=(missing,)),
+                  patch.object(refresh, 'run_stage') as replay):
+                with self.assertRaisesRegex(ValueError, 'required author input missing: ' + missing):
+                    refresh.refresh(root, check=True, records=[])
+                replay.assert_not_called()
+            self.assertFalse((root / missing).exists())
+
+    def make_sources(self, root):
+        rows = {}
+        for name in sorted(refresh.CURRENT_SOURCE_OUTPUTS):
+            path = root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            raw = ('retained source: ' + name + '\n').encode()
+            path.write_bytes(raw)
+            path.chmod(0o644)
+            rows[name] = (raw, refresh.stamp(path))
+        return rows
+
+    def assert_sources_unchanged(self, root, rows):
+        for name, (raw, identity) in rows.items():
+            self.assertEqual(((root / name).read_bytes(), refresh.stamp(root / name)),
+                             (raw, identity))
+
+    def expected(self, stage, rows, stamps):
+        with (patch.object(refresh, 'DERIVED_DOCUMENTS', frozenset()),
+              patch.object(refresh, 'DERIVED_CODE', frozenset())):
+            return refresh.expected_outputs(stage, rows, stamps)
+
+    def test_complete_replayed_equal_bytes_are_admitted_without_publication(self):
+        with tempfile.TemporaryDirectory(prefix='hia-current-source-complete-') as directory:
+            root = Path(directory) / 'original'
+            rows = self.make_sources(root)
+            stage = Path(directory) / 'stage'
+            shutil.copytree(root, stage)
+            stamps = {name: refresh.stamp(stage / name) for name in rows}
+            for name, (raw, _) in rows.items():
+                temporary = (stage / name).with_suffix('.replacement')
+                temporary.write_bytes(raw)
+                temporary.chmod(0o644)
+                temporary.replace(stage / name)
+            outputs = self.expected(stage, rows, stamps)
+            self.assertEqual(outputs, {name: value[0] for name, value in rows.items()})
+            with patch.object(refresh, 'input_paths', return_value=tuple(rows)):
+                self.assertEqual(refresh.publish(root, rows, outputs, check=True), [])
+            self.assert_sources_unchanged(root, rows)
+
+    def test_each_output_untouched_missing_or_empty_refuses_before_publication(self):
+        with tempfile.TemporaryDirectory(prefix='hia-current-source-incomplete-') as directory:
+            root = Path(directory) / 'original'
+            rows = self.make_sources(root)
+            for index, selected in enumerate(rows):
+                for kind in ('untouched', 'missing', 'empty'):
+                    with self.subTest(output=selected, kind=kind):
+                        stage = Path(directory) / ('stage-' + str(index) + '-' + kind)
+                        shutil.copytree(root, stage)
+                        stamps = {name: refresh.stamp(stage / name) for name in rows}
+                        for name in rows:
+                            if name != selected:
+                                (stage / name).write_bytes(b'new complete source\n')
+                        if kind == 'missing':
+                            (stage / selected).unlink()
+                        elif kind == 'empty':
+                            (stage / selected).write_bytes(b'')
+                        reason = ('declared file domain' if kind == 'missing'
+                                  else 'current source authors did not replay')
+                        with self.assertRaisesRegex(ValueError, reason):
+                            self.expected(stage, rows, stamps)
+                        self.assert_sources_unchanged(root, rows)
+
+    def test_new_domain_does_not_authorize_extra_outputs_or_author_edits(self):
+        with tempfile.TemporaryDirectory(prefix='hia-current-source-boundary-') as directory:
+            root = Path(directory) / 'original'
+            rows = self.make_sources(root)
+            author = 'tools/generate_hia_source_envelope.py'
+            path = root / author
+            path.parent.mkdir()
+            path.write_bytes(b'retained author\n')
+            path.chmod(0o644)
+            rows[author] = (path.read_bytes(), refresh.stamp(path))
+            stage = Path(directory) / 'stage'
+            shutil.copytree(root, stage)
+            stamps = {name: refresh.stamp(stage / name) for name in rows}
+            for name in refresh.CURRENT_SOURCE_OUTPUTS:
+                (stage / name).write_bytes(b'new complete source\n')
+            (stage / author).write_bytes(b'changed author\n')
+            with self.assertRaisesRegex(ValueError, 'author changed a non-generated input'):
+                self.expected(stage, rows, stamps)
+            (stage / 'examples/hia_bootstrap/undeclared_current.hepta').write_bytes(b'undeclared\n')
+            with self.assertRaisesRegex(ValueError, 'declared file domain'):
+                self.expected(stage, rows, stamps)
+            self.assert_sources_unchanged(root, rows)
+
+    def test_current_author_failure_retains_original_exit_and_stops_later_stages(self):
+        from types import SimpleNamespace
+        with tempfile.TemporaryDirectory(prefix='hia-current-source-failure-') as directory:
+            root = Path(directory) / 'original'
+            rows = self.make_sources(root)
+            commands = tuple(refresh.maintenance_commands())
+            first = next(i for i, row in enumerate(commands) if row[0].startswith('current-source:'))
+            failed = commands[first]
+            records = []
+            dispatched = []
+            def run(argv, **kwargs):
+                index = len(dispatched)
+                dispatched.append(tuple(argv[2:]))
+                self.assertEqual(dispatched[-1], commands[index][1])
+                if index == first:
+                    (kwargs['cwd'] / next(iter(rows))).write_bytes(b'partial generated source\n')
+                    return SimpleNamespace(returncode=7, stdout=b'partial stdout\n', stderr=b'original refusal\n')
+                return SimpleNamespace(returncode=0, stdout=b'', stderr=b'')
+            with (patch.object(refresh, 'check_author_domain'),
+                  patch.object(refresh, 'check_ci_dependencies'),
+                  patch.object(refresh, 'check_staged_ci_dependencies'),
+                  patch.object(refresh, 'input_paths', return_value=tuple(rows)),
+                  patch.object(refresh.subprocess, 'run', side_effect=run),
+                  patch.object(refresh, 'publish') as publish):
+                with self.assertRaisesRegex(ValueError, 'original author failed: ' + failed[0]):
+                    refresh.refresh(root, check=False, records=records)
+                publish.assert_not_called()
+            self.assertEqual(tuple(dispatched), tuple(args for _, args in commands[:first + 1]))
+            self.assertEqual((records[-1]['stage'], records[-1]['returncode'],
+                              records[-1]['stdout'], records[-1]['stderr']),
+                             (failed[0], 7, 'partial stdout\n', 'original refusal\n'))
+            self.assert_sources_unchanged(root, rows)
 
 
 if __name__ == '__main__':

@@ -1,0 +1,186 @@
+import time
+STARTED = time.monotonic()
+from COMMON import *
+import sys
+import traceback
+
+OUT = ROOT / 'maintenance'
+REPORT = {'schema': 'hepta.audit.cloud143-source-maintenance.v1',
+          'status': 'FAIL', 'budget_seconds': 1800,
+          'profile': 'github-ubuntu24-x64-python31410-private-venv.v1',
+          'native_execution_qualified': False, 'formal_qualified': False,
+          'release_qualified': False, 'source_ref_moved': False,
+          'historical_h4021_status': 'UNKNOWN', 'full_refresh_passed': False,
+          'related_controls_passed': False, 'commands': [], 'closure_failures': []}
+BEFORE = {}
+HELD = {}
+MAPPED = None
+CONTROL_BEFORE = None
+GENERATED_BEFORE = {}
+REFRESH = None
+
+
+def remaining():
+    value = 1800 - (time.monotonic() - STARTED)
+    if value <= 0:
+        raise TimeoutError('original 1800 second source maintenance deadline')
+    return value
+
+
+DISCOVERY_CODE = """import json,unittest
+names=json.loads(__import__('sys').argv[1])
+suite=unittest.defaultTestLoader.loadTestsFromNames(names)
+def ids(node):
+ if isinstance(node,unittest.TestSuite):
+  return [name for child in node for name in ids(child)]
+ return [node.id()]
+found=ids(suite)
+assert found and len(found)==suite.countTestCases() and len(found)==len(set(found))
+assert all('_FailedTest' not in name for name in found)
+print(json.dumps({'selectors':names,'count':len(found),'ids':found},sort_keys=True,indent=2))
+"""
+
+
+try:
+    REPORT['python'] = preload_tool_modules()
+    prep = json.loads((ROOT / 'prepare/REPORT.json').read_bytes())
+    require(prep['status'] == 'PASS' and prep['closure_failures'] == [],
+            'normal source preparation did not pass')
+    BEFORE = capture_domains()
+    REPORT['before'] = save_domains(OUT, 'BEFORE', BEFORE)
+    for name, value in BEFORE.items():
+        require(value == json.loads((ROOT / 'prepare' / (name + '_AFTER.json')).read_bytes()),
+                'prepare/maintenance physical boundary differs: ' + name)
+    HELD = held_inputs()
+    save(OUT / 'INPUTS_BEFORE.json', HELD)
+    sys.path.insert(0, str(SOURCE))
+    from tools import refresh_hia_derived as REFRESH
+    original_commands = list(REFRESH.maintenance_commands())
+    ensure_original_sequence(original_commands)
+    require({k: pin(SOURCE / 'tools/refresh_hia_derived.py')[k]
+             for k in ('bytes', 'sha256', 'git_blob')} == INPUT['author_source'],
+            'actual original author source differs')
+    save(OUT / 'ORIGINAL_COMMANDS.json', original_commands)
+    MAPPED = mapping_snapshot(OUT, 'BEFORE')
+    # Retain exact before bytes for the later generated delta; these reads do
+    # not replace either source bookend or the original authors' reads.
+    for row in BEFORE['source']:
+        if row['kind'] == 'file' and REFRESH.generated(row['path']):
+            path = SOURCE / row['path']
+            raw = path.read_bytes()
+            require(len(raw) == row['bytes'] and hashlib.sha256(raw).hexdigest() == row['sha256']
+                    and pin(path) == {k: row[k] for k in ('bytes', 'sha256', 'git_blob', 'native9')},
+                    'generated before bytes differ: ' + row['path'])
+            GENERATED_BEFORE[row['path']] = raw
+    args = [str(PYTHON), '-B', 'tools/refresh_hia_derived.py', '--write',
+            '--report', str(OUT / 'REFRESH_REPORT.json')]
+    run_recorded(args, output=OUT, label='refresh', remaining=remaining,
+                 records=REPORT['commands'])
+    result = json.loads((OUT / 'REFRESH_REPORT.json').read_bytes())
+    REPORT['refresh_report'] = pin(OUT / 'REFRESH_REPORT.json')
+    REPORT['completed_stages'] = len(result.get('author_records', []))
+    require(result['status'] == 'CURRENT'
+            and len(result['author_records']) == len(original_commands) == 143,
+            'complete original maintenance did not finish CURRENT')
+    for (label, arguments), actual in zip(original_commands, result['author_records']):
+        require(actual['stage'] == label and actual['arguments'] == list(arguments)
+                and actual['returncode'] == 0, 'original author result differs: ' + label)
+    REPORT['full_refresh_passed'] = True
+    CONTROL_BEFORE = capture(SOURCE)
+    save(OUT / 'CONTROLS_SOURCE_BEFORE.json', CONTROL_BEFORE)
+    selectors = INPUT['related_selectors']
+    require(selectors == ['tests.test_hia_derived_refresh',
+                          'tests.test_hia_construction_refresh',
+                          'tests.test_hia_current_native_source_authority',
+                          'tests.test_hia_integrated_workflow'], 'four original selectors differ')
+    require(INPUT['related_controls_seconds'] == 180, 'original related gate budget differs')
+    for label, args in (
+        ('related-discovery', [str(PYTHON), '-B', '-c', DISCOVERY_CODE, json.dumps(selectors)]),
+        ('related-full', [str(PYTHON), '-B', 'tools/run_hia_unittest_gate.py', *selectors])):
+        run_recorded(args, output=OUT, label=label, remaining=remaining,
+                     maximum=180, records=REPORT['commands'])
+    discovery = json.loads((OUT / 'related-discovery.stdout').read_bytes())
+    REPORT['related_natural_count'] = discovery['count']
+    REPORT['related_natural_ids'] = pin(OUT / 'related-discovery.stdout')
+    REPORT['related_controls_passed'] = True
+    REPORT['status'] = 'PASS'
+except BaseException as error:
+    REPORT.update(error=repr(error), traceback=traceback.format_exc())
+    traceback.print_exc()
+finally:
+    AFTER = {}
+    if BEFORE:
+        try:
+            AFTER = capture_domains()
+            REPORT['after'] = save_domains(OUT, 'AFTER', AFTER)
+            for name in ('python_prefix', 'python_base'):
+                if AFTER[name] != BEFORE[name]:
+                    REPORT['closure_failures'].append(name + ' changed')
+            if CONTROL_BEFORE is not None and AFTER['source'] != CONTROL_BEFORE:
+                REPORT['closure_failures'].append('related controls changed complete source or Git identity')
+        except BaseException as error:
+            REPORT['closure_failures'].append('final domains: ' + repr(error))
+    try:
+        if 'source' in AFTER:
+            first = {row['path']: row for row in BEFORE['source']}
+            last = {row['path']: row for row in AFTER['source']}
+            require(set(first) == set(last), 'complete source/Git path domain changed')
+            payload, rewritten, changed_directories = [], [], []
+            for name, row in last.items():
+                if row == first[name]:
+                    continue
+                if row['kind'] == 'directory':
+                    require(first[name]['kind'] == 'directory', 'source directory kind changed')
+                    require(name != '.git' and not name.startswith('.git/'),
+                            'Git directory metadata changed: ' + name)
+                    changed_directories.append(name)
+                    continue
+                require(REFRESH is not None and row['kind'] == first[name]['kind'] == 'file'
+                        and REFRESH.generated(name), 'undeclared source mutation: ' + name)
+                require(row['native9']['st_mode'] == first[name]['native9']['st_mode']
+                        and row['native9']['st_nlink'] == 1, 'generated output mode/link differs: ' + name)
+                rewritten.append(name)
+                if (row['git_blob'], row['sha256'], row['bytes']) != (
+                        first[name]['git_blob'], first[name]['sha256'], first[name]['bytes']):
+                    raw = read_generated_after(SOURCE / name, row)
+                    payload.append({'path': name,
+                                    'mode': '100755' if row['native9']['st_mode'] & 0o111 else '100644',
+                                    'before_utf8': GENERATED_BEFORE[name].decode('utf-8'),
+                                    'after_utf8': raw.decode('utf-8'),
+                                    'before': {k: first[name][k] for k in ('bytes', 'sha256', 'git_blob')},
+                                    'after': {k: row[k] for k in ('bytes', 'sha256', 'git_blob')}})
+            admit_directory_rewrites(first, last, changed_directories, rewritten)
+            rows = source_rows(AFTER['source'])
+            require(len(rows) == INPUT['expected_full_source_files'], 'final source count differs')
+            computed, trees = tree_for(rows)
+            save(OUT / 'GENERATED_FILES.json', payload)
+            save(OUT / 'GENERATED_SOURCE_ROWS.json', rows)
+            save(OUT / 'GENERATED_SOURCE_TREES.json', trees)
+            extras = set(INPUT['automation_paths'])
+            project = [row for row in rows if row['path'] not in extras]
+            save(OUT / 'GENERATED_PROJECT_ROWS.json', project)
+            REPORT.update(candidate_tree=computed, generated_project_tree=tree_for(project)[0],
+                          source_files=len(rows), source_bytes=sum(r['bytes'] for r in rows),
+                          rewritten_outputs=rewritten, changed_outputs=[r['path'] for r in payload],
+                          generated_files=pin(OUT / 'GENERATED_FILES.json'),
+                          generated_source_rows=pin(OUT / 'GENERATED_SOURCE_ROWS.json'),
+                          generated_source_trees=pin(OUT / 'GENERATED_SOURCE_TREES.json'))
+            delivery_source = capture(SOURCE)
+            REPORT['source_delivery_after'] = save(OUT / 'SOURCE_DELIVERY_AFTER.json', delivery_source)
+            require(delivery_source == AFTER['source'],
+                    'complete source/Git changed while consuming and retaining generated output')
+    except BaseException as error:
+        REPORT['closure_failures'].append('final source relation: ' + repr(error))
+    if MAPPED is not None:
+        try:
+            if mapping_snapshot(OUT, 'AFTER') != MAPPED:
+                REPORT['closure_failures'].append('Python file mappings changed')
+        except BaseException as error:
+            REPORT['closure_failures'].append('final mappings: ' + repr(error))
+    close_held(HELD, REPORT['closure_failures'])
+    try:
+        save(OUT / 'INPUTS_AFTER.json', {name: pin(name) for name in HELD})
+    except BaseException as error:
+        REPORT['closure_failures'].append('held final observation: ' + repr(error))
+
+raise SystemExit(finish_report(OUT, REPORT, STARTED, 1800))
