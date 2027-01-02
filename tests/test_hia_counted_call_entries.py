@@ -179,5 +179,210 @@ class EntryReplayDiagnosticTests(unittest.TestCase):
             original_module_error_lines(process, raw + b"\n")
 
 
+class EntryRefusalFailureRetentionTests(unittest.TestCase):
+    def scenario(self, directory, *, change=None, retention_failure=None):
+        from unittest.mock import Mock, patch
+        from tools import hia_lean_module_replay as replay
+        from tools import qualify_hia_call_entries as controls
+        from tools.qualify_hia_counted_call_cfg import retain_bytes, retain_json
+        from tests.test_hia_lean_module_replay import SharedCaseBudget
+
+        root = Path(directory)
+        replay_root = root / "recorded-replay"
+        replay_root.mkdir()
+        raw, process = SharedCaseBudget()._recorded_module_refusal(str(replay_root))
+        if change is not None:
+            change(process)
+        frozen = deepcopy(process)
+        prefix = raw[:raw.index(b"\nnamespace HiaMiniRefusal\n")].decode()
+        line = raw.decode().splitlines().index("example : (0 : Nat) = 1 := by decide") + 1
+        first = {"label": "first-entry-control", "source": raw.decode(),
+                 "declaration_start": line, "declaration_stop_exclusive": line + 1,
+                 "mutation": {}, "entire_positive_basis_retained_as_exact_prefix": True}
+        second = first | {"label": "later-entry-control"}
+        positive = {"returncode": 0, "timed_out": False, "status": "PASS",
+                    "axiom_audit_complete": True, "stdout": "", "stderr": ""}
+        kernel = Mock(overall_deadline=12345.0)
+        kernel.check_case.side_effect = [positive, process, process]
+        retained, trace, guard_errors = {}, [], []
+        destination = root / "controls"
+
+        def check_refusal(*args):
+            trace.append("guard")
+            try:
+                return replay.original_module_refusal_lines(*args)
+            except BaseException as error:
+                guard_errors.append(error)
+                raise
+
+        def keep_json(path, value, inventory):
+            trace.append("retain:" + path.name)
+            if path.name == "first-entry-control-process.json" and retention_failure is not None:
+                raise retention_failure
+            return retain_json(path, value, inventory)
+
+        def invoke():
+            with patch.object(controls, "positive_basis", return_value=(prefix, {})), \
+                 patch.object(controls, "negative_controls", return_value=[first]), \
+                 patch.object(controls, "cross_call_control", return_value=second), \
+                 patch.object(controls, "original_module_refusal_lines", side_effect=check_refusal):
+                return controls.qualify_negatives(None, destination, {}, [], {}, retained,
+                    cross_call_basis=(None, None), retain_bytes=retain_bytes, retain_json=keep_json,
+                    dependencies=lambda *args, **kwargs: {}, overall_deadline=12345.0,
+                    kernel_modules=kernel)
+
+        return {"invoke": invoke, "process": process, "frozen": frozen, "raw": raw,
+                "directory": destination, "retained": retained, "trace": trace,
+                "guard_errors": guard_errors, "kernel": kernel, "models": controls.REPLAY_MODELS}
+
+    def assert_first_failure_stopped(self, scenario, error):
+        self.assertIs(error, scenario["guard_errors"][0])
+        self.assertEqual(scenario["process"], scenario["frozen"])
+        self.assertEqual(scenario["kernel"].check_case.call_count, 2)
+        self.assertEqual([call.kwargs for call in scenario["kernel"].check_case.call_args_list],
+            [{"required_models": scenario["models"], "append_audit": True}] * 2)
+        self.assertFalse((scenario["directory"] / "later-entry-control.lean").exists())
+        self.assertFalse((scenario["directory"] / "progress.json").exists())
+
+    def assert_complete_process_retained(self, scenario, error):
+        import json
+        path = scenario["directory"] / "first-entry-control-process.json"
+        expected = (json.dumps(scenario["frozen"], indent=2, sort_keys=True) + "\n").encode()
+        self.assertEqual(path.read_bytes(), expected)
+        self.assertEqual(path.read_bytes(), scenario["retained"][path])
+        self.assertIn("call-entry refusal control: first-entry-control", error.__notes__)
+        self.assertIn("call-entry process evidence saved: " + str(path), error.__notes__)
+        self.assertLess(scenario["trace"].index("guard"),
+                        scenario["trace"].index("retain:" + path.name))
+        self.assert_first_failure_stopped(scenario, error)
+
+    def test_timeout_remains_failure_and_retains_complete_named_process(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as directory:
+            scenario = self.scenario(directory, change=lambda process: process.update(
+                timed_out=True, failure_kind="case_deadline", failed_unit="HiaReplayUnit3",
+                elapsed_seconds=60.24295525599996, returncode=None))
+            with self.assertRaisesRegex(ValueError, "bounded kernel refusal.*case_deadline") as raised:
+                scenario["invoke"]()
+            self.assert_complete_process_retained(scenario, raised.exception)
+
+    def test_failed_evidence_write_preserves_the_original_refusal_exception(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as directory:
+            write_error = OSError("evidence destination unavailable")
+            scenario = self.scenario(directory, retention_failure=write_error,
+                change=lambda process: process.update(timed_out=True, failure_kind="case_deadline"))
+            with self.assertRaisesRegex(ValueError, "bounded kernel refusal") as raised:
+                scenario["invoke"]()
+            self.assert_first_failure_stopped(scenario, raised.exception)
+            self.assertIn("call-entry process evidence retention failed: " + repr(write_error),
+                          raised.exception.__notes__)
+            self.assertIsNone(raised.exception.__cause__)
+            self.assertNotIn(scenario["directory"] / "first-entry-control-process.json", scenario["retained"])
+
+    def test_source_identity_failure_keeps_all_replay_evidence_and_stops(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as directory:
+            scenario = self.scenario(directory, change=lambda process: process.update(source_sha256="0" * 64))
+            with self.assertRaisesRegex(ValueError, "source identity changed") as raised:
+                scenario["invoke"]()
+            self.assert_complete_process_retained(scenario, raised.exception)
+
+    def test_incomplete_axiom_audit_cannot_be_accepted_by_failure_retention(self):
+        import tempfile
+        def remove_queries(process):
+            process["stdout"] = process["stdout"].splitlines(keepends=True)[0]
+            process["units"][0]["process"]["stdout"] = process["stdout"]
+        with tempfile.TemporaryDirectory() as directory:
+            scenario = self.scenario(directory, change=remove_queries)
+            with self.assertRaisesRegex(ValueError, "axiom inventory") as raised:
+                scenario["invoke"]()
+            self.assert_complete_process_retained(scenario, raised.exception)
+
+    def test_completed_refusals_keep_original_guard_then_retention_order(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as directory:
+            scenario = self.scenario(directory)
+            result = scenario["invoke"]()
+            self.assertEqual(scenario["process"], scenario["frozen"])
+            self.assertEqual(scenario["kernel"].check_case.call_count, 3)
+            self.assertEqual([row["label"] for row in result["negative_controls"]],
+                             ["first-entry-control", "later-entry-control"])
+            self.assertTrue(all(row["original_axiom_queries_checked"] and
+                                row["original_kernel_rejected_at_changed_entry_boundary"] and
+                                row["all_prior_positive_proofs_retained"]
+                                for row in result["negative_controls"]))
+            self.assertEqual(scenario["trace"], [
+                "retain:entry-refusal-positive-basis.json", "retain:entry-refusal-positive-basis-process.json",
+                "guard", "retain:first-entry-control-process.json", "retain:progress.json",
+                "guard", "retain:later-entry-control-process.json", "retain:progress.json"])
+
+
+
+from tools import qualify_hia_call_entries as controls
+from tools.hia_capability_trace import ROOT
+
+class CompleteCrossCallDagPlanningTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from tools import qualify_hia_observed_heap as heap_gate
+        from tools import hia_lean_module_replay as replay
+        CallEntryTests.setUpClass()
+        source, observations = CallEntryTests.source, CallEntryTests.observations
+        scalar = [row["original_scalar_observation"] for row in observations]
+        pieces = [heap_gate.render(source), heap_gate.vm.render(source, scalar)]
+        scalar_proof, scalar_manifest = heap_gate.complete.export(source, scalar)
+        pieces.append(scalar_proof)
+        physical_proof, physical_manifest = heap_gate.heap.export(source, observations, complete_manifest=scalar_manifest)
+        pieces.append(physical_proof)
+        memory_proof, memory_manifest = heap_gate.memory.export(source, observations, scalar_manifest, physical_manifest)
+        pieces.append(memory_proof)
+        return_proof, return_manifest = heap_gate.return_events.export(source, observations, scalar_manifest, physical_manifest, memory_manifest)
+        pieces.append(return_proof)
+        contract_proof, contract_manifest = heap_gate.return_contracts.export(source, observations, scalar_manifest, physical_manifest, memory_manifest, return_manifest)
+        pieces.append(contract_proof)
+        endpoint_proof, endpoint_manifest = heap_gate.call_endpoints.export(source, observations, scalar_manifest, physical_manifest, memory_manifest, return_manifest, contract_manifest)
+        pieces.append(endpoint_proof)
+        binding_proof, binding_manifest = heap_gate.call_bindings.export(source, observations, scalar_manifest, physical_manifest, memory_manifest, return_manifest, contract_manifest, endpoint_manifest)
+        pieces.append(binding_proof)
+        entry_proof, entry_manifest = heap_gate.call_entries.export(source, observations, scalar_manifest, physical_manifest, memory_manifest, return_manifest, contract_manifest, endpoint_manifest, binding_manifest)
+        pieces.append(entry_proof)
+        cls.prefix = "\n".join(pieces)
+        cls.control = controls.cross_call_control(cls.prefix, entry_manifest)
+        cls.raw = cls.control["source"].encode()
+        cls.models = {(ROOT / name).stem: (ROOT / name).read_bytes() for name in heap_gate.MODEL_SOURCES}
+        cls.original = replay.plan_case(cls.raw, cls.models)
+
+    def test_complete_positive_bytes_models_and_queries_precede_one_refusal_unit(self):
+        from tools import hia_lean_module_replay as replay
+        bounds, graph = controls.complete_cross_call_refusal_plan(self.raw, self.models, self.prefix)
+        planned = replay.plan_case(self.raw, self.models, boundaries=bounds)
+        self.assertEqual(planned["models"], self.original["models"])
+        self.assertEqual(planned["queries"], self.original["queries"])
+        self.assertEqual(len(planned["queries"]), 205)
+        self.assertEqual(b"".join(self.raw[a:b] for a, b in zip(bounds, bounds[1:])), self.raw)
+        self.assertEqual(self.raw[:bounds[-2]], self.prefix.encode() + b"\n")
+        self.assertEqual(graph[-1], [len(graph) - 2])
+        ancestors = []
+        for row in graph:
+            complete = set(row)
+            for owner in row:
+                complete.update(ancestors[owner])
+            ancestors.append(complete)
+        self.assertEqual(ancestors[-2], set(range(len(graph) - 2)))
+        self.assertEqual(ancestors[-1], set(range(len(graph) - 1)))
+        self.assertEqual(planned["units"][-1]["before"], ((None, ()),))
+        self.assertTrue(all(unit["stop"] <= bounds[-2] for unit in planned["units"][:-1]))
+
+    def test_mutated_prefix_or_new_query_cannot_be_removed_by_organization(self):
+        bad_inputs = [self.raw.replace(self.prefix.encode()[:50], b" " + self.prefix.encode()[:49], 1),
+            self.raw + b"#print axioms HiaActualCallEntries.observed_call_segments\n",
+            self.raw + b"#print axioms HiaInvented.new_query\n",
+            self.raw + b"set_option maxRecDepth 100000\n"]
+        for raw in bad_inputs:
+            with self.subTest(sha256=__import__("hashlib").sha256(raw).hexdigest()):
+                with self.assertRaises(ValueError):
+                    controls.complete_cross_call_refusal_plan(raw, self.models, self.prefix)
+
 if __name__ == "__main__":
     unittest.main()

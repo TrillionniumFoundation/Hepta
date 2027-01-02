@@ -1,0 +1,219 @@
+name: HIA author recovery 3d277954
+on:
+  push:
+    branches:
+      - audit/hia-author-recovery-20270101-3d277954
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  original-authors:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: current
+    env:
+      HIA_EXPECTED_INPUT_TREE: d5f7afe8303cdb4a366e5fc2adccc3455e37a12d
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: current
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+      - name: Install the exact original full-author dependency
+        run: python -m pip install jsonschema==4.26.0 z3-solver==4.15.4.0
+      - name: Replay all original authors and retain the complete final diff
+        shell: bash
+        run: |
+          python -B - <<'HIA_AUTHOR_RECOVERY_PY'
+          import base64, hashlib, json, os, re, stat, subprocess, sys, time
+          from pathlib import Path
+          
+          BASE = "3cf411c10aca33ff5e6417b7e5e9c1a1b2f5e696"
+          BASE_TREE = "8b04da8192bd28056909ece6c32802dbdc1632cf"
+          WORKFLOW = ".github/workflows/hia-author-recovery-3d277954.yml"
+          EXPECTED_INPUT = os.environ["HIA_EXPECTED_INPUT_TREE"]
+          KEYWORD = "tests/test_hia_keyword_compiler_producer.py"
+          KEYWORD_SHA = "e01aa134947886b375406b4ec310b79b8f3e7ae174a5e75837d88ad15ca60254"
+          APPROVED_INPUT_PATHS = set(["docs/HIA_SELFHOST_CORE_SUPPORT.json","hepta/hia_program_selfhost.py","hepta/hia_selfhost_capacity.py","tests/test_hia_build_profiles.py","tests/test_hia_counted_call_entries.py","tests/test_hia_lean_module_replay.py","tools/generate_hia_selfhost_contract.py","tools/hia_lean_module_replay.py","tools/qualify_hia_call_entries.py","tools/qualify_hia_observed_heap.py","tools/refresh_hia_derived.py"])
+          root = Path.cwd().resolve()
+          evidence = Path(os.environ["RUNNER_TEMP"]) / "hia-author-recovery-3d277954"
+          evidence.mkdir(mode=0o700)
+          assert not evidence.is_relative_to(root)
+          assert re.fullmatch(r"[0-9a-f]{40}", EXPECTED_INPUT)
+          os.umask(0o022)
+          
+          def sha(raw):
+              return hashlib.sha256(raw).hexdigest()
+          
+          def git(*args):
+              return subprocess.run(["git", *args], cwd=root, check=True,
+                                    stdout=subprocess.PIPE, stderr=subprocess.PIPE).stdout
+          
+          def write_json(name, value):
+              (evidence / name).write_text(json.dumps(value, sort_keys=True, indent=2) + "\n")
+          
+          def changed_names(ref):
+              return set(git("diff", "--name-only", "-z", ref, "--").decode().split("\0")) - {""}
+          
+          def run(label, command, expected_tests=None):
+              started = time.monotonic()
+              print("HIA_RECOVERY_RUN " + json.dumps({"label": label, "command": command}), flush=True)
+              with (evidence / (label + ".stdout")).open("xb") as out, \
+                   (evidence / (label + ".stderr")).open("xb") as err:
+                  child = subprocess.Popen(command, cwd=root, stdout=out, stderr=subprocess.PIPE)
+                  for line in iter(child.stderr.readline, b""):
+                      err.write(line)
+                      err.flush()
+                      sys.stdout.buffer.write(line)
+                      sys.stdout.buffer.flush()
+                  code = child.wait()
+              result = {"command": command, "returncode": code,
+                        "elapsed_seconds": time.monotonic() - started}
+              write_json(label + ".process.json", result)
+              assert code == 0, (label, result)
+              if expected_tests is not None:
+                  log = (evidence / (label + ".stderr")).read_text()
+                  matches = re.findall(r"^Ran (\d+) tests? in ", log, re.M)
+                  assert matches == [str(expected_tests)], (label, matches)
+              return result
+          
+          head = git("rev-parse", "HEAD").decode().strip()
+          assert head == os.environ["GITHUB_SHA"]
+          assert git("status", "--porcelain") == b""
+          assert git("rev-parse", "HEAD^1").decode().strip() == BASE
+          assert git("rev-parse", BASE + "^{tree}").decode().strip() == BASE_TREE
+          diagnostic = root / WORKFLOW
+          assert diagnostic.is_file() and not diagnostic.is_symlink()
+          assert stat.S_IMODE(diagnostic.stat().st_mode) == 0o644
+          workflow_raw = diagnostic.read_bytes()
+          (evidence / "diagnostic-workflow.yml").write_bytes(workflow_raw)
+          from tools.hia_selfhost_contract import _source_paths
+          from tools.refresh_hia_derived import input_paths, maintenance_commands
+          membership = {"support_before": WORKFLOW in set(_source_paths(root)),
+                        "refresh_before": WORKFLOW in set(input_paths(root))}
+          diagnostic.unlink()
+          git("add", "--update", "--", WORKFLOW)
+          assert git("write-tree").decode().strip() == EXPECTED_INPUT
+          assert WORKFLOW not in set(_source_paths(root))
+          assert WORKFLOW not in set(input_paths(root))
+          assert changed_names(BASE) == APPROVED_INPUT_PATHS
+          assert sha((root / KEYWORD).read_bytes()) == KEYWORD_SHA
+          assert len(git("ls-files", "-z").split(b"\0")) - 1 == 7484
+          input_tests = {p: sha((root / p).read_bytes()) for p in APPROVED_INPUT_PATHS
+                         if p.startswith("tests/")}
+          expected_stages = [{"stage": label, "arguments": list(args)}
+                             for label, args in maintenance_commands()]
+          assert len(expected_stages) == 143
+          identity = {"schema": "audit.hepta.author-recovery-input.v1", "base_commit": BASE,
+                      "base_tree": BASE_TREE, "diagnostic_commit": head,
+                      "input_tree_without_diagnostic": EXPECTED_INPUT,
+                      "diagnostic_path": WORKFLOW, "diagnostic_sha256": sha(workflow_raw),
+                      "diagnostic_membership_before_removal": membership,
+                      "diagnostic_removed_before_authors": True, "source_files": 7484,
+                      "original_keyword_test_sha256": KEYWORD_SHA, "python": sys.version}
+          write_json("input.json", identity)
+          
+          runs = {}
+          reports = {}
+          for mode in ("write", "check"):
+              report_path = evidence / ("derived-" + mode + "-report.json")
+              label = "derived-" + mode
+              runs[label] = run(label, [sys.executable, "-B", "tools/refresh_hia_derived.py",
+                                       "--" + mode, "--report", str(report_path)])
+              report = json.loads(report_path.read_bytes())
+              assert report["mode"] == mode and report["status"] == "CURRENT", report
+              records = report["author_records"]
+              assert [{"stage": r["stage"], "arguments": r["arguments"]} for r in records] == expected_stages
+              assert all(type(r["returncode"]) is int and r["returncode"] == 0 for r in records)
+              if mode == "check":
+                  assert report["changed"] == [], report["changed"]
+              reports[mode] = {"sha256": sha(report_path.read_bytes()), "stages": len(records),
+                               "changed": report["changed"], "status": report["status"]}
+          runs["regression-160"] = run("regression-160", [
+              sys.executable, "-B", "tools/run_hia_unittest_gate.py",
+              "tests.test_hia_lean_module_replay", "tests.test_hia_counted_call_entries"], 160)
+          runs["regression-53"] = run("regression-53", [
+              sys.executable, "-B", "tools/run_hia_unittest_gate.py",
+              "tests.test_hia_build_profiles", "tests.test_hia_keyword_compiler_producer",
+              "tests.test_hia_program_selfhost.SelfhostBuildSourceTests",
+              "tests.test_hia_derived_refresh.CurrentConsumedSourceAuthorRefreshTests",
+              "tests.test_hia_derived_refresh.CurrentStructuredResultAuthorDomainTests"], 53)
+          runs["capacity-author-check"] = run("capacity-author-check", [
+              sys.executable, "-B", "tools/generate_hia_selfhost_contract.py", "--check"])
+          assert not diagnostic.exists()
+          assert sha((root / KEYWORD).read_bytes()) == KEYWORD_SHA
+          assert all(sha((root / p).read_bytes()) == digest for p, digest in input_tests.items())
+          assert not any(p.endswith(".lean") for p in changed_names(BASE))
+          assert changed_names(BASE) <= APPROVED_INPUT_PATHS | set(reports["write"]["changed"])
+          assert git("ls-files", "--others", "--exclude-standard", "-z") == b""
+          git("diff", "--check", BASE)
+          git("add", "--all", "--", ".")
+          assert git("diff", "--name-only") == b""
+          final_tree = git("write-tree").decode().strip()
+          assert len(git("ls-files", "-z").split(b"\0")) - 1 == 7484
+          assert changed_names(BASE) <= APPROVED_INPUT_PATHS | set(reports["write"]["changed"])
+          files = []
+          for path in sorted(changed_names(BASE)):
+              raw = (root / path).read_bytes()
+              assert stat.S_IMODE((root / path).stat().st_mode) == 0o644
+              actual_blob = git("hash-object", "--no-filters", "--", path).decode().strip()
+              tree_blob = git("rev-parse", final_tree + ":" + path).decode().strip()
+              assert actual_blob == tree_blob
+              files.append({"path": path, "mode": "100644", "bytes": len(raw),
+                            "sha256": sha(raw), "git_blob": tree_blob})
+          assert WORKFLOW not in git("ls-files", "-z").decode().split("\0")
+          support = json.loads((root / "docs/HIA_SELFHOST_CORE_SUPPORT.json").read_bytes())
+          source_files = support["source_identity"]["files"]
+          assert WORKFLOW not in source_files
+          capacity = "hepta/hia_selfhost_capacity.py"
+          assert source_files[capacity] == sha((root / capacity).read_bytes())
+          patch = git("diff", "--binary", "--full-index", "--no-ext-diff", "--no-renames",
+                      BASE, final_tree, "--")
+          (evidence / "final-relative-3cf.patch").write_bytes(patch)
+          assert 0 < len(patch) <= 1024 * 1024, "complete patch retained in artifact but exceeds the explicit log transport cap"
+          manifest = {"schema": "audit.hepta.author-recovery-result.v1", "status": "PASS",
+                      "input": identity, "final_tree": final_tree, "files": files,
+                      "patch_bytes": len(patch), "patch_sha256": sha(patch),
+                      "support_source_files": len(source_files), "author_reports": reports,
+                      "runs": runs, "original_keyword_test_unchanged": True,
+                      "diagnostic_workflow_absent": True, "original_lean_sources_unchanged": True,
+                      "native_execution_requalified": False, "real_lean_requalified": False,
+                      "formal_qualified": False, "release_qualified": False}
+          write_json("FINAL_MANIFEST.json", manifest)
+          
+          def emit(name, raw):
+              encoded = base64.b64encode(raw).decode("ascii")
+              chunks = [encoded[i:i + 4096] for i in range(0, len(encoded), 4096)]
+              meta = {"name": name, "encoding": "base64", "bytes": len(raw), "sha256": sha(raw),
+                      "chunks": len(chunks), "chunk_chars": 4096}
+              print("HIA_RECOVERY_PAYLOAD_META " + json.dumps(meta, sort_keys=True), flush=True)
+              for index, chunk in enumerate(chunks):
+                  print("HIA_RECOVERY_PAYLOAD_CHUNK " + name + " " + str(index) + "/" +
+                        str(len(chunks)) + " " + chunk, flush=True)
+              print("HIA_RECOVERY_PAYLOAD_END " + name + " " + sha(raw), flush=True)
+          
+          emit("patch", patch)
+          manifest_raw = (evidence / "FINAL_MANIFEST.json").read_bytes()
+          emit("manifest", manifest_raw)
+          terminal = {"status": "PASS", "final_tree": final_tree, "patch_sha256": sha(patch),
+                      "manifest_sha256": sha(manifest_raw), "write_stages": 143, "check_stages": 143,
+                      "regression_tests": [160, 53], "input_tree": EXPECTED_INPUT,
+                      "diagnostic_commit": head}
+          write_json("TERMINAL.json", terminal)
+          print("HIA_RECOVERY_TERMINAL " + json.dumps(terminal, sort_keys=True), flush=True)
+          
+          HIA_AUTHOR_RECOVERY_PY
+      - name: Retain complete author logs, reports and candidate diff
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hia-author-recovery-3d277954-${{ github.sha }}
+          path: ${{ runner.temp }}/hia-author-recovery-3d277954
+          if-no-files-found: error
+          retention-days: 14
+

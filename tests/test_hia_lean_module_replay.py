@@ -910,7 +910,7 @@ end HiaMiniTrace
         engine = SharedOrganizationDeadline().engine(root)
         engine.overall_deadline = time.monotonic() + replay.GATE_SECONDS
         cuts = [0, raw.index(b"theorem right"), raw.index(b"theorem changed"), len(raw)]
-        return engine, source, raw, cuts, [[], [], [0, 1]]
+        return engine, source, raw, cuts, [[], [0], [1]]
 
     def run_case(self, root, fault="semantic"):
         engine, source, raw, cuts, dependencies = self.fixture(root)
@@ -948,7 +948,11 @@ end HiaMiniTrace
                     code = None
                 if not failed:
                     Path(command[2]).write_bytes(b"fresh checked predecessor")
-                process = {"returncode": code, "timed_out": final and fault == "deadline",
+                process = {"returncode": code, "raw_returncode": code,
+                    "output_capture_complete": True,
+                    "batch_stop_reason": "kernel_exit" if failed else None,
+                    "sibling_failure_retirement": False,
+                    "timed_out": final and fault == "deadline",
                     "output_limit_exceeded": final and fault == "output_limit",
                     "output_decode_error": final and fault == "decode_error",
                     "child_reaped": not (final and fault == "unreaped"),
@@ -964,7 +968,7 @@ end HiaMiniTrace
             return processes
         with patch.object(replay, "run_batch", side_effect=batch):
             process = engine.check_dag_case(source, boundaries=cuts, dependencies=dependencies,
-                                            expected_source=raw)
+                                            expected_source=raw, final_refusal=True)
         return process, raw
 
     def test_completed_final_refusal_retains_full_source_and_axiom_audit(self):
@@ -987,7 +991,7 @@ end HiaMiniTrace
         self.assertNotIn("olean_sha256", process["units"][-1])
         errors, locations = replay.original_module_refusal_lines(process, raw)
         self.assertEqual(errors, [raw[:raw.index(b"theorem changed")].count(b"\n") + 1])
-        self.assertEqual(locations[0]["restored_header_lines"], 5)
+        self.assertEqual(locations[0]["restored_header_lines"], 4)
         self.assertEqual(len(process["axiom_inventory"]), 3)
 
     def test_incomplete_process_or_prior_failure_cannot_supply_a_refusal(self):
@@ -2099,6 +2103,215 @@ class InitialDefinitionTableBoundaries(unittest.TestCase):
             replay._initial_definition_boundaries(
                 raw, {"HiaMiniBase": MODEL}, [0, raw.index(b"theorem proof_0 :") + 1, len(raw)])
 
+
+
+class CompletedFinalDagRefusal(unittest.TestCase):
+    """Mock orchestration controls; real kernel qualification remains separate."""
+
+    def scenario(self, directory, *, failed=2, change=None, final_refusal=True,
+                 dependencies=None, planner_hook=None, fake_batch=True):
+        import re
+        root = Path(directory)
+        base, source = SharedCaseBudget().make_context(directory)
+        engine = replay.DagColdModules.__new__(replay.DagColdModules)
+        engine.__dict__.update(base.__dict__)
+        obligation = "example : (0 : Nat) = 1 := by decide"
+        raw = SOURCE + ("\nnamespace HiaMiniRefusal\n" + obligation +
+                        "\nend HiaMiniRefusal\n").encode()
+        source.write_bytes(raw)
+        boundaries = [0, SOURCE.index(b"theorem final"), len(SOURCE) + 1, len(raw)]
+        graph = [[], [0], [1]] if dependencies is None else dependencies
+        trace, returned, issued, completed = [], [], [], []
+
+        def plan(observed, models):
+            trace.append("plan")
+            self.assertEqual(observed, raw)
+            self.assertEqual(models, {"HiaMiniBase": MODEL})
+            if planner_hook is not None:
+                planner_hook(engine, source)
+            return boundaries, graph
+
+        def unchanged():
+            trace.append("unchanged")
+
+        engine._unchanged = unchanged
+
+        def batch(commands, cwd, environment, deadline, allowance, *, refill, completed):
+            self.assertEqual(allowance, replay.MAX_OUTPUT)
+            queue = list(commands)
+            output = []
+            while queue:
+                command = queue.pop(0)
+                index = int(Path(command[-1]).stem.removeprefix("HiaReplayUnit"))
+                issued.append(index)
+                payload = Path(command[-1]).read_text()
+                code = 1 if index == failed else 0
+                text = ""
+                if code:
+                    line = (payload.splitlines().index(obligation) + 1
+                            if obligation in payload else
+                            next(i for i, row in enumerate(payload.splitlines(), 1)
+                                 if row.startswith("theorem ")))
+                    text = str(command[-1]) + ":" + str(line) + ":1: error: type mismatch\n"
+                text += "".join("'" + name + "' does not depend on any axioms\n"
+                    for name in re.findall(r"^#print axioms (\S+)$", payload, re.M))
+                row = {"command": command, "returncode": code, "raw_returncode": code,
+                    "timed_out": False, "output_limit_exceeded": False,
+                    "output_decode_error": False, "child_reaped": True,
+                    "stdout": text, "stderr": "", "captured_output_bytes": len(text.encode()),
+                    "elapsed_seconds": 0.01, "output_capture_complete": True,
+                    "batch_stop_reason": "kernel_exit" if code else None,
+                    "sibling_failure_retirement": False}
+                if index == failed and change is not None:
+                    change(row)
+                output.append(row)
+                returned.append(row)
+                if row["returncode"] != 0:
+                    break
+                Path(command[2]).write_bytes(("compiled-" + str(index)).encode())
+                completed(len(output) - 1, row)
+                next_command = refill()
+                if next_command is not None:
+                    queue.append(next_command)
+            return output
+
+        def invoke():
+            if fake_batch:
+                with patch.object(replay, "run_batch", side_effect=batch):
+                    return engine.check_dag_case(source, declaration_plan=plan,
+                                                 final_refusal=final_refusal)
+            return engine.check_dag_case(source, declaration_plan=plan,
+                                         final_refusal=final_refusal)
+
+        return {"invoke": invoke, "engine": engine, "source": source, "raw": raw,
+                "trace": trace, "issued": issued, "returned": returned,
+                "boundaries": boundaries, "graph": graph}
+
+    def test_completed_final_refusal_preserves_full_audit_and_original_error_line(self):
+        with tempfile.TemporaryDirectory() as directory:
+            state = self.scenario(directory)
+            result = state["invoke"]()
+            self.assertEqual(state["issued"], [0, 1, 2])
+            self.assertEqual(state["trace"], ["unchanged", "plan", "unchanged"])
+            self.assertEqual(result["status"], "FAILED")
+            self.assertEqual(result["failure_kind"], "kernel_exit")
+            self.assertEqual(result["returncode"], 1)
+            self.assertFalse(result["timed_out"])
+            errors, locations = replay.original_module_refusal_lines(result, state["raw"])
+            expected = state["raw"].decode().splitlines().index("example : (0 : Nat) = 1 := by decide") + 1
+            self.assertEqual(errors, [expected])
+            self.assertEqual(locations[0]["unit"], "HiaReplayUnit2")
+            self.assertEqual(locations[0]["restored_header_lines"], 2)
+            self.assertEqual(result["dependency_inventory"], [[], [0], [1]])
+            self.assertTrue(result["all_original_bytes_accounted_for"])
+            self.assertEqual(b"".join(state["raw"][u["start"]:u["stop"]]
+                                      for u in result["units"]), state["raw"])
+            saved = json.loads((Path(directory) / "case_0/process.json").read_text())
+            self.assertEqual(saved["failure_kind"], "kernel_exit")
+            self.assertEqual(saved["returncode"], 1)
+
+    def test_failed_positive_prefix_never_releases_or_accepts_final_refusal(self):
+        for failed in (0, 1):
+            with self.subTest(failed=failed), tempfile.TemporaryDirectory() as directory:
+                state = self.scenario(directory, failed=failed)
+                result = state["invoke"]()
+                self.assertEqual(state["issued"], list(range(failed + 1)))
+                self.assertEqual(result["failure_kind"], "declaration_batch_failed")
+                with self.assertRaisesRegex(ValueError, "bounded kernel refusal"):
+                    replay.original_module_refusal_lines(result, state["raw"])
+
+    def test_final_timeout_output_retirement_and_exit_faults_remain_failures(self):
+        faults = [
+            {"timed_out": True}, {"output_limit_exceeded": True},
+            {"output_decode_error": True}, {"child_reaped": False},
+            {"output_capture_complete": False}, {"sibling_failure_retirement": True},
+            {"raw_returncode": 2}, {"batch_stop_reason": "owner_exception"},
+            {"returncode": None}, {"returncode": -9, "raw_returncode": -9},
+            {"returncode": True, "raw_returncode": True},
+        ]
+        for fault in faults:
+            with self.subTest(fault=fault), tempfile.TemporaryDirectory() as directory:
+                state = self.scenario(directory, change=lambda row: row.update(fault))
+                result = state["invoke"]()
+                self.assertEqual(result["failure_kind"], "declaration_batch_failed")
+                with self.assertRaisesRegex(ValueError, "bounded kernel refusal"):
+                    replay.original_module_refusal_lines(result, state["raw"])
+
+    def test_default_dag_and_successful_kernel_cannot_authorize_a_refusal(self):
+        for options in ({"final_refusal": False}, {"failed": None}):
+            with self.subTest(options=options), tempfile.TemporaryDirectory() as directory:
+                state = self.scenario(directory, **options)
+                result = state["invoke"]()
+                with self.assertRaisesRegex(ValueError, "bounded kernel refusal"):
+                    replay.original_module_refusal_lines(result, state["raw"])
+
+    def test_refusal_requires_single_complete_prefix_import_and_strict_selection(self):
+        for options in ({"dependencies": [[], [0], [0, 1]]}, {"final_refusal": 1}):
+            with self.subTest(options=options), tempfile.TemporaryDirectory() as directory:
+                state = self.scenario(directory, **options)
+                with self.assertRaisesRegex(ValueError, "final refusal"):
+                    state["invoke"]()
+                self.assertEqual(state["issued"], [])
+
+    def test_missing_original_model_is_refused_before_new_planning(self):
+        with tempfile.TemporaryDirectory() as directory:
+            state = self.scenario(directory)
+            state["source"].write_bytes(state["raw"].replace(replay.inline_model(MODEL), b""))
+            planner = Mock(side_effect=AssertionError("planner ran before original model admission"))
+            with self.assertRaisesRegex(ValueError, "complete original model inventory differs"):
+                state["engine"].check_dag_case(state["source"], declaration_plan=planner,
+                                               final_refusal=True)
+            planner.assert_not_called()
+            self.assertEqual(state["issued"], [])
+
+    def test_original_cold_and_identity_rejections_precede_planning(self):
+        for failure in ("cold", "identity"):
+            with self.subTest(failure=failure), tempfile.TemporaryDirectory() as directory:
+                state = self.scenario(directory)
+                if failure == "cold":
+                    state["engine"].report["status"] = "FAILED"
+                    message = "fresh cold build"
+                else:
+                    def reject():
+                        raise ValueError("original identity rejected")
+                    state["engine"]._unchanged = reject
+                    message = "original identity rejected"
+                with self.assertRaisesRegex(ValueError, message):
+                    state["invoke"]()
+                self.assertNotIn("plan", state["trace"])
+                self.assertEqual(state["issued"], [])
+
+    def test_planning_uses_original_absolute_deadline_and_cannot_spawn_after_expiry(self):
+        clock = [10.0]
+        with tempfile.TemporaryDirectory() as directory:
+            state = self.scenario(directory, fake_batch=False,
+                planner_hook=lambda *_: clock.__setitem__(0, 70.01))
+            state["engine"].overall_deadline = 900.0
+            with patch.object(replay.time, "monotonic", side_effect=lambda: clock[0]), \
+                 patch.object(replay.subprocess, "Popen") as spawn:
+                result = state["invoke"]()
+            spawn.assert_not_called()
+            self.assertTrue(result["timed_out"])
+            self.assertEqual(result["failure_kind"], "case_deadline")
+            self.assertEqual(result["shared_deadline_monotonic"], 70.0)
+            with self.assertRaisesRegex(ValueError, "bounded kernel refusal"):
+                replay.original_module_refusal_lines(result, state["raw"])
+
+    def test_final_source_mapping_and_every_original_query_still_required(self):
+        import re
+        for kind in ("header", "query", "source"):
+            with self.subTest(kind=kind), tempfile.TemporaryDirectory() as directory:
+                def mutate(row):
+                    if kind == "header":
+                        row["stdout"] = re.sub(r"\.lean:\d+:1:", ".lean:1:1:", row["stdout"], count=1)
+                    elif kind == "query":
+                        row["stdout"] = row["stdout"].rsplit("\n", 2)[0] + "\n"
+                    row["captured_output_bytes"] = len(row["stdout"].encode())
+                state = self.scenario(directory, change=mutate)
+                result = state["invoke"]()
+                raw = state["raw"] + b"\n" if kind == "source" else state["raw"]
+                with self.assertRaises(ValueError):
+                    replay.original_module_refusal_lines(result, raw)
 
 if __name__ == "__main__":
     unittest.main()
