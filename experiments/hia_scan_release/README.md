@@ -149,3 +149,44 @@ python3 -IB experiments/hia_scan_release/qualify.py --recheck "$work/run" --isa 
 All qualification artifacts stay under the requested output directory,
 apart from ordinary temporary build files. No system-wide installation
 or service change is required.
+
+## Current-source qualification
+
+`current.py` measures this existing installed SIMD profile against the
+scalar v5 and the original generic, CPU-native and explicit SIMD Rust/C++
+controls using one clean current checkout for both producer and corpus.
+The historical `qualify.py`, `audit.py` and retained results above remain
+unchanged. A current run requires its own exact full commit ID; it does
+not inherit the historical result or audit.
+
+```sh
+root=/absolute/path/to/current-clean-Hepta
+head=$(git -C "$root" rev-parse HEAD)
+python3 -IB "$root/experiments/hia_scan_release/current.py" \
+    --source "$root" --commit "$head" --cpu 30 --cpp clang++-20 \
+    --out /absolute/path/to/new-external-output
+```
+
+The entry point rejects a different producer checkout, source overrides,
+selected HIA helper paths, tracked modifications, untracked or ignored
+files, and hidden Git index flags before creating outputs or selecting a
+CPU. Every tracked file and executable mode is checked against Git before
+building and after measurement. The report binds the actual source tree,
+driver bytes, producer sources, linked libraries and original protocol.
+
+The original ISA probes, build flags, balanced schedule, ABI controls,
+guard pages, pointer-wrap checks, 98,945 extra buffers per arm, per-chunk
+oracles and pre/post loaded-text checks are reused. On a host supporting
+all three ISA choices the original protocol has 14 arms and 112 measured
+rounds per task. Every timed HIA SIMD pointer must equal the symbol from
+the corresponding installed library handle. The original production
+builder, installer, fresh-interpreter recheck and post-timing recheck run
+for every selected ISA. The result applies only to the two admitted
+closed scan forms, the recorded host, and the observed libraries; it does
+not establish general vector lowering, universal backend refinement, or
+whole-toolchain self-hosting.
+
+Run `python3 -B -m unittest -v tests.test_hia_scan_release_current` for
+source admission, installed-pointer routing and original-protocol source
+controls. These non-timing tests complement the existing
+`tests.test_hia_scan_simd` native correctness and publication controls.
