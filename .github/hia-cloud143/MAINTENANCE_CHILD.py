@@ -23,6 +23,11 @@ REPORT = {'schema': 'hepta.audit.cloud143-source-maintenance.v1',
           'optimized_direct_module_discovery_complete': False,
           'optimized_direct_module_tests_executed': False,
           'optimized_direct_native_execution_qualified': False,
+          'migration_source_controls_passed': False,
+          'migration_native_execution_qualified': False,
+          'program_native_module_discovery_complete': False,
+          'program_native_module_tests_executed': False,
+          'program_native_execution_qualified': False,
           'commands': [], 'closure_failures': []}
 BEFORE = {}
 HELD = {}
@@ -351,6 +356,82 @@ try:
                   optimized_direct_source_discovered_count=13,
                   optimized_direct_native_discovered_count=31,
                   optimized_direct_module_natural_ids=pin(OUT / 'optimized-direct-module-discovery.stdout'))
+    migration_selectors = INPUT['migration_source_selectors']
+    expected_migration = INPUT['migration_expected_source_ids']
+    migration_classes = [
+        ('MigrationBehaviorEntryTests', 4),
+        ('MigrationBehaviorRelationTests', 18),
+        ('ModernMigrationBehaviorTests', 20),
+        ('ModernMigrationEntryTests', 3),
+        ('UpgradeTests', 6)]
+    require(migration_selectors == ['tests.test_hia_core_upgrade']
+            and type(INPUT['migration_controls_seconds']) is int
+            and INPUT['migration_controls_seconds'] == 180
+            and type(INPUT['migration_expected_source_count']) is int
+            and INPUT['migration_expected_source_count'] == 51
+            and INPUT['migration_native_execution_qualified'] is False
+            and type(expected_migration) is list
+            and len(expected_migration) == len(set(expected_migration)) == 51
+            and all(type(name) is str and '_FailedTest' not in name
+                    and name.startswith('tests.test_hia_core_upgrade.')
+                    for name in expected_migration)
+            and expected_migration == sorted(expected_migration)
+            and [sum(name.startswith('tests.test_hia_core_upgrade.' + cls + '.')
+                     for name in expected_migration) for cls, _ in migration_classes]
+                == [count for _, count in migration_classes],
+            'complete migration source selector or natural domain differs')
+    for label, args in (
+        ('migration-source-discovery', [str(PYTHON), '-B', '-c', DISCOVERY_CODE,
+                                        json.dumps(migration_selectors)]),
+        ('migration-source-full', [str(PYTHON), '-B', 'tools/run_hia_unittest_gate.py',
+                                   *migration_selectors])):
+        run_recorded(args, output=OUT, label=label, remaining=remaining,
+                     maximum=180, records=REPORT['commands'])
+    migration_discovery = json.loads((OUT / 'migration-source-discovery.stdout').read_bytes())
+    require(migration_discovery == {'selectors': migration_selectors,
+                                    'count': 51, 'ids': expected_migration}
+            and type(migration_discovery['count']) is int,
+            'actual complete migration natural discovery differs')
+    REPORT.update(migration_source_controls_passed=True,
+                  migration_source_natural_count=51,
+                  migration_source_natural_ids=pin(OUT / 'migration-source-discovery.stdout'))
+
+    program_module = INPUT['program_native_module_selectors']
+    expected_program = INPUT['program_native_expected_module_ids']
+    expected_new_program = INPUT['program_native_new_regression_ids']
+    program_classes = [('DirectExecutionTests', 11), ('DirectObjectTests', 18),
+                       ('DirectSystemLinkerTests', 2)]
+    require(program_module == ['tests.test_hia_program_native']
+            and type(INPUT['program_native_discovery_seconds']) is int
+            and INPUT['program_native_discovery_seconds'] == 180
+            and INPUT['program_native_module_tests_executed'] is False
+            and INPUT['program_native_execution_qualified'] is False
+            and type(expected_program) is list
+            and all(type(name) is str and '_FailedTest' not in name
+                    and name.startswith('tests.test_hia_program_native.') for name in expected_program)
+            and len(expected_program) == len(set(expected_program)) == 31
+            and expected_program == sorted(expected_program)
+            and [sum(name.startswith('tests.test_hia_program_native.' + cls + '.')
+                     for name in expected_program) for cls, _ in program_classes]
+                == [count for _, count in program_classes]
+            and expected_new_program == [
+        'tests.test_hia_program_native.DirectObjectTests.test_actual_cleanup_error_preserves_failure_and_closes_publication_fd',
+        'tests.test_hia_program_native.DirectObjectTests.test_actual_post_close_changes_are_not_withdrawn_as_our_output',
+        'tests.test_hia_program_native.DirectObjectTests.test_actual_receipt_and_cleanup_deadlines_cover_v8_v9_outputs',
+        'tests.test_hia_program_native.DirectObjectTests.test_actual_selected_native_tail_has_no_hosted_withdrawal_fallback',
+        'tests.test_hia_program_native.DirectObjectTests.test_actual_staged_withdrawal_refusal_is_not_retried_after_cleanup']
+            and all(name in expected_program for name in expected_new_program),
+            'complete low-level native module discovery scope or new regressions differ')
+    run_recorded([str(PYTHON), '-B', '-c', DISCOVERY_CODE, json.dumps(program_module)],
+                 output=OUT, label='program-native-module-discovery', remaining=remaining,
+                 maximum=180, records=REPORT['commands'])
+    program_discovery = json.loads((OUT / 'program-native-module-discovery.stdout').read_bytes())
+    require(program_discovery == {'selectors': program_module, 'count': 31, 'ids': expected_program}
+            and type(program_discovery['count']) is int,
+            'actual low-level native complete module discovery differs')
+    REPORT.update(program_native_module_discovery_complete=True,
+                  program_native_module_natural_count=31,
+                  program_native_module_natural_ids=pin(OUT / 'program-native-module-discovery.stdout'))
     REPORT['status'] = 'PASS'
 except BaseException as error:
     REPORT.update(error=repr(error), traceback=traceback.format_exc())

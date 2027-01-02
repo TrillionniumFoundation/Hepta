@@ -3,7 +3,7 @@ name: HIA cloud 143 source generation
 on:
   push:
     branches:
-      - codex/hia-optimized-direct-native9-cloud143-generation-a79e-r1
+      - codex/hia-native-tail-migration-cloud143-generation-a79e-r1
 
 permissions:
   contents: read
@@ -27,7 +27,7 @@ jobs:
       PIP_NO_CACHE_DIR: '1'
       PIP_DISABLE_PIP_VERSION_CHECK: '1'
     steps:
-      - name: Check out this exact optimized-direct seed and its generated source parent
+      - name: Check out this exact migration and native-tail seed and its source parent
         uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
@@ -51,7 +51,7 @@ jobs:
           "$cloud_python/bin/python" -B -m pip install --no-input \
             jsonschema==4.26.0 z3-solver==4.15.4.0 PyYAML==6.0.3 \
             setuptools==78.1.1 wheel==0.46.3
-      - name: Run original authors and source gates with complete optimized-direct discovery
+      - name: Run original authors, migration source controls, and complete native-module discovery
         shell: bash
         run: |
           set -euo pipefail
