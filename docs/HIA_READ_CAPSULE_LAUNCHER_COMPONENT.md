@@ -36,7 +36,7 @@ actual `produced_image`, and `--cold-report` pointing to the original matching
 `cold.json`. Read and verify that image path and SHA-256 from the original nested
 qualification report; do not assume an older B3 filename.
 
-The formal gate runs nine controls against those exact compiled images. They
+The component gate runs nine controls against those exact compiled images. They
 cover current authoring/source agreement, cold refusal before output, manifest
 authentication and role positions, digest and envelope corruption, operation
 and memory bounds, native packer refusals, transport binding, and actual
