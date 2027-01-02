@@ -65,7 +65,7 @@ try:
     parents = [line[7:] for line in header if line.startswith('parent ')]
     tree_headers = [line[5:] for line in header if line.startswith('tree ')]
     require(parents == INPUT['expected_parents'] == [INPUT['source_parent']] and len(tree_headers) == 1,
-            'new optimized-direct generation seed must have its exact sole generated-source parent')
+            'new merged source generation seed must have its exact sole source parent')
     actual_tree = git('05-tree', 'rev-parse', 'HEAD^{tree}').decode().strip()
     require(tree_headers == [actual_tree], 'raw commit tree differs')
     parent_tree = git('06-parent-tree', 'rev-parse', INPUT['source_parent'] + '^{tree}').decode().strip()

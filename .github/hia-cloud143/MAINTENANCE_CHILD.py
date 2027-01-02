@@ -23,6 +23,13 @@ REPORT = {'schema': 'hepta.audit.cloud143-source-maintenance.v1',
           'optimized_direct_module_discovery_complete': False,
           'optimized_direct_module_tests_executed': False,
           'optimized_direct_native_execution_qualified': False,
+          'migration_source_controls_passed': False,
+          'migration_native_execution_qualified': False,
+          'program_native_module_discovery_complete': False,
+          'program_native_module_tests_executed': False,
+          'program_native_execution_qualified': False,
+          'capacity_dag_source_controls_passed': False,
+          'capacity_dag_native_execution_qualified': False,
           'commands': [], 'closure_failures': []}
 BEFORE = {}
 HELD = {}
@@ -51,6 +58,40 @@ assert found and len(found)==suite.countTestCases() and len(found)==len(set(foun
 assert all('_FailedTest' not in name for name in found)
 print(json.dumps({'selectors':names,'count':len(found),'ids':found},sort_keys=True,indent=2))
 """
+
+
+def capacity_dag_source_domain(inputs):
+    fixed = [
+        ('capacity-build-source-full', 'tests.test_hia_build_profiles', 18),
+        ('capacity-contract-source-full', 'tests.test_hia_selfhost_contract.SelfhostContractTests', 31),
+        ('dag-replay-source-full', 'tests.test_hia_lean_module_replay', 140)]
+    selectors = inputs['capacity_dag_source_selectors']
+    expected = inputs['capacity_dag_expected_source_ids']
+    groups = inputs['capacity_dag_source_groups']
+    require(selectors == [selector for _, selector, _ in fixed]
+            and type(inputs['capacity_dag_controls_seconds']) is int
+            and inputs['capacity_dag_controls_seconds'] == 180
+            and type(inputs['capacity_dag_expected_source_count']) is int
+            and inputs['capacity_dag_expected_source_count'] == 189
+            and inputs['capacity_dag_native_execution_qualified'] is False
+            and type(groups) is list and len(groups) == len(fixed)
+            and type(expected) is list and len(expected) == 189
+            and all(type(name) is str and '_FailedTest' not in name for name in expected)
+            and len(set(expected)) == 189,
+            'complete capacity and DAG source selector or natural domain differs')
+    joined = []
+    for group, (label, selector, count) in zip(groups, fixed):
+        require(type(group) is dict and set(group) == {'label', 'selector', 'count', 'ids'}
+                and group['label'] == label and group['selector'] == selector
+                and type(group['count']) is int and group['count'] == count
+                and type(group['ids']) is list and len(group['ids']) == count
+                and all(type(name) is str and '_FailedTest' not in name
+                        and name.startswith(selector + '.') for name in group['ids'])
+                and len(set(group['ids'])) == count and group['ids'] == sorted(group['ids']),
+                'complete capacity and DAG source group differs: ' + label)
+        joined.extend(group['ids'])
+    require(joined == expected, 'capacity and DAG natural group order differs')
+    return {'selectors': selectors, 'count': 189, 'ids': expected, 'groups': groups}
 
 
 try:
@@ -351,6 +392,101 @@ try:
                   optimized_direct_source_discovered_count=13,
                   optimized_direct_native_discovered_count=31,
                   optimized_direct_module_natural_ids=pin(OUT / 'optimized-direct-module-discovery.stdout'))
+    migration_selectors = INPUT['migration_source_selectors']
+    expected_migration = INPUT['migration_expected_source_ids']
+    migration_classes = [
+        ('MigrationBehaviorEntryTests', 4),
+        ('MigrationBehaviorRelationTests', 18),
+        ('ModernMigrationBehaviorTests', 20),
+        ('ModernMigrationEntryTests', 3),
+        ('UpgradeTests', 6)]
+    require(migration_selectors == ['tests.test_hia_core_upgrade']
+            and type(INPUT['migration_controls_seconds']) is int
+            and INPUT['migration_controls_seconds'] == 180
+            and type(INPUT['migration_expected_source_count']) is int
+            and INPUT['migration_expected_source_count'] == 51
+            and INPUT['migration_native_execution_qualified'] is False
+            and type(expected_migration) is list
+            and len(expected_migration) == len(set(expected_migration)) == 51
+            and all(type(name) is str and '_FailedTest' not in name
+                    and name.startswith('tests.test_hia_core_upgrade.')
+                    for name in expected_migration)
+            and expected_migration == sorted(expected_migration)
+            and [sum(name.startswith('tests.test_hia_core_upgrade.' + cls + '.')
+                     for name in expected_migration) for cls, _ in migration_classes]
+                == [count for _, count in migration_classes],
+            'complete migration source selector or natural domain differs')
+    for label, args in (
+        ('migration-source-discovery', [str(PYTHON), '-B', '-c', DISCOVERY_CODE,
+                                        json.dumps(migration_selectors)]),
+        ('migration-source-full', [str(PYTHON), '-B', 'tools/run_hia_unittest_gate.py',
+                                   *migration_selectors])):
+        run_recorded(args, output=OUT, label=label, remaining=remaining,
+                     maximum=180, records=REPORT['commands'])
+    migration_discovery = json.loads((OUT / 'migration-source-discovery.stdout').read_bytes())
+    require(migration_discovery == {'selectors': migration_selectors,
+                                    'count': 51, 'ids': expected_migration}
+            and type(migration_discovery['count']) is int,
+            'actual complete migration natural discovery differs')
+    REPORT.update(migration_source_controls_passed=True,
+                  migration_source_natural_count=51,
+                  migration_source_natural_ids=pin(OUT / 'migration-source-discovery.stdout'))
+
+    program_module = INPUT['program_native_module_selectors']
+    expected_program = INPUT['program_native_expected_module_ids']
+    expected_new_program = INPUT['program_native_new_regression_ids']
+    program_classes = [('DirectExecutionTests', 11), ('DirectObjectTests', 18),
+                       ('DirectSystemLinkerTests', 2)]
+    require(program_module == ['tests.test_hia_program_native']
+            and type(INPUT['program_native_discovery_seconds']) is int
+            and INPUT['program_native_discovery_seconds'] == 180
+            and INPUT['program_native_module_tests_executed'] is False
+            and INPUT['program_native_execution_qualified'] is False
+            and type(expected_program) is list
+            and all(type(name) is str and '_FailedTest' not in name
+                    and name.startswith('tests.test_hia_program_native.') for name in expected_program)
+            and len(expected_program) == len(set(expected_program)) == 31
+            and expected_program == sorted(expected_program)
+            and [sum(name.startswith('tests.test_hia_program_native.' + cls + '.')
+                     for name in expected_program) for cls, _ in program_classes]
+                == [count for _, count in program_classes]
+            and expected_new_program == [
+        'tests.test_hia_program_native.DirectObjectTests.test_actual_cleanup_error_preserves_failure_and_closes_publication_fd',
+        'tests.test_hia_program_native.DirectObjectTests.test_actual_post_close_changes_are_not_withdrawn_as_our_output',
+        'tests.test_hia_program_native.DirectObjectTests.test_actual_receipt_and_cleanup_deadlines_cover_v8_v9_outputs',
+        'tests.test_hia_program_native.DirectObjectTests.test_actual_selected_native_tail_has_no_hosted_withdrawal_fallback',
+        'tests.test_hia_program_native.DirectObjectTests.test_actual_staged_withdrawal_refusal_is_not_retried_after_cleanup']
+            and all(name in expected_program for name in expected_new_program),
+            'complete low-level native module discovery scope or new regressions differ')
+    run_recorded([str(PYTHON), '-B', '-c', DISCOVERY_CODE, json.dumps(program_module)],
+                 output=OUT, label='program-native-module-discovery', remaining=remaining,
+                 maximum=180, records=REPORT['commands'])
+    program_discovery = json.loads((OUT / 'program-native-module-discovery.stdout').read_bytes())
+    require(program_discovery == {'selectors': program_module, 'count': 31, 'ids': expected_program}
+            and type(program_discovery['count']) is int,
+            'actual low-level native complete module discovery differs')
+    REPORT.update(program_native_module_discovery_complete=True,
+                  program_native_module_natural_count=31,
+                  program_native_module_natural_ids=pin(OUT / 'program-native-module-discovery.stdout'))
+    capacity_dag = capacity_dag_source_domain(INPUT)
+    run_recorded([str(PYTHON), '-B', '-c', DISCOVERY_CODE, json.dumps(capacity_dag['selectors'])],
+                 output=OUT, label='capacity-dag-source-discovery', remaining=remaining,
+                 maximum=180, records=REPORT['commands'])
+    capacity_dag_discovery = json.loads((OUT / 'capacity-dag-source-discovery.stdout').read_bytes())
+    require(capacity_dag_discovery == {'selectors': capacity_dag['selectors'],
+                                     'count': 189, 'ids': capacity_dag['ids']}
+            and type(capacity_dag_discovery['count']) is int,
+            'actual complete capacity and DAG source natural discovery differs')
+    for capacity_dag_group in capacity_dag['groups']:
+        run_recorded([str(PYTHON), '-B', 'tools/run_hia_unittest_gate.py', capacity_dag_group['selector']],
+                     output=OUT, label=capacity_dag_group['label'], remaining=remaining,
+                     maximum=180, records=REPORT['commands'])
+    REPORT.update(capacity_dag_source_controls_passed=True,
+                  capacity_dag_native_execution_qualified=False,
+                  capacity_dag_source_natural_count=189,
+                  capacity_dag_source_group_counts=[18, 31, 140],
+                  capacity_dag_source_selectors=capacity_dag['selectors'],
+                  capacity_dag_source_natural_ids=pin(OUT / 'capacity-dag-source-discovery.stdout'))
     REPORT['status'] = 'PASS'
 except BaseException as error:
     REPORT.update(error=repr(error), traceback=traceback.format_exc())

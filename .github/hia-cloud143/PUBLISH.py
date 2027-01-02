@@ -223,8 +223,15 @@ def validate_related_controls(common, config, root, retained, maintained):
             and maintained['json_spans_native_execution_qualified'] is False
             and maintained['optimized_direct_module_discovery_complete'] is True
             and maintained['optimized_direct_module_tests_executed'] is False
-            and maintained['optimized_direct_native_execution_qualified'] is False,
-            'original maintenance or CLI/proof/source-map/JSON spans completion flags are not true')
+            and maintained['optimized_direct_native_execution_qualified'] is False
+            and maintained['migration_source_controls_passed'] is True
+            and maintained['migration_native_execution_qualified'] is False
+            and maintained['program_native_module_discovery_complete'] is True
+            and maintained['program_native_module_tests_executed'] is False
+            and maintained['program_native_execution_qualified'] is False
+            and maintained['capacity_dag_source_controls_passed'] is True
+            and maintained['capacity_dag_native_execution_qualified'] is False,
+            'original maintenance or CLI/proof/source-map/JSON spans/migration completion flags are not true')
     gate = common.pin(common.SOURCE / 'tools/run_hia_unittest_gate.py')
     require({k: gate[k] for k in ('bytes', 'sha256', 'git_blob')} == common.INPUT['related_gate_source'],
             'complete nonempty anomaly-free original gate source differs')
@@ -262,7 +269,21 @@ def validate_related_controls(common, config, root, retained, maintained):
         ('json-spans-module-discovery', [config['python'], '-B', '-c', discovery_literals[0],
                                          json.dumps(common.INPUT['json_spans_module_selectors'])], 180),
         ('optimized-direct-module-discovery', [config['python'], '-B', '-c', discovery_literals[0],
-                                                json.dumps(common.INPUT['optimized_direct_module_selectors'])], 180)]
+                                                json.dumps(common.INPUT['optimized_direct_module_selectors'])], 180),
+        ('migration-source-discovery', [config['python'], '-B', '-c', discovery_literals[0],
+                                        json.dumps(common.INPUT['migration_source_selectors'])], 180),
+        ('migration-source-full', [config['python'], '-B', 'tools/run_hia_unittest_gate.py',
+                                   *common.INPUT['migration_source_selectors']], 180),
+        ('program-native-module-discovery', [config['python'], '-B', '-c', discovery_literals[0],
+                                             json.dumps(common.INPUT['program_native_module_selectors'])], 180),
+        ('capacity-dag-source-discovery', [config['python'], '-B', '-c', discovery_literals[0],
+                                           json.dumps(common.INPUT['capacity_dag_source_selectors'])], 180),
+        ('capacity-build-source-full', [config['python'], '-B', 'tools/run_hia_unittest_gate.py',
+                                        'tests.test_hia_build_profiles'], 180),
+        ('capacity-contract-source-full', [config['python'], '-B', 'tools/run_hia_unittest_gate.py',
+                                           'tests.test_hia_selfhost_contract.SelfhostContractTests'], 180),
+        ('dag-replay-source-full', [config['python'], '-B', 'tools/run_hia_unittest_gate.py',
+                                    'tests.test_hia_lean_module_replay'], 180)]
     require(len(maintained['commands']) == len(expected), 'maintenance command result count differs')
     for record, (label, argv, maximum) in zip(maintained['commands'], expected):
         require(record['label'] == label and record['argv'] == argv
@@ -295,9 +316,15 @@ def validate_related_controls(common, config, root, retained, maintained):
     source_map = validate_source_map_controls(common.INPUT, retained, maintained)
     json_spans = validate_json_spans_controls(common.INPUT, retained, maintained)
     optimized_direct = validate_optimized_direct_discovery(common.INPUT, retained, maintained)
+    migration = validate_migration_controls(common.INPUT, retained, maintained)
+    program_native = validate_program_native_discovery(common.INPUT, retained, maintained)
+    capacity_dag = validate_capacity_dag_controls(common.INPUT, retained, maintained)
     return {'selectors': selectors, 'count': len(ids), 'ids': ids, 'cli': cli,
             'proof_source': proof, 'source_map_source': source_map,
             'json_spans_source': json_spans, 'optimized_direct_module_discovery': optimized_direct,
+            'migration_source': migration,
+            'program_native_module_discovery': program_native,
+            'capacity_dag_source': capacity_dag,
             'actual_gate_source': {k: gate[k] for k in ('bytes', 'sha256', 'git_blob')}}
 
 
@@ -515,6 +542,199 @@ def validate_json_spans_controls(inputs, retained, maintained):
             'native_execution_qualified': False}
 
 
+def capacity_dag_source_domain(inputs):
+    fixed = [
+        ('capacity-build-source-full', 'tests.test_hia_build_profiles', 18),
+        ('capacity-contract-source-full', 'tests.test_hia_selfhost_contract.SelfhostContractTests', 31),
+        ('dag-replay-source-full', 'tests.test_hia_lean_module_replay', 140)]
+    selectors = inputs['capacity_dag_source_selectors']
+    expected = inputs['capacity_dag_expected_source_ids']
+    groups = inputs['capacity_dag_source_groups']
+    require(selectors == [selector for _, selector, _ in fixed]
+            and type(inputs['capacity_dag_controls_seconds']) is int
+            and inputs['capacity_dag_controls_seconds'] == 180
+            and type(inputs['capacity_dag_expected_source_count']) is int
+            and inputs['capacity_dag_expected_source_count'] == 189
+            and inputs['capacity_dag_native_execution_qualified'] is False
+            and type(groups) is list and len(groups) == len(fixed)
+            and type(expected) is list and len(expected) == 189
+            and all(type(name) is str and '_FailedTest' not in name for name in expected)
+            and len(set(expected)) == 189,
+            'complete capacity and DAG source selector or natural domain differs')
+    joined = []
+    for group, (label, selector, count) in zip(groups, fixed):
+        require(type(group) is dict and set(group) == {'label', 'selector', 'count', 'ids'}
+                and group['label'] == label and group['selector'] == selector
+                and type(group['count']) is int and group['count'] == count
+                and type(group['ids']) is list and len(group['ids']) == count
+                and all(type(name) is str and '_FailedTest' not in name
+                        and name.startswith(selector + '.') for name in group['ids'])
+                and len(set(group['ids'])) == count and group['ids'] == sorted(group['ids']),
+                'complete capacity and DAG source group differs: ' + label)
+        joined.extend(group['ids'])
+    require(joined == expected, 'capacity and DAG natural group order differs')
+    return {'selectors': selectors, 'count': 189, 'ids': expected, 'groups': groups}
+
+
+def validate_capacity_dag_controls(inputs, retained, maintained):
+    domain = capacity_dag_source_domain(inputs)
+    discovery = json.loads(retained['maintenance/capacity-dag-source-discovery.stdout'][0])
+    require(discovery == {'selectors': domain['selectors'], 'count': 189, 'ids': domain['ids']}
+            and type(discovery['count']) is int
+            and maintained['capacity_dag_source_controls_passed'] is True
+            and maintained['capacity_dag_native_execution_qualified'] is False
+            and type(maintained['capacity_dag_source_natural_count']) is int
+            and maintained['capacity_dag_source_natural_count'] == 189
+            and type(maintained['capacity_dag_source_group_counts']) is list
+            and all(type(count) is int for count in maintained['capacity_dag_source_group_counts'])
+            and maintained['capacity_dag_source_group_counts'] == [18, 31, 140]
+            and maintained['capacity_dag_source_selectors'] == domain['selectors']
+            and maintained['capacity_dag_source_natural_ids']
+                == retained['maintenance/capacity-dag-source-discovery.stdout'][1],
+            'capacity and DAG report and full natural discovery binding differ')
+    for group in domain['groups']:
+        stderr = retained['maintenance/' + group['label'] + '.stderr'][0].decode('utf-8')
+        started = re.findall(r'(?m)^[^\r\n()]+ \(([^()\r\n]+)\)(?: \.\.\.|[ \t]*\r?$)', stderr)
+        summaries = re.findall(r'(?m)^Ran (\d+) tests? in [0-9.]+s\r?$', stderr)
+        require(started == group['ids'] and summaries == [str(group['count'])]
+                and re.search(r'\nOK\s*\Z', stderr) is not None,
+                'complete capacity and DAG source natural order or strict-gate result differs: ' + group['label'])
+    return {**domain, 'native_execution_qualified': False, 'formal_qualified': False}
+
+
+def validate_capacity_dag_outer(final, maintained):
+    for document in (final, maintained):
+        require(document['capacity_dag_source_controls_passed'] is True
+                and document['capacity_dag_native_execution_qualified'] is False
+                and type(document['capacity_dag_source_natural_count']) is int
+                and document['capacity_dag_source_natural_count'] == 189
+                and type(document['capacity_dag_source_group_counts']) is list
+                and all(type(count) is int for count in document['capacity_dag_source_group_counts'])
+                and document['capacity_dag_source_group_counts'] == [18, 31, 140]
+                and document['capacity_dag_source_selectors'] == [
+                    'tests.test_hia_build_profiles',
+                    'tests.test_hia_selfhost_contract.SelfhostContractTests',
+                    'tests.test_hia_lean_module_replay'],
+                'outer capacity and DAG completion or qualification boundary differs')
+    require(final['capacity_dag_source_natural_ids'] == maintained['capacity_dag_source_natural_ids'],
+            'outer capacity and DAG complete natural discovery binding differs')
+
+
+def validate_migration_controls(inputs, retained, maintained):
+    selectors = inputs['migration_source_selectors']
+    expected = inputs['migration_expected_source_ids']
+    classes = [
+        ('MigrationBehaviorEntryTests', 4),
+        ('MigrationBehaviorRelationTests', 18),
+        ('ModernMigrationBehaviorTests', 20),
+        ('ModernMigrationEntryTests', 3),
+        ('UpgradeTests', 6)]
+    require(selectors == ['tests.test_hia_core_upgrade']
+            and type(inputs['migration_controls_seconds']) is int
+            and inputs['migration_controls_seconds'] == 180
+            and type(inputs['migration_expected_source_count']) is int
+            and inputs['migration_expected_source_count'] == 51
+            and inputs['migration_native_execution_qualified'] is False
+            and type(expected) is list and len(expected) == len(set(expected)) == 51
+            and all(type(name) is str and '_FailedTest' not in name
+                    and name.startswith('tests.test_hia_core_upgrade.') for name in expected)
+            and expected == sorted(expected)
+            and [sum(name.startswith('tests.test_hia_core_upgrade.' + cls + '.')
+                     for name in expected) for cls, _ in classes]
+                == [count for _, count in classes],
+            'complete migration source selector or natural domain differs')
+    discovery = json.loads(retained['maintenance/migration-source-discovery.stdout'][0])
+    require(discovery == {'selectors': selectors, 'count': 51, 'ids': expected}
+            and type(discovery['count']) is int
+            and maintained['migration_source_controls_passed'] is True
+            and maintained['migration_native_execution_qualified'] is False
+            and type(maintained['migration_source_natural_count']) is int
+            and maintained['migration_source_natural_count'] == 51
+            and maintained['migration_source_natural_ids']
+                == retained['maintenance/migration-source-discovery.stdout'][1],
+            'migration report and full natural discovery binding differ')
+    stderr = retained['maintenance/migration-source-full.stderr'][0].decode('utf-8')
+    started = re.findall(r'(?m)^[^\r\n()]+ \(([^()\r\n]+)\)(?: \.\.\.|[ \t]*\r?$)', stderr)
+    summaries = re.findall(r'(?m)^Ran (\d+) tests? in [0-9.]+s\r?$', stderr)
+    require(started == expected and summaries == ['51']
+            and re.search(r'\nOK\s*\Z', stderr) is not None,
+            'complete migration source natural order or original strict-gate result differs')
+    return {'selectors': selectors, 'count': 51, 'ids': expected,
+            'native_execution_qualified': False, 'formal_qualified': False}
+
+
+def validate_migration_outer(final, maintained):
+    require(final['migration_source_controls_passed'] is True
+            and final['migration_native_execution_qualified'] is False
+            and maintained['migration_source_controls_passed'] is True
+            and maintained['migration_native_execution_qualified'] is False,
+            'outer migration completion or qualification boundary differs')
+    require(type(final['migration_source_natural_count']) is int
+            and type(maintained['migration_source_natural_count']) is int
+            and final['migration_source_natural_count']
+                == maintained['migration_source_natural_count'] == 51
+            and final['migration_source_natural_ids']
+                == maintained['migration_source_natural_ids'],
+            'outer migration complete natural discovery binding differs')
+
+
+
+def validate_program_native_discovery(inputs, retained, maintained):
+    selectors = inputs['program_native_module_selectors']
+    expected = inputs['program_native_expected_module_ids']
+    expected_new = inputs['program_native_new_regression_ids']
+    classes = [('DirectExecutionTests', 11), ('DirectObjectTests', 18), ('DirectSystemLinkerTests', 2)]
+    require(selectors == ['tests.test_hia_program_native']
+            and type(inputs['program_native_discovery_seconds']) is int
+            and inputs['program_native_discovery_seconds'] == 180
+            and inputs['program_native_module_tests_executed'] is False
+            and inputs['program_native_execution_qualified'] is False
+            and type(expected) is list and all(type(name) is str and '_FailedTest' not in name
+                and name.startswith('tests.test_hia_program_native.') for name in expected)
+            and len(expected) == len(set(expected)) == 31 and expected == sorted(expected)
+            and [sum(name.startswith('tests.test_hia_program_native.' + cls + '.')
+                     for name in expected) for cls, _ in classes] == [count for _, count in classes]
+            and expected_new == [
+        'tests.test_hia_program_native.DirectObjectTests.test_actual_cleanup_error_preserves_failure_and_closes_publication_fd',
+        'tests.test_hia_program_native.DirectObjectTests.test_actual_post_close_changes_are_not_withdrawn_as_our_output',
+        'tests.test_hia_program_native.DirectObjectTests.test_actual_receipt_and_cleanup_deadlines_cover_v8_v9_outputs',
+        'tests.test_hia_program_native.DirectObjectTests.test_actual_selected_native_tail_has_no_hosted_withdrawal_fallback',
+        'tests.test_hia_program_native.DirectObjectTests.test_actual_staged_withdrawal_refusal_is_not_retried_after_cleanup']
+            and all(name in expected for name in expected_new),
+            'complete low-level native module selector or regression domain differs')
+    discovery = json.loads(retained['maintenance/program-native-module-discovery.stdout'][0])
+    require(discovery == {'selectors': selectors, 'count': 31, 'ids': expected}
+            and type(discovery['count']) is int
+            and maintained['program_native_module_discovery_complete'] is True
+            and maintained['program_native_module_tests_executed'] is False
+            and maintained['program_native_execution_qualified'] is False
+            and type(maintained['program_native_module_natural_count']) is int
+            and maintained['program_native_module_natural_count'] == 31
+            and maintained['program_native_module_natural_ids']
+                == retained['maintenance/program-native-module-discovery.stdout'][1],
+            'low-level native complete discovery or execution boundary differs')
+    return {'module_selectors': selectors, 'module_discovered_count': 31,
+            'module_discovered_ids': expected, 'new_regression_ids': expected_new,
+            'module_tests_executed': False, 'native_execution_qualified': False}
+
+
+def validate_program_native_outer(final, maintained):
+    require(final['program_native_module_discovery_complete'] is True
+            and final['program_native_module_tests_executed'] is False
+            and final['program_native_execution_qualified'] is False
+            and maintained['program_native_module_discovery_complete'] is True
+            and maintained['program_native_module_tests_executed'] is False
+            and maintained['program_native_execution_qualified'] is False,
+            'outer low-level native discovery or execution boundary differs')
+    require(type(final['program_native_module_natural_count']) is int
+            and type(maintained['program_native_module_natural_count']) is int
+            and final['program_native_module_natural_count']
+                == maintained['program_native_module_natural_count'] == 31
+            and final['program_native_module_natural_ids']
+                == maintained['program_native_module_natural_ids'],
+            'outer low-level native complete discovery binding differs')
+
+
 def validate_optimized_direct_discovery(inputs, retained, maintained):
     optimized_module = inputs['optimized_direct_module_selectors']
     optimized_source = inputs['optimized_direct_source_selectors']
@@ -721,6 +941,9 @@ def main(argv=None):
                 and final['json_spans_native_execution_qualified'] is False,
                 'outer final JSON spans discovery binding differs')
         validate_optimized_direct_outer(final, maintained)
+        validate_migration_outer(final, maintained)
+        validate_program_native_outer(final, maintained)
+        validate_capacity_dag_outer(final, maintained)
         before_domains = common.capture_domains()
         for name, value in before_domains.items():
             require(value == json.loads(retained['maintenance/' + name + '_AFTER.json'][0]),

@@ -17,7 +17,7 @@ OWNER_PINS = {
     'ORIGINAL_OWNER.py': '415fc329ce3feae64dc6d3dc10aa1863a992d7b6ac1e83bc0df6a4fbaf72ceea',
     'MAINTENANCE_OWNER.py': '45d8226e159a328eeba8daa541b1e1135f282a27cdb9dca395fd9290dd7b256c',
 }
-BRANCH = 'codex/hia-optimized-direct-native9-cloud143-generation-a79e-r1'
+BRANCH = 'codex/hia-native-tail-migration-cloud143-generation-a79e-r2'
 
 
 def require(value, message):
@@ -156,8 +156,15 @@ def main(argv=None):
                 and completed['json_spans_native_execution_qualified'] is False
                 and completed['optimized_direct_module_discovery_complete'] is True
                 and completed['optimized_direct_module_tests_executed'] is False
-                and completed['optimized_direct_native_execution_qualified'] is False,
-                'incomplete original source maintenance or explicit CLI/proof/source-map/JSON spans controls')
+                and completed['optimized_direct_native_execution_qualified'] is False
+                and completed['migration_source_controls_passed'] is True
+                and completed['migration_native_execution_qualified'] is False
+                and completed['program_native_module_discovery_complete'] is True
+                and completed['program_native_module_tests_executed'] is False
+                and completed['program_native_execution_qualified'] is False
+                and completed['capacity_dag_source_controls_passed'] is True
+                and completed['capacity_dag_native_execution_qualified'] is False,
+                'incomplete original source maintenance or explicit CLI/proof/source-map/JSON spans/migration controls')
         report.update(status='PASS', github=github, candidate_tree=completed['candidate_tree'],
                       source_files=completed['source_files'], source_bytes=completed['source_bytes'],
                       related_natural_count=completed['related_natural_count'],
@@ -186,6 +193,21 @@ def main(argv=None):
                       optimized_direct_module_natural_ids=completed['optimized_direct_module_natural_ids'],
                       optimized_direct_module_tests_executed=False,
                       optimized_direct_native_execution_qualified=False,
+                      migration_source_controls_passed=True,
+                      migration_source_natural_count=completed['migration_source_natural_count'],
+                      migration_source_natural_ids=completed['migration_source_natural_ids'],
+                      migration_native_execution_qualified=False,
+                      program_native_module_discovery_complete=True,
+                      program_native_module_natural_count=completed['program_native_module_natural_count'],
+                      program_native_module_natural_ids=completed['program_native_module_natural_ids'],
+                      program_native_module_tests_executed=False,
+                      program_native_execution_qualified=False,
+                      capacity_dag_source_controls_passed=True,
+                      capacity_dag_native_execution_qualified=False,
+                      capacity_dag_source_natural_count=completed['capacity_dag_source_natural_count'],
+                      capacity_dag_source_group_counts=completed['capacity_dag_source_group_counts'],
+                      capacity_dag_source_selectors=completed['capacity_dag_source_selectors'],
+                      capacity_dag_source_natural_ids=completed['capacity_dag_source_natural_ids'],
                       changed_outputs=completed['changed_outputs'])
     except BaseException as error:
         report.update(error=repr(error), traceback=traceback.format_exc())
