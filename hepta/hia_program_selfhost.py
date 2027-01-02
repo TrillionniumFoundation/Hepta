@@ -29,6 +29,7 @@ from copy import deepcopy
 from .artifact_publication import publish_verified, verify_published, withdraw_own_link
 from .clang_capture import _posix_observe, _require_posix_ownership, _terminate
 from .hia_json_preflight_native import _source_resource_path
+from .hia_selfhost_capacity import CAPACITY_LIMITS, SUPPORT_PROFILE
 from .object_symbols import inspect_object_symbols
 
 SCHEMA = "hepta.hia.program-selfhost-compiler.v1"
@@ -78,13 +79,17 @@ def _reject(code, message):
 
 
 def compiler_capacity_profile():
-    """Describe the packaged compiler's structural bounds without selecting it.
+    """Return detached author-generated bounds without reading source resources.
 
-    The support contract is a packaged input to both admitted compiler families.
-    Discovery reads its capacity fields rather than maintaining a second copy
-    of native limits. It does not load an executable or qualify the compiler.
+    The original support-contract author emits the immutable metadata. Native
+    selection separately admits the captured support resource before execution.
     """
-    contract = json.loads(_source_resource_path(SUPPORT_CONTRACT).read_bytes())
+    return {"support_profile": SUPPORT_PROFILE,
+            "structural_limits": {name: value for name, _source, value in CAPACITY_LIMITS}}
+
+
+def _contract_capacity_profile(contract):
+    """Inspect an already captured support contract during compiler admission."""
     if (type(contract) is not dict
             or contract.get("schema") != "hepta.hia.selfhost-core-support.v1"
             or type(contract.get("profile")) is not str
@@ -95,21 +100,8 @@ def compiler_capacity_profile():
             or contract["syntax"].get("accepted_input_core") != sorted(CORE_SCHEMAS)
             or type(contract.get("limits")) is not dict):
         raise ValueError("invalid selfhost compiler capacity contract")
-    fields = {
-        "functions_total": "functions",
-        "blocks_total": "blocks_total",
-        "blocks_per_function": "blocks_per_function",
-        "instructions_total_excluding_terminators": "instructions",
-        "ssa_names_per_function": "ssa_names_per_function",
-        "parameters_or_arguments": "parameters_or_arguments",
-        "internal_function_results": "function_results",
-        "instruction_results": "instruction_results",
-        "explicit_scalar_exports": "explicit_exports",
-        "core_structural_nodes": "core_structural_nodes",
-        "relative_relocations": "relative_relocations",
-    }
     limits = {}
-    for name, source in fields.items():
+    for name, source, _expected in CAPACITY_LIMITS:
         value = contract["limits"].get(source)
         if type(value) is not int or value <= 0:
             raise ValueError("invalid selfhost compiler capacity: " + source)
@@ -381,6 +373,12 @@ class _Selection:
             snapshot = _read(_source_resource_path(name), MAX_SOURCE_BYTES)
             if sha256(snapshot.raw).hexdigest() != value["source_sha256"][name]:
                 _reject("E_HIA_SELFHOST_SOURCE", "installed compiler source differs: " + name)
+            if name == SUPPORT_CONTRACT:
+                try:
+                    if _contract_capacity_profile(_decode(snapshot.raw)) != compiler_capacity_profile():
+                        raise ValueError("captured compiler capacity differs from installed metadata")
+                except (ValueError, TypeError) as error:
+                    _reject("E_HIA_SELFHOST_SOURCE", "invalid compiler capacity contract: " + str(error))
             self.snapshots.append((snapshot, MAX_SOURCE_BYTES))
         executable = _read(manifest.path.parent / value["executable_path"], MAX_EXECUTABLE_BYTES)
         if (len(executable.raw) != value["executable_bytes"]

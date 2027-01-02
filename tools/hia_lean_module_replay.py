@@ -1196,7 +1196,8 @@ def refine_declaration_dag(raw, model_sources, boundaries, dependencies, *, unit
 
 
 class DagColdModules(ColdModules):
-    def check_dag_case(self,source_path,*,boundaries,dependencies,case_started=None,expected_source=None):
+    def check_dag_case(self,source_path,*,boundaries=None,dependencies=None,case_started=None,expected_source=None,
+                       declaration_plan=None,final_refusal=False):
         entered=time.monotonic()
         require(case_started is None or (type(case_started) in (int,float) and 0<case_started<=entered),
                 "case origin must be a finite original monotonic observation")
@@ -1210,6 +1211,16 @@ class DagColdModules(ColdModules):
         plan=plan_case(raw,self.model_sources,boundaries=boundaries)
         required=tuple(model.name for model in self.models)
         require(len(plan["models"])==len(required) and {m["name"] for m in plan["models"]}==set(required),"complete original model inventory differs")
+        require(type(final_refusal) is bool,"final refusal selection must be boolean")
+        if declaration_plan is not None:
+            require(boundaries is None and dependencies is None and callable(declaration_plan),
+                    "one complete declaration planner is required")
+            boundaries,dependencies=declaration_plan(raw,self.model_sources)
+            organized=plan_case(raw,self.model_sources,boundaries=boundaries)
+            require(organized["models"]==plan["models"] and organized["queries"]==plan["queries"]
+                    and organized["source_sha256"]==plan["source_sha256"],
+                    "declaration planning changed the complete original proof inventory")
+            plan=organized
         validate_dependencies(dependencies,len(plan["units"]))
         final=len(plan["units"])-1
         ancestors=set(dependencies[final]);pending=list(ancestors)
@@ -1217,6 +1228,9 @@ class DagColdModules(ColdModules):
             for dep in dependencies[pending.pop()]:
                 if dep not in ancestors:ancestors.add(dep);pending.append(dep)
         require(ancestors==set(range(final)),"final original axiom audit must import every declaration unit")
+        if final_refusal:
+            require(final>0 and dependencies[final]==[final-1],
+                    "final refusal must import only the complete prior prefix")
         case=self.directory/("case_"+str(self.case_index));self.case_index+=1;case.mkdir(mode=0o700)
         environment=self._environment([case,self.model_directory])
         result={"returncode":0,"timed_out":False,"output_limit_exceeded":False,"output_decode_error":False,
@@ -1271,25 +1285,28 @@ class DagColdModules(ColdModules):
             for ordinal,process in enumerate(processes):retain_process(ordinal,process)
             if len(finished)!=len(plan["units"]):
                 result.update(returncode=None,status="FAILED",failure_kind="declaration_batch_failed")
+                # A refusal is observable only after every positive unit has
+                # completed. The final unit has one prefix import, preserving
+                # the original source-line mapping and complete axiom audit.
+                if final_refusal and finished==set(range(final)) and set(rows)==set(range(final+1)):
+                    refusal=rows[final]["process"]
+                    if (type(refusal["returncode"]) is int and refusal["returncode"]>0
+                            and refusal.get("raw_returncode")==refusal["returncode"]
+                            and refusal.get("batch_stop_reason")=="kernel_exit"
+                            and refusal.get("output_capture_complete") is True
+                            and refusal.get("sibling_failure_retirement") is False
+                            and all(row["process"]["child_reaped"]
+                                    and not row["process"]["timed_out"]
+                                    and not row["process"]["output_limit_exceeded"]
+                                    and not row["process"]["output_decode_error"] for row in rows.values())):
+                        result.update(returncode=refusal["returncode"],failure_kind="kernel_exit",
+                                      failed_unit=rows[final]["name"])
             result["units"]=[rows[i] for i in sorted(rows)]
             result["stdout"]="".join(row["process"]["stdout"] for row in result["units"])
             result["stderr"]="".join(row["process"]["stderr"] for row in result["units"])
             result["timed_out"]=any(row["process"]["timed_out"] for row in result["units"])
             result["output_limit_exceeded"]=any(row["process"]["output_limit_exceeded"] for row in result["units"])
             result["output_decode_error"]=any(row["process"]["output_decode_error"] for row in result["units"])
-            # Only a final original declaration may supply a completed
-            # negative control. Every predecessor must have produced its
-            # freshly checked module; the final unit imports them all and
-            # still emits the complete original axiom audit. Earlier failures,
-            # signals and incomplete processes remain failed batches.
-            if finished == set(range(final)) and set(rows) == set(range(final + 1)):
-                last = rows[final]["process"]
-                code = last["returncode"]
-                if (type(code) is int and code > 0 and last["child_reaped"]
-                        and not last["timed_out"] and not last["output_limit_exceeded"]
-                        and not last["output_decode_error"]):
-                    result.update(returncode=code, failure_kind="kernel_exit",
-                                  failed_unit=rows[final]["name"])
             integrity_started=time.monotonic();self._unchanged();result["final_integrity_seconds"]=time.monotonic()-integrity_started
             if len(finished)==len(plan["units"]) and result["returncode"]==0:
                 _audit_original_axioms(result["stdout"]+result["stderr"],result["axiom_inventory"])
