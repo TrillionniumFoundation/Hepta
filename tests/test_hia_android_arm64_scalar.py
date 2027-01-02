@@ -28,7 +28,7 @@ from hepta.object_symbols import inspect_object_symbols
 from tests.test_hia_arm64_scalar import scalar_document
 from tools.qualify_hia_android_arm64_scalar import (
     REQUIRED_SOURCE, complete_source_snapshot, elf_function,
-    require_shell_v2_feature, validate_android_observer,
+    require_shell_v2_feature, select_adb_transport, validate_android_observer,
 )
 from tools.qualify_hia_macos_arm64_scalar import canonical, fixture_files, fixtures
 
@@ -46,6 +46,56 @@ FROZEN_MAC = {
     "hia_portable_six_u64": ("0b46eaf01d1bf01ce01760565c27e26231caf48c488dfe788f5ddb994bd570a7", "1318dd7368c174881bf23df82d178693599ad8db77ec5b111b8ae6c3ce3caffc"),
     "hia_portable_constant_u64": ("5fb168c757beed5beaae9517e81be78a61dfa7ea2ba92c7a445bb8565badbb01", "cb9a06008dfbd32a4040c4538544219c3ae9291ebd720c322a5cea4afbbaed1c"),
 }
+
+
+class AndroidAdbTransportSelectionTests(unittest.TestCase):
+    """Synthetic device-list controls; no ADB server or phone is invoked."""
+
+    SELECTED = "fixed-phone device usb:1-2 product:fixture transport_id:3\n"
+    OTHER = "other-phone device usb:1-1 product:other transport_id:2\n"
+    HEADER = "List of devices attached\n"
+
+    def test_original_single_device_selection(self):
+        self.assertEqual(select_adb_transport(self.HEADER + self.SELECTED + "\n", 3),
+                         "fixed-phone")
+
+    def test_unrelated_online_devices_do_not_change_the_selected_transport(self):
+        for rows in (self.OTHER + self.SELECTED, self.SELECTED + self.OTHER):
+            with self.subTest(rows=rows):
+                self.assertEqual(select_adb_transport(self.HEADER + rows, 3), "fixed-phone")
+
+    def test_device_serial_is_taken_from_the_selected_transport(self):
+        self.assertEqual(select_adb_transport(self.HEADER + self.SELECTED + self.OTHER, 2),
+                         "other-phone")
+
+    def test_missing_or_nononline_selected_transport_refuses(self):
+        for rows in ("", self.OTHER, self.SELECTED.replace(" device ", " offline "),
+                     self.SELECTED.replace(" device ", " unauthorized "),
+                     self.SELECTED.replace("transport_id:3", "transport_id:30")):
+            with self.subTest(rows=rows), self.assertRaisesRegex(ValueError, "unique pre-observed"):
+                select_adb_transport(self.HEADER + rows, 3)
+
+    def test_duplicate_online_transport_refuses_even_for_identical_serials(self):
+        for extra in (self.SELECTED, self.SELECTED.replace("fixed-phone", "different-phone")):
+            with self.subTest(extra=extra), self.assertRaisesRegex(ValueError, "unique pre-observed"):
+                select_adb_transport(self.HEADER + self.SELECTED + extra, 3)
+
+    def test_ambiguous_or_noncanonical_transport_fields_refuse(self):
+        for fields in ("transport_id:3 transport_id:3", "transport_id:3 transport_id:2",
+                       "transport_id:03", "transport_id:+3", "transport_id:3x", ""):
+            rows = self.SELECTED.replace("transport_id:3", fields)
+            with self.subTest(fields=fields), self.assertRaises(ValueError):
+                select_adb_transport(self.HEADER + rows, 3)
+
+    def test_invalid_transport_identifiers_refuse(self):
+        for transport in (True, False, 0, -1, 3.0, "3", None):
+            with self.subTest(transport=transport), self.assertRaisesRegex(ValueError, "explicit pre-observed"):
+                select_adb_transport(self.HEADER + self.SELECTED, transport)
+
+    def test_nontext_device_list_refuses(self):
+        for output in (self.SELECTED.encode(), None, [], {}):
+            with self.subTest(output=output), self.assertRaisesRegex(ValueError, "device-list text"):
+                select_adb_transport(output, 3)
 
 
 class AndroidArm64ScalarSourceTests(unittest.TestCase):

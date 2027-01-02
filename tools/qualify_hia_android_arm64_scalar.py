@@ -238,6 +238,22 @@ def require_shell_v2_feature(output):
     return features
 
 
+def select_adb_transport(output, transport_id):
+    """Return the serial for exactly one pre-observed online transport."""
+    require(type(transport_id) is int and transport_id > 0,
+            "explicit pre-observed device transport")
+    require(type(output) is str, "ordinary ADB device-list text")
+    token = "transport_id:" + str(transport_id)
+    online = [fields for line in output.splitlines()
+              if len(fields := line.split()) >= 2 and fields[1] == "device"]
+    selected = [fields for fields in online if token in fields[2:]]
+    require(len(selected) == 1, "same unique pre-observed online transport")
+    fields = selected[0]
+    require([field for field in fields[2:] if field.startswith("transport_id:")] == [token],
+            "one canonical selected transport field")
+    return fields[0]
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source-manifest", type=Path, required=True)
@@ -381,15 +397,12 @@ def main(argv=None):
 
         def device_binding(phase, *, cleanup=False):
             raw = capture("device-" + phase + "-list", [adb, "devices", "-l"], 5, private=True, cleanup=cleanup)
-            online = [line.split() for line in raw.splitlines() if len(line.split()) >= 2
-                      and line.split()[1] == "device"]
-            require(len(online) == 1 and "transport_id:" + str(transport) in online[0],
-                    "same unique pre-observed online device")
+            serial = select_adb_transport(raw, transport)
             boot = capture("device-" + phase + "-boot", adb_device +
                            ["shell", "cat", "/proc/sys/kernel/random/boot_id"], 5, private=True, cleanup=cleanup).strip()
             fingerprint = capture("device-" + phase + "-build", adb_device +
                                   ["shell", "getprop", "ro.build.fingerprint"], 5, private=True, cleanup=cleanup).strip()
-            digest = sha256((online[0][0] + "\0" + boot + "\0" + fingerprint).encode()).hexdigest()
+            digest = sha256((serial + "\0" + boot + "\0" + fingerprint).encode()).hexdigest()
             require(digest == expected_device["binding_sha256"], "exact device boot/build binding")
             return {"binding_sha256": digest, "transport_id": transport, "serial_exposed": False,
                     "properties": expected_device["properties"]}
