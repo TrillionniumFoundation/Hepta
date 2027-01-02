@@ -1,0 +1,476 @@
+{
+  "schema": "hepta.audit.direct-ssh-stopped-read-only-source-diagnosis.v1",
+  "status": "READ_ONLY_DIAGNOSIS_COMPLETE_WITH_DEPLOYMENT_CAUSE_UNKNOWN",
+  "scope": "Static current-development source inspection and one already-observed H file_info error. No new H request, product execution, policy change, signal, transport reset, owner replacement or service mutation in this diagnosis.",
+  "source_ref": "333180a933d27aff3261af1c8c10adb3c6786385",
+  "observed": {
+    "tool": "mcp__codex_apps__h_file_info",
+    "request": {
+      "host": "ai395",
+      "path": "/home/qq/HeptaRuntimeTasks/hia-runtime-main837-4d19-source-custody-a79e-r3/ORIGINALS.json.zlib"
+    },
+    "original_return": {
+      "content": [
+        {
+          "type": "text",
+          "text": "direct SSH owner stopped; no automatic replacement"
+        }
+      ],
+      "structuredContent": {
+        "error_code": "INVALID_ARGUMENT"
+      },
+      "isError": true
+    },
+    "observation_reused_without_redispatch": true,
+    "deployed_controller_binary_source_binding_observed": false,
+    "original_jobs": {
+      "Core143": "1a2d49af018-5600-4021",
+      "Mac4010": "original job identity retained by Core owner; not replaced"
+    },
+    "missing_original_job_tails": "remain unknown; this transport admission error establishes neither remote job failure nor successful cleanup"
+  },
+  "classification": {
+    "lifecycle_design": "Confirmed in inspected source: process-wide OnceLock retains one Proxy; stop/freeze refuses further submissions without automatic replacement.",
+    "current_deployment_state": "The received exact error matches the stopped-admission branch in both inspected source copies. It is evidence of that returned rejection, not proof that the owner thread has fully exited or that all retained children have been reaped.",
+    "access_limit": "No current controller binary/build/boot identity, original stop cause, owner JoinReceipt or child registry snapshot was exposed/read. The precise trigger cannot be selected from this error alone.",
+    "not_established": [
+      "remote host outage",
+      "credential rejection",
+      "malformed supplied path",
+      "original product terminal outcome",
+      "complete original cleanup",
+      "deployed controller equals development commit333",
+      "one named upstream freeze/panic/reap failure"
+    ]
+  },
+  "production_path": [
+    {
+      "path": "src/mcp/runtime/binary.rs",
+      "functions": [
+        "info",
+        "rpc"
+      ],
+      "lines": [
+        172,
+        185
+      ],
+      "finding": "Without the explicit file-observation pool, info calls the existing remote-helper rpc. Policy/path validation remains in that path."
+    },
+    {
+      "path": "src/mcp/runtime/ssh.rs",
+      "functions": [
+        "run_python_json",
+        "run_python_json_with_interpreter",
+        "run_capture_until"
+      ],
+      "lines": [
+        492,
+        517,
+        579,
+        657
+      ],
+      "finding": "The ordinary helper path constructs the SSH Command then passes it to direct::capture; Command construction is not physical spawn."
+    },
+    {
+      "path": "src/mcp/runtime/ssh_direct.rs",
+      "function": "capture",
+      "lines": [
+        673,
+        680
+      ],
+      "finding": "Calls shared()? before Proxy.capture and before Request is submitted."
+    },
+    {
+      "path": "src/mcp/runtime/ssh_direct.rs",
+      "function": "shared",
+      "lines": [
+        632,
+        645
+      ],
+      "finding": "First FROZEN check returns a distinct admission-frozen error. DIRECT.get_or_init retains the original successful Proxy or startup error. Second FROZEN check or proxy.core.stop.is_cancelled() calls core.freeze then returns the exact owner-stopped/no-replacement literal."
+    },
+    {
+      "path": "hia/src/mcp/runtime/ssh_direct.rs",
+      "function": "shared",
+      "lines": [
+        846,
+        859
+      ],
+      "finding": "Same exact two-check/OnceLock/no-replacement branch; retained Unix capture_ssh and capture_ssh_with_entry also pass shared()."
+    },
+    {
+      "path": "src/mcp/runtime/ssh_direct.rs",
+      "function": "Core.spawn",
+      "lines": [
+        193,
+        285
+      ],
+      "finding": "The physical child spawn only occurs later after submission/ownership gates; reaching shared's literal prevents this new call from reaching that spawn. This says nothing about already admitted older children."
+    }
+  ],
+  "lifecycle_causes_available_in_source": [
+    {
+      "path": "src/mcp/runtime/ssh_direct.rs",
+      "functions": [
+        "Core.freeze",
+        "Guard.drop",
+        "Guard.shutdown",
+        "freeze"
+      ],
+      "lines": [
+        176,
+        184,
+        648,
+        670
+      ],
+      "effect": "accepting=false plus stop.cancel; global freeze also sets FROZEN permanently true"
+    },
+    {
+      "path": "src/mcp/runtime/ssh_direct.rs",
+      "functions": [
+        "Core.spawn"
+      ],
+      "lines": [
+        196,
+        204
+      ],
+      "effect": "registry poison or sequence exhaustion cancels shared stop"
+    },
+    {
+      "path": "src/mcp/runtime/ssh_direct.rs",
+      "functions": [
+        "Core.release"
+      ],
+      "lines": [
+        288,
+        305
+      ],
+      "effect": "unreaped original child, registry poison or identity mismatch cancels shared stop"
+    },
+    {
+      "path": "src/mcp/runtime/ssh_direct.rs",
+      "functions": [
+        "Core.capture",
+        "OwnedChild.stop_and_reap"
+      ],
+      "lines": [
+        119,
+        163,
+        349,
+        359
+      ],
+      "effect": "failed original wait/reap after a failed/cancelled/timed-out capture cancels owner stop and retains custody; ordinary caller timeout alone is not proof of owner failure if cleanup succeeds"
+    },
+    {
+      "path": "src/mcp/runtime/ssh_direct.rs",
+      "functions": [
+        "Core.run",
+        "Proxy.start",
+        "StopOnDrop.drop"
+      ],
+      "lines": [
+        362,
+        394,
+        470,
+        501,
+        58,
+        63
+      ],
+      "effect": "request-task panic, actor exit/unwind, runtime construction failure/owner-thread drop freeze admission; subsequent drain keeps original children and never creates replacement"
+    },
+    {
+      "path": "src/mcp/runtime/mod.rs",
+      "function": "shutdown_request_scoped",
+      "lines": [
+        84,
+        107
+      ],
+      "effect": "explicit embedding-controller retirement freezes direct transport and other original admission paths"
+    },
+    {
+      "path": "src/main.rs",
+      "functions": [
+        "main MCP branch",
+        "run_stdio_server",
+        "run_http_server"
+      ],
+      "lines": [
+        136,
+        181,
+        300,
+        305,
+        421,
+        424
+      ],
+      "effect": "main starts one guard before serving, joins original transport owners on server shutdown/startup-error; documented durable host jobs are independent"
+    }
+  ],
+  "api_findings": {
+    "direct_source_has_reset_or_replacement_api": false,
+    "direct_source_public_surface": [
+      "start() -> Guard(shared()?)",
+      "freeze()",
+      "capture()",
+      "capture_with_entry()",
+      "Guard.shutdown(self)"
+    ],
+    "start_is_not_recovery": "start reuses shared(); it cannot replace a stopped OnceLock Proxy.",
+    "shutdown_is_not_read_only": "shutdown freezes admission and joins/drains original owned children; not invoked.",
+    "health_is_not_recovery": "At inspected src/mcp/runtime/health.rs:73-110, host_health uses an independent fixed Command.spawn challenge and has no reference to DIRECT, FROZEN, stop, JoinReceipt or reset. Even a healthy result would not establish this original owner's recovery. No new health probe was run.",
+    "config_is_not_owner_status": "effective_config exposes a bounded loaded-policy projection, cached as immutable; no reload, mutation, live direct-owner stop cause or join receipt.",
+    "operation_interfaces_are_not_recovery": "Closed read-only operation wrappers retain original result/identity. They do not resume unfinished operations or create a replacement SSH owner. Controller-local history/status may provide already-retained observations, not a stop-reset capability.",
+    "formal_explicit_read_only_recovery_found": false,
+    "tool_inventory_reconnect_restart_recover_reset_names": [],
+    "absence_scope": "No such public MCP operation in current advertised capability inventory or direct-owner source; not a claim that all administrator deployment tooling has been searched.",
+    "peer_review": "Core optimizer independently inspected the advertised H operation/request/health/status capability table; no H call or service mutation."
+  },
+  "retained_source_tests": {
+    "executed": false,
+    "path": "src/mcp/runtime/ssh_direct_tests.rs",
+    "methods": [
+      "owner_unwind_reaps_registered_child_and_failed_shutdown_is_persistent",
+      "cancelled_shutdown_waiter_cannot_replace_pending_join_with_success",
+      "unconfirmed_wait_quarantines_original_child_and_never_reports_shutdown_success",
+      "caller_runtime_shutdown_does_not_retire_the_original_child_owner",
+      "freeze_refuses_uncommitted_work_and_joins_all_original_children"
+    ],
+    "finding": "Existing tests explicitly cover persistent failed shutdown, quarantine and original-owner retention. Reading them does not rerun or grant current deployment qualification."
+  },
+  "allowed_next_diagnostic": "Read an already-retained controller error/owner join receipt or original deployment process log through an authorized controller-local read path, if provided. Bind its actual controller identity before assigning one of the source stop causes. No service restart, guard change or new transport owner is included.",
+  "source_records": [
+    {
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "ref": "333180a933d27aff3261af1c8c10adb3c6786385",
+      "path": "src/mcp/runtime/ssh_direct.rs",
+      "git_blob": "e99c84fa6633a4aca6aa8c47693c695a490e6258",
+      "bytes": 19732,
+      "sha256": "9d95906ae766c429f3366fbe3cbd1ef5c408382c6ed78edf03a5c87687c30c38"
+    },
+    {
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "ref": "333180a933d27aff3261af1c8c10adb3c6786385",
+      "path": "hia/src/mcp/runtime/ssh_direct.rs",
+      "git_blob": "cd7505c0d8d8723c377562970caf1aea5b7af680",
+      "bytes": 27523,
+      "sha256": "b6e6b99653737b26ca67ee7ba55897a4fb989218f23c58e491f32443a887304b"
+    },
+    {
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "ref": "333180a933d27aff3261af1c8c10adb3c6786385",
+      "path": "src/mcp/runtime/ssh.rs",
+      "git_blob": "3356db58b4765777504d4e68f6d034c7faf9405b",
+      "bytes": 22390,
+      "sha256": "dc7e2ef6e0e6b5ce42ca64ac92fe3f4761e806c9424796001a044a7af3281b49"
+    },
+    {
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "ref": "333180a933d27aff3261af1c8c10adb3c6786385",
+      "path": "src/mcp/runtime/ssh_direct_tests.rs",
+      "git_blob": "34dedc0adc5af9516442c832d6a28cc3ebe7a8be",
+      "bytes": 26394,
+      "sha256": "62077156702960edd98e923b99a0973fff78a6278e9e8cd9cb4ca4d49108fc4e"
+    },
+    {
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "ref": "333180a933d27aff3261af1c8c10adb3c6786385",
+      "path": "src/mcp/runtime/mod.rs",
+      "git_blob": "ab10022f941a711ffa846d1ccac6f73818c221ab",
+      "bytes": 3537,
+      "sha256": "8399ae0b96a96e172e50a77c3fbb01459f6b8f80f4bb77ec5b820c75cd17abff"
+    },
+    {
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "ref": "333180a933d27aff3261af1c8c10adb3c6786385",
+      "path": "src/main.rs",
+      "git_blob": "8ed17a8221131320c2c53c49c9681609f3ff17ba",
+      "bytes": 13782,
+      "sha256": "f6f415ea16744b50328a37e9182a237d87bb1159cba79590a2d3183ab841b977"
+    },
+    {
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "ref": "333180a933d27aff3261af1c8c10adb3c6786385",
+      "path": "src/mcp/runtime/health.rs",
+      "git_blob": "aa8d9a4793199408493b693f2baab114106b91f4",
+      "bytes": 4267,
+      "sha256": "ce7e9f6162b280f484a3f24791da1ec37f4f8a0bcccfb84bb1d976b1d9a163d8"
+    },
+    {
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "ref": "333180a933d27aff3261af1c8c10adb3c6786385",
+      "path": "src/mcp/runtime/effective_config.rs",
+      "git_blob": "5d7254a039943ac0a8fb55eb0e3f6a95bf62fcd8",
+      "bytes": 13192,
+      "sha256": "dd0642750b339b3c73a8b8194a82776dd98989d8ac45b9484ecf5f6b2632e0c4"
+    },
+    {
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "ref": "333180a933d27aff3261af1c8c10adb3c6786385",
+      "path": "src/mcp/runtime/binary.rs",
+      "git_blob": "7195d29297e018be1b640f6ad5caab02738a87a5",
+      "bytes": 8188,
+      "sha256": "648d724a2bf3fbab5a08d66b80af170728d46459eb0c9f5b0a323c5fd366595a"
+    }
+  ],
+  "advertised_read_only_capabilities": [
+    {
+      "name": "mcp__codex_apps__h_effective_config",
+      "description": "Read bounded effective Hepta capabilities and configured host aliases from a strict allowlist projection. Returns authorization switches and counts, never SSH destinations, private paths, credentials, environment values, privileged commands or raw policy. Does not modify configuration; administrator changes require reviewed version-controlled configuration and rollback. This tool is part of plugin `h`."
+    },
+    {
+      "name": "mcp__codex_apps__h_host_health",
+      "description": "Measure authenticated SSH reachability and command roundtrip latency for one configured host alias, including authentication and remote startup. Uses a fixed bounded read-only challenge and a 10-second deadline. No caller-supplied network destinations or commands; failures are redacted. This is not ICMP ping or pure network RTT. This tool is part of plugin `h`."
+    },
+    {
+      "name": "mcp__codex_apps__h_host_list",
+      "description": "List configured runtime host names and their capability flags. SSH destinations and credentials are never accepted from tool input. This tool is part of plugin `h`."
+    },
+    {
+      "name": "mcp__codex_apps__h_operation_result",
+      "description": "Page up to 16384 bytes of the immutable original native SDK payload by operation_id, independent byte offset and SHA256. Supports serialized CallToolResult success/tool-error or ErrorData RPC-error bytes, before operation metadata and transport normalization; at most 1 MiB per retained result. Payloads are encrypted at rest with trusted token-derived private keys and an authenticated ID/tool/policy/ledger binding. Token or policy changes require controller restart and then revoke old retrieval; there is no live file-reload revocation; stdio restart cannot recover ephemeral-key results. This API never dispatches, interprets or follows payload links. Missing/corrupt/overflow/unknown output never grants replay and does not prove an effect failed. This tool is part of plugin `h`."
+    },
+    {
+      "name": "mcp__codex_apps__h_operation_start",
+      "description": "Admit one background operation from ten closed native read APIs: read_multiple_files, file_info, binary_read, process_status, process_read, process_wait, process_list, hardware_snapshot, service_status and network_inspect. Original configured-host, filesystem and operator-account policies apply. No write, command, privilege, maintenance, recursive async or arbitrary tool dispatch. Required private idempotency key has a secret HMAC binding; identical retries return the original operation_id without replay. Admission acknowledges neither completion nor delivery. Original SDK success/tool-error/RPC-error bytes up to 1 MiB are encrypted at rest with trusted credential-derived keys; all users sharing that credential share retrieval. Stdio keys are ephemeral. Independent request/operation execution has no runtime concurrency ceiling; immutable key retention defaults to 512 globally and 128 per owner and may be raised by validated administrator startup limits up to 65536. Capacity refuses new keys without deleting, expiring or rebinding previous identities. No restart execution resume, ChatGPT caller isolation or full Desktop Commander replacement is implied. This tool is part of plugin `h`."
+    },
+    {
+      "name": "mcp__codex_apps__h_operation_status",
+      "description": "Read the same trusted credential or native stdio session's immutable operation_id state and authenticated encrypted-result availability. Current policy must match. Ordinary redacted audit eviction does not erase the separate operation binding or encrypted payload. Completion means a handler generated a result, not delivery or business success. Unfinished restart work remains unknown with no replay; users sharing a credential share this scope. This tool is part of plugin `h`."
+    },
+    {
+      "name": "mcp__codex_apps__h_request_result",
+      "description": "Page immutable serialized original native CallToolResult bytes using an exact server-generated owned request id and independent byte offset. At most 16384 bytes per page, base64 plus full SHA256; at most 64 KiB retained per result. Only validated host_list, host_health and effective_config DTO successes are retained; arbitrary output, errors, request parameters and credentials are not stored. Original boundary includes the server request identity before retention acknowledgement and transport-version normalization. The same verified private HTTP credential may resume after restart only while the complete current policy binding is unchanged; stdio remains native-session-only. Unknown, overflow, expired or unretained results are refused without replay. Not universal DC get_tool_result equivalence, early-return async start, business completion or authenticated ChatGPT caller isolation. This tool is part of plugin `h`."
+    },
+    {
+      "name": "mcp__codex_apps__h_request_start",
+      "description": "Admit one background request from the explicit host_list, host_health or effective_config typed whitelist. Requires a private idempotency key: identical retries under the same verified HTTP credential or native stdio session return the original server-generated inner request_id without redispatch; changed arguments or policy refuse reuse. Durable private key hashes precede admission and effects. Independent requests have no runtime active-count ceiling; durable key history is never silently evicted or rebound. Response acknowledges admission, not dispatch completion or transport delivery. Use request_status/request_result for the inner id. A controller restart makes unfinished work unknown; no request is automatically replayed or resumed. Users sharing a private credential share this scope; no authenticated ChatGPT caller isolation. No arbitrary tools, commands, addresses or process ids. This tool is part of plugin `h`."
+    },
+    {
+      "name": "mcp__codex_apps__h_request_status",
+      "description": "Read dispatch and bounded original-result retention state by an exact server-generated request id owned by the verified private HTTP credential or this stdio native session. Never accepts caller-selected owner. Retention currently supports only host_list, host_health and effective_config validated DTO results; other tools, history and result lookup are metadata-only. Configuration changes revoke retained-result access. Unknown, unavailable or overflow does not prove an effect failed; never replay automatically. Does not prove delivery, business completion, ChatGPT caller isolation or early-return asynchronous execution. This tool is part of plugin `h`."
+    },
+    {
+      "name": "mcp__codex_apps__h_service_status",
+      "description": "Read exact systemd unit or launchd label status from a configured host. This tool never starts, stops, enables, or disables services. This tool is part of plugin `h`."
+    }
+  ],
+  "advertised_h_tool_names": [
+    "mcp__codex_apps__h_batch_edit",
+    "mcp__codex_apps__h_binary_patch_inode",
+    "mcp__codex_apps__h_binary_read",
+    "mcp__codex_apps__h_binary_upload",
+    "mcp__codex_apps__h_binary_write",
+    "mcp__codex_apps__h_directory_create",
+    "mcp__codex_apps__h_directory_move",
+    "mcp__codex_apps__h_document_edit",
+    "mcp__codex_apps__h_document_read",
+    "mcp__codex_apps__h_document_render",
+    "mcp__codex_apps__h_document_write",
+    "mcp__codex_apps__h_effective_config",
+    "mcp__codex_apps__h_execution_shadow_admit",
+    "mcp__codex_apps__h_extract_lines",
+    "mcp__codex_apps__h_file_info",
+    "mcp__codex_apps__h_file_move",
+    "mcp__codex_apps__h_hardware_snapshot",
+    "mcp__codex_apps__h_hia_adopt",
+    "mcp__codex_apps__h_hia_artifact",
+    "mcp__codex_apps__h_hia_candidate",
+    "mcp__codex_apps__h_hia_context",
+    "mcp__codex_apps__h_hia_describe",
+    "mcp__codex_apps__h_hia_emit",
+    "mcp__codex_apps__h_hia_evaluate",
+    "mcp__codex_apps__h_hia_inspect",
+    "mcp__codex_apps__h_hia_read",
+    "mcp__codex_apps__h_hia_rollback",
+    "mcp__codex_apps__h_hia_verify",
+    "mcp__codex_apps__h_host_health",
+    "mcp__codex_apps__h_host_list",
+    "mcp__codex_apps__h_host_processes",
+    "mcp__codex_apps__h_host_signal",
+    "mcp__codex_apps__h_image_read",
+    "mcp__codex_apps__h_network_inspect",
+    "mcp__codex_apps__h_operation_cancel",
+    "mcp__codex_apps__h_operation_result",
+    "mcp__codex_apps__h_operation_start",
+    "mcp__codex_apps__h_operation_status",
+    "mcp__codex_apps__h_pdf_edit",
+    "mcp__codex_apps__h_pdf_security",
+    "mcp__codex_apps__h_privileged_action",
+    "mcp__codex_apps__h_process_cancel",
+    "mcp__codex_apps__h_process_checkpoint",
+    "mcp__codex_apps__h_process_list",
+    "mcp__codex_apps__h_process_list_page",
+    "mcp__codex_apps__h_process_read",
+    "mcp__codex_apps__h_process_retire_unobserved",
+    "mcp__codex_apps__h_process_start",
+    "mcp__codex_apps__h_process_status",
+    "mcp__codex_apps__h_process_wait",
+    "mcp__codex_apps__h_pty_close",
+    "mcp__codex_apps__h_pty_list",
+    "mcp__codex_apps__h_pty_read",
+    "mcp__codex_apps__h_pty_start",
+    "mcp__codex_apps__h_pty_write",
+    "mcp__codex_apps__h_rea_close_evidence_snapshot",
+    "mcp__codex_apps__h_rea_compare_web_captures",
+    "mcp__codex_apps__h_rea_export_evidence_bundle",
+    "mcp__codex_apps__h_rea_get_evidence_bundle",
+    "mcp__codex_apps__h_rea_import_evidence_bundle",
+    "mcp__codex_apps__h_rea_inspect_analysis_view",
+    "mcp__codex_apps__h_rea_inspect_apk_signature",
+    "mcp__codex_apps__h_rea_inspect_apk_signature_evidence",
+    "mcp__codex_apps__h_rea_inspect_application",
+    "mcp__codex_apps__h_rea_inspect_archive",
+    "mcp__codex_apps__h_rea_inspect_artifact",
+    "mcp__codex_apps__h_rea_inspect_asar",
+    "mcp__codex_apps__h_rea_inspect_elf_notes",
+    "mcp__codex_apps__h_rea_inspect_javascript_graph",
+    "mcp__codex_apps__h_rea_inspect_javascript_package",
+    "mcp__codex_apps__h_rea_inspect_model",
+    "mcp__codex_apps__h_rea_inspect_source_map",
+    "mcp__codex_apps__h_rea_inspect_web_capture",
+    "mcp__codex_apps__h_rea_model_session_list",
+    "mcp__codex_apps__h_rea_model_session_open",
+    "mcp__codex_apps__h_rea_model_session_query",
+    "mcp__codex_apps__h_rea_model_session_read",
+    "mcp__codex_apps__h_rea_read_asar_member",
+    "mcp__codex_apps__h_rea_read_evidence_bundle",
+    "mcp__codex_apps__h_rea_read_model",
+    "mcp__codex_apps__h_rea_read_preview",
+    "mcp__codex_apps__h_rea_replay_web_entry",
+    "mcp__codex_apps__h_rea_retain_preview",
+    "mcp__codex_apps__h_rea_verify_evidence",
+    "mcp__codex_apps__h_read_multiple_files",
+    "mcp__codex_apps__h_request_archive",
+    "mcp__codex_apps__h_request_cancel",
+    "mcp__codex_apps__h_request_history",
+    "mcp__codex_apps__h_request_result",
+    "mcp__codex_apps__h_request_start",
+    "mcp__codex_apps__h_request_status",
+    "mcp__codex_apps__h_search_list",
+    "mcp__codex_apps__h_search_results",
+    "mcp__codex_apps__h_search_start",
+    "mcp__codex_apps__h_search_stop",
+    "mcp__codex_apps__h_service_status",
+    "mcp__codex_apps__h_shell_start",
+    "mcp__codex_apps__h_stream_handoff_close",
+    "mcp__codex_apps__h_stream_handoff_list",
+    "mcp__codex_apps__h_stream_handoff_prepare",
+    "mcp__codex_apps__h_stream_handoff_read",
+    "mcp__codex_apps__h_stream_handoff_status",
+    "mcp__codex_apps__h_stream_handoff_write",
+    "mcp__codex_apps__h_sudo_start",
+    "mcp__codex_apps__h_text_editor",
+    "mcp__codex_apps__h_text_file_write",
+    "mcp__codex_apps__h_usage_stats",
+    "mcp__codex_apps__h_view",
+    "mcp__codex_apps__h_weight_artifact_patch",
+    "mcp__codex_apps__h_weight_artifact_restore",
+    "mcp__codex_apps__h_weight_linear_forward",
+    "mcp__codex_apps__h_workdir",
+    "mcp__codex_apps__h_worksheet_edit",
+    "mcp__codex_apps__h_worksheet_recalculate"
+  ],
+  "new_h_requests": 0,
+  "project_executions": 0,
+  "source_changes": 0,
+  "ref_writes": 0
+}

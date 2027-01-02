@@ -1,0 +1,172 @@
+{
+  "schema": "hepta.audit.core-runtime-continuation.r48",
+  "previous_checkpoint": "101b3393f224f415fcdb102f0f58018accc8d0b5",
+  "status": "ACTIVE_IMPLEMENTATION_WITH_OPEN_PRODUCT_BLOCKERS",
+  "frozen_pair": {
+    "core": "bd9bf30047abc05bb349a21d9fe914924d36a95f",
+    "runtime": "4d19b5f48cf70aa8626cc667460483282a00094b",
+    "private_release_run": 53225754627,
+    "jobs": "8/8 SUCCESS at the exact frozen pair",
+    "refs_unchanged": true
+  },
+  "core": {
+    "commit": "f835354b4dbf52c1441da9ee6d78d45fc4210e25",
+    "tree": "0dff16a500b159d93fac9d034007483e00688eec",
+    "run": 53243443531,
+    "source": "78/78 SUCCESS",
+    "compiler_object_service": "13/13 SUCCESS",
+    "native": {
+      "job": 164883821171,
+      "completed": 58,
+      "total": 145,
+      "status": "in_progress",
+      "step": "All original runtime callers with HIA-owned internal scheduling"
+    },
+    "main_integration": {
+      "main": "d5d9b688768c22c5e19cb7756da96386085afb51",
+      "component_parent": "f9374fd821757933c60a406158db542a6087c41c",
+      "job_id": "1a2d49af018-5600-4021",
+      "last_valid_state": "running",
+      "terminal": "UNKNOWN",
+      "replayed": false,
+      "cancelled": false,
+      "original_author_commands": 143,
+      "natural_gate_groups": 4,
+      "published_result": null
+    },
+    "independent_github_generation_candidate": {
+      "status": "being implemented",
+      "ready": false,
+      "executions": 0,
+      "scope": "Separate ordinary Git/CI source input and execution; not a replay or recovered outcome of H4021."
+    }
+  },
+  "runtime": {
+    "commit": "333180a933d27aff3261af1c8c10adb3c6786385",
+    "tree": "b2dcbb0d07a34849c3d34e293daeb41fde13a14c",
+    "run": 53243528062,
+    "original_rust_jobs": "Three in progress; no failure in retained snapshot; full-string at 16/22",
+    "finite_inventory": {
+      "job_id": "1a2d473aa2d-5600-3db6",
+      "whole": "FAIL",
+      "none": "31 PASS + one original ignored benchmark",
+      "all": "31 PASS + one original ignored benchmark",
+      "commands": 17,
+      "commands_success_and_groups_reaped": true,
+      "closure": "complete actual Python mapping set changed",
+      "mapping_counts": [
+        40,
+        42
+      ],
+      "new_mappings": [
+        "pyexpat.cpython-314-x86_64-linux-gnu.so",
+        "_elementtree.cpython-314-x86_64-linux-gnu.so"
+      ],
+      "preload_candidate_added_bytes": 99,
+      "candidate_executions": 0
+    },
+    "next_pair": {
+      "branch": "codex/hia-runtime-core-main-d5d9-a79e-r1",
+      "base": "333180a933d27aff3261af1c8c10adb3c6786385",
+      "core_commit": null,
+      "core_tree": null,
+      "ready": false,
+      "factory_spans": 8,
+      "workflow_spans": 4,
+      "unchanged_factory_functions": 27,
+      "executions": 0
+    }
+  },
+  "mac": {
+    "recovery_r1": {
+      "job_id": "1a2d49509b3-5600-3fb5",
+      "result": "FAIL",
+      "error": "mapped image outside explicit new tool domains",
+      "commands": 0,
+      "downloads": 0,
+      "venv_creations": 0
+    },
+    "mapping_probe": {
+      "job_id": "1a2d49a4177-5600-4010",
+      "process": "SUCCESS exit 0",
+      "stdout_expected": 132606,
+      "stdout_retained": 131072,
+      "tail_missing": 1534,
+      "full_original": false,
+      "new_libraries": [
+        "liblzma.5.dylib from xz 5.8.4",
+        "libzstd.1.6.0.dylib from zstd 1.6.0"
+      ],
+      "complete_prefix_fields_only": true
+    },
+    "recovery_r2": {
+      "ready": false,
+      "executions": 0,
+      "source_spans": 3,
+      "original_functions_unchanged": 13,
+      "budgets": {
+        "whole": 180,
+        "command": 10,
+        "cleanup": 3
+      },
+      "blocker": "Read the remaining 1534 original stdout bytes before activation."
+    }
+  },
+  "android": {
+    "commit": "f9374fd821757933c60a406158db542a6087c41c",
+    "source_job": "1a2d481885c-5600-3ea9",
+    "source_tests": 32,
+    "official_author_checks": 7,
+    "result": "SOURCE PASS",
+    "small_originals": 39,
+    "device_executions": 0,
+    "whole_core_ci": false
+  },
+  "controller": {
+    "error": "direct SSH owner stopped; no automatic replacement",
+    "source_ref": "333180a933d27aff3261af1c8c10adb3c6786385",
+    "verified_source_files": 9,
+    "error_branch_matches": true,
+    "deployed_binary_verified": false,
+    "stop_cause_known": false,
+    "restart": false,
+    "new_owner": false,
+    "guard_bypass": false
+  },
+  "ordinary_cli": {
+    "status": "Five-leaf implementation draft in progress",
+    "new_native_installation_executions": 0,
+    "tests_claimed_here": 0,
+    "scope": "Explicit installation record selects qualified native control/format CLI from the ordinary entry; not whole CLI/Core/Worker qualification."
+  },
+  "remaining": [
+    "Publish one actual full main + Android Core generated result and qualify it.",
+    "Bind the next Runtime source pair to its actual Core commit/tree, then all original authors and consumers.",
+    "Finish original Core native and Runtime Rust CI.",
+    "Recover H4021 terminal and original Mac probe tail through authorized retained observation interfaces.",
+    "Run reviewed Mac R2 recovery and exact-pair consumers.",
+    "Complete ordinary native CLI install and real installed tests.",
+    "Complete Android and same-source cross-platform build/run/install/recovery.",
+    "Sealed Worker, broader final-bytes proof coverage and total-cost performance remain open."
+  ],
+  "controls": {
+    "raw_originals_preserved": true,
+    "large_native_stat_json_not_reserialized": true,
+    "missing_tail_not_reconstructed": true,
+    "local_pass_not_whole_product_pass": true,
+    "unknown_job_not_replayed": true,
+    "private_library_locators_excluded": true,
+    "main_refs_unchanged": true,
+    "no_hourly_tasks": true,
+    "no_40_hour_claim": true
+  },
+  "additional_original_checks": {
+    "ssh_source_count": 9,
+    "ssh_source_bytes": 139005,
+    "ssh_full_bytes_sha256_git_verified": true,
+    "android_original_count": 39,
+    "android_original_bytes": 143738,
+    "android_full_bytes_sha256_verified": true,
+    "scope": "Full embedded original content checks; remote large physical bookends are not claimed copied; static source does not establish deployed SSH controller identity."
+  }
+}

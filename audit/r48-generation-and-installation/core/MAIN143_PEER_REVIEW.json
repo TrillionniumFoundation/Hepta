@@ -1,0 +1,65 @@
+{
+  "schema": "hepta.audit.maintenance143-source-copy-static-peer.v1",
+  "reviewer": "runtime_release",
+  "status": "NO_SPECIFIC_STATIC_BLOCKER_IN_REVIEWED_DELTA",
+  "files": [
+    {
+      "file": "COMMON.py",
+      "role": "candidate",
+      "bytes": 5134,
+      "sha256": "b6833a77185877595aac119cb6a371103eb5baad6f241063af4043f8adf7f3b9"
+    },
+    {
+      "file": "PREPARE_CHILD.py",
+      "role": "candidate",
+      "bytes": 9636,
+      "sha256": "69cee647a68a4fc70aa1f90fca11e4d396f3bd6319d5fd1a7f05a7415e2379f4"
+    },
+    {
+      "file": "MAINTENANCE_CHILD.py",
+      "role": "candidate",
+      "bytes": 8755,
+      "sha256": "073aa4dc2ad91fb7cfad205495296f4d6f202b4bf8a75d6cfe31ef6c3a43b025"
+    }
+  ],
+  "scope": "Full three candidate source texts and complete diffs to supplied originals, with AST comparison. No project execution.",
+  "unchanged_functions": {
+    "COMMON.py": [
+      "native",
+      "pin",
+      "_capture_row",
+      "capture",
+      "write",
+      "environment"
+    ],
+    "PREPARE_CHILD.py": [
+      "remaining",
+      "command",
+      "source_rows"
+    ],
+    "MAINTENANCE_CHILD.py": [
+      "remaining"
+    ]
+  },
+  "observations": [
+    "Published f937 source is independently checked against complete 7493 rows/SHA manifest/reconstructed tree; actual retained Git HEAD/tree/shallow are separately read and reported, not called a normal f937 checkout.",
+    "Copied Git content equality uses path/kind/bytes/fullSHA/Git blob/symlink target. Actual shallow/no-alternates remain fixed; only exact retirement source blob is added to the independent copy; donor remains read-only.",
+    "Each overlay binds original and new byte/SHA/Git rows. Retirement binds fresh full bytes/native9/version/single-link and tail identity, exact Git insertion/type/fsck, then complete final source rows/tree.",
+    "Maintenance begins equal to preparation source/donor/Python bookends. All143 commands match fixed order and every author record label/argv/rc. Four explicit related selectors use original full gate and natural discovery.",
+    "Related controls receive min(original180,remaining1800); source/Git physical identity must remain unchanged through controls. Original generated scope guards author changes, including immutable test sources.",
+    "Donor/Python/held inputs receive independent final checks; failures reject. Common6+prepare3+maintenance1 original functions preserve AST."
+  ],
+  "budgets": {
+    "prepare": 180,
+    "maintenance": 1800,
+    "related_cap": 180,
+    "cleanup": 3
+  },
+  "limits": [
+    "Static only, no author/product qualification.",
+    "Primary review owns actual INPUT, outer owner and launch binding.",
+    "No retirement source content or Library receipt bodies included."
+  ],
+  "local_writer_attempt": "A local report write failed before process creation during executor disconnect; cloud report follows the prior successful complete read and AST/diff observations.",
+  "product_executions": 0
+}
