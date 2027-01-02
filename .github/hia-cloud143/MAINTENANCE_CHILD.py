@@ -20,6 +20,9 @@ REPORT = {'schema': 'hepta.audit.cloud143-source-maintenance.v1',
           'json_spans_source_controls_passed': False,
           'json_spans_module_discovery_complete': False,
           'json_spans_native_execution_qualified': False,
+          'optimized_direct_module_discovery_complete': False,
+          'optimized_direct_module_tests_executed': False,
+          'optimized_direct_native_execution_qualified': False,
           'commands': [], 'closure_failures': []}
 BEFORE = {}
 HELD = {}
@@ -290,6 +293,64 @@ try:
                   json_spans_native_discovered_count=3,
                   json_spans_source_natural_ids=pin(OUT / 'json-spans-source-discovery.stdout'),
                   json_spans_module_natural_ids=pin(OUT / 'json-spans-module-discovery.stdout'))
+    optimized_module = INPUT['optimized_direct_module_selectors']
+    optimized_source = INPUT['optimized_direct_source_selectors']
+    optimized_native = INPUT['optimized_direct_native_selectors']
+    expected_optimized_module = INPUT['optimized_direct_expected_module_ids']
+    expected_optimized_source = INPUT['optimized_direct_expected_source_ids']
+    expected_optimized_native = INPUT['optimized_direct_expected_native_ids']
+    require(optimized_module == ['tests.test_hia_optimization_scalar_cfg']
+            and optimized_source == ['tests.test_hia_optimization_scalar_cfg.ModernScalarOptimizationTests']
+            and optimized_native == [
+                'tests.test_hia_optimization_scalar_cfg.OptimizedDirectBuildTests',
+                'tests.test_hia_optimization_scalar_cfg.OptimizedDirectScalarCallBuildTests',
+                'tests.test_hia_optimization_scalar_cfg.OptimizedDirectWord64CallBuildTests']
+            and type(INPUT['optimized_direct_discovery_seconds']) is int
+            and INPUT['optimized_direct_discovery_seconds'] == 180
+            and INPUT['optimized_direct_module_tests_executed'] is False
+            and INPUT['optimized_direct_native_execution_qualified'] is False,
+            'optimized-direct complete module discovery scope differs')
+    for names, count, selectors in (
+            (expected_optimized_source, 13, optimized_source),
+            (expected_optimized_native, 31, optimized_native),
+            (expected_optimized_module, 44, optimized_module)):
+        require(type(names) is list and all(type(name) is str for name in names)
+                and len(names) == len(set(names)) == count
+                and all('_FailedTest' not in name
+                        and any(name.startswith(selector + '.') for selector in selectors)
+                        for name in names)
+                and all(any(name.startswith(selector + '.') for name in names)
+                        for selector in selectors),
+                'optimized-direct complete expected natural domain differs')
+    require(set(expected_optimized_source).isdisjoint(expected_optimized_native)
+            and set(expected_optimized_module) == set(expected_optimized_source) | set(expected_optimized_native)
+            and expected_optimized_module == sorted(expected_optimized_module)
+            and [name for name in expected_optimized_module if name in set(expected_optimized_source)]
+                == expected_optimized_source
+            and [name for name in expected_optimized_module if name in set(expected_optimized_native)]
+                == expected_optimized_native
+            and [sum(name.startswith(selector + '.') for name in expected_optimized_native)
+                 for selector in optimized_native] == [14, 8, 9]
+            and INPUT['optimized_direct_new_regression_id']
+                == 'tests.test_hia_optimization_scalar_cfg.OptimizedDirectBuildTests.'
+                   'test_actual_post_close_publication_changes_keep_their_full_identity'
+            and INPUT['optimized_direct_new_regression_id'] in expected_optimized_native,
+            'optimized-direct expected partition, order, or new native regression differs')
+    # Natural discovery imports the complete module without running its tests.
+    # Its full regression execution remains in the existing native CI gate.
+    run_recorded([str(PYTHON), '-B', '-c', DISCOVERY_CODE, json.dumps(optimized_module)],
+                 output=OUT, label='optimized-direct-module-discovery', remaining=remaining,
+                 maximum=180, records=REPORT['commands'])
+    optimized_discovery = json.loads((OUT / 'optimized-direct-module-discovery.stdout').read_bytes())
+    require(optimized_discovery == {'selectors': optimized_module,
+                                    'count': 44, 'ids': expected_optimized_module}
+            and type(optimized_discovery['count']) is int,
+            'actual optimized-direct complete natural discovery differs')
+    REPORT.update(optimized_direct_module_discovery_complete=True,
+                  optimized_direct_module_natural_count=44,
+                  optimized_direct_source_discovered_count=13,
+                  optimized_direct_native_discovered_count=31,
+                  optimized_direct_module_natural_ids=pin(OUT / 'optimized-direct-module-discovery.stdout'))
     REPORT['status'] = 'PASS'
 except BaseException as error:
     REPORT.update(error=repr(error), traceback=traceback.format_exc())

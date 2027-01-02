@@ -220,7 +220,10 @@ def validate_related_controls(common, config, root, retained, maintained):
             and maintained['source_map_native_execution_qualified'] is False
             and maintained['json_spans_source_controls_passed'] is True
             and maintained['json_spans_module_discovery_complete'] is True
-            and maintained['json_spans_native_execution_qualified'] is False,
+            and maintained['json_spans_native_execution_qualified'] is False
+            and maintained['optimized_direct_module_discovery_complete'] is True
+            and maintained['optimized_direct_module_tests_executed'] is False
+            and maintained['optimized_direct_native_execution_qualified'] is False,
             'original maintenance or CLI/proof/source-map/JSON spans completion flags are not true')
     gate = common.pin(common.SOURCE / 'tools/run_hia_unittest_gate.py')
     require({k: gate[k] for k in ('bytes', 'sha256', 'git_blob')} == common.INPUT['related_gate_source'],
@@ -257,7 +260,9 @@ def validate_related_controls(common, config, root, retained, maintained):
         ('json-spans-source-full', [config['python'], '-B', 'tools/run_hia_unittest_gate.py',
                                     *common.INPUT['json_spans_source_selectors']], 180),
         ('json-spans-module-discovery', [config['python'], '-B', '-c', discovery_literals[0],
-                                         json.dumps(common.INPUT['json_spans_module_selectors'])], 180)]
+                                         json.dumps(common.INPUT['json_spans_module_selectors'])], 180),
+        ('optimized-direct-module-discovery', [config['python'], '-B', '-c', discovery_literals[0],
+                                                json.dumps(common.INPUT['optimized_direct_module_selectors'])], 180)]
     require(len(maintained['commands']) == len(expected), 'maintenance command result count differs')
     for record, (label, argv, maximum) in zip(maintained['commands'], expected):
         require(record['label'] == label and record['argv'] == argv
@@ -289,9 +294,10 @@ def validate_related_controls(common, config, root, retained, maintained):
     proof = validate_proof_controls(common.INPUT, retained, maintained)
     source_map = validate_source_map_controls(common.INPUT, retained, maintained)
     json_spans = validate_json_spans_controls(common.INPUT, retained, maintained)
+    optimized_direct = validate_optimized_direct_discovery(common.INPUT, retained, maintained)
     return {'selectors': selectors, 'count': len(ids), 'ids': ids, 'cli': cli,
             'proof_source': proof, 'source_map_source': source_map,
-            'json_spans_source': json_spans,
+            'json_spans_source': json_spans, 'optimized_direct_module_discovery': optimized_direct,
             'actual_gate_source': {k: gate[k] for k in ('bytes', 'sha256', 'git_blob')}}
 
 
@@ -509,6 +515,94 @@ def validate_json_spans_controls(inputs, retained, maintained):
             'native_execution_qualified': False}
 
 
+def validate_optimized_direct_discovery(inputs, retained, maintained):
+    optimized_module = inputs['optimized_direct_module_selectors']
+    optimized_source = inputs['optimized_direct_source_selectors']
+    optimized_native = inputs['optimized_direct_native_selectors']
+    expected_optimized_module = inputs['optimized_direct_expected_module_ids']
+    expected_optimized_source = inputs['optimized_direct_expected_source_ids']
+    expected_optimized_native = inputs['optimized_direct_expected_native_ids']
+    require(optimized_module == ['tests.test_hia_optimization_scalar_cfg']
+            and optimized_source == ['tests.test_hia_optimization_scalar_cfg.ModernScalarOptimizationTests']
+            and optimized_native == [
+                'tests.test_hia_optimization_scalar_cfg.OptimizedDirectBuildTests',
+                'tests.test_hia_optimization_scalar_cfg.OptimizedDirectScalarCallBuildTests',
+                'tests.test_hia_optimization_scalar_cfg.OptimizedDirectWord64CallBuildTests']
+            and type(inputs['optimized_direct_discovery_seconds']) is int
+            and inputs['optimized_direct_discovery_seconds'] == 180
+            and inputs['optimized_direct_module_tests_executed'] is False
+            and inputs['optimized_direct_native_execution_qualified'] is False,
+            'optimized-direct complete module discovery scope differs')
+    for names, count, selectors in (
+            (expected_optimized_source, 13, optimized_source),
+            (expected_optimized_native, 31, optimized_native),
+            (expected_optimized_module, 44, optimized_module)):
+        require(type(names) is list and all(type(name) is str for name in names)
+                and len(names) == len(set(names)) == count
+                and all('_FailedTest' not in name
+                        and any(name.startswith(selector + '.') for selector in selectors)
+                        for name in names)
+                and all(any(name.startswith(selector + '.') for name in names)
+                        for selector in selectors),
+                'optimized-direct complete expected natural domain differs')
+    require(set(expected_optimized_source).isdisjoint(expected_optimized_native)
+            and set(expected_optimized_module) == set(expected_optimized_source) | set(expected_optimized_native)
+            and expected_optimized_module == sorted(expected_optimized_module)
+            and [name for name in expected_optimized_module if name in set(expected_optimized_source)]
+                == expected_optimized_source
+            and [name for name in expected_optimized_module if name in set(expected_optimized_native)]
+                == expected_optimized_native
+            and [sum(name.startswith(selector + '.') for name in expected_optimized_native)
+                 for selector in optimized_native] == [14, 8, 9]
+            and inputs['optimized_direct_new_regression_id']
+                == 'tests.test_hia_optimization_scalar_cfg.OptimizedDirectBuildTests.'
+                   'test_actual_post_close_publication_changes_keep_their_full_identity'
+            and inputs['optimized_direct_new_regression_id'] in expected_optimized_native,
+            'optimized-direct expected partition, order, or new native regression differs')
+    discovery = json.loads(retained['maintenance/optimized-direct-module-discovery.stdout'][0])
+    require(discovery == {'selectors': optimized_module, 'count': 44, 'ids': expected_optimized_module}
+            and type(discovery['count']) is int
+            and maintained['optimized_direct_module_discovery_complete'] is True
+            and maintained['optimized_direct_module_tests_executed'] is False
+            and maintained['optimized_direct_native_execution_qualified'] is False
+            and type(maintained['optimized_direct_module_natural_count']) is int
+            and maintained['optimized_direct_module_natural_count'] == 44
+            and type(maintained['optimized_direct_source_discovered_count']) is int
+            and maintained['optimized_direct_source_discovered_count'] == 13
+            and type(maintained['optimized_direct_native_discovered_count']) is int
+            and maintained['optimized_direct_native_discovered_count'] == 31
+            and maintained['optimized_direct_module_natural_ids']
+                == retained['maintenance/optimized-direct-module-discovery.stdout'][1],
+            'optimized-direct complete discovery or execution boundary differs')
+    return {'module_selectors': optimized_module, 'module_discovered_count': 44,
+            'module_discovered_ids': expected_optimized_module,
+            'source_selectors': optimized_source, 'source_discovered_count': 13,
+            'source_discovered_ids': expected_optimized_source,
+            'native_selectors': optimized_native, 'native_discovered_count': 31,
+            'native_discovered_ids': expected_optimized_native,
+            'new_native_regression_id': inputs['optimized_direct_new_regression_id'],
+            'module_tests_executed': False, 'native_execution_qualified': False}
+
+
+def validate_optimized_direct_outer(final, maintained):
+    require(final['optimized_direct_module_discovery_complete'] is True
+            and final['optimized_direct_module_tests_executed'] is False
+            and final['optimized_direct_native_execution_qualified'] is False
+            and maintained['optimized_direct_module_discovery_complete'] is True
+            and maintained['optimized_direct_module_tests_executed'] is False
+            and maintained['optimized_direct_native_execution_qualified'] is False,
+            'outer optimized-direct execution boundary differs')
+    for key, expected in (('optimized_direct_module_natural_count', 44),
+                          ('optimized_direct_source_discovered_count', 13),
+                          ('optimized_direct_native_discovered_count', 31)):
+        require(type(final[key]) is type(maintained[key]) is int
+                and final[key] == maintained[key] == expected,
+                'outer optimized-direct discovery count differs: ' + key)
+    require(final['optimized_direct_module_natural_ids']
+                == maintained['optimized_direct_module_natural_ids'],
+            'outer optimized-direct complete discovery binding differs')
+
+
 def main(argv=None):
     global TOKEN, OUTPUT
     parser = argparse.ArgumentParser()
@@ -626,6 +720,7 @@ def main(argv=None):
                 and final['json_spans_module_natural_ids'] == maintained['json_spans_module_natural_ids']
                 and final['json_spans_native_execution_qualified'] is False,
                 'outer final JSON spans discovery binding differs')
+        validate_optimized_direct_outer(final, maintained)
         before_domains = common.capture_domains()
         for name, value in before_domains.items():
             require(value == json.loads(retained['maintenance/' + name + '_AFTER.json'][0]),
